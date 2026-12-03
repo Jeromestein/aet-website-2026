@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ClarityTag } from "@/components/clarity-tag";
 import { SiteAnalytics } from "@/components/site-analytics";
 import { OpenAiAdsPixel } from "@/components/openai-ads-pixel";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
@@ -25,6 +26,7 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
   const t = await getTranslations({ locale, namespace: "metadata" });
   return {
     metadataBase: new URL(siteOrigin),
+    verification: { google: "XKf9hLH-LNHkhE08prP1wMpd1Ed57WmCDBXSjqQBNbg" },
     robots: isPreview ? { index: false, follow: true } : undefined,
     manifest: "/site.webmanifest",
     title: t("title"),
@@ -44,6 +46,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale);
   return (
     <html lang={locale === "zh" ? "zh-Hans" : locale}>
+      <head><ClarityTag /></head>
       <body>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
         <SiteAnalytics />

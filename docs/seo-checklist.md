@@ -112,7 +112,9 @@ Verification evidence and boundaries: [status](archive/status-through-2026-10-22
   Apache aliases: 448 rows in [the complete inventory](seo-legacy-urls.md).
 - Deferred: the 71 unmigrated content URLs and nine PDFs may become future pages;
   owner review is postponed and is not a current launch gate.
-- [ ] Confirm and preserve the active Search Console ownership-verification method.
+- [ ] Confirm ownership in Search Console after deployment. The Google verification
+  meta tag was checked locally on the English, Chinese and Spanish homepages.
+  The existing HTML verification file is also present.
 - [ ] Check host-level redirects on the production deployment after cutover.
 
 ## 2. Canonical URLs and indexing

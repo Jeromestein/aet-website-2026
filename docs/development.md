@@ -316,6 +316,11 @@ Deployment is intentionally left to the owner.
 
 ## Analytics
 
+Microsoft Clarity project `zn1wqr7nk9` loads in the document head on the
+same public marketing routes listed by `isAdsMarketingPage`. Links from those
+pages into payment or customer workflows use full document navigation, which
+unloads the recorder.
+
 The shared locale layout loads Google tag `G-7SF10M7GBE` with `next/script`
 after hydration on public English, Chinese, and Spanish pages. Status/documents
 pages omit the tag on fresh visits and disable it while active. Keep a single
