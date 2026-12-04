@@ -318,6 +318,7 @@ fieldset > .sectionHint { margin-top: 0; }
 .receipt h2 { font-size: clamp(24px, 3vw, 32px); display:flex; align-items:center; gap:10px; }
 .receipt h3 { margin-bottom: 14px; }
 .receipt p { margin: 12px 0; line-height: 1.6; }
+.receipt :is(.primary, .secondary) { margin: 0; max-width: 100%; min-height: 48px; padding: 12px 20px; font-size: 15px; }
 .receiptFees { display:grid; gap:14px; margin:24px 0; }
 .receiptFees > div { display:flex; justify-content:space-between; gap:20px; }
 .receiptFees dd { margin:0; text-align:right; }

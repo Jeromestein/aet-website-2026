@@ -9,6 +9,7 @@ import { QuoteSummary } from './summary';
 import { PaymentTotals } from '@/components/application/payment-totals';
 import { checkoutTotal } from '@/lib/application/checkout-pricing';
 import s from './application.module.css';
+import receiptLayout from '../application/receipt-actions.module.css';
 export function ApplicationReceipt({ locale, id }: { locale: string; id: string }) {
   const t = useTranslations('evaluationApplication'); const w = useTranslations('evaluationWorkflow');
   const [record, setRecord] = useState<ApplicationRecord | null>(null); const [failed, setFailed] = useState(false);
@@ -39,6 +40,7 @@ export function ApplicationReceipt({ locale, id }: { locale: string; id: string 
   const money = (cents: number) => new Intl.NumberFormat(locale === 'zh' ? 'zh-CN' : locale === 'es' ? 'es-US' : 'en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
   if (failed) return <section className={s.receipt}><h1>{t('receiptUnavailable')}</h1><p>{t('receiptError')}</p><a href={`${locale === 'en' ? '' : '/' + locale}/contact`}>{w('contact')}</a></section>;
   if (!record) return <p role="status">{t('loading')}</p>;
+  const reports = record.files.filter(file => file.kind === 'report');
   const locked = ['cancelled', 'completed'].includes(record.status);
   return <div className={s.receipt}>
     <section className={s.panel}><div className={s.successIcon}><Check aria-hidden="true" /></div><p className={s.eyebrow}>{t('receivedLabel')}</p><h1>{w('title')}</h1><p className={s.hint}>{t('receivedNote')}</p>
@@ -56,10 +58,19 @@ export function ApplicationReceipt({ locale, id }: { locale: string; id: string 
     </section>
     <section className={s.panel + ' ' + s.workflowPanel}><h2>{w('paymentHeading')}</h2><p className={s.hint}>{w('testPayment')}</p>
       {record.total === null ? <div className={s.notice}>{w('awaitQuote')}</div> : <div className={s.total}><PaymentTotals locale={locale} base={record.total} total={record.checkoutTotal ?? undefined} />{record.confirmed_quote && <>{record.confirmed_quote.kind !== 'adjusted' && <p className={s.hint}>{w('baseAmount')}: {money(record.confirmed_quote.base)}<br />{w('additionalAmount')}: {money(record.confirmed_quote.additional)}</p>}<p className={s.hint}>{record.confirmed_quote.explanation}</p></>}</div>}
-      {record.status !== 'cancelled' && ['unpaid', 'pending'].includes(record.payment_status) && record.total !== null && <button className={s.primary} disabled={busy} onClick={() => run(async () => { const data = await evaluationApi<{ url: string }>(prefix + '/checkout', {}); location.assign(data.url); })}>{w('pay', { amount: money(record.checkoutTotal ?? checkoutTotal(record.total!)) })}</button>}
-      <button className={s.textButton} style={{ marginLeft: 16 }} disabled={busy} onClick={() => run(async () => { await evaluationApi(prefix + '/reconcile', {}); setNotice(w('refreshed')); })}><RefreshCw size={16} />{w('refreshPayment')}</button>
+      <div className={receiptLayout.actions}>
+        {record.status !== 'cancelled' && ['unpaid', 'pending'].includes(record.payment_status) && record.total !== null && <button className={s.primary} disabled={busy} onClick={() => run(async () => { const data = await evaluationApi<{ url: string }>(prefix + '/checkout', {}); location.assign(data.url); })}>{w('pay', { amount: money(record.checkoutTotal ?? checkoutTotal(record.total!)) })}</button>}
+        <button className={s.textButton} disabled={busy} onClick={() => run(async () => { await evaluationApi(prefix + '/reconcile', {}); setNotice(w('refreshed')); })}><RefreshCw size={16} />{w('refreshPayment')}</button>
+      </div>
     </section>
-    <section className={s.panel + ' ' + s.workflowPanel}><h2>{w('report')}</h2>{record.files.some(f => f.kind === 'report') ? record.files.filter(f => f.kind === 'report').map(f => <a key={f.id} className={s.secondary} href={`/api/evaluation/${prefix}/files/${f.id}`}><FileDown size={17} />{w('downloadReport')}</a>) : <p className={s.hint}>{w('reportPending')}</p>}</section>
+    <section className={s.panel + ' ' + s.workflowPanel}>
+      <h2>{w('report')}</h2>
+      {reports.length ? <div className={receiptLayout.actions}>
+        {reports.map(file => <a key={file.id} className={s.secondary} href={`/api/evaluation/${prefix}/files/${file.id}`}>
+          <FileDown size={17} />{w('downloadReport')}
+        </a>)}
+      </div> : <p className={s.hint}>{w('reportPending')}</p>}
+    </section>
     <div className={s.actions}><button type="button" className={s.secondary} onClick={() => window.print()}><Printer size={17} />{t('print')}</button><button className={s.secondary} disabled={busy} onClick={() => run(async () => { setNotice(w('refreshed')); })}><RefreshCw size={17} />{w('refresh')}</button></div>
     <details className={s.workflowPanel}><summary>{w('originalEstimate')}</summary><QuoteSummary value={record.quote} locale={locale} /></details>
     {!locked && ['unpaid', 'pending'].includes(record.payment_status) && <div className={s.workflowPanel}>{cancelPrompt ? <div className={s.notice}><p>{w('cancelConfirm')}</p><div className={s.actions}><button className={s.secondary} disabled={busy} onClick={() => setCancelPrompt(false)}>{w('keepApplication')}</button><button className={s.secondary} disabled={busy} onClick={() => run(async () => { await evaluationApi(prefix + '/cancel', {}); setCancelPrompt(false); })}>{w('cancel')}</button></div></div> : <button className={s.textButton} onClick={() => setCancelPrompt(true)}>{w('cancel')}</button>}</div>}

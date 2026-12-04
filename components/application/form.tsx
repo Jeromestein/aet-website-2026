@@ -1,5 +1,6 @@
 'use client';
 
+import receiptLayout from './receipt-actions.module.css';
 import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, ChevronRight, ClipboardCheck, FileCheck2, GraduationCap, Info, Languages, Mail, MessageCircle, Pencil, Plus, RotateCcw, Save, Upload, UserRound } from 'lucide-react';
 import { applicationCopy } from '@/lib/application/copy';
@@ -198,7 +199,19 @@ export function GeneralApplication({ locale, initialService, production = false 
   if(submitted) {
     const preeval = submitted.service === 'pre-evaluation';
     const destination = preeval ? resultPath(locale, submitted.id) + '#documents' : statusPath(submitted.id, locale);
-    return <div className={s.shell}><section className={s.receipt}><p className={s.eyebrow}>{preeval ? pc.eyebrow : production ? ic.status : ic.test}</p><h1>{ic.saved}</h1><p>{ic.id}: <strong>{submitted.id}</strong></p><p>{preeval ? pc.savedHint : ic.note}</p>{!preeval && !production && <p>{ic.pilotNote}</p>}<a className={s.primary} href={destination}>{preeval ? c.submit : ic.open}<ArrowRight size={18}/></a>{!preeval && !production && <p>{ic.next}</p>}<button className={s.secondary} onClick={reset}>{ic.newApplication}</button></section></div>;
+    return <div className={s.shell}>
+      <section className={s.receipt}>
+        <p className={s.eyebrow}>{preeval ? pc.eyebrow : production ? ic.status : ic.test}</p>
+        <h1>{ic.saved}</h1>
+        <p>{ic.id}: <strong>{submitted.id}</strong></p>
+        <p>{preeval ? pc.savedHint : ic.note}</p>
+        {!preeval && !production && <><p>{ic.pilotNote}</p><p>{ic.next}</p></>}
+        <div className={receiptLayout.actions}>
+          <a className={s.primary} href={destination}>{preeval ? c.submit : ic.open}<ArrowRight size={18}/></a>
+          <button type="button" className={s.secondary} onClick={reset}>{ic.newApplication}</button>
+        </div>
+      </section>
+    </div>;
   }
   return <div className={s.shell}>
     <div className={s.introduction}><p className={s.eyebrow}>{c.eyebrow}</p><h1>{c.title}</h1><p>{c.intro}</p></div>

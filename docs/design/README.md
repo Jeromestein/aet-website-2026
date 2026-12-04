@@ -156,6 +156,11 @@ business cards and forms use the [business UI dimensions](business-ui.md).
   disclosures or the separate focus treatment for links, buttons and choices.
 - Provide real destinations, at least 44px touch targets, visible focus/hover/active
   states and keyboard access. Do not represent an unavailable action as a saved result.
+- Group related action buttons in a wrapping flex or grid container. Use the
+  container’s gap for spacing between buttons (typically 12px) and leave space
+  above the group when it follows body copy (typically 24px). Align button heights
+  within each row. On narrow screens, stack receipt buttons at equal width in reading
+  order. A lone action starts at the group’s leading edge.
 - Use native disclosures and scrolling where appropriate. Keep text and actions
   available without animation; reduced motion stops continuous movement, pinned
   fact changes and smooth scrolling. Hide decorative/duplicate content from
