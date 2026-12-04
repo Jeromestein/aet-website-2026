@@ -50,7 +50,8 @@ describe('Application storage identity', () => {
     expect(first.write.path).not.toBe(second.write.path);
   });
   it('retains both office account roots', () => {
-    expect(applicationFolder({ ...identity, office: 'Boston' })).toMatch(/^\/WebsitesDev\/Boston\//);
+    expect(applicationFolder({ ...identity, office: 'New York' })).toBe(applicationFolder({ ...identity, office: 'Boston' }));
+    expect(applicationFolder({ ...identity, office: 'Boston' })).toMatch(/^\/AET\/Boston\//);
     expect(applicationFolder({ ...identity, office: 'San Francisco' })).toMatch(/^\/Team Files\/WebsitesDev\/San Francisco\//);
   });
   it('rejects unsafe folder names and foreign mappings', () => {

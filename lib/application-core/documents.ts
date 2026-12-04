@@ -4,8 +4,8 @@ import type { TransactionSql } from 'postgres';
 import { db, type Row } from '../preeval/db';
 import { AppError } from '../preeval/domain';
 import { clientForOffice, requireEnabled } from '../dropbox/server';
-import { basePathFor } from '../dropbox/paths';
-import { safeSegment, offices, type Office } from '../dropbox/shared';
+import { officeFolder } from '../dropbox/paths';
+import { accountForOffice, safeSegment, offices, type Office } from '../dropbox/shared';
 import { downloadBytes } from '../dropbox/download';
 import { coreProfile } from './runtime';
 
@@ -41,13 +41,12 @@ export async function coreUploadPath(id: string, fileId: string, name: string, t
     const [connection,path]=JSON.parse([...locations][0]);
     // The dedicated upload transport currently routes by its conventional root.
     // Moving outside it requires the shared staff-confirmed upload workflow.
-    const root=basePathFor(officeForConnection(connection));
-    if (!offices.some(office=>path.startsWith(`${root}/${office}/`)) || !path.endsWith(` - ${id}`)) throw new AppError('directory_confirmation_required',409);
+    if (!offices.some(office=>accountForOffice(office)===connection && path.startsWith(officeFolder(office)+'/')) || !path.endsWith(` - ${id}`)) throw new AppError('directory_confirmation_required',409);
     directory=path;
   } else {
     const office=(profile.office || 'Miami') as Office;
     if (!offices.includes(office)) throw new AppError('directory_confirmation_required',409);
-    directory=`${basePathFor(office)}/${office}/${safeSegment([profile.first_name,profile.middle_name,profile.last_name].filter(Boolean).join(' ')+' - '+id)}`;
+    directory=`${officeFolder(office)}/${safeSegment([profile.first_name,profile.middle_name,profile.last_name].filter(Boolean).join(' ')+' - '+id)}`;
   }
   return `${directory}/${safeSegment(fileId)}-${safeSegment(name)}`;
 }

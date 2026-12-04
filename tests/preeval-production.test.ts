@@ -126,7 +126,7 @@ describe('explicit pre-evaluation release configuration (no providers contacted)
     const identity = { id, kind:'pre-evaluation' as const, office:'Miami' as const,
       fullName:'Synthetic Applicant', folderKey:id, submittedAt:'2026-11-11' };
     expect(applicationFolder(identity)).toBe(`/Team Files/AET2026/Miami/Synthetic Applicant - ${id}`);
-    expect(applicationFolder({...identity,office:'Boston'})).toBe(`/AET2026/Boston/Synthetic Applicant - ${id}`);
+    expect(applicationFolder({...identity,office:'Boston'})).toBe(`/AET/Boston/Synthetic Applicant - ${id}`);
     expect(requestMatchesApplicationOrigin(env.APP_ORIGIN, env.APP_ORIGIN)).toBe(true);
     expect(requestMatchesApplicationOrigin('https://synthetic.vercel.app', env.APP_ORIGIN)).toBe(false);
   });

@@ -83,7 +83,7 @@ try {
   check(proposed.every(s => JSON.stringify(s) === JSON.stringify(proposed[0])), 'Concurrent initializers select one immutable location');
   const east = context('evaluation', 'Boston'); const eastStorage = await resolveStorage(east); await reserve(eastStorage.write);
   const eastFile = await uploadSmall(east, file());
-  check(eastFile.file.pathDisplay.startsWith('/WebsitesDev/Boston/'), 'East account retains its base root');
+  check(eastFile.file.pathDisplay.startsWith('/AET/Boston/'), 'East account retains its base root');
   try { check((await readDocument(east, eastFile.file.id)).equals(png), 'East account download matches upload'); }
   catch (error: any) {
     if (!error.error?.user_message?.text?.includes("required scope 'files.content.read'")) throw error;

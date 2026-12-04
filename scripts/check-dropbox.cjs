@@ -55,7 +55,9 @@ class Dropbox {
   async filesListFolderContinue(args) { assert.equal(args.cursor, 'server-cursor'); return { result: { entries: stored.slice(1), has_more: false } }; }
   async filesDownload() { return { result: { fileBinary: Buffer.from('image fixture') } }; }
 }
-const paths = load('lib/dropbox/paths.ts', { './shared': shared });
+const paths = load('lib/dropbox/paths.ts', { './shared': shared, '../preeval/production': { productionMode: () => false } });
+const formalStore = { formalCore: () => false };
+const release = { applicationUnavailableResponse: () => null };
 const locations = new Map();
 const resolveStorage = async context => {
  const key = context.kind + ':' + context.id;
@@ -66,14 +68,14 @@ const download = load('lib/dropbox/download.ts', { './shared': shared });
 // This suite covers formal uploads and legacy access. Preview AI/database
 // transitions are exercised by the isolated PostgreSQL regression suites.
 const unexpectedAIUpload = async () => { throw new Error('Unexpected preview AI database call in offline Dropbox checks'); };
-const dependencies = { './shared': shared, './paths': paths, './storage': { resolveStorage }, './download': download,
+const dependencies = { '../application-core/formal-store': formalStore, '../preeval/domain': { AppError: class extends Error {} }, './shared': shared, './paths': paths, './storage': { resolveStorage }, './download': download,
   '../preeval/ai-jobs': { startDocumentUpload: unexpectedAIUpload, finishDocumentUpload: unexpectedAIUpload }, dropbox: { Dropbox } };
 const server = load('lib/dropbox/server.ts', dependencies);
 const coldServer = () => load('lib/dropbox/server.ts', dependencies);
 const http = load('lib/dropbox/http.ts', { './shared': shared, './server': server, './paths': paths });
-const application = load('lib/dropbox/application.ts', { './shared': shared, './server': server, './paths': paths });
-const routes = Object.fromEntries(['access', 'upload', 'chunked-upload', 'viewFilesListFolder'].map(route => [route, load(`app/api/dropbox/${route}/route.ts`, { '@/lib/dropbox/server': server, '@/lib/dropbox/shared': shared, '@/lib/dropbox/http': http, '@/lib/dropbox/application': application })]));
-const statusRoute = load('app/api/application-status/route.ts', { '@/lib/dropbox/application': application, '@/lib/dropbox/http': http });
+const application = load('lib/dropbox/application.ts', { '../application-core/formal-store': formalStore, './shared': shared, './server': server, './paths': paths });
+const routes = Object.fromEntries(['access', 'upload', 'chunked-upload', 'viewFilesListFolder'].map(route => [route, load(`app/api/dropbox/${route}/route.ts`, { '@/lib/application-release': release, '@/lib/dropbox/server': server, '@/lib/dropbox/shared': shared, '@/lib/dropbox/http': http, '@/lib/dropbox/application': application })]));
+const statusRoute = load('app/api/application-status/route.ts', { '@/lib/application-release': release, '@/lib/dropbox/application': application, '@/lib/dropbox/http': http });
 const statusDocuments = load('lib/customer-status/documents.ts', { '@/lib/dropbox/shared': shared, '@/lib/dropbox/server': server, '@/lib/dropbox/application': application });
 const context = { id: '00000000-0000-4000-8000-000000000001', kind: 'evaluation', office: 'Los Angeles', fullName: 'Synthetic Test', folderKey: '00000000-0000-4000-8000-000000000001', submittedAt: '2026-10-20T00:00:00Z' };
 const expires = Date.now() + 60000;
@@ -101,7 +103,7 @@ async function main() {
   assert.throws(() => server.unseal(`${token.slice(0, -10)}abcdefghij`, 'access'));
   assert.throws(() => server.unseal(server.seal('AET_App', 'access', context, 1), 'access'), error => error.code === 'expired');
   assert.match(server.folderPath(context), /^\/Team Files\/WebsitesDev\/Los Angeles\//);
-  assert.match(server.folderPath({ ...context, office: 'Boston' }), /^\/WebsitesDev\/Boston\//);
+  assert.match(server.folderPath({ ...context, office: 'Boston' }), /^\/AET\/Boston\//);
   assert.match(server.laFolderPath(context), /\/2026\/October\/Synthetic Test/);
   const record = {id: context.id, source: 'preview', office: 'Los Angeles', status: 'submitted', submitted: context.submittedAt, evaluee: {first: 'Synthetic', middle: '', last: 'Test'}};
   const ready = statusDocuments.withDocuments(record);

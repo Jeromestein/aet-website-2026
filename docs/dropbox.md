@@ -31,9 +31,9 @@ and pre-evaluation diploma reader in the local `aet-app` repository.
   Files up to 3 MiB use a multipart upload. Larger files use sequential
   3 MiB chunks (base64 JSON), then a separate finish request.
 - Miami, Los Angeles and San Francisco use `AET_App` and
-  `/Team Files/WebsitesDev/{office}/{fullName} - {applicationId}`.
-  Boston/New York use `AET_App_East` and
-  `/WebsitesDev/{office}/{fullName} - {applicationId}`.
+  `/Team Files/{root}/{office}/{fullName} - {applicationId}`, with `AET2026` in Production and `WebsitesDev` elsewhere.
+  Boston and New York share `AET_App_East` and
+  `/AET/Boston/{fullName} - {applicationId}` in every environment.
 - Los Angeles also copies the committed file into
   `/Team Files/AET ALL Offices/AET Services/2-Foreign Credential Evaluation/{year}/{English month}/{fullName} - {applicationId}`.
   The date comes from the stored application submission date. The returned file

@@ -7,22 +7,32 @@ export type DocumentIdentity = {
 };
 export type Location = { office: Office; path: string };
 export type DocumentStorage = { write: Location; reads: Location[]; archivePath: string | null };
-export const basePathFor = (office: Office) => {
-  const root = productionMode() ? 'AET2026' : 'WebsitesDev';
-  return accountForOffice(office) === 'AET_App' ? `/Team Files/${root}` : `/${root}`;
-};
+const environmentRoot = () => productionMode() ? 'AET2026' : 'WebsitesDev';
+
+export function officeFolder(office: Office) {
+  if (accountForOffice(office) === 'AET_App_East') return '/AET/Boston';
+  return `/Team Files/${environmentRoot()}/${office}`;
+}
+
+// Recognize previously saved East locations when reading existing records.
+export function storedFolderPrefix(office: Office, path: string) {
+  const current = officeFolder(office) + '/';
+  if (path.startsWith(current)) return current;
+  const previous = `/${environmentRoot()}/${office}/`;
+  if (accountForOffice(office) === 'AET_App_East' && path.startsWith(previous)) return previous;
+}
 export const archiveRoot = '/Team Files/AET ALL Offices/AET Services/2-Foreign Credential Evaluation';
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export function applicationFolder(context: DocumentIdentity) {
   safeSegment(context.id);
   if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(context.id)) throw new DocumentError('invalid');
-  return `${basePathFor(context.office)}/${context.office}/${safeSegment(`${context.fullName} - ${context.id}`)}`;
+  return `${officeFolder(context.office)}/${safeSegment(`${context.fullName} - ${context.id}`)}`;
 }
 export function initialStorage(context: DocumentIdentity): DocumentStorage {
   const write = { office: context.office, path: applicationFolder(context) };
   const reads = [write];
   if (context.kind === 'pre-evaluation' && context.legacyFolderKey) {
-    reads.push({ office: 'Miami', path: `${basePathFor('Miami')}/Miami/${safeSegment(`${context.fullName} - ${context.legacyFolderKey}`)}` });
+    reads.push({ office: 'Miami', path: `${officeFolder('Miami')}/${safeSegment(`${context.fullName} - ${context.legacyFolderKey}`)}` });
   }
   let archivePath = null;
   if (context.office === 'Los Angeles') {
@@ -34,10 +44,14 @@ export function initialStorage(context: DocumentIdentity): DocumentStorage {
 }
 export function validateStorage(storage: DocumentStorage, id: string) {
   for (const location of [storage.write, ...storage.reads]) {
-    const prefix = `${basePathFor(location.office)}/${location.office}/`;
-    if (!location.path.startsWith(prefix)) throw new DocumentError('access', 403);
+    const prefix = storedFolderPrefix(location.office, location.path);
+    if (!prefix) throw new DocumentError('access', 403);
     safeSegment(location.path.slice(prefix.length));
   }
   if (!storage.write.path.endsWith(` - ${id}`) || !storage.reads.some(r => r.path === storage.write.path && r.office === storage.write.office)) throw new DocumentError('access', 403);
-  return storage;
+  const previous = storedFolderPrefix(storage.write.office, storage.write.path)!;
+  const current = officeFolder(storage.write.office) + '/';
+  if (previous === current) return storage;
+  const write = { office: storage.write.office, path: current + storage.write.path.slice(previous.length) };
+  return { ...storage, write, reads: [write, ...storage.reads.filter(r => r.office !== write.office || r.path !== write.path)] };
 }

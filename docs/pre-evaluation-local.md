@@ -83,8 +83,8 @@ The signed `/api/pre-evaluation/stripe-webhook` endpoint dispatches events for
 both pre-evaluation and formal evaluation.
 
 New documents use `/Team Files/AET2026/<office>/<name> - <application ID>` in the
-original Dropbox account, or `/AET2026/...` in the East account. Preview continues
-to use `WebsitesDev`. Reads remain authorized by application and stored File ID.
+original Dropbox account. Preview uses `WebsitesDev` for that account. The East
+account uses `/AET/Boston/<name> - <application ID>` for Boston and New York in every environment. Reads remain authorized by application and stored File ID.
 The first release needs no historical file migration.
 
 ### Offline acceptance

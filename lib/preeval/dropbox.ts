@@ -7,7 +7,7 @@ import { environmentValue } from '../application-environment.mjs';
 import { clientForOffice, requireEnabled } from '../dropbox/server';
 import { contextFor } from '../dropbox/application';
 import { resolveStorage } from '../dropbox/storage';
-import { basePathFor } from '../dropbox/paths';
+import { storedFolderPrefix } from '../dropbox/paths';
 import { accountForOffice, offices, safeSegment, type Office, type ApplicationKind } from '../dropbox/shared';
 
 /** New pilot files use the same application folders as Status and CRM.
@@ -26,8 +26,8 @@ export function officeForStoredPath(path: string): Office {
     return 'Miami';
   }
   for (const office of offices) {
-    const prefix = `${basePathFor(office)}/${office}/`;
-    if (!path.startsWith(prefix)) continue;
+    const prefix = storedFolderPrefix(office, path);
+    if (!prefix) continue;
     const parts = path.slice(prefix.length).split('/');
     if ((parts.length !== 2 && !(parts.length === 3 && parts[1] === '_reports')) ||
       !/ - [a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(parts[0])) break;
