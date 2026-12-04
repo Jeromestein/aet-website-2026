@@ -4,7 +4,7 @@ import { evaluationGroups, evaluationAdditionalDegree, evaluationReports, shippi
 
 export const serviceIds = ['document', 'course', 'expert', 'position'] as const;
 export type ServiceId = typeof serviceIds[number];
-export const offices = ['Los Angeles', 'Miami', 'San Francisco'] as const;
+export const offices = ['Los Angeles', 'Miami', 'San Francisco', 'Boston'] as const;
 export const purposes = ['uscis', 'employment', 'education'] as const;
 const text = z.string().trim().max(200);
 const addressSchema = z.object({ name: text, country: text, street: text, street2: text, city: text, region: text, postal: text }).strict();

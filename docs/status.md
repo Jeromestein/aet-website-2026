@@ -113,6 +113,7 @@ redirect to Status and preserve the checkout return and upload-retry state. `/ap
 formal choice after its existing release gate. Public Production CTAs and release
 gates are unchanged.
 
+In the local unified form, Boston is available only for Credential Evaluation.
 The form saves contact/organization, phone, handling office, applicant identity,
 residence country, one education and customer notes in existing canonical fields.
 Review shows the saved pricing and requires acceptance of the terms. Successful submission opens the saved

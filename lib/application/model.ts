@@ -11,9 +11,10 @@ export const serviceFromQuery = (value: unknown): ServiceId | '' =>
   selectableServices.find(service => service === value) ?? '';
 
 const text = z.string().max(300);
-// Owner-approved routing: evaluation in Miami/California; translation in five US offices.
 export const serviceOffices: Record<ServiceId, readonly string[]> = {
-  'pre-evaluation': ['miami', 'la', 'sf'], evaluation: ['miami', 'la', 'sf'], translation: ['miami', 'boston', 'la', 'sf', 'nyc'],
+  'pre-evaluation': ['miami', 'la', 'sf'],
+  evaluation: ['miami', 'la', 'sf', 'boston'],
+  translation: ['miami', 'la', 'sf', 'nyc'],
 };
 const educationSchema = z.object({ school: text, country: text, degree: text, start: text, end: text });
 export const dataSchema = z.object({

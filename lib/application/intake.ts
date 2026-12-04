@@ -32,6 +32,6 @@ export function intakeQuote(data:ApplicationDraft):Quote {
   lines.push(...delivery.lines.map(line=>({id:line.rate.id,quantity:line.quantity,min:line.minCents,max:line.maxCents})));
   return {currency:'USD',lines,min:service.subtotalCents+delivery.minCents,max:service.subtotalCents+delivery.maxCents,needsQuote:service.needsQuote||delivery.needsQuote};
 }
-export const officeNames:Record<string,string>={miami:'Miami',la:'Los Angeles',sf:'San Francisco'};
+export const officeNames:Record<string,string>={miami:'Miami',la:'Los Angeles',sf:'San Francisco',boston:'Boston'};
 export const statusPath=(id:string,locale:string)=>`${locale==='en'?'':'/'+locale}/status?source=preview&applicationId=${encodeURIComponent(id)}`;
 export type IntakeReceipt={workflowEnabled?:boolean;id:string;locale:'en'|'zh'|'es';status:string;createdAt:string;data:ApplicationDraft;quote:Quote;email:{state:'queued'|'sending'|'sent'|'failed';attempts:number;recipient:string};statusPath:string};

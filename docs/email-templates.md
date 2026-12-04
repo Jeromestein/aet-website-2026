@@ -117,7 +117,7 @@ not a claim that Production formal mail has been activated:
 | Boston | `boston@aet21.com`, `boston@americantranslationservice.com` |
 | New York | `nyc@aet21.com`, `nyc@americantranslationservice.com` |
 
-The current evaluation form offers Miami, Los Angeles and San Francisco. Routing
+The current evaluation form offers Miami, Los Angeles, San Francisco and Boston. Routing
 supports both saved office IDs and legacy names, excludes duplicate To recipients,
 and blocks unknown offices rather than copying an unrelated team. CC is included
 in the delivery digest, so changed routing requires review before retrying.

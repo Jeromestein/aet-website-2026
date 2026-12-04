@@ -8,16 +8,17 @@ const contact = () => ({ ...initialDraft('translation'), contactName: 'Example O
 
 describe('general application preview', () => {
   it('uses the approved service-specific office lists', () => {
-    expect(serviceOffices.evaluation).toEqual(['miami', 'la', 'sf']);
-    expect(serviceOffices['pre-evaluation']).toEqual(serviceOffices.evaluation);
-    expect(serviceOffices.translation).toEqual(['miami', 'boston', 'la', 'sf', 'nyc']);
-    expect(validateStep(contact(), 0)).toEqual({});
+    expect(serviceOffices.evaluation).toEqual(['miami', 'la', 'sf', 'boston']);
+    expect(serviceOffices['pre-evaluation']).toEqual(['miami', 'la', 'sf']);
+    expect(serviceOffices.translation).toEqual(['miami', 'la', 'sf', 'nyc']);
+    expect(validateStep(contact(), 0)).toHaveProperty('office');
     expect(validateStep({ ...contact(), office: 'bj' }, 0)).toHaveProperty('office');
-    expect(validateStep({ ...contact(), service: 'evaluation' }, 0)).toHaveProperty('office');
+    expect(validateStep({ ...contact(), service: 'evaluation' }, 0)).toEqual({});
+    expect(validateStep({ ...contact(), service: 'pre-evaluation' }, 0)).toHaveProperty('office');
   });
   it('clears an incompatible office without discarding contact or service answers', () => {
-    const original = { ...contact(), sourceLanguage: 'Chinese', targetLanguage: 'English' };
-    const switched = selectService(original, 'evaluation');
+    const original = { ...contact(), service: 'evaluation' as const, sourceLanguage: 'Chinese', targetLanguage: 'English' };
+    const switched = selectService(original, 'pre-evaluation');
     expect(switched.office).toBe('');
     expect(switched.email).toBe(original.email);
     expect(switched.sourceLanguage).toBe('Chinese');

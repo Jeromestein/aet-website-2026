@@ -16,6 +16,7 @@ describe('credential intake contract',()=>{
    expect(intakeFingerprint({...f,data:{...f.data,phone:'+44 20 7946 0001'}})).not.toBe(before);
  });
  it('accepts optional birthday, international phone and other purpose',()=>expect(intakeSchema.safeParse(fixture()).success).toBe(true));
+ it('accepts Boston for credential evaluation',()=>{const f=fixture();f.data.office='boston';expect(intakeSchema.safeParse(f).success).toBe(true);});
  it.each(['translation','pre-evaluation'])('rejects unsupported service %s',service=>expect(intakeSchema.safeParse({...fixture(),data:{...fixture().data,service}}).success).toBe(false));
  it('rejects injected client totals and invalid purpose',()=>{expect(intakeSchema.safeParse({...fixture(),quote:{min:1}}).success).toBe(false);expect(intakeSchema.safeParse({...fixture(),data:{...fixture().data,purpose:'unknown'}}).success).toBe(false);});
  it('rejects invalid or duplicate selected education indexes',()=>{const f=fixture();f.data.evaluationRequest.services.document.educationIndexes=[0,0];expect(intakeSchema.safeParse(f).success).toBe(false);f.data.evaluationRequest.services.document.educationIndexes=[1];expect(intakeSchema.safeParse(f).success).toBe(false);});

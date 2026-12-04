@@ -41,7 +41,7 @@ The retired four-step formal pilot redirects here. See
 
 | Control | Rule |
 | --- | --- |
-| Offices | Native dropdown, disabled until a service is chosen. Evaluation/pre-evaluation: Miami, Los Angeles, San Francisco. Exclude Beijing. Clear an ineligible office on service change/draft restore while retaining other answers. |
+| Offices | Native dropdown, disabled until a service is chosen. Both evaluation services offer Miami, Los Angeles and San Francisco. Only Credential Evaluation also offers Boston. Exclude Beijing. Clear an ineligible office on service change/draft restore while retaining other answers. |
 | Name | Required Mr./Ms./Mx. dropdown before required first/last names; optional middle name and date of birth. Chinese labels are Chinese-only, with the optional marker beside middle name. Align desktop name inputs. |
 | Education | All education fields required. School and country share a desktop row; degree name spans the next full row. Stack on phones. Include identity/education in drafts and review. |
 | Dropdowns | Follow the [global field rules](README.md#interaction-accessibility-and-language): custom chevron inset 14px, 44px right text padding and a single rounded blue focus ring; preserve native select behavior. |
