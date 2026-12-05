@@ -8,7 +8,7 @@ import type { Locale } from '@/i18n/routing';
 import styles from './authored-article.module.css';
 
 export function ArticleAiLinks({ slug, question, canonicalUrl, locale }: { slug: string; question: string; canonicalUrl: string; locale: Locale }) {
-  const copy = authoredBlogCopy[locale];
+  const copy = authoredBlogCopy;
   const c = copy.ai;
   const prompt = `${question}\n\n${copy.article}: ${canonicalUrl}`;
   const query = encodeURIComponent(prompt);

@@ -1,18 +1,7 @@
-import type { Metadata } from "next";
-import { ClarityTag } from "@/components/clarity-tag";
-import { SiteAnalytics } from "@/components/site-analytics";
-import { OpenAiAdsPixel } from "@/components/openai-ads-pixel";
-import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
-import { siteOrigin, isPreview } from "@/lib/seo";
-import "../fonts.css";
-import "../globals.css";
-import "../reference-style.css";
-import "../scroll-stories.css";
-import "../home-design.css";
-import "../i18n.css";
+import { SiteDocument, siteMetadata } from "@/components/site-document";
 
 type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
 
@@ -20,38 +9,16 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export async function generateMetadata({ params }: Omit<Props, "children">): Promise<Metadata> {
+async function resolveLocale(params: Props["params"]) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  const t = await getTranslations({ locale, namespace: "metadata" });
-  return {
-    metadataBase: new URL(siteOrigin),
-    verification: { google: "XKf9hLH-LNHkhE08prP1wMpd1Ed57WmCDBXSjqQBNbg" },
-    robots: isPreview ? { index: false, follow: true } : undefined,
-    manifest: "/site.webmanifest",
-    title: t("title"),
-    description: t("description"),
-    openGraph: {
-      title: t("title"),
-      description: t("ogDescription"),
-      type: "website",
-      locale: { en: "en_US", zh: "zh_CN", es: "es" }[locale],
-    },
-  };
+  return locale;
+}
+
+export async function generateMetadata({ params }: Omit<Props, "children">) {
+  return siteMetadata(await resolveLocale(params));
 }
 
 export default async function LocaleLayout({ children, params }: Props) {
-  const { locale } = await params;
-  if (!hasLocale(routing.locales, locale)) notFound();
-  setRequestLocale(locale);
-  return (
-    <html lang={locale === "zh" ? "zh-Hans" : locale}>
-      <head><ClarityTag /></head>
-      <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
-        <SiteAnalytics />
-        <OpenAiAdsPixel />
-      </body>
-    </html>
-  );
+  return <SiteDocument locale={await resolveLocale(params)}>{children}</SiteDocument>;
 }

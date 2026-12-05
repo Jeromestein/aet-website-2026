@@ -1,6 +1,6 @@
 # AET Blog Article Structure
 
-Keep articles focused on a real customer question. Use this short format for new
+Publish new articles in English under `/blog/[slug]`. Keep articles focused on a real customer question. Use this short format for new
 articles and requested editorial revisions.
 
 1. **Search-focused title.** Use one clear H1 with the main topic in natural

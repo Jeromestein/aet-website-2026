@@ -33,7 +33,7 @@ export function Navigation({ allowLanguageSwitch = true }: { allowLanguageSwitch
     ] },
     { label: t("navigation.contact"), href: contactPath(locale) },
     { label: t("navigation.payment"), href: getPathname({ locale, href: "/payment" }) },
-    { label: t("navigation.blog"), href: getPathname({ locale, href: "/blog" }) },
+    { label: t("navigation.blog"), href: "/blog" },
   ];
 
   const header = useRef<HTMLElement>(null);

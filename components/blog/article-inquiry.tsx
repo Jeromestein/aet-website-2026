@@ -10,7 +10,7 @@ const application = 'https://app.americantranslationservice.com/credential-evalu
 
 export function ArticleInquiry({ post, locale }: { post: AuthoredPost; locale: Locale }) {
   const c = post.inquiry;
-  const copy = authoredBlogCopy[post.locale];
+  const copy = authoredBlogCopy;
   const office = getOffice(c.office);
   const tracking = { event: 'blog_contact_click' as const, article_slug: post.slug, article_locale: post.locale, placement: 'closing' as const };
   return <section id="contact" aria-labelledby="contact-title" className={styles.inquiry}>

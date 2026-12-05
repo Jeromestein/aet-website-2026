@@ -1,7 +1,5 @@
 import 'server-only';
 import cslb from '@/content/blog/authored/cslb-foreign-credential-evaluation.json';
-import cslbZh from '@/content/blog/authored/cslb-foreign-credential-evaluation.zh.json';
-import cslbEs from '@/content/blog/authored/cslb-foreign-credential-evaluation.es.json';
 import type { OfficeId } from '@/lib/contact';
 import type { Locale } from '@/i18n/routing';
 
@@ -34,10 +32,10 @@ export type AuthoredPost = {
 };
 
 // Kept outside the generated legacy registry so imports never replace new prose.
-const authoredPosts: Record<string, Partial<Record<Locale, AuthoredPost>> & { en: AuthoredPost }> = {
-  [cslb.slug]: { en: cslb as AuthoredPost, zh: cslbZh as AuthoredPost, es: cslbEs as AuthoredPost },
+const authoredPosts: Record<string, AuthoredPost> = {
+  [cslb.slug]: cslb as AuthoredPost,
 };
 
-export function getAuthoredPost(slug: string, locale: Locale): AuthoredPost | undefined {
-  return authoredPosts[slug]?.[locale] ?? authoredPosts[slug]?.en;
+export function getAuthoredPost(slug: string): AuthoredPost | undefined {
+  return authoredPosts[slug];
 }

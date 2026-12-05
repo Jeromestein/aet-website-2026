@@ -13,6 +13,7 @@ import argparse, collections, hashlib, json, re, subprocess
 
 ROOT=Path(__file__).resolve().parents[1]
 CATALOG=json.loads((ROOT/'content/blog/articles.json').read_text())
+AUTHORED=json.loads((ROOT/'content/blog/authored/articles.json').read_text())
 REPORT=json.loads((ROOT/'content/blog/migration-report.json').read_text())
 PILOT='boston-foreign-credential-evaluation-services'
 POSTS={p.stem:json.loads(p.read_text()) for p in (ROOT/'content/blog/posts').glob('*.json')}
@@ -42,20 +43,27 @@ def check_html(slug,body):
 
 for slug,post in POSTS.items():check_html(slug,post['html'])
 print('Static:', len(POSTS), 'complete English bodies, safe HTML, unique IDs, valid contents links and image files.')
-parser=argparse.ArgumentParser();parser.add_argument('--url');parser.add_argument('--expect-noindex', action='store_true', help='All article locales must be noindexed on public staging hosts');parser.add_argument('--skip-redirects', action='store_true', help='Check routes/images separately when the preview has stale startup configuration');args=parser.parse_args()
+parser=argparse.ArgumentParser();parser.add_argument('--url');parser.add_argument('--expect-noindex', action='store_true', help='English pages must be noindexed on public staging hosts');parser.add_argument('--skip-redirects', action='store_true', help='Check routes/images separately when the preview has stale startup configuration');args=parser.parse_args()
 if not args.url:raise SystemExit(0)
 base=args.url.rstrip('/')
 # Static checks above protect immutable imported prose. HTTP checks account for
 # the reviewed contact substitutions also used by the article page renderer.
 rendered=json.loads(subprocess.check_output(['node', str(ROOT/'scripts/render-blog-check.cjs')], cwd=ROOT))
 
-def fetch(path):
- with urlopen(Request(base+path,headers={'Accept-Language':'en'}),timeout=45) as response:
+def fetch(path, headers=None):
+ with urlopen(Request(base+path,headers=headers or {'Accept-Language':'en'}),timeout=45) as response:
   return response.status,response.read(),response.headers
 
-def check_route(item):
- locale,row=item; prefix='' if locale=='en' else '/'+locale
- path=prefix+'/blog/'+row['slug'];status,raw,headers=fetch(path)
+for language in ['zh', 'es']:
+ for path in ['/blog', '/blog/'+PILOT]:
+  status,raw,headers=fetch(path, {'Accept-Language':language, 'Cookie':'AET_LOCALE='+language})
+  page=BeautifulSoup(raw,'lxml')
+  assert status==200 and page.html['lang']=='en' and not headers.get('Set-Cookie'),(language,path)
+  assert urlsplit(page.select_one('link[rel=canonical]')['href']).path==path,(language,path)
+print('HTTP: English index and article preserve Chinese and Spanish language preferences.')
+
+def check_route(row):
+ path='/blog/'+row['slug'];status,raw,headers=fetch(path)
  assert status==200,path
  soup=BeautifulSoup(raw,'lxml');assert len(soup.find_all('h1'))==1,path
  main=soup.select_one('main article');assert main is not None,path
@@ -64,15 +72,17 @@ def check_route(item):
  robots=soup.find('meta',attrs={'name':'robots'})
  # Preview protection may be supplied by the host-specific response header.
  directives=(robots.get('content','') if robots else '')+' '+headers.get('X-Robots-Tag','')
- assert ('noindex' in directives.lower())==(args.expect_noindex or locale!='en'),path
- if row['slug']!=PILOT:
+ assert ('noindex' in directives.lower())==args.expect_noindex,path
+ assert soup.html['lang']=='en' and not soup.select('link[hreflang]'),path
+ assert urlsplit(soup.select_one('link[rel=canonical]')['href']).path==path,path
+ if row['slug'] in POSTS:
   expected=parse_blog_fragment(rendered[row['slug']])
   assert normalized(main.get_text())==normalized(expected.body.get_text()),path
   assert soup.h1.get_text()==POSTS[row['slug']]['title'],path
  return path
 
 with ThreadPoolExecutor(max_workers=4) as pool:
- routes=list(pool.map(check_route,[(locale,row) for locale in ['en','zh','es'] for row in CATALOG]))
+ routes=list(pool.map(check_route,CATALOG + AUTHORED))
 print('HTTP:',len(routes),'article routes passed; English body parity, H1, noindex and anchors checked.')
 assets=[asset['path'] for asset in REPORT['assets'].values()]+['/images/blog/boston-evaluation-sample.jpg','/images/blog/boston-reviews-archive.jpg']
 with ThreadPoolExecutor(max_workers=4) as pool:
@@ -82,6 +92,8 @@ class NoRedirect(HTTPRedirectHandler):
  def redirect_request(self,*args,**kwargs):return None
 opener=build_opener(NoRedirect)
 redirects=json.loads((ROOT/'content/blog/redirects.json').read_text())
+redirects += [{'source': '/'+locale+path, 'destination': path}
+              for locale in ['en', 'zh', 'es'] for path in ['/blog', *routes]]
 def check_redirect(row):
  try:opener.open(base+row['source']+'?ref=migration-check',timeout=20)
  except HTTPError as e:
@@ -100,4 +112,5 @@ for slug in ['not-a-real-blog-article','where-to-get-evaluation-for-uscis','bost
  else:raise AssertionError(slug)
 print('HTTP: unknown, excluded and held article slugs return 404.')
 result={'articleRoutes':len(routes),'images':len(assets),'redirects':0 if args.skip_redirects else len(redirects),'redirectsSkipped':args.skip_redirects,'baseUrl':base,'invalidSlugs':3,'result':'passed'}
+(ROOT/'output/playwright').mkdir(parents=True, exist_ok=True)
 (ROOT/'output/playwright/blog-http-verification.json').write_text(json.dumps(result,indent=2)+'\n')

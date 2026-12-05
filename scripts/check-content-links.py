@@ -52,13 +52,14 @@ if not args.url:
 
 base = args.url.rstrip('/')
 paths = ['/', '/about', '/contact', '/institutions', '/pricing', '/evaluation',
-         '/certified-translation', '/payment', '/blog', '/career',
+         '/certified-translation', '/payment', '/career',
          '/technical-translation', '/interpretation', '/expert-opinion-letters',
          '/general-translation', '/notarization']
 paths += ['/offices/' + slug for slug in ['miami', 'boston', 'los-angeles', 'beijing']]
-paths += ['/blog/' + a['slug'] for a in json.loads((ROOT / 'content/blog/articles.json').read_text())]
 paths = [path if lang == 'en' else '/' + lang + (path if path != '/' else '')
-         for path in paths for lang in ['en', 'zh', 'es']] + ['/privacy', '/terms']
+         for path in paths for lang in ['en', 'zh', 'es']] + ['/privacy', '/terms', '/blog']
+for catalog in ['articles.json', 'authored/articles.json']:
+    paths += ['/blog/' + a['slug'] for a in json.loads((ROOT / 'content/blog' / catalog).read_text())]
 
 def fetch(path):
     with urlopen(Request(base + path, headers={'Accept-Language': 'en'}), timeout=90) as response:
@@ -90,7 +91,9 @@ for page in pages:
         assert target.startswith('/'), (path, href, 'relative link')
         # All HTML page links retain the current locale. Legal documents and
         # file downloads intentionally remain language-neutral.
-        if url.path and not Path(url.path).suffix and url.path not in ['/privacy', '/terms']:
+        if re.match(r'^/(?:(?:en|zh|es)/)?blog(?:/|$)', url.path):
+            assert url.path.startswith('/blog'), (path, href, 'blog canonical')
+        elif url.path and not Path(url.path).suffix and url.path not in ['/privacy', '/terms']:
             target_locale = re.match(r'^/(zh|es)(?:/|$)', url.path)
             assert (locale[1] if locale else 'en') == (target_locale[1] if target_locale else 'en'), (path, href, 'locale')
         checks.append((path, href, target, unquote(url.fragment)))

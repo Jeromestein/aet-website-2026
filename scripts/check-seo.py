@@ -46,11 +46,8 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool: ch
 root = Path(__file__).resolve().parents[1]
 blog_catalog = json.loads((root/'content/blog/articles.json').read_text()) + json.loads((root/'content/blog/authored/articles.json').read_text())
 blog_paths = {'/blog/' + row['slug'] for row in blog_catalog}
-blog_paths.update('/' + locale + '/blog/' + row['slug']
-                  for row in blog_catalog for locale in ('zh', 'es')
-                  if row.get('titles', {}).get(locale))
-assert {u.removeprefix(ORIGIN) for u in urls if '/blog/' in u} == blog_paths
-for pth in ['/zh/career','/es/career','/es/technical-translation','/es/interpretation','/es/general-translation','/es/notarization','/zh/blog/miami-foreign-credential-evaluation-services','/es/blog/miami-foreign-credential-evaluation-services']:
+assert {u.removeprefix(ORIGIN) for u in urls if re.search(r'/blog(?:/|$)', u)} == blog_paths | {'/blog'}
+for pth in ['/zh/career','/es/career','/es/technical-translation','/es/interpretation','/es/general-translation','/es/notarization']:
  _,p,_=read(pth);assert p.canon==[ORIGIN+pth[3:]],(pth,p.canon);assert any('noindex' in x for x in p.robots),pth;assert not p.lang,(pth,p.lang)
 for pth in ['/payment/result','/zh/payment/result']:
  _,p,_=read(pth);assert any('noindex' in x for x in p.robots);assert not p.canon,p.canon
@@ -59,7 +56,10 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 opener=urllib.request.build_opener(NoRedirect)
 rules=json.loads(args.redirects.read_text());aliases=[(r['source'],r['destination']) for r in rules]
 assert len(set(s for s,d in aliases))==len(aliases), 'Duplicate redirect sources'
-for source,dest in aliases:
+samples = [(source.replace('/:path*', tail), dest.replace('/:path*', tail))
+           for source, dest in aliases
+           for tail in (['', '/cslb-foreign-credential-evaluation'] if ':path*' in source else [''])]
+for source,dest in samples:
  try:opener.open(BASE+source+'?seo=check')
  except urllib.error.HTTPError as e:
   assert e.code==308,(source,e.code)
@@ -69,7 +69,7 @@ for source,dest in aliases:
   if dp.fragment:assert dp.fragment in p.ids,(source,dp.fragment)
  else:raise AssertionError(source+' did not redirect')
 _,_,robots=read('/robots.txt');assert 'Sitemap: '+ORIGIN+'/sitemap.xml' in robots
-print(json.dumps({'sitemap_pages':len(checked),'blog_articles':len(blog_catalog),'blog_routes':len(blog_paths),'fallback_checks':8,'payment_result_checks':2,'redirect_checks':len(aliases),'sharing_images':len(checked),'canonical_alternates_og_robots':'passed'}))
+print(json.dumps({'sitemap_pages':len(checked),'blog_articles':len(blog_catalog),'blog_routes':len(blog_paths),'fallback_checks':6,'payment_result_checks':2,'redirect_checks':len(samples),'sharing_images':len(checked),'canonical_alternates_og_robots':'passed'}))
 
 # Historical content without a destination must be a real not-found response,
 # never a homepage redirect or a successful blank page (soft 404).

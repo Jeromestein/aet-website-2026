@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { routing, type Locale } from '@/i18n/routing';
 import { getOtherServiceContent, serviceSlugs, type ServiceSlug } from '@/lib/other-services';
-import authoredArticles from '@/content/blog/authored/articles.json';
 import chinesePageCopy from '@/content/seo/zh-page-metadata.json';
 
 const chineseMetadata: Partial<Record<string, { title: string; description: string }>> = chinesePageCopy;
@@ -22,11 +21,7 @@ export function localizedPath(path: string, locale: Locale) {
 
 /** Only real translations participate in indexing and alternate-language links. */
 export function indexableLocales(path: string): readonly Locale[] {
-  if (path.startsWith('/blog/')) {
-    const article = authoredArticles.find(article => article.path === path);
-    const titles: Partial<Record<Locale, string>> | undefined = article?.titles;
-    return routing.locales.filter(locale => locale === 'en' || Boolean(titles?.[locale]));
-  }
+  if (path === '/blog' || path.startsWith('/blog/')) return ['en'];
   if (['/career', '/privacy', '/terms'].includes(path)) return ['en'];
   const service = path.slice(1) as ServiceSlug;
   if (serviceSlugs.includes(service)) {

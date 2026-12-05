@@ -192,8 +192,6 @@ this does not change sitewide service scope. Sort by original publication date,
 newest first in every filter, with undated entries last.
 
 Use a readable column, semantic sections, desktop contents and native mobile
-contents disclosure. Preserve prose, authorship and dates. Retained legacy bodies
-remain English-only without availability notices; the approved CSLB guide has
-EN/ZH/ES content. Index translated bodies only with matching canonicals,
-alternates and structured data; shared controls stay localized. Describe images
+contents disclosure. Preserve prose, authorship and dates. Publish the index, articles and blog controls in English at `/blog`.
+Link directly there from every site language and hide the language switcher on blog pages. Describe images
 accurately and never present historical reports/reviews as current contacts or ratings.

@@ -403,9 +403,10 @@ of the original English testimonials. Translated reviews are labeled as translat
 brand artwork, institution names, and existing application screenshots are retained.
 Localized titles, descriptions, HTML language attributes, absolute canonical URLs
 and HTML alternate-language links are supplied. Alternates include only genuine
-translations and always use the confirmed production host. English-only blog and
-career variants, and untranslated service fallbacks, canonicalize to English and
-use noindex outside English; only indexable variants appear in the sitemap.
+translations and always use the confirmed production host. Career and untranslated service fallbacks canonicalize to English and
+use noindex outside English. Blog routes live under `app/blog`, outside the
+locale proxy matcher. Configured redirects send language-prefixed blog URLs
+to the static English index or article before the proxy runs.
 Legal pages retain their English-only redirects.
 
 After moving routes, run `pnpm exec next typegen` if existing generated route types
@@ -512,7 +513,7 @@ python3 scripts/check-structured-data.py
 python3 scripts/inventory-legacy-seo.py --redirects /tmp/aet-redirects.json
 ```
 
-`check-content-links.py` checks imported HTML and all 299 page variants for old
+`check-content-links.py` checks imported HTML and localized pages and the English blog for old
 body links, locale consistency, direct local destinations and valid fragments.
 `check-seo.py` checks sitemap/canonical/hreflang, sharing image dimensions,
 redirect destinations/queries/anchors, fallback noindex and legacy 404 behavior.

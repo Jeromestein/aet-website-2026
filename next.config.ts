@@ -17,6 +17,11 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      ...["en", "zh", "es"].map(locale => ({
+        source: `/${locale}/blog/:path*`,
+        destination: "/blog/:path*",
+        permanent: true,
+      })),
       ...blogRedirects,
       ...legacyEntryRedirects,
       { source: "/e-credential-evaluation-partners.php", destination: "/institutions", permanent: true },

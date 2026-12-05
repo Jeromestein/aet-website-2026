@@ -59,7 +59,7 @@ export default async function EvaluationPage({ params }: Props) {
             <h2 id="define-title">{c.define.title}</h2><Copy html={c.define.html} />
             <aside className={cslbStyles.entry} aria-labelledby="cslb-guide-title">
               <h3 id="cslb-guide-title">{cslb.title}</h3><p>{cslb.body}</p>
-              <a href={getPathname({ locale, href: cslbBlogPath })}>{cslb.action}<ArrowRight size={18} aria-hidden="true" /></a>
+              <a href={cslbBlogPath}>{cslb.action}<ArrowRight size={18} aria-hidden="true" /></a>
             </aside>
           </section>
           <div className={styles.section}>
