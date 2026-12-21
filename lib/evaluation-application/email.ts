@@ -30,7 +30,7 @@ export async function renderFormalEmail(row: Row) {
   const app = await application(row.application_id, false);
   if (row.recipient !== applicationRecipient(app.data.client.email)) throw new EmailReviewRequired('recipient_changed');
   const cc = config.cloudPreview ? [] : officeCc(app.data.client.office, row.recipient);
-  const options = config.production ? {} : { notice: "Test-mode notification · This email belongs to the isolated Preview workflow. No live payment is requested." };
+  const options = { hasOfficeCc: cc.length > 0, notice: config.production ? undefined : "Test-mode notification · This email belongs to the isolated Preview workflow. No live payment is requested." };
   if(row.kind==='information') {
     if(app.status!=='needs_information'||app.customer_message!==row.message)throw new EmailReviewRequired('information_request_superseded');
     return {...await workflowNotificationEmail(app,'information',row.message,config.origin,options),cc};

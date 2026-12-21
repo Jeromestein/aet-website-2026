@@ -41,7 +41,6 @@ export function BrandedEmailLayout({ children, origin, assetOrigin = emailAssetO
             {children}
             <Section className="email-gutter" style={{ padding: "24px 36px", backgroundColor: mailColors.footer, borderTop: `1px solid ${mailColors.line}` }}>
               <Text style={{ margin: "0 0 10px", color: mailColors.ink, fontSize: "12px", lineHeight: "19px", fontWeight: 600 }}>American Education and<br />Translation Services, CORP (AET)</Text>
-              <Text style={{ margin: "0 0 14px", color: mailColors.muted, fontSize: "12px", lineHeight: "20px" }}>Questions about your application? We’re here to help.</Text>
               <Text style={{ margin: 0, fontSize: "12px", lineHeight: "26px" }}>
                 {[['Website', site], ['Application status', statusUrl], ['Contact', site + '/contact'], ['Privacy', site + '/privacy']].map(([label, href]) =>
                   <Link key={label} href={href} style={{ color: mailColors.ink, textDecoration: "underline", display: "inline-block", marginRight: "18px" }}>{label}</Link>,

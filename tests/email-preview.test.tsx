@@ -41,9 +41,25 @@ describe('staff email gallery', () => {
       expect(mail.subject).toBeTruthy();
       expect(mail.html).toContain('Sample');
       const links = [...mail.html.matchAll(/href="([^"#]+)"/g)].map(match => match[1]);
-      expect(links.some(link => link.includes('264b791e-b806-4b52-b79e-5229b7224df0'))).toBe(true);
+      const applicationLinks = links.filter(link => link.includes('264b791e-b806-4b52-b79e-5229b7224df0'));
+      const inlineReview = ['intake', 'payment', 'fee_update', 'confirmation'].includes(template.id);
+      // Hero and footer, plus the closing button and inline review link where applicable.
+      expect(applicationLinks).toHaveLength(template.id === 'access' ? 2 : inlineReview ? 4 : 3);
+      expect(new Set(applicationLinks).size).toBe(1);
+      const buttons = mail.html.match(/<a\b[^>]*background-color:[^>]*>/g) ?? [];
+      expect(buttons).toHaveLength(template.id === 'access' ? 1 : 2);
+      for (const button of buttons) expect(button).toContain('background-color:#C7471D');
+      expect(mail.html.includes('Review your application</a>')).toBe(inlineReview);
+      expect(mail.html.includes('Reply All')).toBe(template.category === 'Credential evaluation');
+      expect(mail.html.includes('Have questions?')).toBe(template.id !== 'access');
       expect(links.filter(link => !link.startsWith(assets) && new URL(link).origin !== 'https://preview.example.invalid')).toEqual([]);
     }
+  });
+  it('shows the four customer steps in order without test payment instructions', async () => {
+    const {html} = await sampleEmail('intake', assets);
+    const steps = html.split('What Happens Next?')[1].replace(/<[^>]*>/g, '');
+    expect(steps).toContain('01Review your application and confirm your details.02Upload all required documents.03Complete payment once your fee is confirmed.04We’ll email you when your report is ready.');
+    expect(html).not.toContain('Payments are disabled');
   });
   it('uses the formal workflow renderer for report and information variants', async () => {
     expect((await sampleEmail('report', assets)).html).toContain('Your Evaluation Report Is Ready');
@@ -51,6 +67,8 @@ describe('staff email gallery', () => {
     const preliminary = await sampleEmail('information', assets);
     expect(formal.html).toContain('CREDENTIAL EVALUATION');
     expect(formal.html).toContain('final academic transcript');
+    expect(formal.html).toContain('Reply All');
+    expect(preliminary.html).toContain('>Reply</strong>');
     expect(preliminary.html).toContain('DEGREE EQUIVALENCY');
   });
   it('shows a pending quote without requesting payment', async () => {

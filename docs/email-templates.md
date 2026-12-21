@@ -74,6 +74,11 @@ Business emails use the blue-gradient design approved on 2026-10-20.
 - Place the greeting, readable application reference, service/education details,
   compact ruled amount section, next steps and signoff in the white body. Retain
   confirmed-payment details, fee ranges, quote-pending states and result caveats.
+- Use one sentence per step. Link “Review your application” to the same private
+  URL as the hero. Repeat the same orange button before the signoff, except in the
+  short application lookup email. Prompt “Reply All” only when the office is
+  copied and “Reply” otherwise. The gallery simulates an office copy for formal
+  evaluations. Pending quotes and receipts never ask for payment.
 - Use a light, quiet footer with company identity and Website, Application status,
   Contact and Privacy links. Keep pilot disclosures outside the letter.
 - Share this structure across all eight business email categories. Use tables and inline

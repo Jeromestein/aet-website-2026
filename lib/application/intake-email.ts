@@ -26,10 +26,12 @@ const resendTransport: IntakeTransport = async mail => {
 /** Read both the letter and its office routing from the saved application. */
 export async function renderIntakeEmail(applicationId: string) {
   const application = await readIntake(applicationId);
+  const config = configuration();
+  const cc = config.cloudPreview ? [] : officeCc(application.data.office, application.email.recipient);
   return {
     from: `${required("RESEND_DEFAULT_FROM_NAME")} <${required("RESEND_DEFAULT_FROM_ADDRESS")}>`,
-    cc: configuration().cloudPreview ? [] : officeCc(application.data.office, application.email.recipient),
-    ...await confirmationEmail(application.id, application.locale, application.data, application.quote, configuration().origin, undefined, configuration().production),
+    cc,
+    ...await confirmationEmail(application.id, application.locale, application.data, application.quote, config.origin, undefined, config.production, cc.length > 0),
   };
 }
 
