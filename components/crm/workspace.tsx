@@ -144,7 +144,12 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
     </WorkspaceDialog>
     <div className={s.mainShell}>
       <main id="crm-main" className={isList ? `${s.main} ${s.listMain}` : s.main}>
-        <div className={s.pageHeading}><div><div className={s.headingIntro} data-crm-glass-ui=""><NavigationButton buttonRef={menuRef} open={menuOpen} onOpen={() => setMenuOpen(true)} /><div className={s.eyebrow}>AET CLIENT SERVICES</div></div><h1>{preview?'Test Applications':names[view]}<span className={s.headingDot}>.</span></h1>{descriptions[view] && <p>{descriptions[view]}</p>}</div>{isList ? (
+        <div className={s.pageHeading}><div><div className={s.headingIntro} data-crm-glass-ui=""><NavigationButton buttonRef={menuRef} open={menuOpen} onOpen={() => setMenuOpen(true)} /><div className={s.eyebrow}>AET CLIENT SERVICES</div></div>
+          <h1>
+            {preview ? 'Test Applications' : names[view]}
+            {!preview && view !== 'applications' && <span className={s.headingDot}>.</span>}
+          </h1>
+          {descriptions[view] && <p>{descriptions[view]}</p>}</div>{isList ? (
             <div className={s.headerMenus} data-crm-glass-ui="">
               <GlassMenu>
                 <GlassMenuTrigger className={s.optionsTrigger} aria-label={`List options, office: ${officeLabel}, sort: ${sortLabel}`} title="List options">
