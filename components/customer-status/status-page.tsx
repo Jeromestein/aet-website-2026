@@ -11,9 +11,9 @@ import { statusLookup, type CustomerStatus } from '@/lib/customer-status/model';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import { StatusGuide } from './status-guide';
 import { StatusSection } from './status-section';
-import { GlassInput } from '@/components/liquid-glass/glass-input';
+import { FormInput } from '@/components/ui/form-input';
 import { FormalWorkflow } from './formal-workflow';
-import '../crm/glass-utilities.css';
+import '@/components/ui/glass-utilities.css';
 import s from './status.module.css';
 import { intakeCopy } from '@/lib/application/intake-copy';
 import { StatusSections } from './sections';
@@ -105,8 +105,7 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
      <form className={s.lookupForm} onSubmit={submit} data-status-glass="">
       <label htmlFor="applicationId">{t.id}</label>
       <div className={s.lookupControls}>
-       <GlassInput id="applicationId" name="applicationId" size="lg" value={id}
-        className={s.idField} clearable={false} optics={{shadow:0.55,shadowSoftness:0.65,shadowOffset:0.3}}
+       <FormInput id="applicationId" name="applicationId" value={id} className={s.idField}
         onValueChange={value => { active.current?.abort(); setBusy(false); setId(value); setError(''); }}
         autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={64}
         placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" aria-invalid={!!error}

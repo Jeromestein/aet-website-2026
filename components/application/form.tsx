@@ -23,18 +23,18 @@ import { siteOrigin } from '@/lib/seo';
 import { getPathname } from '@/i18n/navigation';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass/glass-button-group';
-import { GlassSelect } from '@/components/liquid-glass/glass-select';
 import { GlassNotices } from '@/components/liquid-glass/glass-notices';
 import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog';
+import { sidebarCardTint } from '@/components/ui/glass-presets';
+import { useCompactLayout } from '@/components/ui/use-compact-layout';
 import { GlassCard } from '@/components/liquid-glass/glass-card';
 import { GlassLayer } from '@/components/liquid-glass/glass-layer';
 import { GlassPopover, GlassPopoverCloseIcon, GlassPopoverContent, GlassPopoverTitle, GlassPopoverTrigger } from '@/components/liquid-glass/glass-popover';
-import '../crm/glass-utilities.css';
+import '@/components/ui/glass-utilities.css';
 import { ApplicationDatePicker } from './application-date-picker';
 import { ApplicationSubmitButton, type SubmitPhase } from './submit-button';
 import { playSubmitTransition } from './submit-transition';
-import { ApplicationInput } from './application-input';
-import { ApplicationSelect } from './application-select';
+import { ApplicationInput, ApplicationSelect } from './form-fields';
 import s from './application.module.css';
 import { statusPath } from '@/lib/application/intake';
 import { intakeCopy } from '@/lib/application/intake-copy';
@@ -88,14 +88,7 @@ export function GeneralApplication({ locale, initialService, production = false 
       void import('@/components/liquid-glass/glass-sweep').then(module => { sweepModule.current = module; }).catch(() => {});
     }
   }, [step]);
-  const [compact, setCompact] = useState(false);
-  useEffect(() => {
-    const media = window.matchMedia('(max-width: 850px)');
-    const sync = () => setCompact(media.matches);
-    sync();
-    media.addEventListener('change', sync);
-    return () => media.removeEventListener('change', sync);
-  }, []);
+  const compact = useCompactLayout();
   const [ready, setReady] = useState(false);
   const [saved, setSaved] = useState(false);
   const [restored, setRestored] = useState(false);
@@ -358,21 +351,18 @@ export function GeneralApplication({ locale, initialService, production = false 
               {errors.service && <p className={s.fieldError} id="service-error">{errorText[errors.service]}</p>}
             </fieldset>
             <div className={s.officeSection} data-field-error={errors.office ? true : undefined}>
-              <GlassSelect
+              <ApplicationSelect
                 className={s.officeSelect}
                 name="office"
                 label={c.officeHeading}
                 placeholder={c.select}
                 required
                 disabled={!data.service || !ready || submitting}
-                invalid={Boolean(errors.office)}
-                describedBy={errors.office ? 'office-hint office-error' : 'office-hint'}
-                value={data.office || null}
-                options={[
-                  { value: '', label: c.select },
-                  ...(data.service ? serviceOffices[data.service].map(value => ({ value, label: officeNames[value] })) : []),
-                ]}
-                onValueChange={value => { update('office', value ?? ''); setOfficeChanged(false); }}
+                aria-invalid={Boolean(errors.office)}
+                aria-describedby={errors.office ? 'office-hint office-error' : 'office-hint'}
+                value={data.office}
+                options={data.service ? serviceOffices[data.service].map(value => ({ value, label: officeNames[value] })) : []}
+                onChange={value => { update('office', value); setOfficeChanged(false); }}
               />
               <p className={s.hint} id="office-hint">{data.service ? c.officeHint : c.officeEmpty}</p>
               {errors.office && <p className={s.fieldError} id="office-error">{errorText[errors.office]}</p>}
@@ -534,7 +524,7 @@ export function GeneralApplication({ locale, initialService, production = false 
             </GlassPopoverContent>
           </GlassPopover>
         </div>}
-        {!compact && <GlassCard className={s.summary} tint={0.78}><div className={s.summaryHeading}><ClipboardCheck size={22} strokeWidth={1.6} aria-hidden="true" /><h2>{c.summary}</h2></div>
+        {!compact && <GlassCard className={s.summary} tint={sidebarCardTint}><div className={s.summaryHeading}><ClipboardCheck size={22} strokeWidth={1.6} aria-hidden="true" /><h2>{c.summary}</h2></div>
           {summaryDetails}
           <p className={s.summaryNote}>{c.summaryNote}</p>
           <ol className={s.miniSteps}>{labels.map((label, index) => <li key={label} aria-current={index === step ? 'step' : undefined} className={index <= step ? s.miniActive : undefined}>

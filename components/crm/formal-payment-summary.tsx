@@ -25,6 +25,7 @@ import {
   GlassDialogFooter,
   GlassDialogTitle,
 } from '@/components/liquid-glass/glass-dialog';
+import { confirmationGlass } from '@/components/ui/glass-presets';
 import { errorMessage, request, WorkspaceError } from './ui';
 import dialog from './application-status.module.css';
 import s from './due-amount.module.css';
@@ -318,7 +319,7 @@ export function FormalPaymentSummary(props: Props) {
             if (!open) back();
           }}
         >
-          <GlassDialogContent className={dialog.confirm} tint={0.86} blur={18} dim={0.23}>
+          <GlassDialogContent className={dialog.confirm} {...confirmationGlass}>
             <GlassDialogTitle>
               {intent.next === null ? 'Clear due amount?' : 'Confirm Due Amount Change'}
             </GlassDialogTitle>

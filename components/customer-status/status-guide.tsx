@@ -1,25 +1,19 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { CircleHelp } from 'lucide-react';
 import type { Locale } from '@/i18n/routing';
 import { statusCopy } from '@/lib/customer-status/copy';
 import {
   GlassPopover, GlassPopoverCloseIcon, GlassPopoverContent, GlassPopoverTitle, GlassPopoverTrigger,
 } from '@/components/liquid-glass/glass-popover';
+import { sidebarCardTint } from '@/components/ui/glass-presets';
+import { useCompactLayout } from '@/components/ui/use-compact-layout';
 import { GlassCard } from '@/components/liquid-glass/glass-card';
 import s from './status.module.css';
 
 export function StatusGuide({ locale }: { locale: Locale }) {
   const t = statusCopy[locale];
-  const [compact, setCompact] = useState(false);
-  useEffect(() => {
-    const media = window.matchMedia('(max-width: 850px)');
-    const update = () => setCompact(media.matches);
-    update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, []);
+  const compact = useCompactLayout();
 
   const instructions = <>
     <ol>{t.steps.map((step, index) => (
@@ -32,7 +26,7 @@ export function StatusGuide({ locale }: { locale: Locale }) {
   </>;
 
   if (!compact) return (
-    <aside className={s.guideAside} data-status-glass=""><GlassCard className={s.aside} tint={0.78}>
+    <aside className={s.guideAside} data-status-glass=""><GlassCard className={s.aside} tint={sidebarCardTint}>
       <h2>{t.next}</h2>
       {instructions}
     </GlassCard></aside>

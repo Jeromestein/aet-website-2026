@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type Ref } from 'react';
 import { ChevronLeft, ChevronRight, Menu } from 'lucide-react';
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 import { label } from '@/lib/crm/contracts';
-import './glass-utilities.css';
+import '@/components/ui/glass-utilities.css';
 import s from './crm.module.css';
 
 export function CaseDetailTabs({ tabs, tab, onTab }: {

@@ -14,7 +14,7 @@ import { quoteDelivery, type ReportDelivery } from '@/lib/application/delivery';
 import { evaluationPath, evaluationServiceGroups, quoteEvaluation, selectEvaluationService, usesEducation, type EvaluationRequest } from '@/lib/application/evaluation';
 import type { EducationDraft, FormErrors } from '@/lib/application/model';
 import type { Locale } from '@/i18n/routing';
-import { ApplicationSelect } from './application-select';
+import { ApplicationSelect } from './form-fields';
 import { FeeHeading, FeeTotal } from './review-fees';
 import s from './application.module.css';
 

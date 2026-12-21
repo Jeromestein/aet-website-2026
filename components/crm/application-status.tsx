@@ -20,6 +20,7 @@ import {
   GlassDialogFooter,
   GlassDialogTitle,
 } from '@/components/liquid-glass/glass-dialog';
+import { confirmationGlass } from '@/components/ui/glass-presets';
 import { label, type WorkspaceRow } from '@/lib/crm/contracts';
 import {
   statusActions,
@@ -284,7 +285,7 @@ export function ApplicationStatusProvider({ access, live, documents, saved, prev
             if (!open) close();
           }}
         >
-          <GlassDialogContent className={s.confirm} tint={0.86} blur={18} dim={0.23}>
+          <GlassDialogContent className={s.confirm} {...confirmationGlass}>
             <GlassDialogTitle>{actions[choice.next].confirm}</GlassDialogTitle>
             <GlassDialogDescription className={s.identity}>
               {choice.row.name} · {choice.row.office || 'Unassigned'}

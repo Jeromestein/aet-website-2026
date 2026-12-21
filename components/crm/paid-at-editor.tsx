@@ -12,6 +12,7 @@ import {
   GlassDialogFooter,
   GlassDialogTitle,
 } from '@/components/liquid-glass/glass-dialog';
+import { confirmationGlass } from '@/components/ui/glass-presets';
 import type { WorkspaceRow } from '@/lib/crm/contracts';
 import { label } from '@/lib/crm/contracts';
 import type { PaidAtResult } from '@/lib/crm/paid-at';
@@ -224,7 +225,7 @@ export default function PaidAtEditor({
             if (!open) back();
           }}
         >
-          <GlassDialogContent className={dialog.confirm} tint={0.86} blur={18} dim={0.23}>
+          <GlassDialogContent className={dialog.confirm} {...confirmationGlass}>
             <GlassDialogTitle>{intent.next ? 'Confirm payment date' : 'Clear payment date?'}</GlassDialogTitle>
             <GlassDialogDescription className={dialog.identity}>{row.name}</GlassDialogDescription>
             <div className={s.comparison}>

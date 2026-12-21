@@ -5,7 +5,7 @@ import { Check, CircleCheck, FileText, Info, RefreshCw, UploadCloud } from 'luci
 import { useLocale, useTranslations } from 'next-intl';
 import { formatFileSize } from '@/lib/dropbox/shared';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
-import '../crm/glass-utilities.css';
+import '@/components/ui/glass-utilities.css';
 import styles from './documents.module.css';
 
 export function UploadedFilesPanel({ children, onRefresh, disabled }: {

@@ -1,0 +1,63 @@
+# Liquid Glass in AET
+
+Start here when adding a control or updating Liquid Glass. See the
+[business UI guide](../../docs/design/business-ui.md) for layout and interaction rules.
+
+## Choose an existing component
+
+| Need | Use | Keep in the feature |
+| --- | --- | --- |
+| Application fields | [ApplicationInput and ApplicationSelect](../application/form-fields.tsx) | Labels, validation, office eligibility and draft state |
+| Other customer text fields | [FormInput](form-input.tsx) | Width overrides, field layout and error text |
+| Controlled single selection | [FormSelect](form-select.tsx) | Supply real options and an optional placeholder. The wrapper adds the empty option and reports empty values as an empty string. |
+| Search, embedded fields or filters with null defaults | [GlassInput](../liquid-glass/glass-input.tsx) or [GlassSelect](../liquid-glass/glass-select.tsx) | Search behavior, clear buttons and filter defaults |
+| Buttons, links and icon actions | [GlassButton and GlassIconButton](../liquid-glass/glass-button.tsx) | Use `asChild` for links. Give icon-only actions an accessible name. |
+| Checkboxes and radio buttons | [Checkbox and Radio](../liquid-glass/controls/Checkbox.tsx) | Native input type, group name and checked state |
+| Dates | [ApplicationDatePicker](../application/application-date-picker.tsx) for customer dates, [GlassDateReel](../liquid-glass/glass-date-reel.tsx) for custom editors | Date limits, time zones and confirmation rules |
+| Application review and Status | [ApplicationReviewTemplate](../application/review-template.tsx) | Pass `onEdit` only in the application form. Status stays read-only. |
+| CRM detail tabs and status menus | [CaseDetailTabs](../crm/case-navigation.tsx) and [StatusMenu](../crm/application-status.tsx) | Tab contents, permissions and available actions |
+
+## Add a field
+
+Import [glass-utilities.css](glass-utilities.css) once at the feature entry point.
+Use the existing scope on the nearest container (`data-application-glass`,
+`data-status-glass` or `data-crm-glass-ui`). The stylesheet also covers portalled
+popups and dialogs. Keep page layout in the feature's CSS module.
+
+For example, within the existing application form, the local adapters keep the
+focus ring and select styles. The form already imports the scoped utilities.
+
+```tsx
+import { ApplicationInput, ApplicationSelect } from '@/components/application/form-fields';
+
+// Inside a client component with localized labels and controlled state
+<>
+  <label htmlFor="name">{labels.name}</label>
+  <ApplicationInput id="name" name="name" value={name} onValueChange={setName} />
+  <ApplicationSelect name="office" label={labels.office} value={office}
+    placeholder={labels.choose} options={offices} onChange={setOffice} />
+</>
+```
+
+- [glass-presets.ts](glass-presets.ts) owns the shared input shadow, sidebar
+  tint and CRM confirmation surface. Changing a preset affects all its consumers.
+- [useCompactLayout](use-compact-layout.ts) follows the 850px breakpoint for
+  the application summary and Status guide. Keep CSS media queries in sync.
+- Reuse the closest existing control first. Extract shared behavior when a second
+  feature needs it. Keep one-off effects such as the [submit Sweep](../application/submit-transition.ts)
+  with their feature.
+
+## Update Liquid Glass
+
+1. Compare the [upstream changelog](https://liquidglass.onemorethink.dev/changelog)
+   and registry files with [the checked-in source](../liquid-glass/). Preserve
+   the [license](../liquid-glass/LICENSE) and local changes, including accessibility
+   props, embedded search, date selection and popup behavior.
+2. Update related files together. Check rendering changes across the engine,
+   snapshots and layers. Check menu changes with popups and Sweep changes with
+   the wave model and renderer. Keep AET defaults in this directory.
+3. Run `pnpm exec tsc --noEmit --incremental false`, `pnpm exec vitest run`
+   and `pnpm run check:i18n`. Compare desktop and phone views before and after.
+4. Check keyboard focus, disabled and invalid states, the 850/851px boundary,
+   and reduced motion. Use mock data for CRM writes and submission tests.
+   Verify success, failure and retry when changing Sweep.

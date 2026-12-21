@@ -70,7 +70,7 @@ The customer Status fee breakdown now shows the office adjustment and revised
 total together. The English desktop and Chinese mobile layouts passed local checks.
 See the [Preview CRM](https://aet-main-preview-meiyutechs-projects.vercel.app/admin/CRM?source=preview).
 
-The local [application form design update](archive/application-liquid-glass-2026-12-10.md) covers the first two steps and their shared glass controls.
+The local [application form design update](archive/application-liquid-glass-2026-12-10.md) covers the first two steps. Application and Status share the input styling, sidebar tint and 850px layout switch. The [Liquid Glass README](../components/ui/README.md) documents the shared fields, scoped styles and CRM confirmation presets.
 Date and month pickers support wheel input with reduced motion enabled.
 Shared glass controls reuse background snapshots during distant pointer movement
 and omit unused WebGL depth and stencil buffers.

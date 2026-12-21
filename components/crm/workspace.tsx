@@ -24,7 +24,7 @@ import {
 import { GlassSelect } from '@/components/liquid-glass/glass-select';
 import { NavigationButton } from './case-navigation';
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
-import './glass-utilities.css';
+import '@/components/ui/glass-utilities.css';
 import s from './crm.module.css';
 
 const statusFilters = [

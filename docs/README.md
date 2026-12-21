@@ -52,6 +52,7 @@ not additional active task lists.
 | [Core design guide](design/README.md) | Required starting point: brand, tokens, type, spacing and shared interaction |
 | [Website patterns](design/website.md) | Homepage copy/layout, navigation, responsive components and Blog |
 | [Business UI patterns](design/business-ui.md) | Application fields, Status, pre-evaluation and CRM |
+| [Liquid Glass in AET](../components/ui/README.md) | Shared controls, visual presets, scoped styles and update checks |
 | [Service page template](service-page-template.md) | Reusable layout and source authority for service pages |
 | [Page-template analysis](page-template-analysis.md) | Background rationale and original page coverage |
 | [Blog writing requirements](blog-requirements.md) | Structure for new or edited articles |

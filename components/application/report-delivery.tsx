@@ -10,8 +10,7 @@ import { countryLabel, countryOptions, regionOptions } from '@/lib/legacy-applic
 import { formatPrice, formatTurnaround } from '@/lib/pricing-format';
 import type { FormErrors } from '@/lib/application/model';
 import type { Locale } from '@/i18n/routing';
-import { ApplicationInput } from './application-input';
-import { ApplicationSelect } from './application-select';
+import { ApplicationInput, ApplicationSelect } from './form-fields';
 import { Radio } from '@/components/liquid-glass/controls/Checkbox';
 import s from './application.module.css';
 
