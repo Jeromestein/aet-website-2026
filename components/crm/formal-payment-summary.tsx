@@ -162,11 +162,15 @@ export function FormalPaymentSummary(props: Props) {
           if (legacy) context?.patch(legacy, result);
         }}
       />
-      <div className={s.heading}>
-        <h3>Due Amount</h3>
-      </div>
-      <div className={s.total}>
-        <strong>{display(amount)}</strong>
+      <div className={s.row}>
+        <div>
+          <h3>Due Amount</h3>
+          {amount === null ? (
+            <div className={s.value}>{display(amount)}</div>
+          ) : (
+            <strong className={s.amount}>{display(amount)}</strong>
+          )}
+        </div>
         {editable && !editing && !editingTime && !blocked && (
           <GlassButton
             ref={editButton}

@@ -107,7 +107,7 @@ export function PaymentStatus({ legacy, status, access, editing, onSaved }: Prop
   return (
     <div className={s.section}>
       <div
-        className={payment.heading}
+        className={payment.row}
         ref={(node) => {
           if (node) setContainer(node.closest('dialog'));
         }}
@@ -117,6 +117,8 @@ export function PaymentStatus({ legacy, status, access, editing, onSaved }: Prop
         </h3>
         {options.length && legacy ? (
           <StatusMenu
+            tinted
+            key={status}
             trigger={trigger}
             container={container}
             name={'Change payment status, ' + label(status)}

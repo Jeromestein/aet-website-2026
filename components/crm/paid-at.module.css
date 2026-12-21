@@ -1,27 +1,14 @@
 .section {
   border-top: 1px solid #e4ebf2;
-  margin-top: 20px;
-  padding: 20px 0 4px;
+  margin-top: var(--payment-row-spacing);
+  padding-top: var(--payment-row-spacing);
 }
-.row,
 .zone,
 .lock,
 .fold {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.row {
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 12px;
-}
-.value {
-  margin-top: 7px;
-  color: #233e59;
-  font-size: 16px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
 }
 .lock,
 .zone {
@@ -155,10 +142,6 @@
   color: #124c82;
 }
 @media (max-width: 480px) {
-  .section {
-    margin-top: 14px;
-    padding-top: 15px;
-  }
   .viewport {
     height: 170px;
   }
@@ -167,9 +150,6 @@
   }
   .editor .actions {
     margin-top: 14px;
-  }
-  .value {
-    font-size: 14px;
   }
   .reel [data-reel] {
     font-size: 16px;

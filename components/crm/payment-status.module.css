@@ -1,16 +1,36 @@
 .section {
-  padding-bottom: 16px;
-  margin-bottom: 18px;
+  padding-bottom: var(--payment-row-spacing);
+  margin-bottom: var(--payment-row-spacing);
   border-bottom: 1px solid #e4ebf2;
 }
 .section button[aria-haspopup='menu'] {
-  min-height: 44px;
+  position: relative;
+  isolation: isolate;
+  width: var(--payment-action-width);
+  height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
   border-radius: 24px;
+  background: #ffe49a;
+  transition: none;
+  cursor: pointer;
+}
+.section button[aria-haspopup='menu']:has(> span[data-state='paid']) {
+  background: #c9efd9;
 }
 .section button[aria-haspopup='menu'] > span[data-state] {
-  font-size: 14px;
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+  background: transparent;
+  color: #704200;
+  font: 600 14px Poppins, Arial, sans-serif;
   padding: 11px 16px;
   gap: 9px;
+}
+.section button[aria-haspopup='menu'] > span[data-state='paid'] {
+  color: #175337;
 }
 .section button:focus-visible {
   outline: 2px solid #287dd4;

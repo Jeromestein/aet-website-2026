@@ -44,12 +44,10 @@ export function PaidAt({
   }
   return (
     <div className={s.section}>
-      <div className={s.row}>
+      <div className={payment.row}>
         <div>
-          <div className={payment.heading}>
-            <h3>Paid At</h3>
-          </div>
-          <div className={s.value}>{value === undefined ? 'Unavailable' : format(value)}</div>
+          <h3>Paid At</h3>
+          <div className={payment.value}>{value === undefined ? 'Unavailable' : format(value)}</div>
         </div>
         {editable && !editing && (
           <GlassButton

@@ -1,6 +1,8 @@
 'use client';
 
 import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
+import { Menu, MenuContent } from '@ui-sdk/react/menu';
+import { GlassLayer } from '@/components/liquid-glass/glass-layer';
 import { ArrowRight, Ban, ChevronDown, CircleCheck, CirclePlay, FileCheck2, Files } from 'lucide-react';
 import {
   GlassMenu,
@@ -63,7 +65,7 @@ export function StatusPill({ status, editable = false }: { status: string; edita
   );
 }
 
-// Only the active menu needs a canvas, observers and glass animation listeners.
+// List rows only need the glass canvas while their menu is active.
 function ActiveAnchor() {
   const popup = useContext(GlassPopupContext);
   return popup && <GlassPopupAnchor popup={popup} />;
@@ -75,6 +77,7 @@ export function StatusMenu({
   name,
   title,
   status,
+  tinted = false,
   children,
 }: {
   container: HTMLDialogElement | null;
@@ -82,11 +85,15 @@ export function StatusMenu({
   name: string;
   title: string;
   status: string;
+  tinted?: boolean;
   children: ReactNode;
 }) {
   const [active, setActive] = useState(false);
+  // Keep the tinted button visible while its white menu is open.
+  const Root = tinted ? Menu : GlassMenu;
+  const Content = tinted ? MenuContent : GlassMenuContent;
   return (
-    <GlassMenu
+    <Root
       container={container}
       onOpenChange={(open) => {
         if (open) setActive(true);
@@ -97,11 +104,16 @@ export function StatusMenu({
     >
       <GlassMenuTrigger asChild>
         <button type="button" data-glass-host="" className={s.trigger} ref={trigger} aria-label={name}>
-          {active && <ActiveAnchor />}
+          {tinted ? <GlassLayer material="tinted" pull={false} /> : active && <ActiveAnchor />}
           <StatusPill status={status} editable />
         </button>
       </GlassMenuTrigger>
-      <GlassMenuContent align="end" sideOffset={3} className={s.menu}>
+      <Content
+        data-crm-glass-ui=""
+        align="end"
+        sideOffset={tinted ? 8 : 3}
+        className={tinted ? `${s.menu} ${s.plainMenu}` : s.menu}
+      >
         <GlassMenuGroup>
           <GlassMenuLabel className={s.menuLabel}>
             {title}
@@ -109,8 +121,8 @@ export function StatusMenu({
           </GlassMenuLabel>
           {children}
         </GlassMenuGroup>
-      </GlassMenuContent>
-    </GlassMenu>
+      </Content>
+    </Root>
   );
 }
 

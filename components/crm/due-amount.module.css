@@ -1,9 +1,10 @@
 .summary {
+  --payment-action-width: 148px;
+  --payment-row-spacing: 16px;
   color: #203d56;
-  padding-block: 2px 10px;
+  padding-bottom: 10px;
 }
 .heading,
-.total,
 .actions,
 .hint,
 .success,
@@ -13,12 +14,22 @@
   align-items: center;
   gap: 10px;
 }
-.heading,
-.total {
+.heading {
   justify-content: space-between;
   flex-wrap: wrap;
 }
-.summary .heading h3 {
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  overflow-wrap: anywhere;
+}
+.row .button {
+  width: var(--payment-action-width);
+}
+.summary :is(.heading, .row) h3 {
   margin: 0;
   font:
     600 15px/1.45 Poppins,
@@ -26,16 +37,21 @@
     sans-serif;
   letter-spacing: -0.2px;
 }
-.total {
-  margin: 10px 0 16px;
+.value,
+.amount {
+  display: block;
+  margin-top: 4px;
+  color: #233e59;
+  font-size: 16px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
-.total strong {
+.amount {
   font:
     600 clamp(30px, 4.5vw, 38px)/1.2 Poppins,
     Arial,
     sans-serif;
   letter-spacing: -1px;
-  font-variant-numeric: tabular-nums;
 }
 .summary .button,
 .summary .primary {
@@ -66,6 +82,7 @@
     sans-serif;
 }
 .form {
+  margin-top: var(--payment-row-spacing);
   border-top: 1px solid #e4ebf2;
   padding-top: 21px;
 }
@@ -167,6 +184,9 @@
   font-weight: 600;
 }
 @media (max-width: 420px) {
+  .value {
+    font-size: 14px;
+  }
   .summary .button,
   .summary .primary {
     padding-inline: 14px;
