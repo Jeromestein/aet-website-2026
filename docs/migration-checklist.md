@@ -29,11 +29,12 @@ preserves migration history and acceptance evidence.
 - [x] Verify Due Amount on desktop and mobile with synthetic records, disposable PostgreSQL and intercepted email. See [Due Amount verification](archive/crm-parity-2026-12-21.md#due-amount-verification).
 - [x] Move legacy Payment rules and audit writes into TypeScript. Verify scoped views, staged grants, connection reuse, stale writes and rollback on disposable PostgreSQL.
 - [x] Verify [isolated CRM Payment on Preview](archive/crm-payment-preview-2026-12-21.md) with synthetic Boston and Miami records. Keep Production checks separate.
-- [ ] Owner rollout for Due Amount. Follow the [Payment access guide](crm-payment-access.md) to deploy the backend and enable the private views and [amount grants](../scripts/database/crm-due-amount.sql). Run [A6](crm-parity-checklist.md#2-due-amount) with controlled recipients.
+- [x] Deploy Payment and enable the [private view grants](crm-payment-access.md) for all three controls. Verify [Production access](archive/crm-payment-production-2026-12-21.md) without changing orders.
+- [ ] Run Due Amount [A6](crm-parity-checklist.md#2-due-amount) with designated records and controlled recipients.
 - [x] Verify legacy Paid At editing and current Stripe read-only dates with synthetic records and disposable PostgreSQL. See [Paid At verification](archive/crm-parity-2026-12-21.md#paid-at-verification).
-- [ ] Owner rollout for Paid At. Verify timing support in the history reader, apply the [timestamp grants](../scripts/database/crm-paid-at.sql) and check [T5](crm-parity-checklist.md#3-paid-at).
+- [ ] Verify a Paid At edit on a designated record under [T5](crm-parity-checklist.md#3-paid-at).
 - [x] Record [D1–D7](crm-parity-checklist.md#decisions). Verify Payment Status, separate receipt and refund history, original references, T4 and the Stripe read-only boundary. See [Payment Status verification](archive/crm-parity-2026-12-21.md#payment-status-verification).
-- [ ] Owner rollout for Payment Status. Confirm both previous grants, apply the [status and history grants](../scripts/database/crm-payment-status.sql) and check [P5](crm-parity-checklist.md#4-payment-status) on designated records. Actual refunds stay with the payment provider.
+- [ ] Check Payment Status [P5](crm-parity-checklist.md#4-payment-status) on designated records. Actual refunds stay with the payment provider.
 - [ ] Complete [shared hosted checks V2b and V3b](crm-parity-checklist.md#shared-acceptance-checks) for the four controls.
 
 ## CRM application history

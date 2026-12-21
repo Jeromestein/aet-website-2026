@@ -18,27 +18,27 @@ The Production CRM combines new evaluation applications with historical formal
 applications, imported orders and pre-evaluations. Employees can search, sort,
 page and export the records visible to their offices. Historical pre-evaluations
 require unassigned access because the original records have no office field.
-Production history remains read-only. New submissions use the six-table schema.
+Eligible historical formal payments can be edited in Production. New submissions use the six-table schema.
 The local [Status shortcut](crm-parity-checklist.md#1-status) passed desktop
 and phone checks in the list and Overview. It routes current formal cases
 through the existing workflow. Legacy formal and import writes require the
 owner-applied function and deployment. Local live history permits a read-only
 preview. Pre-evaluations keep their separate process.
-The local [Due Amount editor](crm-parity-checklist.md#2-due-amount) opens in
+The [Due Amount editor](crm-parity-checklist.md#2-due-amount) opens in
 Payment. Legacy formal submissions lock after payment. Zero and Clear are
 distinct and silent. Positive fees use the saved applicant and office.
 Current evaluations retain their existing quote and checkout rules.
-The local [Paid At editor](crm-parity-checklist.md#3-paid-at) supports setting,
+The [Paid At editor](crm-parity-checklist.md#3-paid-at) supports setting,
 changing and clearing dates for Pending and Expired legacy formal payments.
 Current Stripe timestamps are read-only.
-The local [Payment Status editor](crm-parity-checklist.md#4-payment-status)
+The [Payment Status editor](crm-parity-checklist.md#4-payment-status)
 records Zelle, PayPal and refunds for eligible legacy formal applications.
 The Payment drawer shows separate manual events and preserves the original
 payment reference. Stripe status remains read-only. Legacy formal Payment
 edits and audit writes now share a TypeScript transaction. Local PostgreSQL
 checks passed with a restricted role. [Preview verification](archive/crm-payment-preview-2026-12-21.md)
-passed with synthetic orders. Production deployment, [Supabase view
-grants](crm-payment-access.md) and acceptance with controlled recipients are pending.
+passed with synthetic orders. [Production access and read-only verification](archive/crm-payment-production-2026-12-21.md)
+passed after deployment. Production writes and delivery to controlled recipients remain untested.
 Application status, payment status, due amount and payment date share a
 [CRM confirmation dialog](../components/ui/README.md#confirm-a-crm-change).
 Desktop and phone checks with mock records preserved the layouts, keyboard
