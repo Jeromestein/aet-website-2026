@@ -59,7 +59,9 @@ const paths = load('lib/dropbox/paths.ts', { './shared': shared, '../preeval/pro
 const formalStore = { formalCore: () => false };
 const release = { applicationUnavailableResponse: () => null };
 const locations = new Map();
+let resolutions = 0;
 const resolveStorage = async context => {
+ resolutions++;
  const key = context.kind + ':' + context.id;
  if (!locations.has(key)) locations.set(key, paths.initialStorage(context));
  return locations.get(key);
@@ -68,7 +70,7 @@ const download = load('lib/dropbox/download.ts', { './shared': shared });
 // This suite covers formal uploads and legacy access. Preview AI/database
 // transitions are exercised by the isolated PostgreSQL regression suites.
 const unexpectedAIUpload = async () => { throw new Error('Unexpected preview AI database call in offline Dropbox checks'); };
-const dependencies = { '../application-core/formal-store': formalStore, '../preeval/domain': { AppError: class extends Error {} }, './shared': shared, './paths': paths, './storage': { resolveStorage }, './download': download,
+const dependencies = { './formal-documents': {}, '../application-core/formal-store': formalStore, '../preeval/domain': { AppError: class extends Error {} }, './shared': shared, './paths': paths, './storage': { resolveStorage }, './download': download,
   '../preeval/ai-jobs': { startDocumentUpload: unexpectedAIUpload, finishDocumentUpload: unexpectedAIUpload }, dropbox: { Dropbox } };
 const server = load('lib/dropbox/server.ts', dependencies);
 const coldServer = () => load('lib/dropbox/server.ts', dependencies);
@@ -146,7 +148,9 @@ async function main() {
   archiveFail = true;
   assert.equal((await server.uploadSmall(context, new File([pdf], 'archive.pdf', { type: 'application/pdf' }))).archive, 'failed');
   archiveFail = false;
+  resolutions = 0;
   let upload = await start();
+  assert.equal(resolutions, 1);
   await rejects(() => append(upload.uploadKey, 1), 'sequence');
   await rejects(() => append(upload.uploadKey, 0, pdf), 'sequence');
   await rejects(() => server.continueUpload({ ...context, id: 'other' }, { action: 'cancel', uploadKey: upload.uploadKey }), 'access');
@@ -156,7 +160,9 @@ async function main() {
   assert.equal((await append(staleKey, 0)).offset, C, 'Lost response retry acknowledges existing bytes');
   upload = await append(upload.uploadKey, 1, undefined, coldServer());
   upload = await append(upload.uploadKey, 2, undefined, coldServer());
+  assert.equal(resolutions, 1, 'Chunks and retries do not re-scan the folder');
   const finished = await coldServer().continueUpload(context, { action: 'finish', uploadKey: upload.uploadKey });
+  assert.equal(resolutions, 2, 'One final revalidation, no post-commit scan for LA');
   assert.equal(finished.file.size, large.length);
   assert.equal(stored.at(-1).content_hash, server.dropboxHash(large));
   upload = await start({ contentHash: '0'.repeat(64) });
@@ -166,9 +172,11 @@ async function main() {
   finishFail = true;
   await rejects(() => server.continueUpload(context, { action: 'finish', uploadKey: upload.uploadKey }), 'uncertain');
   finishFail = false;
+  resolutions = 0;
   upload = await start();
   await append(upload.uploadKey, 0);
   await server.continueUpload(context, { action: 'cancel', uploadKey: upload.uploadKey });
+  assert.equal(resolutions, 1, 'Cancel uses the signed session account');
   assert.equal([...sessions.values()].at(-1).closed, true, 'Cancel recovers acknowledged offset');
   const page = await server.listFiles(context);
   assert.equal((await server.listFiles(context, page.nextCursor)).files.length, stored.length - 1);

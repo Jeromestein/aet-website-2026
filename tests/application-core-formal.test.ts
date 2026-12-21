@@ -7,11 +7,14 @@ import {randomUUID,createHash} from 'node:crypto';
 import postgres from 'postgres';
 import type Stripe from 'stripe';
 vi.mock('server-only',()=>({}));
-const m=vi.hoisted(()=>({sql:undefined as ReturnType<typeof postgres>|undefined,create:vi.fn(),retrieve:vi.fn(),intent:vi.fn(),list:vi.fn(),upload:vi.fn(),metadata:vi.fn()}));
+const m=vi.hoisted(()=>({sql:undefined as ReturnType<typeof postgres>|undefined,create:vi.fn(),retrieve:vi.fn(),intent:vi.fn(),list:vi.fn(),upload:vi.fn(),metadata:vi.fn(),folder:vi.fn(),more:vi.fn(),download:vi.fn()}));
 vi.mock('../lib/preeval/db',async()=>{const {convergedTableName}=await import('../lib/application-core/convergence-mode');const {businessTableName}=await import('../lib/preeval/config');return{db:()=>m.sql!,table:(name:string)=>m.sql!(convergedTableName(m.sql!,name)||businessTableName(name)),audit:async()=>{}};});
 vi.mock('next/headers',()=>({cookies:async()=>({get:()=>undefined,getAll:()=>[]})}));
 vi.mock('../lib/staff/session',()=>({staffSession:async()=>null,requireStaffApplication:vi.fn()}));
-vi.mock('../lib/dropbox/server',()=>({requireEnabled:()=>{},clientForOffice:async()=>({filesUpload:m.upload,filesGetMetadata:m.metadata}),seal:()=>'',folderPath:()=>''}));
+vi.mock('../lib/dropbox/server',()=>({requireEnabled:()=>{},clientForOffice:async()=>({filesUpload:m.upload,filesGetMetadata:m.metadata,
+  filesDownload:m.download,filesListFolder:m.folder,filesListFolderContinue:m.more}),
+  seal:(account:string,_purpose:string,data:unknown)=>JSON.stringify({account,data}),
+  unseal:(token:string)=>JSON.parse(token),folderPath:()=>''}));
 vi.mock('stripe',async(importOriginal)=>{const actual=await importOriginal<typeof import('stripe')>();return{default:class extends actual.default{constructor(...args:ConstructorParameters<typeof actual.default>){super(...args);this.checkout.sessions.create=m.create;this.checkout.sessions.retrieve=m.retrieve;this.paymentIntents.retrieve=m.intent;this.checkout.sessions.list=m.list;}}};});
 import {activateSixTablePreview} from '../lib/application-core/convergence-mode';
 import {canEditFormalAmount,formalRows,readFormal,formalApplication,formalLegacy,indexFormalDocument,commitFormalDocument} from '../lib/application-core/formal-store';
@@ -29,6 +32,8 @@ import {readIntake,saveIntake} from '../lib/application/intake-server';
 import {sendIntakeEmail} from '../lib/application/intake-email';
 import {formalRecords,projectWorkspaceRecords} from '../lib/crm/workspace-server';
 import {contextFor} from '../lib/dropbox/application';
+import {listFormalDocuments} from '../lib/dropbox/formal-documents';
+import {downloadIndexedBytes} from '../lib/application-core/documents';
 import {convergeFormal} from '../scripts/database/converge-formal';
 import {fromLegacyFormal} from '../lib/legacy-application/mapping';
 const pg=process.env.APPLICATION_CORE_TEST_PG_BIN,copy=process.env.APPLICATION_FORMAL_SNAPSHOT;
@@ -218,6 +223,55 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
   expect((await application(a.id,false)).files.some(f=>f.id===reportId)).toBe(false);expect((await application(a.id,true)).payment_status).toBe('refunded');
   expect((await readLocalPreviewStatus(a.id))?.workflow?.report).toBeNull();
   await applyCheckout(session,'evt_repeat','checkout.session.completed');expect((await application(a.id,true)).payment_status).toBe('refunded');
+ });
+ it('lists only indexed ready inputs and reconciles a complete Dropbox scan on demand',async()=>{
+  const {id}=await saveApplication(input());
+  const context=contextFor({id,office:'Miami',first_name:'Synthetic',last_name:'Applicant',submitted_at:new Date().toISOString()},'evaluation');
+  const folder='/Team Files/WebsitesDev/Miami/Synthetic Applicant - '+id;
+  const file={'.tag':'file',id:'id:'+id,name:'degree.pdf',size:100,rev:'1',path_display:folder+'/degree.pdf'};
+  await indexFormalDocument(id,'AET_App',file);
+  await sql()`insert into aet_preview_shared.aet_documents (application_id,storage_location,storage_file_id,storage_rev,original_filename,size_bytes,access_scope,upload_state)
+    values (${id},'AET_App',${'id:report'+id},'r','report.pdf',100,'staff_only','ready'),
+           (${id},null,null,null,'pending.pdf',101,'customer_input','uploading')`;
+  m.folder.mockReset();m.more.mockReset();m.metadata.mockReset();
+  const initial=await listFormalDocuments(context);
+  expect(initial.files).toEqual([{id:file.id,name:'degree.pdf',size:100,uploadedAt:expect.any(String),pathDisplay:''}]);
+  expect(m.folder).not.toHaveBeenCalled();
+  expect(m.metadata).not.toHaveBeenCalled();
+  const second={...file,id:'id:second'+id,name:'new.pdf',path_display:folder+'/new.pdf'};
+  m.folder.mockResolvedValue({result:{entries:[file],has_more:true,cursor:'page2'}});
+  m.more.mockResolvedValue({result:{entries:[second,{'.tag':'folder',name:'_reports'}],has_more:false}});
+  expect((await listFormalDocuments(context,null,true)).files.map(f=>f.name)).toEqual(['new.pdf','degree.pdf']);
+  expect(m.more).toHaveBeenCalledWith({cursor:'page2'});
+  expect(m.metadata).not.toHaveBeenCalled();
+  const version=(await readFormal(id)).input_version;
+  const unrelated={...file,id:'id:extra'+id,name:'extra.pdf',path_display:folder+'/extra.pdf'};
+  m.folder.mockResolvedValue({result:{entries:[second,unrelated],has_more:false}});
+  m.metadata.mockResolvedValueOnce({result:{...file,name:'renamed.pdf',path_display:'/Moved/renamed.pdf'}});
+  const moved=await listFormalDocuments(context,null,true);
+  expect(moved.files).toHaveLength(2);
+  expect(moved.files[1]).toMatchObject({name:'renamed.pdf',uploadedAt:initial.files[0].uploadedAt});
+  expect((await readFormal(id)).input_version).toBe(version);
+  m.folder.mockResolvedValueOnce({result:{entries:[unrelated],has_more:true,cursor:'incomplete'}});
+  m.more.mockRejectedValueOnce(new Error('incomplete scan'));
+  await expect(listFormalDocuments(context,null,true)).rejects.toThrow('incomplete scan');
+  expect((await listFormalDocuments(context)).files).toEqual(moved.files);
+  await sql()`insert into aet_preview_shared.aet_documents (application_id,storage_location,storage_file_id,storage_rev,original_filename,size_bytes,access_scope,upload_state)
+    select ${id},'AET_App','id:'||${id}::text||i,'1','sample.pdf',10,'customer_input','ready' from generate_series(1,100) i`;
+  const first=await listFormalDocuments(context);
+  expect(first.files).toHaveLength(100);
+  expect((await listFormalDocuments(context, first.nextCursor)).files).toEqual(moved.files);
+  await expect(listFormalDocuments({...context,id:randomUUID()},first.nextCursor)).rejects.toMatchObject({status:403});
+ });
+ it('checks the downloaded ID and report revision without a metadata preflight',async()=>{
+  const row={storage_location:'AET_App',storage_file_id:'id:released',storage_rev:'verified'};
+  const result={id:row.storage_file_id,rev:row.storage_rev,fileBinary:Buffer.from('published')};
+  m.metadata.mockReset();m.download.mockReset().mockResolvedValue({result});
+  expect(await downloadIndexedBytes(row,true)).toEqual(result.fileBinary);
+  expect(m.download).toHaveBeenCalledTimes(1);
+  expect(m.metadata).not.toHaveBeenCalled();
+  await expect(downloadIndexedBytes({...row,storage_rev:'old'},true)).rejects.toMatchObject({code:'report_not_ready'});
+  await expect(downloadIndexedBytes({...row,storage_file_id:'id:other'})).rejects.toMatchObject({code:'document_unavailable'});
  });
  it('tracks shared uploads by File ID and detects changed content without duplicating files',async()=>{
   const a=await saveApplication(input());const metadata={id:'id:'+a.id,name:'degree.pdf',size:100,rev:'1',path_display:'/Team Files/WebsitesDev/Miami/Synthetic Applicant - '+a.id+'/degree.pdf'};

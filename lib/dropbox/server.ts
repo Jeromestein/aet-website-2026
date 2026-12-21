@@ -1,9 +1,10 @@
-import {formalCore,indexFormalDocument,commitFormalDocument,readFormal} from '../application-core/formal-store';
+import {formalCore,commitFormalDocument,readFormal} from '../application-core/formal-store';
 import 'server-only';
 import {AppError} from '../preeval/domain';
 import { downloadBytes } from './download';
 import { startDocumentUpload, finishDocumentUpload } from '../preeval/ai-jobs';
 import { resolveStorage } from './storage';
+import { listFormalDocuments, readFormalDocument } from './formal-documents';
 import { applicationFolder, initialStorage, type DocumentIdentity } from './paths';
 import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes } from 'node:crypto';
 import { Dropbox, type files } from 'dropbox';
@@ -15,7 +16,7 @@ function isCoreFormal(context: ApplicationContext) {
     ['six-production', 'six-preview'].includes(process.env.APPLICATION_CORE_MODE || '') && formalCore();
 }
 type UploadContext = {
-  application: ApplicationContext; sessionId: string; fileName: string; mime: string;
+  application: ApplicationContext; writeOffice?: Office; sessionId: string; fileName: string; mime: string;
   size: number; offset: number; contentHash: string; aiAttempt?: string | null;
 };
 type Envelope<T> = { purpose: string; expires: number; data: T };
@@ -147,12 +148,11 @@ function checkHeader(name: string, bytes: Buffer) {
 function fileEntry(file: files.FileMetadata): FileEntry {
   return { id: file.id, name: file.name, size: file.size, uploadedAt: file.server_modified, pathDisplay: file.path_display ?? '' };
 }
-async function finishResult(dbx: Dropbox, context: ApplicationContext, file: files.FileMetadata) {
+async function finishResult(dbx: Dropbox, archivePath: string | null, file: files.FileMetadata) {
   let archive: 'not-required' | 'saved' | 'failed' = 'not-required';
-  const storage = await resolveStorage(context);
-  if (storage.archivePath) {
+  if (archivePath) {
     try {
-      await dbx.filesCopyV2({ from_path: file.id, to_path: `${storage.archivePath}/${file.name}`, autorename: true });
+      await dbx.filesCopyV2({ from_path: file.id, to_path: `${archivePath}/${file.name}`, autorename: true });
       archive = 'saved';
     } catch { archive = 'failed'; }
   }
@@ -212,7 +212,7 @@ export async function uploadSmall(context: ApplicationContext, file: File) {
       })).result;
     } catch { throw new DocumentError('uncertain', 502); }
   });
-  return finishResult(dbx, context, result);
+  return finishResult(dbx, storage.archivePath, result);
 }
 export async function startUpload(context: ApplicationContext, data: Record<string, unknown>, expires: number) {
   if(isCoreFormal(context)&&['cancelled','completed'].includes((await readFormal(context.id)).status))throw new DocumentError('readOnly',403);
@@ -228,16 +228,18 @@ export async function startUpload(context: ApplicationContext, data: Record<stri
   let session;
   try { session = await dbx.filesUploadSessionStart({ close: false, contents: Buffer.alloc(0) }); }
   catch (error) { await finishAIUpload(context, aiAttempt, false); throw error; }
-  const upload: UploadContext = { application: context, sessionId: session.result.session_id, fileName, size: fileSize, mime, offset: 0, contentHash, aiAttempt };
+  const upload: UploadContext = { application: context, writeOffice: storage.write.office, sessionId: session.result.session_id, fileName, size: fileSize, mime, offset: 0, contentHash, aiAttempt };
   return { success: true, uploadKey: seal(accountForOffice(context.office), 'upload', upload, expires), offset: 0 };
 }
 export async function continueUpload(context: ApplicationContext, data: Record<string, unknown>) {
   const envelope = unseal<UploadContext>(data.uploadKey, 'upload');
   const upload = envelope.data;
-  if (JSON.stringify(upload.application) !== JSON.stringify(context)) throw new DocumentError('access', 403);
+  if (envelope.account !== accountForOffice(context.office) || JSON.stringify(upload.application) !== JSON.stringify(context)) throw new DocumentError('access', 403);
   if (!['append', 'finish', 'cancel'].includes(String(data.action))) throw new DocumentError('invalid');
-  const storage = await resolveStorage(context);
-  const dbx = await clientForOffice(storage.write.office);
+  // Append and cancellation only need the sealed session's original account.
+  // Tokens issued before this change have no writeOffice.
+  const writeOffice = upload.writeOffice ?? (await resolveStorage(context)).write.office;
+  const dbx = await clientForOffice(writeOffice);
   const cursor = { session_id: upload.sessionId, offset: upload.offset };
   if (data.action === 'cancel') {
     // Closing without a finish never commits a file. Cancellation may race with
@@ -268,6 +270,9 @@ export async function continueUpload(context: ApplicationContext, data: Record<s
     return { success: true, offset: nextOffset, uploadKey: seal(envelope.account, 'upload', { ...upload, offset: nextOffset }, envelope.expires) };
   }
   if (data.action !== 'finish' || upload.offset !== upload.size) throw new DocumentError('sequence', 409);
+  // Re-resolve moved folders only at commit, never switch accounts mid-session.
+  const storage = await resolveStorage(context);
+  if (accountForOffice(storage.write.office) !== accountForOffice(writeOffice)) throw new DocumentError('access', 403);
   const result = await commitAIUpload(context, upload.aiAttempt, async () => {
     let saved;
     try {
@@ -284,9 +289,10 @@ export async function continueUpload(context: ApplicationContext, data: Record<s
     }
     return saved;
   });
-  return finishResult(dbx, context, result);
+  return finishResult(dbx, storage.archivePath, result);
 }
-export async function listFiles(context: ApplicationContext, cursor?: string | null): Promise<FilePage> {
+export async function listFiles(context: ApplicationContext, cursor?: string | null, sync = false): Promise<FilePage> {
+  if (isCoreFormal(context)) return listFormalDocuments(context, cursor, sync);
   const storage = await resolveStorage(context);
   const binding = JSON.stringify({ id: context.id, kind: context.kind, reads: storage.reads });
   let index = 0, upstream: string | null = null;
@@ -309,7 +315,6 @@ export async function listFiles(context: ApplicationContext, cursor?: string | n
     }
     const next = result.has_more ? { binding, index, cursor: result.cursor }
       : index + 1 < storage.reads.length ? { binding, index: index + 1, cursor: null } : null;
-    if(isCoreFormal(context))for(const entry of result.entries){if(entry['.tag']==='file')await indexFormalDocument(context.id,accountForOffice(location.office),entry);}
     return { files: result.entries.filter((entry): entry is files.FileMetadataReference => entry['.tag'] === 'file').map(fileEntry),
       nextCursor: next ? seal(accountForOffice(context.office), 'cursor', next) : null };
   }
@@ -317,6 +322,7 @@ export async function listFiles(context: ApplicationContext, cursor?: string | n
 }
 /** Download only an ID discovered in this application's authorized folders. */
 export async function readDocument(context: ApplicationContext, fileId: string): Promise<Buffer> {
+  if (isCoreFormal(context)) return readFormalDocument(context.id, fileId);
   const storage = await resolveStorage(context);
   let cursor: string | null = null;
   do {

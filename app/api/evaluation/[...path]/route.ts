@@ -1,9 +1,9 @@
 import { applicationUnavailableResponse } from '@/lib/application-release';
 import {formalCore,formalRows,formalFiles} from '@/lib/application-core/formal-store';
-import {coreFileMetadata,officeForConnection} from '@/lib/application-core/documents';
-import { staffDocumentPreview } from '@/lib/crm/document-preview';
-import {clientForOffice} from '@/lib/dropbox/server';
-import {downloadBytes} from '@/lib/dropbox/download';
+import {downloadIndexedBytes} from '@/lib/application-core/documents';
+import { staffPreviewResponse } from '@/lib/crm/document-preview';
+import {requireEnabled} from '@/lib/dropbox/server';
+import { synchronizeFormalDocuments } from '@/lib/dropbox/formal-documents';
 import { NextResponse, after } from 'next/server';
 import { z } from 'zod';
 import { configuration, required } from '@/lib/preeval/config';
@@ -69,13 +69,20 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
       if (!z.uuid().safeParse(id).success) throw new AppError('not_found', 404);
       const [intake]=await db()`select data->>'intakeVersion' as version from ${formalCore()?db()`(${formalRows(db())}) a`:table('evaluation.applications')} where id=${id}`;
       if(intake?.version==='2'&&!formalCore()) throw new AppError('intake_preview_read_only',409);
+      if (post && path[2] === 'admin' && path[3] === 'documents' && path.length === 4) {
+        if (formalCore()) {
+          requireEnabled();
+          return response({ ok: true, changed: await synchronizeFormalDocuments(id) });
+        }
+        return response({ ok: true, changed: false });
+      }
       if (!post && path[2] === 'admin' && path[3] === 'documents' && path.length === 5) {
         if (!z.uuid().safeParse(path[4]).success) throw new AppError('not_found', 404);
         const core = formalCore();
         const [file] = await db()`select * from ${core ? db()`(${formalFiles(db())}) f` : table('evaluation.files')}
           where application_id=${id} and id=${path[4]} and kind='document' and state='ready'`;
         if (!file) throw new AppError('not_found', 404);
-        return response(await staffDocumentPreview(file, core));
+        return await staffPreviewResponse(request, file, core);
       }
       if (path[2] === 'admin' && path.length === 3 && !post) return response(await application(id, true));
       if (path[2] === 'staff' && path.length === 3 && post) { await staffAction(id, body, current.actor); after(()=>flushFormalEmails(undefined,id)); return response({ ok: true }); }
@@ -97,7 +104,7 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
         const app = await application(id, current.admin);
         if (!current.admin && file.kind === 'report' && !canDownloadReport(app as ApplicationRecord, file.id)) throw new AppError('access_denied', 403);
         let content:Buffer;
-        if(formalCore()){const metadata=await coreFileMetadata(file);if(!current.admin&&file.kind==='report'&&metadata.rev!==file.storage_rev)throw new AppError('report_not_ready',409);content=await downloadBytes((await (await clientForOffice(officeForConnection(file.storage_location))).filesDownload({path:metadata.id})).result);}
+        if (formalCore()) content = await downloadIndexedBytes(file, !current.admin && file.kind === 'report');
         else content=await downloadFile(file.dropbox_path);
         return new NextResponse(new Uint8Array(content), { headers: { ...privateHeaders, 'Content-Type': file.mime_type, 'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(file.name)}`, 'X-Content-Type-Options': 'nosniff' } });
       }

@@ -18,7 +18,7 @@ export type WorkspaceFilter = 'all' | 'paid' | 'attention' | 'processing' | 'com
 export type CaseKind = 'formal' | 'preeval' | 'external' | 'payment';
 export type CaseReference = { id: string; kind: CaseKind; historical?: boolean };
 export type Education = { degree: string; school: string; country: string; start: string; end: string };
-export type WorkspaceFile = { id: string; kind: string; name: string; bytes: number };
+export type WorkspaceFile = { created_at?: string; id: string; kind: string; name: string; bytes: number };
 export type WorkspacePayment = { id: string; session_id: string | null; amount_cents: number; status: string; created_at: string };
 export type WorkspaceRow = CaseReference & {
   intakeVersion?:number;

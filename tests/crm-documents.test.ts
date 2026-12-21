@@ -27,7 +27,7 @@ describe('staff document boundaries', () => {
   it('uses authorized stored identity and forwards the folder-bound pagination cursor', async () => {
     await staffDocuments('formal', id, 'live', 'sealed-cursor');
     expect(liveDetail).toHaveBeenCalledWith('formal', id, staff);
-    expect(listFiles).toHaveBeenCalledWith({ id, kind: 'evaluation', office: 'San Francisco', fullName: 'Test Middle Person', folderKey: id, submittedAt: row.submitted_at, canUpload: false }, 'sealed-cursor');
+    expect(listFiles).toHaveBeenCalledWith({ id, kind: 'evaluation', legacyFormal: true, office: 'San Francisco', fullName: 'Test Middle Person', folderKey: id, submittedAt: row.submitted_at, canUpload: false }, 'sealed-cursor');
   });
   it('never contacts Dropbox for an unauthenticated or office-denied request', async () => {
     vi.mocked(requireStaff).mockRejectedValueOnce(new AppError('access_denied', 401));
@@ -36,11 +36,12 @@ describe('staff document boundaries', () => {
     await expect(staffDocuments('formal', id, 'live')).rejects.toMatchObject({status: 403});
     expect(listFiles).not.toHaveBeenCalled();
   });
-  it('uses the common legacy folder rule for preview without looking up live records', async () => {
+  it('keeps new preview intake on the indexed path without looking up live records', async () => {
     vi.mocked(readIntake).mockResolvedValue({ id, office: 'Miami', submitted: row.submitted_at, evaluee: { first: 'Test', middle: '', last: 'Preview' } } as any);
     await staffDocuments('formal', id, 'preview');
     expect(requireStaffApplication).toHaveBeenCalledWith('formal', id, staff);
     expect(liveDetail).not.toHaveBeenCalled();
+    expect(vi.mocked(listFiles).mock.calls[0][0].legacyFormal).toBeUndefined();
     expect(listFiles).toHaveBeenCalledWith(expect.objectContaining({ folderKey: id, office: 'Miami', fullName: 'Test Preview', canUpload: false }), undefined);
   });
   it('does not fall back to live when preview permission is denied', async () => {

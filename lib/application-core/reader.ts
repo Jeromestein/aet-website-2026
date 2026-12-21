@@ -50,7 +50,7 @@ export async function createCoreShadowReader(sql: Sql) {
           where e.application_id=${id} and s.service_type='pre-evaluation'
             and s.details->'education_ids' @> jsonb_build_array(e.id::text) order by e.sort_order,e.id`;
         if (educations.length !== 1) throw new Error('Pre-evaluation education mapping requires review');
-        const files = await tx`select id,original_filename as name,mime_type,size_bytes::int as bytes,'ready' as state
+        const files = await tx`select id,original_filename as name,mime_type,size_bytes::int as bytes,created_at,'ready' as state
           from ${coreTable(tx,'aet_documents')} where application_id=${id} and access_scope='customer_input' order by id`;
         const visible = app.result?.status === 'released' && app.status === 'completed' && app.current_status === 'completed'
           && app.payment_status === 'paid' && app.current_payment_status === 'paid' && app.ai_status === 'completed'

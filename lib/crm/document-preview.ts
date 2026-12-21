@@ -15,3 +15,14 @@ export async function staffDocumentPreview(file: Row, core: boolean) {
   if (metadata['.tag'] !== 'file' || !metadata.path_display) throw new AppError('document_unavailable', 404);
   return {previewUrl: dropboxPreviewUrl(metadata.path_display), uploadedAt: metadata.server_modified};
 }
+
+/** Preserve the JSON endpoint for existing clients. A normal anchor can open
+ * the authorized, up-to-date Dropbox path without prefetching every row. */
+export async function staffPreviewResponse(request: Request, file: Row, core: boolean) {
+  const details = await staffDocumentPreview(file, core);
+  const headers = { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex, nofollow' };
+  if (new URL(request.url).searchParams.get('open') === '1') {
+    return new Response(null, { status: 302, headers: { ...headers, Location: details.previewUrl } });
+  }
+  return Response.json(details, { headers });
+}

@@ -154,6 +154,11 @@ Pre-evaluation and formal Status share the saved-file list, drop zone and upload
 queue. Each flow displays its own file limits and submits to its own upload API.
 Office-scoped CRM shows the saved contact fields and customer notes.
 
+On Preview, formal Status and CRM read indexed supporting documents. Refresh
+reconciles the folder, and CRM also checks on return from a Dropbox preview.
+File previews resolve on click. Indexed downloads use the stored File ID.
+See [Dropbox verification](archive/dropbox-indexed-preview-2026-12-21.md).
+
 Local checks: 111 focused tests plus 31 six-table integration cases passed,
 including submission retry/conflict, office visibility, upload, AI, payment,
 result release and deduplicated mail using a disposable PostgreSQL database and

@@ -10,7 +10,7 @@ vi.mock('@/lib/application-release', () => ({applicationUnavailableResponse: () 
 vi.mock('@/lib/preeval/config', () => ({configuration: () => ({})}));
 vi.mock('@/lib/staff/session', () => ({requireStaffApplication: mocks.staff}));
 vi.mock('@/lib/preeval/db', () => ({db: () => mocks.query, table: (name: string) => name}));
-vi.mock('@/lib/crm/document-preview', () => ({staffDocumentPreview: mocks.preview}));
+vi.mock('@/lib/crm/document-preview', () => ({staffPreviewResponse: async (_request: Request, file: unknown, core: boolean) => Response.json(await mocks.preview(file, core))}));
 vi.mock('@/lib/application-core/compact-files', () => ({compact: mocks.compact}));
 vi.mock('@/lib/application-core/connection', () => ({coreTable: (_: unknown, name: string) => name}));
 vi.mock('@/lib/application-core/runtime', () => ({isCoreApplication: mocks.isCore}));

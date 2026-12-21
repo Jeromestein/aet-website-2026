@@ -57,9 +57,18 @@ export async function coreSupportingFile(applicationId: string, recordId: string
   return file;
 }
 export async function downloadCoreFile(applicationId: string, recordId: string) {
-  const file=await coreSupportingFile(applicationId, recordId);
-  const metadata=await coreFileMetadata(file);
-  const client=await clientForOffice(officeForConnection(file.storage_location));
-  const result=(await client.filesDownload({path:metadata.id})).result;
+  return downloadIndexedBytes(await coreSupportingFile(applicationId, recordId));
+}
+
+/** Call only after application and file authorization. Check the metadata of
+ * the actual downloaded bytes, including the published revision for reports. */
+export async function downloadIndexedBytes(file: Row, publishedReport = false) {
+  requireEnabled();
+  if (!file.storage_file_id) throw new AppError('document_unavailable', 409);
+  if (publishedReport && !file.storage_rev) throw new AppError('report_not_ready', 409);
+  const client = await clientForOffice(officeForConnection(file.storage_location));
+  const { result } = await client.filesDownload({ path: file.storage_file_id });
+  if (result.id !== file.storage_file_id) throw new AppError('document_unavailable', 409);
+  if (publishedReport && result.rev !== file.storage_rev) throw new AppError('report_not_ready', 409);
   return downloadBytes(result);
 }
