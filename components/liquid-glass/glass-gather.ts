@@ -235,7 +235,7 @@ function fieldOf(): Field | null {
   if (field !== undefined) return field
   field = null
   const canvas = document.createElement('canvas')
-  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false })
+  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false })
   const picture = document.createElement('canvas')
   const ctx = picture.getContext('2d')
   if (!gl || !ctx) return null

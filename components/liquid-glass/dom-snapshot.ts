@@ -568,8 +568,7 @@ function blurBackdrop(ctx: CanvasRenderingContext2D, box: Box, radius: number, b
  * Where a child paints among its siblings (CSS 2.1 appendix E, per parent):
  * 0 negative z-index, 1 content in the flow, 2 positioned and stacking boxes, 3 positive z-index.
  */
-function layerOf(style: CSSStyleDeclaration, inFlexOrGrid: boolean): [layer: number, z: number] {
-  const positioned = style.position !== 'static'
+function layerOf(style: CSSStyleDeclaration, inFlexOrGrid: boolean, positioned: boolean): [layer: number, z: number] {
   const z = (positioned || inFlexOrGrid) && style.zIndex !== 'auto' ? parseInt(style.zIndex, 10) || 0 : 0
   if (z) return [z < 0 ? 0 : 3, z]
   const stacks =
@@ -674,16 +673,18 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
 
   const walk = (element: Element, parentOpacity: number, isDeferred = false, style = getComputedStyle(element), measured?: DOMRect) => {
     if (skip?.(element)) return
-    if (style.display === 'none' || style.visibility === 'hidden') return
+    const display = style.display
+    if (display === 'none' || style.visibility === 'hidden') return
     const opacity = parentOpacity * Number(style.opacity)
     if (opacity < 0.01) return
-    if (!isDeferred && element !== root && (style.position === 'fixed' || style.position === 'sticky')) {
+    const position = isDeferred || element === root ? '' : style.position
+    if (position === 'fixed' || position === 'sticky') {
       deferred.push({ element, opacity: parentOpacity })
       found?.pinned.push(element)
       return
     }
     const drawChildren = () => {
-      const inFlexOrGrid = /flex|grid/.test(style.display)
+      const inFlexOrGrid = /flex|grid/.test(display)
       const children: { node: ChildNode; childStyle: CSSStyleDeclaration | null; layer: number; z: number; rect?: DOMRect }[] = []
       // What `content-visibility: hidden` or a closed <details> keeps out of sight still has its boxes:
       // none of it is painted (of a closed <details>, only its summary shows).
@@ -702,11 +703,12 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
         // pinned to the viewport (it is met again at the end, and reported in `found`) and one
         // without a box of its own (`display: contents`).
         let rect: DOMRect | undefined
-        if (childStyle.position !== 'fixed' && childStyle.position !== 'sticky' && childStyle.display !== 'contents') {
+        const childPosition = childStyle.position
+        if (childPosition !== 'fixed' && childPosition !== 'sticky' && childStyle.display !== 'contents') {
           rect = node.getBoundingClientRect()
           if (isEmpty(rect) || !intersects(rect)) continue
         }
-        const [layer, z] = layerOf(childStyle, inFlexOrGrid)
+        const [layer, z] = layerOf(childStyle, inFlexOrGrid, childPosition !== 'static')
         children.push({ node, childStyle, layer, z, rect })
       }
       // The sort is stable: within a layer, document order.
@@ -719,7 +721,7 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
         }
       }
     }
-    if (style.display === 'contents') {
+    if (display === 'contents') {
       drawChildren()
       return
     }
@@ -753,18 +755,21 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
     }
   }
   const paintBox = (element: Element, style: CSSStyleDeclaration, rect: DOMRect, box: Box, opacity: number, drawChildren: () => void) => {
-    const radius = Math.min(parseFloat(style.borderTopLeftRadius) || 0, rect.width / 2, rect.height / 2)
+    // Transparent layout boxes without clipping never need a computed radius.
+    let radius: number | undefined
+    const rounded = () => (radius ??= Math.min(parseFloat(style.borderTopLeftRadius) || 0, rect.width / 2, rect.height / 2))
     // Frosted veil (backdrop-filter: blur): blur what is already painted beneath it first,
     // otherwise text behind a translucent veil shows up sharp in the glass.
     const backdropBlur = /blur\(([\d.]+)px\)/.exec(style.backdropFilter)
-    if (backdropBlur) blurBackdrop(ctx, box, radius, Number(backdropBlur[1]))
+    if (backdropBlur) blurBackdrop(ctx, box, rounded(), Number(backdropBlur[1]))
     ctx.globalAlpha = opacity
     // `background-clip: text` paints the background inside the letters only: no box.
     const hasBox = style.backgroundClip !== 'text'
-    if (hasBox && isVisibleColor(style.backgroundColor)) {
+    const fill = hasBox ? style.backgroundColor : ''
+    if (hasBox && isVisibleColor(fill)) {
       ctx.beginPath()
-      ctx.roundRect(box.x, box.y, box.w, box.h, radius)
-      ctx.fillStyle = style.backgroundColor
+      ctx.roundRect(box.x, box.y, box.w, box.h, rounded())
+      ctx.fillStyle = fill
       ctx.fill()
     }
     if (hasBox && style.backgroundImage !== 'none') {
@@ -780,7 +785,7 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
       const area: Box = style.backgroundAttachment.includes('fixed') ? { x: -originX, y: -originY, w: innerWidth, h: innerHeight } : box
       ctx.save()
       ctx.beginPath()
-      ctx.roundRect(box.x, box.y, box.w, box.h, radius)
+      ctx.roundRect(box.x, box.y, box.w, box.h, rounded())
       ctx.clip()
       paintBackgrounds(ctx, style, area, bounds, onStale)
       ctx.restore()
@@ -799,14 +804,14 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
         if (!(width > 0) || line === 'none' || !isVisibleColor(color) || (even && i > 0)) return
         ctx.save()
         ctx.beginPath()
-        if (even) ctx.roundRect(box.x + width / 2, box.y + width / 2, box.w - width, box.h - width, Math.max(0, radius - width / 2))
+        if (even) ctx.roundRect(box.x + width / 2, box.y + width / 2, box.w - width, box.h - width, Math.max(0, rounded() - width / 2))
         else {
           // A side of its own is a line down the middle of its band, longer than the band, cut where
           // the band ends: on a mitre where it meets a neighbour, square where it has none. The cut is
           // the band stretched to three times its depth, so that it takes nothing off the line's long edges.
           const [a, b, c, d] = [outer[i], outer[(i + 1) % 4], inner[(i + 1) % 4], inner[i]]
-          if (radius > 0) {
-            ctx.roundRect(box.x, box.y, box.w, box.h, radius)
+          if (rounded() > 0) {
+            ctx.roundRect(box.x, box.y, box.w, box.h, rounded())
             ctx.clip()
             ctx.beginPath()
           }
@@ -838,19 +843,19 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
       if (!src) return
       // The element itself when the canvas stays readable, otherwise our own CORS copy.
       const image = element.complete && element.naturalWidth && isClean(element, src) ? element : imageCopy(src)
-      if (isLoaded(image, onStale) && isClean(image, src)) drawFitted(ctx, image, image.naturalWidth, image.naturalHeight, box, radius, style)
+      if (isLoaded(image, onStale) && isClean(image, src)) drawFitted(ctx, image, image.naturalWidth, image.naturalHeight, box, rounded(), style)
       return
     }
     if (element instanceof HTMLVideoElement) {
       // The current frame; `live` glass follows the playback.
-      if (element.readyState >= 2 && element.videoWidth && isClean(element, element.currentSrc)) drawFitted(ctx, element, element.videoWidth, element.videoHeight, box, radius, style)
+      if (element.readyState >= 2 && element.videoWidth && isClean(element, element.currentSrc)) drawFitted(ctx, element, element.videoWidth, element.videoHeight, box, rounded(), style)
       return
     }
     const clips = element !== root && style.overflow !== 'visible' && element !== document.body && element !== document.documentElement
     if (clips) {
       ctx.save()
       ctx.beginPath()
-      ctx.roundRect(box.x, box.y, box.w, box.h, radius)
+      ctx.roundRect(box.x, box.y, box.w, box.h, rounded())
       ctx.clip()
     }
     drawChildren()
