@@ -325,8 +325,9 @@ sections. Requests for an earlier selection cannot populate the new one.
 A temporary read failure keeps the list summary with a retry. Denied access
 or a changed record clears the details and offers a workspace refresh.
 Imports have no Education tab. Reads never send mail, run AI or create payments.
-The separate [Live drawer](../components/crm/live-case-drawer.tsx) and
-current six-table workflows retain their own readers. Historical formal cases
+The [shared drawer](../components/crm/history-drawer.tsx) also displays
+read-only Live records through a [section adapter](../lib/crm/live-history.ts).
+Current six-table workflows retain their own readers. Historical formal cases
 also use the [staff documents endpoint](../app/api/staff-records/%5Bkind%5D/%5Bid%5D/documents/route.ts)
 for on-demand listing and preview. AI results and historical Activity remain separate.
 

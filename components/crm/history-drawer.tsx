@@ -15,7 +15,7 @@ import CaseDrawerSkeleton from './case-drawer-skeleton';
 import { FormalPaymentSummary } from './formal-payment-summary';
 import { EducationHistory, ServiceBreakdown } from './record-details';
 import { WorkspaceDialog, errorMessage } from './ui';
-import { useHistorySection, type DrawerSection } from './use-history-section';
+import { useHistorySection, type DrawerSection, type HistorySource } from './use-history-section';
 import s from './crm.module.css';
 
 function Field({ name, value, wide }: { name: string; value?: string | null; wide?: boolean }) {
@@ -99,9 +99,10 @@ function PaymentDetails({ row, payment }: { row: WorkspaceRow; payment?: History
         <dl className={s.clientFields}>
           <Field name="Payment status" value={label(row.payment_status)} />
           <Field name="Due amount" value={row.amount === null ? null : money(row.amount)} />
-          {row.kind === 'external' && payment && (
+          {(row.kind === 'external' || row.kind === 'payment') && payment && (
             <Field name="Paid at" value={payment.paid_at ? formatPaymentTime(payment.paid_at) : null} wide />
           )}
+          {payment?.payment_id && <Field name="Payment ID / Notes" value={payment.payment_id} wide />}
         </dl>
       </section>
       {payment?.payments && (
@@ -137,41 +138,42 @@ function PaymentDetails({ row, payment }: { row: WorkspaceRow; payment?: History
   );
 }
 
-type Props = { row: WorkspaceRow; initialTab: string; onClose: () => void; onRefresh: () => void };
+type Props = HistorySource & { initialTab: string; onClose: () => void; onRefresh: () => void };
 
-export default function HistoryDrawer({ row, initialTab, onClose, onRefresh }: Props) {
-  const tabs: DrawerSection[] = historySections.filter(
-    (name) => name !== 'education' || row.kind !== 'external',
-  );
-  if (row.kind === 'formal') tabs.push('documents');
-  const [tab, setTab] = useState<DrawerSection>(() => tabs.find((name) => name === initialTab) ?? 'overview');
-  const { details, loading, error, blocked, retry, blockDocuments } = useHistorySection(row, tab);
+export default function HistoryDrawer(props: Props) {
+  const { initialTab, onClose, onRefresh, live } = props;
+  const { kind } = live ?? props.row;
+  const tabs: DrawerSection[] = kind === 'payment'
+    ? ['overview', 'payment']
+    : historySections.filter(name => name !== 'education' || kind !== 'external');
+  if (kind === 'formal' || (live && kind === 'preeval')) tabs.push('documents');
+  const [tab, setTab] = useState<DrawerSection>(() => tabs.find(name => name === initialTab) ?? 'overview');
+  const { row, details, audit, analyses, loading, error, blocked, retry, blockDocuments } = useHistorySection(props, tab);
+  if (audit?.length || kind === 'payment') tabs.push('activity');
   const legacyCaption = useLegacyCaption();
-  const imported = row.kind === 'external';
-  const service = imported ? 'Imported order' : serviceBadgeLabel(row.service);
   return (
     <WorkspaceDialog
       open
       onClose={onClose}
-      title={blocked ? 'Application details' : row.name + ' application details'}
+      title={blocked || !row ? 'Application details' : row.name + ' application details'}
       drawer
     >
-      {blocked ? (
+      {blocked || (!row && error) ? (
         <div className={s.detailContent}>
           <p className={s.formError} role="alert">
             {errorMessage(error)}
           </p>
-          <GlassButton onClick={onRefresh} pull={false}>
-            Refresh workspace
+          <GlassButton onClick={blocked ? onRefresh : retry} pull={false}>
+            {blocked ? 'Refresh workspace' : 'Try again'}
           </GlassButton>
         </div>
-      ) : (
+      ) : !row ? <CaseDrawerSkeleton /> : (
         <>
           <CaseDetailHeader
             id={row.id}
             name={row.name}
             office={row.office}
-            service={service}
+            service={kind === 'external' || kind === 'payment' ? row.service : serviceBadgeLabel(row.service)}
             status={row.status}
             paymentStatus={row.payment_status}
             statusRow={row}
@@ -199,12 +201,12 @@ export default function HistoryDrawer({ row, initialTab, onClose, onRefresh }: P
                 </CompactAction>
               </div>
             )}
-            {row.kind === 'formal' && (
+            {(kind === 'formal' || (live && kind === 'preeval' && tab === 'documents')) && (
               <CaseDocuments
                 key={JSON.stringify([row.id, row.office, row.updated_at])}
-                kind="formal"
+                kind={kind}
                 id={row.id}
-                history={row}
+                history={live ? undefined : row}
                 active={tab === 'documents'}
                 onBlocked={blockDocuments}
               />
@@ -245,6 +247,18 @@ export default function HistoryDrawer({ row, initialTab, onClose, onRefresh }: P
                   </dl>
                 </section>
               ))}
+            {tab === 'service' && analyses?.map(item => (
+              <section key={item.id}><h3>{item.school}</h3><p>{item.text}</p></section>
+            ))}
+            {tab === 'activity' && audit && (
+              <section>
+                <h3>Activity</h3>
+                {audit.map((event, i) => (
+                  <p key={i}>{label(event.action)} · {event.actor} · {date(event.created_at)}</p>
+                ))}
+                {!audit.length && <p>No changes recorded here yet.</p>}
+              </section>
+            )}
             {tab === 'payment' && <PaymentDetails row={row} payment={details.payment} />}
             {tab === 'payment' && loading && (
               <p role="status" className={s.helperText}>

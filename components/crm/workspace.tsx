@@ -11,7 +11,6 @@ import { Badge, WorkspaceDialog, WorkspaceError, errorMessage, request } from '.
 import IntakeDrawer from './intake-drawer';
 import CaseDrawer from './case-drawer';
 import RecordsSkeleton from './records-skeleton';
-import LiveCaseDrawer from './live-case-drawer';
 import HistoryDrawer from './history-drawer';
 import { usePreviewDocumentCounts } from './document-counts';
 import { documentCountLabel } from '@/lib/crm/document-counts';
@@ -83,7 +82,13 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
   const total = paged?.total ?? rows.length, visiblePage = paged?.page || 1, pageSize = paged?.pageSize || WORKSPACE_PAGE_SIZE, pages = Math.max(1, Math.ceil(total / pageSize));
   const pageNumbers = Array.from({ length: Math.min(5, pages) }, (_, i) => Math.max(1, Math.min(visiblePage - 2, pages - 4)) + i);
   const documentCounts = usePreviewDocumentCounts(loading ? null : snapshot, preview && isList, query + ':' + revision);
-  const historicalSelection = selected?.historical ? snapshot?.rows.find(row => row.historical && row.kind === selected.kind && row.id === selected.id) : undefined;
+  const selectedRow = snapshot?.rows.find(row =>
+    row.kind === selected?.kind && row.id === selected.id && (!selected.historical || row.historical));
+  const isIntake = !selected?.historical && preview && selected?.kind === 'formal' &&
+    (!selectedRow || selectedRow.intakeVersion === 2);
+  const historySource = selected?.historical
+    ? selectedRow && { row: selectedRow }
+    : selected && snapshot?.liveData && !isIntake ? { live: selected } : undefined;
   const documentHint = (row: WorkspaceRow) => documentCountLabel(preview && row.intakeVersion === 2 ? documentCounts[row.id] : row.files.filter(file => file.kind === 'document').length);
   function closeSearch() {
     setSearchOpen(false);
@@ -280,8 +285,19 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
         </div>
       )}
     </div>
-    {selected?.historical ? (historicalSelection &&
-      <HistoryDrawer key={selected.kind+selected.id} row={historicalSelection} initialTab={detailTab} onClose={()=>setSelected(null)} onRefresh={()=>{setSelected(null);refresh();}}/>) : selected && preview && snapshot && selected.kind==='formal' && (snapshot.rows.find(row=>row.id===selected.id)?.intakeVersion===2 || !snapshot.rows.some(row=>row.id===selected.id)) ? <IntakeDrawer key={selected.id} id={selected.id} initial={snapshot.rows.find(row=>row.id===selected.id)} initialTab={detailTab} onClose={()=>setSelected(null)} onSaved={refresh}/> : selected && snapshot?.liveData ? <LiveCaseDrawer key={selected.kind+selected.id} target={selected} initialTab={detailTab} onClose={()=>setSelected(null)}/> : selected && snapshot && <CaseDrawer key={selected.kind + selected.id} target={selected} initial={snapshot?.rows.find(row => row.kind === selected.kind && row.id === selected.id)} initialTab={detailTab} cloudPreview={snapshot?.cloudPreview ?? true} onClose={() => setSelected(null)} onSaved={refresh} />}
+    {selected && snapshot && (
+      historySource ? (
+        <HistoryDrawer key={selected.kind + selected.id} {...historySource} initialTab={detailTab}
+          onClose={() => setSelected(null)} onRefresh={() => { setSelected(null); refresh(); }} />
+      ) : selected.historical ? null : isIntake ? (
+        <IntakeDrawer key={selected.id} id={selected.id} initial={selectedRow}
+          initialTab={detailTab} onClose={() => setSelected(null)} onSaved={refresh} />
+      ) : (
+        <CaseDrawer key={selected.kind + selected.id} target={selected} initial={selectedRow}
+          initialTab={detailTab} cloudPreview={snapshot.cloudPreview ?? true}
+          onClose={() => setSelected(null)} onSaved={refresh} />
+      )
+    )}
     <WorkspaceDialog open={!!modal} onClose={() => setModal(null)} title={modal === 'payment' ? 'Payment request' : 'Import orders'}>
       {modal === 'import' && <><h2>Import Orders</h2><p className={s.modalIntro}>Bulk import is not connected here. Continue importing orders in the previous workspace.</p><a className={s.primaryButton} href="/application">New application<ArrowRight size={16} /></a></>}
       {modal === 'payment' && <><h2>Payment Request</h2><p className={s.modalIntro}>Open an application’s Payment section to review its recorded amount and payment history. Create new payment links in the previous workspace.</p><button className={s.primaryButton} onClick={() => { setModal(null); changeView('payments'); }}>Choose an application<ArrowRight size={16} /></button></>}

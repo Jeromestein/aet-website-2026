@@ -61,8 +61,9 @@ Presets and refunded times remain visible without a deadline. On December 21,
 two paid historical cases showed approaching deadlines in the old CRM only.
 Production lacks the [history function that supplies timing](../scripts/database/production-crm-history.sql).
 
-The [local history drawer](archive/crm-parity-2026-12-21.md#drawer-field-verification)
-loads contacts, education, selected services and payment details by section.
+Historical applications share one detail drawer. The [section reader](archive/crm-parity-2026-12-21.md#drawer-field-verification)
+loads contacts, education, selected services and payment details on demand.
+The read-only local preview maps one authorized record to the same sections.
 Imported orders retain their notes and payment time. [Formal Documents](archive/crm-parity-2026-12-21.md#formal-document-verification)
 loads historical Dropbox files on demand and opens a staff preview on click.
 Local tests used simulated storage. Hosted access depends on
