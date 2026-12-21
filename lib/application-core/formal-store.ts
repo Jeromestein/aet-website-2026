@@ -113,6 +113,16 @@ export async function queueFormalNotification(sql:FormalDB,id:string,kind:string
 export async function indexFormalDocument(id:string,location:string,file:Row) {
   return db().begin(tx=>indexFormalDocumentInTransaction(tx,id,location,file));
 }
+/** Apply only complete scans. A concurrent upload or staff update requires a fresh scan. */
+export async function reconcileFormalDocuments(id: string, version: number, changes: { location: string; file: Row }[]) {
+  await db().begin(async tx => {
+    const current = await readFormal(id, tx, true);
+    if (current.version !== version) throw new AppError('version_conflict', 409);
+    for (const { location, file } of changes) {
+      await indexFormalDocumentInTransaction(tx, id, location, file);
+    }
+  });
+}
 /** Serialize the final storage commit with staff publication; late uploads cannot change a released report. */
 export async function commitFormalDocument<T extends Row>(id:string,location:string,commit:()=>Promise<T>):Promise<T> {
   return db().begin(async tx=>{

@@ -180,6 +180,9 @@ These checks do not activate hosted Production.
 - [x] Build the three-step credential application, shared 2026 pricing, exclusive
   document/course selection, education and mailing-address requirements.
 - [x] Save credential intake, notify the test recipient, expose Status/uploads and CRM.
+- [x] Verify [Dropbox uploads, indexed lists, refresh, staff links and downloads](archive/dropbox-indexed-preview-2026-12-21.md)
+  on isolated Preview with synthetic credential records.
+- [ ] Verify file rendering inside a signed-in Dropbox office account.
 - [x] Connect staff review, missing-material requests, price confirmation and
   status changes to new v2 intake in the restricted six-table Preview.
 - [x] Enable application-linked Checkout and signed payment reconciliation for

@@ -7,6 +7,7 @@ export async function GET(request: Request) {
 
   return handle(async () => {
     const context = contextFromRequest(request);
-    return json({ success: true, ...await listFiles(context.data, new URL(request.url).searchParams.get('cursor')) });
+    const params = new URL(request.url).searchParams;
+    return json({ success: true, ...await listFiles(context.data, params.get('cursor'), params.get('sync') === '1') });
   });
 }

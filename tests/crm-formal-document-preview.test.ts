@@ -1,11 +1,12 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { AppError } from '@/lib/preeval/domain';
-import { GET } from '@/app/api/evaluation/[...path]/route';
+import { GET, POST } from '@/app/api/evaluation/[...path]/route';
 
-const mocks = vi.hoisted(() => ({ staff: vi.fn(), query: vi.fn(), metadata: vi.fn() }));
+const mocks = vi.hoisted(() => ({ staff: vi.fn(), query: vi.fn(), metadata: vi.fn(), sync: vi.fn() }));
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/application-release', () => ({ applicationUnavailableResponse: () => null }));
-vi.mock('@/lib/preeval/config', () => ({ configuration: () => ({}) }));
+vi.mock('@/lib/preeval/config', () => ({ configuration: () => ({origin:'http://localhost'}) }));
+vi.mock('@/lib/dropbox/formal-documents', () => ({ synchronizeFormalDocuments: mocks.sync }));
 vi.mock('@/lib/preeval/db', () => ({ db: () => mocks.query }));
 vi.mock('@/lib/evaluation-application/service', () => ({ staffAccess: mocks.staff }));
 vi.mock('@/lib/application-core/formal-store', () => ({
@@ -16,9 +17,15 @@ vi.mock('@/lib/dropbox/server', () => ({ requireEnabled: () => {} }));
 
 const application = '11111111-1111-4111-8111-111111111111';
 const document = '22222222-2222-4222-8222-222222222222';
-function getDetails() {
+function getDetails(query = '') {
   const path = ['applications', application, 'admin', 'documents', document];
-  return GET(new Request('http://localhost/api/evaluation/' + path.join('/')), { params: Promise.resolve({ path }) });
+  return GET(new Request('http://localhost/api/evaluation/' + path.join('/') + query), { params: Promise.resolve({ path }) });
+}
+function refresh(origin = 'http://localhost') {
+  const path = ['applications', application, 'admin', 'documents'];
+  return POST(new Request('http://localhost/api/evaluation/' + path.join('/'), {
+    method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: '{}',
+  }), { params: Promise.resolve({ path }) });
 }
 beforeEach(() => {
   vi.resetAllMocks();
@@ -48,7 +55,30 @@ it('requires staff office access before reading a file', async () => {
   expect(mocks.metadata).not.toHaveBeenCalled();
 });
 
+it('checks origin and office access before syncing and reports whether CRM needs a reload', async () => {
+  expect((await refresh('https://elsewhere.example')).status).toBe(403);
+  expect(mocks.staff).not.toHaveBeenCalled();
+  mocks.staff.mockRejectedValueOnce(new AppError('access_denied',403));
+  expect((await refresh()).status).toBe(403);
+  expect(mocks.sync).not.toHaveBeenCalled();
+  mocks.sync.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+  expect(await (await refresh()).json()).toEqual({ok:true,changed:false});
+  expect(await (await refresh()).json()).toEqual({ok:true,changed:true});
+  expect(mocks.sync).toHaveBeenCalledWith(application);
+});
+
 it('does not resolve metadata for an unrelated or unavailable document', async () => {
   expect((await getDetails()).status).toBe(404);
   expect(mocks.metadata).not.toHaveBeenCalled();
+});
+
+it('redirects only the explicit open link to the current Dropbox path', async () => {
+  mocks.query.mockImplementation((parts: TemplateStringsArray) =>
+    parts.join('').includes("kind='document'") ? [{id: document, storage_file_id:'id:stable'}] : []);
+  mocks.metadata.mockResolvedValue({'.tag':'file', path_display:'/Moved/Name #2.pdf'});
+  const result = await getDetails('?open=1');
+  expect(result.status).toBe(302);
+  expect(result.headers.get('location')).toBe('https://www.dropbox.com/preview/Moved/Name%20%232.pdf');
+  expect(result.headers.get('cache-control')).toContain('no-store');
+  expect(mocks.metadata).toHaveBeenCalledTimes(1);
 });

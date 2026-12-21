@@ -56,13 +56,13 @@ export function FileManager({ token, canUpload = true, showPreviewLink = false, 
   const mounted = useRef(true);
   const completionAudio = useRef<AudioContext | null>(null);
 
-  async function refresh(cursor?: string) {
+  async function refresh(cursor?: string, sync = false) {
     listController.current?.abort();
     const controller = new AbortController();
     listController.current = controller;
     setListBusy(true); setListError(null);
     try {
-      const page = await request<FilePage>(`/api/dropbox/viewFilesListFolder${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`, { signal: controller.signal }, token);
+      const page = await request<FilePage>(`/api/dropbox/viewFilesListFolder${cursor ? `?cursor=${encodeURIComponent(cursor)}` : sync ? '?sync=1' : ''}`, { signal: controller.signal }, token);
       if (controller.signal.aborted) return;
       setFiles(previous => cursor ? Array.from(new Map([...previous, ...page.files].map(file => [file.id, file])).values()) : page.files);
       setNextCursor(page.nextCursor);
@@ -235,7 +235,7 @@ export function FileManager({ token, canUpload = true, showPreviewLink = false, 
   }
   const allSaved = !busy && !recoveryBusy && !recoveryPending && !batchError && queue.length > 0 && queue.every(row => row.status === 'success');
   return <div className={embedded ? `${styles.manager} ${styles.embedded}` : styles.manager} aria-busy={busy}>
-    <UploadedFilesPanel disabled={listBusy} onRefresh={() => { void refresh(); setRecoveryRevision(value => value + 1); }}>
+    <UploadedFilesPanel disabled={listBusy} onRefresh={() => { void refresh(undefined, true); setRecoveryRevision(value => value + 1); }}>
       {listBusy && <p role="status">{t('loading')}</p>}
       {listError && <p className={styles.error} role="alert">{t(`errors.${listError}`)}</p>}
       {!listBusy && !listError && !files.length && <p>{t('empty')}</p>}

@@ -25,6 +25,9 @@ export async function staffDocuments(kind: 'formal' | 'preeval', id: string, sou
     const { row } = await liveDetail(kind, id, staff);
     // Pre-evaluation authorization uses Unassigned; Miami is only its historic storage location.
     context = contextFor({ ...row, submitted_at: timestamp(row.submitted_at), created_at: timestamp(row.created_at) }, kind === 'formal' ? 'evaluation' : 'pre-evaluation');
+    // liveDetail reads public.fce_applications. Keep those files on the same
+    // legacy folder path as historical Status, outside the six-table index.
+    if (kind === 'formal') context.legacyFormal = true;
   }
   requireEnabled();
   context.canUpload = false;

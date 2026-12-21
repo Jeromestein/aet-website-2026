@@ -1,7 +1,61 @@
 # Dropbox integration
 
-Source: the Dropbox utilities, API routes, file uploader/viewer, staff FileList,
-and pre-evaluation diploma reader in the local `aet-app` repository.
+This guide covers the current website and its compatibility with the original
+`aet-app` portal. The six-table behavior below takes precedence over the
+historical design notes for current formal applications.
+
+## Indexed files in the six-table application
+
+### Why use the existing index?
+
+The old listing resolved each saved File ID, listed the folder and wrote back
+metadata even when the applicant only opened Status. Uploading a large file
+repeated the directory lookup for every chunk. An application with many
+attachments paid that cost repeatedly.
+
+Dropbox stores the bytes and supplies the latest path and revision. The
+existing `aet_documents` rows record which application owns each file, which
+connection can access it and who may see it. A list can therefore display the
+last recorded name, size and time without contacting Dropbox. A preview needs
+the current path, and a download needs the bytes. Each action requests only
+what it needs. See the [request counts and assumptions](archive/dropbox-indexed-preview-2026-12-21.md#dropbox-request-counts).
+
+This change requires no new tables, columns, database indexes or backfill.
+Uploads and newly discovered authorized inputs use the existing registration
+transaction. A sync writes only new or changed metadata. The application stores
+no file bytes or temporary download links in the database. Historical formal
+records retain their original office folders, including the read-only CRM view.
+
+### When to contact Dropbox
+
+- Formal Status reads ready customer inputs from `aet_documents` in pages of
+  100. CRM uses the files already in its case response. The upload time is
+  the first AET registration time. Renaming a file preserves this time.
+- Refresh on Status or CRM Documents reconciles the authorized application
+  folder with the index. Returning to an open formal Documents tab after
+  clicking a Dropbox preview also triggers one check. There is no polling.
+  Edits made outside AET can remain invisible until the next check.
+- Sync consumes every folder page before writing, looks up missing File IDs
+  on their recorded connections and retains the prior index on failure.
+  If a known file is outside the expected listing, sync updates known files
+  only. Staff must review unexpected moves before importing additional files.
+  Changes to input content still invalidate the previous report result.
+- A staff click resolves the current Dropbox preview path after office and
+  file authorization. Indexed downloads check the ID returned with the bytes.
+  Customer report downloads also check the released revision.
+- A new chunked upload session retains its authorized storage account. Chunk
+  retries and cancellation reuse that account. Finish resolves the folder
+  again and rejects account changes before committing. Los Angeles archive
+  copying reuses the resolved archive destination.
+
+### Implementation references
+
+Follow [formal listings and reconciliation](../lib/dropbox/formal-documents.ts)
+through the [transactional index update](../lib/application-core/formal-store.ts).
+The [upload transport](../lib/dropbox/server.ts) controls directory resolution.
+The [staff preview route helper](../lib/crm/document-preview.ts) and
+[download checks](../lib/application-core/documents.ts) enforce separate checks
+after the caller authorizes the application and file.
 
 ## Behavior
 
@@ -88,8 +142,11 @@ workflow. Status uploads retain their original names and Dropbox autorename.
 
 ## Planned shared document records
 
-**Planning decision — November 6, 2026; not implemented.** Use `aet_documents`
-as the shared file index for translation, pre-evaluation and formal evaluation.
+**Historical proposal from November 6, 2026.** The proposal described
+`aet_documents` as a shared file index for translation, pre-evaluation and
+formal evaluation. The six-table application now uses this table for evaluation
+files. The proposed cross-service scope and scan-on-open policy below are
+historical context. See [current behavior](#indexed-files-in-the-six-table-application).
 Each row represents a file, never a folder. The target uses Dropbox File IDs;
 it has no Folder ID, `document_locations`, location `kind`, `is_folder`,
 `document_type` or `deleted_at`. The application master has no storage fields.

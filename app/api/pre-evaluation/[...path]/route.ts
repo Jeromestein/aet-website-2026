@@ -41,7 +41,7 @@ import { scheduleAI } from "@/lib/preeval/ai-scheduler";
 import { coreRuntimeEnabled, isCoreApplication, coreAdminApplications } from "@/lib/application-core/runtime";
 import { coreTable } from "@/lib/application-core/connection";
 import { requireStaffApplication } from "@/lib/staff/session";
-import { staffDocumentPreview } from "@/lib/crm/document-preview";
+import { staffPreviewResponse } from "@/lib/crm/document-preview";
 import { coreSupportingFile, downloadCoreFile } from "@/lib/application-core/documents";
 import { downloadFile } from "@/lib/preeval/dropbox";
 
@@ -197,14 +197,14 @@ async function handler(
             where a.primary_service='pre-evaluation' and a.id=${id} and d.id=${fileId}
               and d.access_scope='customer_input' and d.upload_state='ready'`;
           if (!file?.storage_file_id) throw new AppError("not_found", 404);
-          return response(await staffDocumentPreview(file, true));
+          return await staffPreviewResponse(request, file, true);
         }
         const [file] = await sql`select dropbox_path from ${table("preeval.files")}
           where application_id=${id} and id=${fileId} and state='ready'`;
         if (!file) throw new AppError("not_found", 404);
         const core = await isCoreApplication(id);
         const storedFile = core ? await coreSupportingFile(id, fileId) : file;
-        return response(await staffDocumentPreview(storedFile, core));
+        return await staffPreviewResponse(request, storedFile, core);
       }
       const current = await authorize(id);
       if (path.length === 2 && !isPost) {

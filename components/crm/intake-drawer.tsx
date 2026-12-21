@@ -8,6 +8,7 @@ import {WorkspaceDialog,Badge,request,errorMessage} from './ui';
 import {CaseDetailHeader} from './case-detail-header';
 import {EducationHistory,SelectedServices} from './record-details';
 import {CaseDocuments} from './documents';
+import {SupportingDocuments} from './supporting-document-row';
 import CaseDrawerSkeleton from './case-drawer-skeleton';
 import s from './crm.module.css';
 import {FormalOperations,type FormalRecord} from './formal-operations';
@@ -43,11 +44,14 @@ export default function IntakeDrawer({id,initial,initialTab='overview',onClose,o
    </div>}
    {tab==='education'&&<div className={s.detailContent}><section><h3>Education History <span className={s.sectionCount}>{details.educations.length}</span></h3><EducationHistory educations={details.educations}/></section></div>}
    {tab==='service'&&<div className={s.detailContent}><h3 className={s.recordSectionTitle}>Service Details</h3><SelectedServices application={details.services}/>{details.educationLinks.length>0&&<section><h3>Selected Qualifications</h3><dl className={s.detailGrid}>{details.educationLinks.map(link=><div key={link.service}><dt>{link.service}</dt><dd>{link.degrees.join('; ')}</dd></div>)}</dl></section>}</div>}
-   {tab==='documents'&&<CaseDocuments key={record.id} kind="formal" id={record.id} source="preview"/>}
+   {tab==='documents' && (record.workflowEnabled
+     ? <div className={s.detailContent}>{workflow && <SupportingDocuments key={workflow.updated_at} application={{kind:'formal',id}}
+         files={workflow.files} reload={reloadWorkflow}/>}</div>
+     : <CaseDocuments key={record.id} kind="formal" id={record.id} source="preview"/>)}
    {tab==='payment'&&!workflow&&<div className={s.detailContent}><div className={s.paymentSummary}><span>Recorded amount</span><strong>{initial?.amount==null?'Not recorded':money(initial.amount)}</strong><Badge>{label(initial?.payment_status||'Not recorded')}</Badge></div><section><h3>Payment Activity</h3><p className={s.helperText}>Payment processing is not enabled for this test submission.</p></section></div>}
    {tab==='activity'&&!workflow&&<div className={s.detailContent}><h3>Application Activity</h3><div className={s.activity}><div><span className={s.activityDot}/><strong>Application submitted</strong><small>{date(record.createdAt)}</small></div></div><section><h3>Email Delivery</h3><dl className={s.detailGrid}><div><dt>Confirmation email</dt><dd>{label(record.email.state)}</dd></div><div><dt>Recipient</dt><dd>{record.email.recipient}</dd></div></dl></section></div>}
    {workflow&&['overview','documents','payment','activity'].includes(tab)&&<FormalOperations reloadAmount={reloadWorkflow} record={workflow} tab={tab} onSaved={async()=>{await load();await onSaved?.();}}/>}
   </>}
-  <div className={s.drawerFooter}><button className={s.textButton} disabled={busy} onClick={async()=>{setBusy(true);setError('');try{await load();}catch(e){setError(errorMessage(e));}finally{setBusy(false);}}}><RotateCcw size={14}/>Refresh</button><button className={s.textButton} onClick={onClose}>Back to list<ArrowRight size={15}/></button></div>
+  <div className={s.drawerFooter}><button className={s.textButton} disabled={busy} onClick={async()=>{setBusy(true);setError('');try{if(tab==='documents'&&workflow)await request('/api/evaluation/applications/'+id+'/admin/documents',{});await load();}catch(e){setError(errorMessage(e));}finally{setBusy(false);}}}><RotateCcw size={14}/>Refresh</button><button className={s.textButton} onClick={onClose}>Back to list<ArrowRight size={15}/></button></div>
  </WorkspaceDialog>;
 }

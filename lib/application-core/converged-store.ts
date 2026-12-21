@@ -221,7 +221,7 @@ export async function statusConverged(sql:Sql,id:string,actor:import('./reader')
   return sql.begin('isolation level repeatable read read only',async tx=>{
     const a=await readConverged(id,tx);
     if(!a || (actor.role==='staff'&&!(a.office===null?actor.includeUnassigned:actor.offices.includes(a.office))))throw new AppError('not_found',404);
-    const files=await tx`select id,original_filename as name,mime_type,size_bytes::int as bytes,'ready' as state from ${coreTable(tx,'aet_documents')}
+    const files=await tx`select id,original_filename as name,mime_type,size_bytes::int as bytes,created_at,'ready' as state from ${coreTable(tx,'aet_documents')}
       where application_id=${id} and access_scope='customer_input' and storage_file_id is not null order by id`;
     const visible=a.saved_result?.status==='released' && a.status==='completed' && convergedReleaseEligible(a.payment_status)
       && a.ai_status==='completed' && !a.uploads_pending && a.saved_result.input_version===a.input_version;
