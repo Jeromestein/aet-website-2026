@@ -11,10 +11,12 @@ export async function playSubmitTransition(
     return;
   }
 
-  // Keep fast responses legible. Never reveal success until persistence finishes.
+  // Only hold the spinner when the browser can play the sweep.
+  const minimumPending = wait(500);
   let playing = false;
-  const work = Promise.all([submission, wait(500)]).then(async () => {
+  const work = submission.then(async () => {
     if (!playing) return;
+    await minimumPending;
     showSuccess();
     // Let the check draw and the glass turn green before the sweep takes its picture.
     await wait(600);
