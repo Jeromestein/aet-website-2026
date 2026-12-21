@@ -24,3 +24,4 @@ __pycache__/
 # Supabase CLI local state
 /supabase/.temp/
 /supabase/.branches/
+.vercel
