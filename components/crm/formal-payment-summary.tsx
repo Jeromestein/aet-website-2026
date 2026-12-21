@@ -17,15 +17,7 @@ import { PaidAt } from './paid-at';
 import type { ApplicationRecord } from '@/lib/evaluation-application/workflow';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import { GlassInput } from '@/components/liquid-glass/glass-input';
-import {
-  GlassDialog,
-  GlassDialogClose,
-  GlassDialogContent,
-  GlassDialogDescription,
-  GlassDialogFooter,
-  GlassDialogTitle,
-} from '@/components/liquid-glass/glass-dialog';
-import { confirmationGlass } from '@/components/ui/glass-presets';
+import { ConfirmationDialog } from './confirmation-dialog';
 import { errorMessage, request, WorkspaceError } from './ui';
 import dialog from './application-status.module.css';
 import s from './due-amount.module.css';
@@ -315,61 +307,38 @@ export function FormalPaymentSummary(props: Props) {
         <PaymentHistory key={legacy.id + record.payment_status} id={legacy.id} />
       )}
       {intent && (
-        <GlassDialog
-          alert
-          open
+        <ConfirmationDialog
           container={intent.trigger.closest('dialog')}
-          onOpenChange={(open) => {
-            if (!open) back();
-          }}
+          title={intent.next === null ? 'Clear due amount?' : 'Confirm Due Amount Change'}
+          identity={name}
+          confirmLabel={intent.next === null ? 'Clear' : willEmail ? 'Save & notify' : 'Save'}
+          confirmState={blocked || changed ? 'hidden' : readOnly ? 'disabled' : 'enabled'}
+          destructive={intent.next === null}
+          error={error}
+          busy={busy}
+          onClose={back}
+          onConfirm={save}
         >
-          <GlassDialogContent className={dialog.confirm} {...confirmationGlass}>
-            <GlassDialogTitle>
-              {intent.next === null ? 'Clear due amount?' : 'Confirm Due Amount Change'}
-            </GlassDialogTitle>
-            <GlassDialogDescription className={dialog.identity}>{name}</GlassDialogDescription>
-            <div className={s.change}>
-              <span>{display(amount)}</span>
-              <ArrowRight size={18} aria-label="to" />
-              <strong>{display(intent.next)}</strong>
-            </div>
-            <p className={dialog.note}>
-              {readOnly
-                ? 'Preview only. Saving and email delivery are disabled for live records here.'
-                : willEmail
-                  ? 'Email the updated fee to the applicant.'
-                  : intent.next === null
-                    ? 'This removes the amount. No email will be sent.'
-                    : 'The amount will be set to zero. No email will be sent.'}
+          <div className={s.change}>
+            <span>{display(amount)}</span>
+            <ArrowRight size={18} aria-label="to" />
+            <strong>{display(intent.next)}</strong>
+          </div>
+          <p className={dialog.note}>
+            {readOnly
+              ? 'Preview only. Saving and email delivery are disabled for live records here.'
+              : willEmail
+                ? 'Email the updated fee to the applicant.'
+                : intent.next === null
+                  ? 'This removes the amount. No email will be sent.'
+                  : 'The amount will be set to zero. No email will be sent.'}
+          </p>
+          {changed && (
+            <p role="alert" className={dialog.error}>
+              This application changed. Review the latest amount.
             </p>
-            {changed && (
-              <p role="alert" className={dialog.error}>
-                This application changed. Review the latest amount.
-              </p>
-            )}
-            {error && (
-              <p role="alert" className={dialog.error}>
-                {error}
-              </p>
-            )}
-            <GlassDialogFooter>
-              <GlassDialogClose disabled={busy} className={dialog.back}>
-                {changed || blocked || readOnly ? 'Close' : 'Back'}
-              </GlassDialogClose>
-              {!blocked && !changed && (
-                <button
-                  type="button"
-                  className={dialog.save}
-                  data-cancel={intent.next === null}
-                  disabled={busy || readOnly}
-                  onClick={save}
-                >
-                  {busy ? 'Saving…' : intent.next === null ? 'Clear' : willEmail ? 'Save & notify' : 'Save'}
-                </button>
-              )}
-            </GlassDialogFooter>
-          </GlassDialogContent>
-        </GlassDialog>
+          )}
+        </ConfirmationDialog>
       )}
     </div>
   );

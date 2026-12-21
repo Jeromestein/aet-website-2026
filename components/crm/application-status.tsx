@@ -14,15 +14,7 @@ import {
   GlassMenuTrigger,
 } from '@/components/liquid-glass/glass-menu';
 import { GlassPopupAnchor, GlassPopupContext } from '@/components/liquid-glass/glass-popup';
-import {
-  GlassDialog,
-  GlassDialogClose,
-  GlassDialogContent,
-  GlassDialogDescription,
-  GlassDialogFooter,
-  GlassDialogTitle,
-} from '@/components/liquid-glass/glass-dialog';
-import { confirmationGlass } from '@/components/ui/glass-presets';
+import { ConfirmationDialog } from './confirmation-dialog';
 import { label, type WorkspaceRow } from '@/lib/crm/contracts';
 import {
   statusActions,
@@ -62,6 +54,16 @@ export function StatusPill({ status, editable = false }: { status: string; edita
       {label(status)}
       {editable && <ChevronDown size={13} aria-hidden />}
     </span>
+  );
+}
+
+export function StatusComparison({ from, to }: { from: string; to: string }) {
+  return (
+    <div className={s.change}>
+      <StatusPill status={from} />
+      <ArrowRight size={17} aria-label="to" />
+      <StatusPill status={to} />
+    </div>
   );
 }
 
@@ -289,57 +291,30 @@ export function ApplicationStatusProvider({ access, live, documents, saved, prev
     >
       {children}
       {choice && (
-        <GlassDialog
-          alert
-          open
+        <ConfirmationDialog
           container={choice.trigger.closest('dialog')}
-          onOpenChange={(open) => {
-            if (!open) close();
-          }}
+          title={actions[choice.next].confirm}
+          identity={<>{choice.row.name} · {choice.row.office || 'Unassigned'}</>}
+          confirmLabel={actions[choice.next].button}
+          confirmState={blocked ? 'hidden' : readOnly ? 'disabled' : 'enabled'}
+          destructive={cancel}
+          error={error}
+          busy={busy}
+          onClose={close}
+          onConfirm={save}
         >
-          <GlassDialogContent className={s.confirm} {...confirmationGlass}>
-            <GlassDialogTitle>{actions[choice.next].confirm}</GlassDialogTitle>
-            <GlassDialogDescription className={s.identity}>
-              {choice.row.name} · {choice.row.office || 'Unassigned'}
-            </GlassDialogDescription>
-            <div className={s.change}>
-              <StatusPill status={choice.row.status} />
-              <ArrowRight size={17} aria-label="to" />
-              <StatusPill status={choice.next} />
-            </div>
-            {cancel && (
-              <p className={s.note}>
-                {choice.source === 'legacy'
-                  ? 'Payment stays unchanged. This action does not issue a refund.'
-                  : 'Any open checkout will expire.'}
-              </p>
-            )}
-            {readOnly && (
-              <p className={s.note}>Preview only. This workspace has read-only access to live records.</p>
-            )}
-            {error && (
-              <p role="alert" className={s.error}>
-                {error}
-              </p>
-            )}
-            <GlassDialogFooter>
-              <GlassDialogClose disabled={busy} className={s.back}>
-                {blocked || readOnly ? 'Close' : 'Back'}
-              </GlassDialogClose>
-              {!blocked && (
-                <button
-                  type="button"
-                  className={s.save}
-                  data-cancel={cancel}
-                  disabled={busy || readOnly}
-                  onClick={save}
-                >
-                  {busy ? 'Saving…' : actions[choice.next].button}
-                </button>
-              )}
-            </GlassDialogFooter>
-          </GlassDialogContent>
-        </GlassDialog>
+          <StatusComparison from={choice.row.status} to={choice.next} />
+          {cancel && (
+            <p className={s.note}>
+              {choice.source === 'legacy'
+                ? 'Payment stays unchanged. This action does not issue a refund.'
+                : 'Any open checkout will expire.'}
+            </p>
+          )}
+          {readOnly && (
+            <p className={s.note}>Preview only. This workspace has read-only access to live records.</p>
+          )}
+        </ConfirmationDialog>
       )}
     </Context.Provider>
   );

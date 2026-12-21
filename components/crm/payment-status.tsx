@@ -1,17 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Banknote, CircleCheck, LockKeyhole, Undo2, Wallet } from 'lucide-react';
+import { Banknote, CircleCheck, LockKeyhole, Undo2, Wallet } from 'lucide-react';
 import { GlassMenuItem } from '@/components/liquid-glass/glass-menu';
-import {
-  GlassDialog,
-  GlassDialogClose,
-  GlassDialogContent,
-  GlassDialogDescription,
-  GlassDialogFooter,
-  GlassDialogTitle,
-} from '@/components/liquid-glass/glass-dialog';
-import { confirmationGlass } from '@/components/ui/glass-presets';
+import { ConfirmationDialog } from './confirmation-dialog';
 import type { LegacyAccess } from '@/lib/crm/application-status';
 import { label, type WorkspaceRow } from '@/lib/crm/contracts';
 import { dueLabel } from '@/lib/crm/due-amount';
@@ -22,7 +14,7 @@ import {
   type PaymentResult,
   type PaymentEvent,
 } from '@/lib/crm/payment-status';
-import { StatusMenu, StatusPill } from './application-status';
+import { StatusComparison, StatusMenu, StatusPill } from './application-status';
 import { errorMessage, request, WorkspaceError } from './ui';
 import dialog from './application-status.module.css';
 import payment from './due-amount.module.css';
@@ -167,70 +159,43 @@ export function PaymentStatus({ legacy, status, access, editing, onSaved }: Prop
         </p>
       )}
       {intent && (
-        <GlassDialog
-          alert
-          open
+        <ConfirmationDialog
           container={container}
-          onOpenChange={(open) => {
-            if (!open) close();
-          }}
+          title={actions[intent.action].title + '?'}
+          identity={<>{intent.row.name} · {intent.row.office || 'Unassigned'}</>}
+          confirmLabel={refund ? 'Record refund' : 'Record payment'}
+          confirmState={blocked ? 'hidden' : preview || changed ? 'disabled' : 'enabled'}
+          destructive={refund}
+          error={error || (changed ? 'This application changed. Review the latest payment details.' : '')}
+          busy={busy}
+          onClose={close}
+          onConfirm={save}
         >
-          <GlassDialogContent className={dialog.confirm} {...confirmationGlass}>
-            <GlassDialogTitle>{actions[intent.action].title}?</GlassDialogTitle>
-            <GlassDialogDescription className={dialog.identity}>
-              {intent.row.name} · {intent.row.office || 'Unassigned'}
-            </GlassDialogDescription>
-            <div className={dialog.change}>
-              <StatusPill status={intent.row.payment_status} />
-              <ArrowRight size={17} aria-label="to" />
-              <StatusPill status={refund ? 'refunded' : 'paid'} />
+          <StatusComparison from={intent.row.payment_status} to={refund ? 'refunded' : 'paid'} />
+          <dl className={s.details}>
+            <div>
+              <dt>Due Amount</dt>
+              <dd>
+                {dueLabel(intent.row.amount, true)}
+                {refund && intent.row.amount !== null && ' → N/A'}
+              </dd>
             </div>
-            <dl className={s.details}>
-              <div>
-                <dt>Due Amount</dt>
-                <dd>
-                  {dueLabel(intent.row.amount, true)}
-                  {refund && intent.row.amount !== null && ' → N/A'}
-                </dd>
-              </div>
-              <div>
-                <dt>Paid At</dt>
-                <dd>
-                  {intent.row.paid_at || refund
-                    ? formatPaymentTime(intent.row.paid_at ?? null)
-                    : `At confirmation (${Intl.DateTimeFormat().resolvedOptions().timeZone.replaceAll('_', ' ')})`}
-                </dd>
-              </div>
-            </dl>
-            <p className={dialog.note}>
-              {refund
-                ? 'Only record a completed refund. This clears the amount due and keeps the payment date. No funds will be returned.'
-                : 'Only record money already received. This updates the CRM without charging the applicant.'}
-            </p>
-            {preview && <p className={dialog.note}>Preview only. Saving is disabled for live records here.</p>}
-            {(error || changed) && (
-              <p role="alert" className={dialog.error}>
-                {error || 'This application changed. Review the latest payment details.'}
-              </p>
-            )}
-            <GlassDialogFooter>
-              <GlassDialogClose disabled={busy} className={dialog.back}>
-                {blocked || preview || changed ? 'Close' : 'Back'}
-              </GlassDialogClose>
-              {!blocked && (
-                <button
-                  type="button"
-                  className={dialog.save}
-                  data-cancel={refund}
-                  disabled={busy || preview || !!changed}
-                  onClick={save}
-                >
-                  {busy ? 'Saving…' : refund ? 'Record refund' : 'Record payment'}
-                </button>
-              )}
-            </GlassDialogFooter>
-          </GlassDialogContent>
-        </GlassDialog>
+            <div>
+              <dt>Paid At</dt>
+              <dd>
+                {intent.row.paid_at || refund
+                  ? formatPaymentTime(intent.row.paid_at ?? null)
+                  : `At confirmation (${Intl.DateTimeFormat().resolvedOptions().timeZone.replaceAll('_', ' ')})`}
+              </dd>
+            </div>
+          </dl>
+          <p className={dialog.note}>
+            {refund
+              ? 'Only record a completed refund. This clears the amount due and keeps the payment date. No funds will be returned.'
+              : 'Only record money already received. This updates the CRM without charging the applicant.'}
+          </p>
+          {preview && <p className={dialog.note}>Preview only. Saving is disabled for live records here.</p>}
+        </ConfirmationDialog>
       )}
     </div>
   );

@@ -18,6 +18,7 @@ Start here when adding a control or updating Liquid Glass. See the
 | Dates | [ApplicationDatePicker](../application/application-date-picker.tsx) for customer dates, [GlassDateReel](../liquid-glass/glass-date-reel.tsx) for custom editors | Date limits, time zones and confirmation rules |
 | Application review and Status | [ApplicationReviewTemplate](../application/review-template.tsx) | Pass `onEdit` only in the application form. Status stays read-only. |
 | CRM detail tabs and status menus | [CaseDetailTabs](../crm/case-navigation.tsx) and [StatusMenu](../crm/application-status.tsx) | Tab contents, permissions and available actions |
+| CRM write confirmation | [ConfirmationDialog](../crm/confirmation-dialog.tsx) | Pass the owning dialog, labels, comparison, notes and handlers. Use [StatusComparison](../crm/application-status.tsx) for two status pills. |
 
 ## Add a field
 
@@ -48,6 +49,19 @@ import { ApplicationInput, ApplicationSelect } from '@/components/application/fo
 - Reuse the closest existing control first. Extract shared behavior when a second
   feature needs it. Keep one-off effects such as the [submit Sweep](../application/submit-transition.ts)
   with their feature.
+
+## Confirm a CRM change
+
+Application status, payment status, due amount and payment date use the same
+alert dialog. Mount it only while a change is pending. The caller owns access
+checks, stale-record handling, request locking, saving and focus restoration.
+
+- Use `confirmState="enabled"` for Back and an available action, `"disabled"` for
+  Close and a visible but unavailable action, or `"hidden"` for Close alone.
+- Pass `busy` during a write to disable both buttons. Keep the confirmation open
+  until the caller handles the result. Use `destructive` for the red action style.
+- Check the preview and conflict states separately. A stale payment status keeps
+  its action disabled. A stale amount or payment date hides the action.
 
 ## Update Liquid Glass
 

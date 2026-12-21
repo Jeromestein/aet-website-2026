@@ -38,6 +38,10 @@ records Zelle, PayPal and refunds for eligible legacy formal applications.
 The Payment drawer shows separate manual events and preserves the original
 payment reference. Stripe status remains read-only. Hosted activation and
 acceptance are pending.
+Application status, payment status, due amount and payment date share a
+[CRM confirmation dialog](../components/ui/README.md#confirm-a-crm-change).
+Desktop and phone checks with mock records preserved the layouts, keyboard
+focus and read-only behavior.
 The compact detail header, sliding section tabs and borderless client fields
 were checked on desktop and phone layouts with local sample data.
 Applications and Pre-Evaluation use 20-case scroll batches and render around

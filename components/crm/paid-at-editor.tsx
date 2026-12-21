@@ -4,15 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Eraser, Globe2 } from 'lucide-react';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import { GlassDateReel } from '@/components/liquid-glass/glass-date-reel';
-import {
-  GlassDialog,
-  GlassDialogClose,
-  GlassDialogContent,
-  GlassDialogDescription,
-  GlassDialogFooter,
-  GlassDialogTitle,
-} from '@/components/liquid-glass/glass-dialog';
-import { confirmationGlass } from '@/components/ui/glass-presets';
+import { ConfirmationDialog } from './confirmation-dialog';
 import type { WorkspaceRow } from '@/lib/crm/contracts';
 import { label } from '@/lib/crm/contracts';
 import type { PaidAtResult } from '@/lib/crm/paid-at';
@@ -217,55 +209,34 @@ export default function PaidAtEditor({
         </GlassButton>
       </div>
       {intent && (
-        <GlassDialog
-          alert
-          open
+        <ConfirmationDialog
           container={intent.trigger.closest('dialog')}
-          onOpenChange={(open) => {
-            if (!open) back();
-          }}
+          title={intent.next ? 'Confirm payment date' : 'Clear payment date?'}
+          identity={row.name}
+          confirmLabel={intent.next ? 'Save date' : 'Clear date'}
+          confirmState={disabled ? 'hidden' : preview ? 'disabled' : 'enabled'}
+          destructive={!intent.next}
+          error={warning}
+          busy={busy}
+          onClose={back}
+          onConfirm={save}
         >
-          <GlassDialogContent className={dialog.confirm} {...confirmationGlass}>
-            <GlassDialogTitle>{intent.next ? 'Confirm payment date' : 'Clear payment date?'}</GlassDialogTitle>
-            <GlassDialogDescription className={dialog.identity}>{row.name}</GlassDialogDescription>
-            <div className={s.comparison}>
-              <div>
-                <span>From</span>
-                {format(original.paid_at ?? null)}
-              </div>
-              <div>
-                <span>To</span>
-                <strong>{format(intent.next)}</strong>
-              </div>
+          <div className={s.comparison}>
+            <div>
+              <span>From</span>
+              {format(original.paid_at ?? null)}
             </div>
-            <p className={dialog.note}>
-              {preview
-                ? 'Preview only. Saving is disabled for live records here.'
-                : 'Payment status will remain ' + label(original.payment_status) + '. No email will be sent.'}
-            </p>
-            {warning && (
-              <p role="alert" className={dialog.error}>
-                {warning}
-              </p>
-            )}
-            <GlassDialogFooter>
-              <GlassDialogClose disabled={busy} className={dialog.back}>
-                {disabled || preview ? 'Close' : 'Back'}
-              </GlassDialogClose>
-              {!disabled && (
-                <button
-                  type="button"
-                  className={dialog.save}
-                  data-cancel={!intent.next}
-                  disabled={busy || preview}
-                  onClick={save}
-                >
-                  {busy ? 'Saving…' : intent.next ? 'Save date' : 'Clear date'}
-                </button>
-              )}
-            </GlassDialogFooter>
-          </GlassDialogContent>
-        </GlassDialog>
+            <div>
+              <span>To</span>
+              <strong>{format(intent.next)}</strong>
+            </div>
+          </div>
+          <p className={dialog.note}>
+            {preview
+              ? 'Preview only. Saving is disabled for live records here.'
+              : 'Payment status will remain ' + label(original.payment_status) + '. No email will be sent.'}
+          </p>
+        </ConfirmationDialog>
       )}
     </div>
   );
