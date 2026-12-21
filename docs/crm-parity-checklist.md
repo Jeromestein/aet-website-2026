@@ -2,6 +2,7 @@
 
 [Field audit](#crm-field-audit) · [List and detail rules](#how-to-read-the-audit)
 · [Open choices](#open-choices) · [Acceptance by workflow](#acceptance-by-workflow)
+· [Formal Evaluation to-do](#formal-evaluation-to-do)
 
 **December 21, 2026 · Four controls, both P0 reads and [formal Documents](#acceptance-by-workflow) verified locally.** See the
 [decisions](#decisions) for agreed behavior and the
@@ -154,6 +155,7 @@ The scenario checkboxes above track implementation and verification separately.
 - [x] **D8 · Deadline eligibility (R5, T1–T4, P1–P3).** Show a CRM countdown only for a Paid formal application that is neither Completed nor Cancelled and has both a valid payment time and a supported turnaround. Preserve presets on Pending and Expired and original times on refunds. Hide the countdown for all three, including partial refunds. Use the same rule on save and reload.
 
 - [x] **D9 · Formal evaluation documents (R1a).** Reuse the existing Documents interface and Dropbox preview for historical formal cases. Keep the current indexed workflow. Defer pre-evaluation documents and AI Output. Historical uploads, deletion and report delivery are outside this read-only change.
+- [x] **D10 · Pause after formal Documents.** The owner closed this round of CRM development at `44881de`. Keep the [remaining work](#remaining-workflows) for future review. Hosted verification is still open.
 
 ### Shared acceptance checks
 
@@ -175,7 +177,7 @@ across six legacy tables. The inventory counts each reviewed column once
 per table, including foreign keys and fields already covered.
 [Evidence and source locations](archive/crm-parity-2026-12-21.md#field-audit-evidence)
 include both checkouts, database metadata and the boundaries of this review.
-The approved [D1–D9 decisions](#decisions) still apply. No rollout is implied.
+The approved [D1–D10 decisions](#decisions) still apply. No rollout is implied.
 
 **P0 reads.** The [list checks](archive/crm-parity-2026-12-21.md#list-field-verification)
 cover the seven columns and mobile cards in `5674a7f`. The
@@ -197,7 +199,7 @@ passed a separate local check. Pre-evaluation results and reconciliation remain 
 - [x] Reconcile the six legacy column inventories with read-only database metadata.
   Separate gaps in the query, the interface, deployment and workflow.
 - [x] Confirm list timing and the R5 decision. Verify the first P0 locally.
-- [ ] Review the remaining read locations and [open choices](#open-choices).
+- [ ] When work resumes, review the remaining read locations and [open choices](#open-choices).
   Track implementation under [acceptance by workflow](#acceptance-by-workflow).
 
 ### How to read the audit
@@ -339,7 +341,7 @@ for on-demand listing and preview. AI results and historical Activity remain sep
 
 ### Open choices
 
-R1a and R5 are recorded in D9 and D8. R1b is deferred. R2–R4 remain pending.
+R1a and R5 are recorded in D9 and D8. R1b and the open decisions in R2–R4 are deferred under D10.
 
 - [x] **R1a · Formal documents.** The owner prioritized reading, refreshing and previewing formal supporting files. Keep the existing Liquid Glass drawer and office Dropbox account. See [D9](#decisions).
 - [ ] **R1b · Deferred by owner.** Revisit pre-evaluation folders and per-education AI Output separately. Review correction and result delivery before enabling writes.
@@ -364,16 +366,30 @@ remain open. This local pass did not modify the hosted database.
 
 ## Remaining workflows
 
-Review one workflow at a time using the [field audit](#crm-field-audit).
-These items remain open until their replacement or retirement is verified.
+### Formal Evaluation to-do
 
-- [ ] Verify formal file previews with authorized Dropbox accounts after rollout. Decide on historical uploads separately (F02, F12, R1a).
-- [ ] Pre-evaluation attachments and historical AI results, including correction rules (E01–E04, PRE02, R1b).
-- [ ] Standalone payment links and application-linked requests (PAY01–PAY04, R3).
-- [ ] Importing existing orders (IMP01–IMP03).
-- [ ] Paid-date totals, payment-ID search and export columns (F09–F11, IMP02–IMP03, PAY01–PAY04, R2, R4).
-- [ ] Staff tools, mobile list density, search and case navigation.
-- [ ] Deadline and query performance follow-up in the [existing rollout checks](migration-checklist.md#crm-application-history).
+Deferred under [D10](#decisions). No work is scheduled. The [field audit](#crm-field-audit)
+and [acceptance scenarios](#acceptance-by-workflow) preserve the original requirements
+and open questions for future review.
+
+- [ ] **Payment summary** — Count paid applications and total their amounts by Paid At range and authorized office across all pages. Decide the time zone, imported-order treatment and refund reporting (R2).
+- [ ] **Search** — Find payment references, amounts and dates across all matching applications (F09–F11).
+- [ ] **Sort** — Add payment date and payment status ordering with stable pagination (R4).
+- [ ] **Export** — Review CSV columns for Paid At, references and order origin. Decide whether Excel is needed (R4).
+- [ ] **Activity** — Show authorized historical changes with the staff member, time and changed fields.
+- [ ] **Document uploads** — Review staff uploads for historical formal applications separately from the completed read-only preview (F02, F12).
+- [ ] **Payment links** — Resolve [application ownership](#payments-and-payment-links) and standalone payment access before creating links (R3).
+- [ ] **Import orders** — Review manual entry of an external order and its original payment details (IMP01–IMP03).
+- [ ] **Usability and performance** — Revisit mobile list density, staff shortcuts, case navigation and deep-page query performance.
+
+Office reassignment remains excluded under D5. Pre-evaluation attachments and AI
+Output remain separately deferred under [R1b](#open-choices).
+
+### Hosted verification
+
+Keep the [four control checks](migration-checklist.md#crm-application-status-editing)
+and [history rollout checks](migration-checklist.md#crm-application-history) open,
+including deadlines, drawer access, signed-in Dropbox previews and batch queries.
 
 ## Source references
 

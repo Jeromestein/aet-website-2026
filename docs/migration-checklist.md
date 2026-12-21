@@ -42,7 +42,7 @@ preserves migration history and acceptance evidence.
 - [x] Check [formal Documents and Dropbox preview](archive/crm-parity-2026-12-21.md#formal-document-verification) locally with synthetic records and simulated storage. Defer pre-evaluation files and AI Output.
 - [ ] Verify historical formal Documents after the section reader rollout. Test both Dropbox connections with approved records, including a signed-in office preview, a denied office and refresh after a rename. Confirm the current file index stays separate.
 - [ ] Review and install the [history section function](../scripts/database/crm-history-section.sql) as database owner. After deployment verify each kind, direct tab entry, revoked and unassigned access, refresh after edits and summary-only fallback.
-- [ ] Review remaining [open choices](crm-parity-checklist.md#open-choices) alongside the [files, results and reporting work](crm-parity-checklist.md#acceptance-by-workflow).
+- [x] Pause formal CRM feature work after Documents (`44881de`). Track [future work](crm-parity-checklist.md#formal-evaluation-to-do) separately from hosted acceptance.
 - [x] Combine historical and new applications before search, ordering, page counts and CSV export.
 - [x] Enforce assigned offices and explicit unassigned access for historical applications.
 - [x] Default to read-only history until the scoped Status function is available. Keep current application writes in the six-table schema.
