@@ -399,3 +399,35 @@ and fixture were removed.
 real orders, payment provider, mail or file storage were used for this pass.
 Hosted installation and acceptance remain on the
 [migration checklist](../migration-checklist.md#crm-application-history).
+
+## Formal document verification
+
+The owner selected historical formal Evaluation files first. Pre-evaluation
+files and AI Output remain deferred. Both historical drawers reuse
+[CaseDocuments](../../components/crm/documents.tsx), the current
+[supporting file row and return handler](../../components/crm/supporting-document-row.tsx)
+and the [legacy Dropbox folder rules](../dropbox.md#historical-formal-documents-in-crm).
+The [section reader](../../scripts/database/crm-history-section.sql) supplies
+the server-only identity for the unified drawer. The generic history JSON
+endpoint continues to reject requests for raw document identity.
+
+- Disposable PostgreSQL 15, a synthetic staff session and simulated Dropbox
+  exercised the real [route and SQL](../../tests/crm-history-section-postgres.test.ts).
+  One folder page required one list call and zero per-file lookups. The click
+  used a single metadata request and returned a no-store redirect to the
+  encoded, renamed file. Moving the file, changing its ID, replaying the
+  preview under another staff account or revoking access prevented preview.
+- Missing folders returned an empty page. Missing office, stale version,
+  unavailable reader, current-order precedence and provider failure were
+  checked separately. No application or document index writes were needed.
+- The in-app browser checked the real CRM workspace with simulated responses
+  at 1440 × 900 and 390 × 844, plus a narrow 320 px check. Playwright
+  exercised both history and Live formal views. It checked first load, tab
+  reuse, manual refresh, paging with duplicate IDs, cancellation, denial,
+  empty and retry states. Desktop and mobile clicks opened local stand-ins
+  for the preview in a new tab. Simulated visibility changes refreshed the
+  list once after return. No horizontal overflow at 320, 375, 390, 430 or
+  1440 px. The temporary page and fixture were removed.
+- `pnpm typecheck`, `node scripts/check-dropbox.cjs` and 309 tests in
+  27 suites passed. No hosted database, live order or Dropbox account was
+  used. Actual Dropbox file rendering remains a [hosted check](../migration-checklist.md#crm-application-history).

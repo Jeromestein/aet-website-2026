@@ -3,22 +3,18 @@
 import { useState } from 'react';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import { date, evalueeName, label, money, purposeLabel, type WorkspaceRow } from '@/lib/crm/contracts';
-import {
-  historySections,
-  type HistorySection,
-  type HistoryContact,
-  type HistoryDetails,
-} from '@/lib/crm/history-section';
+import { historySections, type HistoryContact, type HistoryDetails } from '@/lib/crm/history-section';
 import { countryName } from '@/lib/crm/detail-presentation';
 import { formatPaymentTime } from '@/lib/crm/paid-at';
 import { serviceBadgeLabel } from '@/lib/crm/service-badge';
 import { useLegacyCaption } from './application-status';
+import { CaseDocuments } from './documents';
 import { CaseDetailHeader } from './case-detail-header';
 import CaseDrawerSkeleton from './case-drawer-skeleton';
 import { FormalPaymentSummary } from './formal-payment-summary';
 import { EducationHistory, ServiceBreakdown } from './record-details';
 import { WorkspaceDialog, errorMessage } from './ui';
-import { useHistorySection } from './use-history-section';
+import { useHistorySection, type DrawerSection } from './use-history-section';
 import s from './crm.module.css';
 
 function Field({ name, value, wide }: { name: string; value?: string | null; wide?: boolean }) {
@@ -143,9 +139,12 @@ function PaymentDetails({ row, payment }: { row: WorkspaceRow; payment?: History
 type Props = { row: WorkspaceRow; initialTab: string; onClose: () => void; onRefresh: () => void };
 
 export default function HistoryDrawer({ row, initialTab, onClose, onRefresh }: Props) {
-  const tabs = historySections.filter((name) => name !== 'education' || row.kind !== 'external');
-  const [tab, setTab] = useState<HistorySection>(() => tabs.find((name) => name === initialTab) ?? 'overview');
-  const { details, loading, error, blocked, retry } = useHistorySection(row, tab);
+  const tabs: DrawerSection[] = historySections.filter(
+    (name) => name !== 'education' || row.kind !== 'external',
+  );
+  if (row.kind === 'formal') tabs.push('documents');
+  const [tab, setTab] = useState<DrawerSection>(() => tabs.find((name) => name === initialTab) ?? 'overview');
+  const { details, loading, error, blocked, retry, blockDocuments } = useHistorySection(row, tab);
   const legacyCaption = useLegacyCaption();
   const imported = row.kind === 'external';
   const service = imported ? 'Imported order' : serviceBadgeLabel(row.service);
@@ -178,12 +177,13 @@ export default function HistoryDrawer({ row, initialTab, onClose, onRefresh }: P
             caption={legacyCaption(row.kind)}
             statusHref={
               row.kind === 'formal'
-                ? 'https://app.americantranslationservice.com/status?applicationId=' + encodeURIComponent(row.id)
+                ? 'https://app.americantranslationservice.com/status?applicationId=' +
+                  encodeURIComponent(row.id)
                 : undefined
             }
             tabs={tabs}
             tab={tab}
-            onTab={(next) => setTab(next as HistorySection)}
+            onTab={(next) => setTab(next as DrawerSection)}
           />
           <div className={`${s.detailContent} ${s.historyContent}`} aria-busy={loading}>
             {error && (
@@ -197,6 +197,16 @@ export default function HistoryDrawer({ row, initialTab, onClose, onRefresh }: P
                   Try again
                 </GlassButton>
               </div>
+            )}
+            {row.kind === 'formal' && (
+              <CaseDocuments
+                key={JSON.stringify([row.id, row.office, row.updated_at])}
+                kind="formal"
+                id={row.id}
+                history={row}
+                active={tab === 'documents'}
+                onBlocked={blockDocuments}
+              />
             )}
             {loading && tab !== 'payment' && <CaseDrawerSkeleton fieldsOnly />}
             {tab === 'overview' && !loading && <HistoryOverview row={row} contact={details.overview} />}

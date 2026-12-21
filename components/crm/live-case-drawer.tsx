@@ -66,7 +66,10 @@ export default function LiveCaseDrawer({ target, initialTab = 'overview', onClos
           {detail?.row.payment_id && <p>{detail.row.payment_id}{row.kind !== 'formal' && ' · ' + date(detail.row.paid_at || '')}</p>}
           {row.payments.map(p => <div className={s.detailPayment} key={p.id}><span>{label(p.status)} · {date(p.created_at)}</span><strong>{money(p.amount_cents)}</strong></div>)}
         </section>}
-        {tab === 'documents' && detail && <CaseDocuments kind={target.kind} id={target.id}/>}
+        {target.kind === 'formal'
+          ? <CaseDocuments key={target.id} kind="formal" id={target.id} active={tab === 'documents'}
+              onBlocked={failure => { setDetail(null); setError(errorMessage(failure)); }}/>
+          : tab === 'documents' && <CaseDocuments kind={target.kind} id={target.id}/>}
         {tab === 'activity' && detail && <section><h3>Activity</h3>{detail.audit.map((a,i)=><p key={i}>{label(a.action)} · {a.actor} · {date(a.created_at)}</p>)}{!detail.audit.length && <p>No changes recorded here yet.</p>}</section>}
       </div>
     </> : !error && <CaseDrawerSkeleton />}

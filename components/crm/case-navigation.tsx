@@ -21,8 +21,11 @@ export function CaseDetailTabs({ tabs, tab, onTab }: {
       setCanScrollLeft(row.scrollLeft > 1);
       setCanScrollRight(row.scrollWidth - row.clientWidth - row.scrollLeft > 1);
     };
-    sync();
-    const observer = new ResizeObserver(sync);
+    // Keep the selected section reachable after rotating the phone or resizing the drawer.
+    const observer = new ResizeObserver(() => {
+      revealSelection(row);
+      sync();
+    });
     observer.observe(row);
     if (row.firstElementChild) observer.observe(row.firstElementChild);
     row.addEventListener('scroll', sync, {passive: true});
@@ -32,22 +35,25 @@ export function CaseDetailTabs({ tabs, tab, onTab }: {
     };
   }, []);
   useEffect(() => {
-    const row = viewport.current;
-    const selected = row?.querySelector('[aria-checked="true"]');
-    if (!row || !selected || row.scrollWidth <= row.clientWidth) return;
+    if (viewport.current) revealSelection(viewport.current);
+  }, [tab]);
+
+  function revealSelection(row: HTMLDivElement) {
+    const selected = row.querySelector('[aria-checked="true"]');
+    if (!selected || row.scrollWidth <= row.clientWidth) return;
     const item = selected.getBoundingClientRect();
     const bounds = row.getBoundingClientRect();
     const inset = parseFloat(getComputedStyle(row).scrollPaddingLeft);
     if (item.right > bounds.right - inset) row.scrollLeft += item.right - bounds.right + inset;
     else if (item.left < bounds.left + inset) row.scrollLeft -= bounds.left - item.left + inset;
-  }, [tab]);
+  }
 
   function scrollTabs(direction: number) {
     const row = viewport.current;
     if (row) row.scrollBy({left: direction * row.clientWidth * 0.65, behavior: 'auto'});
   }
 
-  return <div className={s.detailTabs} data-crm-glass-ui="">
+  return <div className={s.detailTabs} data-sections={tabs.length} data-crm-glass-ui="">
     <div ref={viewport} id={viewportId} className={s.detailTabViewport}>
       <GlassTabs aria-label="Application detail sections" size="md" className={s.crmTabTrack}
         highlightClassName={s.crmTabLens} value={tab} onValueChange={onTab}

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import postgres from 'postgres';
 import { beforeAll, afterAll, describe, expect, it, vi } from 'vitest';
+import { GET as documents } from '../app/api/staff-records/[kind]/[id]/documents/route';
 import { GET } from '../app/api/staff-workspace/history/route';
 import { historySectionPath, historySections, type HistorySection } from '../lib/crm/history-section';
 import { projectWorkspaceBatch } from '../lib/crm/workspace-feed';
@@ -18,6 +19,14 @@ const fixture = vi.hoisted(() => ({
     include_unassigned: true,
   },
   production: true,
+}));
+const files = vi.hoisted(() => ({ list: vi.fn(), more: vi.fn(), metadata: vi.fn() }));
+vi.mock('dropbox', () => ({
+  Dropbox: class {
+    filesListFolder = files.list;
+    filesListFolderContinue = files.more;
+    filesGetMetadata = files.metadata;
+  },
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('../lib/preeval/db', () => ({ db: () => fixture.sql! }));
@@ -44,7 +53,10 @@ describe.skipIf(!bin)('staff drawer sections on disposable PostgreSQL', () => {
     runtime: postgres.Sql;
   let formal: WorkspaceRow, preeval: WorkspaceRow, external: WorkspaceRow;
   const run = (name: string, args: string[]) =>
-    execFileSync(join(bin!, name), ['-D', join(directory, 'data'), ...args], { stdio: 'pipe', timeout: 30000 });
+    execFileSync(join(bin!, name), ['-D', join(directory, 'data'), ...args], {
+      stdio: 'pipe',
+      timeout: 30000,
+    });
   async function rows() {
     const records = runtime`select h.*, true as historical from aet.crm_history_with_timing(${fixture.staff.id}) h`;
     return (await projectWorkspaceBatch(runtime, records, {}, fixture.staff, false, true)).rows;
@@ -52,7 +64,14 @@ describe.skipIf(!bin)('staff drawer sections on disposable PostgreSQL', () => {
   beforeAll(async () => {
     directory = mkdtempSync(join(tmpdir(), 'crm-drawer-'));
     run('initdb', ['-U', 'fixture_owner', '-A', 'trust', '--locale=C', '--encoding=UTF8']);
-    run('pg_ctl', ['-l', join(directory, 'pg.log'), '-o', `-F -k ${directory} -h '' -p 55458`, '-w', 'start']);
+    run('pg_ctl', [
+      '-l',
+      join(directory, 'pg.log'),
+      '-o',
+      `-F -k ${directory} -h '' -p 55458`,
+      '-w',
+      'start',
+    ]);
     started = true;
     const connection = { host: directory, database: 'postgres', port: 55458, max: 1, onnotice: () => {} };
     admin = postgres({ ...connection, username: 'fixture_owner' });
@@ -164,6 +183,178 @@ describe.skipIf(!bin)('staff drawer sections on disposable PostgreSQL', () => {
     expect((await read(external, 'education')).status).toBe(400);
   });
 
+  describe('historical formal attachments', () => {
+    const folder = '/WebsitesDev/Boston/Maya Chen - ' + id;
+    const file = {
+      '.tag': 'file',
+      id: 'id:first',
+      name: 'Academic Transcript.pdf',
+      size: 1512300,
+      server_modified: '2026-12-18T18:14:00Z',
+      path_display: folder + '/Academic Transcript.pdf',
+    };
+    const docs = (params: Record<string, string> = {}, kind = 'formal') => {
+      const query = new URLSearchParams({
+        source: 'history',
+        office: 'Boston',
+        updated_at: formal.updated_at,
+        ...params,
+      });
+      return documents(new Request('https://test.invalid/documents?' + query), {
+        params: Promise.resolve({ kind, id }),
+      });
+    };
+    beforeAll(() => {
+      vi.stubEnv('DROPBOX_DOCUMENTS_ENABLED', 'true');
+      for (const key of ['KEY', 'SECRET', 'REFRESH_TOKEN', 'NAMESPACE_ID']) {
+        vi.stubEnv('DROPBOX_AET_App_East_' + key, 'fixture-' + key);
+      }
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async (url: string) => {
+          if (url !== 'https://api.dropbox.com/oauth2/token') throw new Error('Unexpected network request');
+          return Response.json({ access_token: 'stub', expires_in: 3600 });
+        }),
+      );
+    });
+    afterAll(() => {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    });
+
+    it('lists one page on demand and resolves the renamed File ID only when clicked', async () => {
+      expect(files.list).not.toHaveBeenCalled();
+      files.list.mockResolvedValueOnce({
+        result: { entries: [file, { '.tag': 'folder' }], has_more: true, cursor: 'provider-only' },
+      });
+      const response = await docs();
+      expect(response.status).toBe(200);
+      expect(response.headers.get('cache-control')).toContain('no-store');
+      const page = await response.json();
+      expect(files.list).toHaveBeenCalledExactlyOnceWith({ path: folder, limit: 100 });
+      expect(files.metadata).not.toHaveBeenCalled();
+      expect(page.files).toHaveLength(1);
+      expect(page.files[0]).toMatchObject({
+        id: file.id,
+        name: file.name,
+        uploadedAt: file.server_modified,
+        size: file.size,
+      });
+      expect(JSON.stringify(page)).not.toMatch(
+        /WebsitesDev|Maya Chen|provider-only|pathDisplay|fixture-SECRET/,
+      );
+      files.more.mockResolvedValueOnce({ result: { entries: [], has_more: false } });
+      expect(await (await docs({ cursor: page.nextCursor })).json()).toEqual({ files: [], nextCursor: null });
+      expect(files.more).toHaveBeenCalledExactlyOnceWith({ cursor: 'provider-only' });
+      const preview = page.files[0].preview;
+      files.metadata.mockResolvedValueOnce({
+        result: { ...file, path_display: folder + '/Transcript #2.pdf' },
+      });
+      const click = await docs({ preview });
+      expect(files.metadata).toHaveBeenCalledExactlyOnceWith({ path: file.id });
+      expect(click.status).toBe(302);
+      expect(click.headers.get('location')).toBe(
+        'https://www.dropbox.com/preview/WebsitesDev/Boston/Maya%20Chen%20-%20' +
+          id +
+          '/Transcript%20%232.pdf',
+      );
+      expect(click.headers.get('referrer-policy')).toBe('no-referrer');
+      expect(files.list).toHaveBeenCalledTimes(1);
+    });
+
+    it('withholds moved, missing, mismatched or unlisted files and rechecks membership before preview', async () => {
+      files.list.mockResolvedValueOnce({ result: { entries: [file], has_more: false } });
+      const { preview } = (await (await docs()).json()).files[0];
+      files.metadata.mockClear();
+      const invalid: Record<string, string>[] = [
+        { preview: file.id },
+        { preview, cursor: 'invalid' },
+        { path: folder },
+        { file_id: file.id },
+        { source: 'live' },
+        { source: 'preview' },
+      ];
+      for (const params of invalid) {
+        expect((await docs(params)).status).toBe(400);
+      }
+      for (const kind of ['external', 'preeval']) expect((await docs({}, kind)).status).toBe(400);
+      expect((await docs({ office: 'Miami' })).status).toBe(403);
+      expect((await docs({ updated_at: '2025-01-01T00:00:00Z' })).status).toBe(409);
+      await admin`update aet_private.staff_accounts set active=false`;
+      try {
+        expect((await docs({ preview })).status).toBe(403);
+        expect((await docs()).status).toBe(403);
+      } finally {
+        await admin`update aet_private.staff_accounts set active=true`;
+      }
+      expect(files.metadata).not.toHaveBeenCalled();
+      for (const result of [
+        { ...file, id: 'id:another' },
+        { ...file, path_display: folder + ' copy/Other.pdf' },
+        { '.tag': 'folder' },
+      ]) {
+        files.metadata.mockResolvedValueOnce({ result });
+        const rejected = await docs({ preview });
+        expect(rejected.status).toBe(404);
+        expect(rejected.headers.has('location')).toBe(false);
+      }
+      files.metadata.mockRejectedValueOnce({ error: { error_summary: 'path/not_found/...' } });
+      expect((await docs({ preview })).status).toBe(404);
+    });
+
+    it('binds the preview to staff and folder even when two users have the same office', async () => {
+      const previous = fixture.staff.id;
+      const other = '322f7b8a-664a-40d4-b2fa-0b51217a286c';
+      files.list.mockResolvedValueOnce({ result: { entries: [file], has_more: false } });
+      const { preview } = (await (await docs()).json()).files[0];
+      files.metadata.mockClear();
+      await admin`insert into aet_private.staff_accounts values (${other},array['Boston'],true,false)`;
+      try {
+        fixture.staff.id = other;
+        expect((await docs({ preview })).status).toBe(403);
+        fixture.staff.id = previous;
+        await admin`update public.fce_applications set first_name='Other' where id=${id}`;
+        expect((await docs({ preview })).status).toBe(403);
+      } finally {
+        fixture.staff.id = previous;
+        await admin`delete from aet_private.staff_accounts where auth_user_id=${other}`;
+        await admin`update public.fce_applications set first_name='Maya' where id=${id}`;
+      }
+      expect(files.metadata).not.toHaveBeenCalled();
+    });
+
+    it('leaves the live and current readers alone when the history reader is disabled', async () => {
+      files.list.mockClear();
+      fixture.production = false;
+      try {
+        expect((await docs()).status).toBe(404);
+      } finally {
+        fixture.production = true;
+      }
+      expect(files.list).not.toHaveBeenCalled();
+    });
+
+    it('distinguishes empty folders, storage failure, missing office and current-service collisions', async () => {
+      files.list.mockRejectedValueOnce({ error: { error_summary: 'path/not_found/...' } });
+      expect(await (await docs()).json()).toEqual({ files: [], nextCursor: null });
+      files.list.mockRejectedValueOnce(new Error('private provider error'));
+      const failed = await docs();
+      expect(failed.status).toBe(503);
+      expect(await failed.json()).toEqual({ error: 'documents_unavailable' });
+      files.list.mockClear();
+      try {
+        await admin`update public.fce_applications set office=null where id=${id}`;
+        expect((await docs({ office: '' })).status).toBe(422);
+        await admin`insert into aet.aet_core_applications values(${id},'evaluation')`;
+        expect((await docs()).status).toBe(403);
+      } finally {
+        await admin`delete from aet.aet_core_applications where id=${id}`;
+        await admin`update public.fce_applications set office='Boston' where id=${id}`;
+      }
+      expect(files.list).not.toHaveBeenCalled();
+    });
+  });
+
   it('rejects wrong source, office, stale version, unknown fields and revoked access', async () => {
     const invalid: Record<string, string>[] = [
       { source: 'current' },
@@ -227,6 +418,16 @@ describe.skipIf(!bin)('staff drawer sections on disposable PostgreSQL', () => {
     );
     try {
       expect(await (await read(external, 'overview')).json()).toEqual({ error: 'history_unavailable' });
+      const query = new URLSearchParams({
+        source: 'history',
+        office: 'Boston',
+        updated_at: formal.updated_at,
+      });
+      const unavailable = await documents(new Request('https://test.invalid/documents?' + query), {
+        params: Promise.resolve({ kind: 'formal', id }),
+      });
+      expect(unavailable.status).toBe(503);
+      expect(await unavailable.json()).toEqual({ error: 'history_unavailable' });
     } finally {
       await admin.unsafe(
         'alter function aet.fixture_unavailable(uuid,text,uuid,text,text,timestamptz) rename to crm_history_section',

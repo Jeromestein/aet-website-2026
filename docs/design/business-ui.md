@@ -316,6 +316,10 @@ mail remain English. Staff sign-in is separate.
   through the office account. Recheck staff application access per request. Use the
   saved office/name/application-ID resolver shared with Status; a preview database
   flag does not isolate storage accounts. [Dropbox](../dropbox.md) owns storage rules.
+  For historical formal cases, use the shared supporting file row with a
+  full-row preview link, modified time and a glass Refresh control. Distinguish
+  an empty folder from denied or unavailable access. Keep the active tab
+  visible on resize and use the existing scroll controls on narrow phones.
 - Keep explicit final-report release and other workflow actions capability-gated.
   Put status/customer requests and internal notes in Overview, confirmed quotes and
   payment verification in Payment, and private PDF drafts/release in Documents.

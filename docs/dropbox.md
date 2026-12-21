@@ -4,6 +4,22 @@ This guide covers the current website and its compatibility with the original
 `aet-app` portal. The six-table behavior below takes precedence over the
 historical design notes for current formal applications.
 
+## Historical formal documents in CRM
+
+Historical formal records keep their original office account and folder.
+The [staff endpoint](../app/api/staff-records/%5Bkind%5D/%5Bid%5D/documents/route.ts)
+accepts the unified history source with office and version checks, or the
+separate Live reader. The [server](../lib/crm/documents-server.ts) derives
+the folder from the authorized record. A missing office requires resolution.
+This path never reconciles the current index or registers a new location.
+
+The first Documents visit requests a folder page. The drawer reuses loaded
+pages until the case or version changes, a manual refresh or return from
+a preview. The encrypted preview reference binds the staff member, folder,
+account and File ID. Each click rechecks access and resolves that single ID
+before opening Dropbox. A rename inside the folder works. A move outside
+it blocks preview. Dropbox still requires the employee's office login.
+
 ## Indexed files in the six-table application
 
 ### Why use the existing index?

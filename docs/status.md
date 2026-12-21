@@ -58,7 +58,9 @@ Production lacks the [history function that supplies timing](../scripts/database
 
 The [local history drawer](archive/crm-parity-2026-12-21.md#drawer-field-verification)
 loads contacts, education, selected services and payment details by section.
-Imported orders retain their notes and payment time. Hosted access depends on
+Imported orders retain their notes and payment time. [Formal Documents](archive/crm-parity-2026-12-21.md#formal-document-verification)
+loads historical Dropbox files on demand and opens a staff preview on click.
+Local tests used simulated storage. Hosted access depends on
 the [scoped section reader](../scripts/database/crm-history-section.sql).
 See the [active checklist](migration-checklist.md) for tasks and
 [documentation index](README.md) for module guides.

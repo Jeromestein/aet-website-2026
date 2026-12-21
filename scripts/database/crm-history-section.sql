@@ -47,6 +47,12 @@ BEGIN
       SELECT jsonb_build_object('email',a.email,'purpose',a.purpose)
       INTO payload FROM public.aet_core_applications a WHERE a.id=case_id;
     END IF;
+  ELSIF section_name='documents' AND source_kind='formal' THEN
+    -- Server-only identity for the original Dropbox directory. No file index writes.
+    SELECT jsonb_build_object('id',a.id,'office',a.office,'first_name',a.first_name,
+      'middle_name',a.middle_name,'last_name',a.last_name,
+      'submitted_at',a.submitted_at,'created_at',a.created_at)
+    INTO payload FROM public.fce_applications a WHERE a.id=case_id;
   ELSIF section_name='education' AND source_kind IN ('formal','preeval') THEN
     SELECT jsonb_build_object('educations',coalesce(jsonb_agg(jsonb_build_object(
       'id',e.id,'school_name',e.school_name,'country_of_study',e.country_of_study,

@@ -231,7 +231,7 @@
   padding: 0;
   border: 0;
   color: #526d82;
-  background: linear-gradient(to var(--edge), transparent, #fff 65%);
+  background: linear-gradient(to var(--edge), transparent, #fff 46%);
   cursor: pointer;
 }
 .tabScrollBack { left: 0; --edge: left; }
@@ -654,6 +654,20 @@
   .workspaceCollapsed .profile > button { width: 44px; min-height: 44px; }
 }
 
+@media (min-width: 375px) and (max-width: 490px) {
+  .detailTabs[data-sections='5'] .crmTabTrack { gap: 1px; }
+  .detailTabs[data-sections='5'] .crmTabTrack [role=radio] { font-size: 12px; padding-inline: clamp(3px, 10vw - 34.5px, 10px); }
+}
+.filesTitle { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.detailContent .filesTitle h3 { margin: 0; font-weight: 600; }
+.formalDocuments .detailDocument { position: relative; padding: 16px 0; }
+.formalDocuments .detailDocument:last-child { border-bottom: 0; }
+.formalDocuments .detailDocument small { color: #5b7183; font-size: 12px; line-height: 1.55; }
+.formalDocuments .documentIcon { display: grid; place-items: center; width: 38px; height: 42px; background: #edf4f9; border-radius: 9px; color: #3e6688; }
+.formalDocuments .documentNameLink { color: #2c5577; }
+.formalDocuments .documentNameLink::after { content: ''; position: absolute; inset: 0; }
+.formalDocuments .detailDocument:hover .documentNameLink { text-decoration: underline; }
+.formalDocuments .detailDocument + button { margin-top: 16px; }
 .documentNameLink { display: inline-flex; align-items: baseline; gap: 6px; color: var(--action-blue); text-decoration: none; }
 .documentNameLink svg { flex: none; align-self: flex-start; margin-top: 0.15em; }
 .documentNameLink:hover { color: var(--ink); }

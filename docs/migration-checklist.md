@@ -39,6 +39,8 @@ preserves migration history and acceptance evidence.
 - [x] Compare the 78 legacy table fields with the unified staff CRM. See the [field audit](crm-parity-checklist.md#crm-field-audit) and [source evidence](archive/crm-parity-2026-12-21.md#field-audit-evidence).
 - [x] Verify [P0 formal list fields and paid-only deadlines](archive/crm-parity-2026-12-21.md#list-field-verification) locally across original, timed, batch and current readers.
 - [x] Verify [P0 on-demand drawer sections](archive/crm-parity-2026-12-21.md#drawer-field-verification) locally for formal, pre-evaluation and imported records.
+- [x] Check [formal Documents and Dropbox preview](archive/crm-parity-2026-12-21.md#formal-document-verification) locally with synthetic records and simulated storage. Defer pre-evaluation files and AI Output.
+- [ ] Verify historical formal Documents after the section reader rollout. Test both Dropbox connections with approved records, including a signed-in office preview, a denied office and refresh after a rename. Confirm the current file index stays separate.
 - [ ] Review and install the [history section function](../scripts/database/crm-history-section.sql) as database owner. After deployment verify each kind, direct tab entry, revoked and unassigned access, refresh after edits and summary-only fallback.
 - [ ] Review remaining [open choices](crm-parity-checklist.md#open-choices) alongside the [files, results and reporting work](crm-parity-checklist.md#acceptance-by-workflow).
 - [x] Combine historical and new applications before search, ordering, page counts and CSV export.

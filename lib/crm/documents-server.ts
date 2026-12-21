@@ -1,17 +1,49 @@
 import 'server-only';
-import { requireStaff, requireStaffApplication } from '@/lib/staff/session';
+import { canAccessOffice, requireStaff, requireStaffApplication } from '@/lib/staff/session';
 import { liveEnabled } from './live-db';
 import { liveDetail } from './live-server';
 import { readIntake, requireIntakePreview } from '@/lib/application/intake-server';
 import { projectIntakeStatus } from '@/lib/customer-status/model';
 import { AppError } from '@/lib/preeval/domain';
+import { db } from '@/lib/preeval/db';
+import { productionMode } from '@/lib/preeval/production';
 import { contextFor } from '@/lib/dropbox/application';
 import { statusDocumentContext } from '@/lib/customer-status/documents';
 import { timestamp } from './live-domain';
-import { listFiles, requireEnabled, type ApplicationContext } from '@/lib/dropbox/server';
+import { accountForOffice, dropboxPreviewUrl, offices, type Office } from '@/lib/dropbox/shared';
+import {
+  clientForOffice,
+  errorSummary,
+  folderPath,
+  listFiles,
+  requireEnabled,
+  seal,
+  unseal,
+  type ApplicationContext,
+} from '@/lib/dropbox/server';
+
+type Kind = 'formal' | 'preeval';
+type HistorySource = { office: string; updated_at: string };
+type Source = 'live' | 'preview' | HistorySource;
+type Preview = { staff: string; folder: string; file: string };
+const purpose = 'crm-formal-preview';
+
+async function historyIdentity(
+  id: string,
+  source: HistorySource,
+  staff: Awaited<ReturnType<typeof requireStaff>>,
+) {
+  if (!productionMode()) throw new AppError('not_found', 404);
+  if (!canAccessOffice(staff, source.office || null)) throw new AppError('access_denied', 403);
+  // The expected office is a version check. Only the stored office selects a Dropbox account.
+  const [{ detail }] = await db()`select aet.crm_history_section(
+    ${staff.id},'formal',${id},'documents',${source.office || null},${source.updated_at || null}::text::timestamptz) as detail`;
+  if (!detail || detail.id !== id) throw new AppError('access_denied', 403);
+  return detail;
+}
 
 /** Resolve folder identity only from a staff-authorized record, never request metadata. */
-export async function staffDocuments(kind: 'formal' | 'preeval', id: string, source: 'live' | 'preview', cursor?: string | null) {
+async function staffDocumentContext(kind: Kind, id: string, source: Source) {
   const staff = await requireStaff();
   let context: ApplicationContext;
   if (source === 'preview') {
@@ -21,15 +53,62 @@ export async function staffDocuments(kind: 'formal' | 'preeval', id: string, sou
     const record = projectIntakeStatus(await readIntake(id));
     context = statusDocumentContext(record);
   } else {
-    if (!liveEnabled()) throw new AppError('not_found', 404);
-    const { row } = await liveDetail(kind, id, staff);
-    // Pre-evaluation authorization uses Unassigned; Miami is only its historic storage location.
-    context = contextFor({ ...row, submitted_at: timestamp(row.submitted_at), created_at: timestamp(row.created_at) }, kind === 'formal' ? 'evaluation' : 'pre-evaluation');
-    // liveDetail reads public.fce_applications. Keep those files on the same
-    // legacy folder path as historical Status, outside the six-table index.
+    if (source === 'live' && !liveEnabled()) throw new AppError('not_found', 404);
+    if (source !== 'live' && kind !== 'formal') throw new AppError('invalid_request', 400);
+    const row =
+      source === 'live' ? (await liveDetail(kind, id, staff)).row : await historyIdentity(id, source, staff);
+    if (kind === 'formal' && !offices.includes(row.office as Office))
+      throw new AppError('office_required', 422);
+    // Pre-evaluation authorization uses Unassigned. Miami is only its historic storage location.
+    context = contextFor(
+      { ...row, submitted_at: timestamp(row.submitted_at), created_at: timestamp(row.created_at) },
+      kind === 'formal' ? 'evaluation' : 'pre-evaluation',
+    );
     if (kind === 'formal') context.legacyFormal = true;
   }
   requireEnabled();
   context.canUpload = false;
-  return listFiles(context, cursor);
+  return { context, staffId: staff.id };
+}
+
+export async function staffDocuments(kind: Kind, id: string, source: Source, cursor?: string | null) {
+  const { context, staffId } = await staffDocumentContext(kind, id, source);
+  const page = await listFiles(context, cursor);
+  if (!context.legacyFormal) return page;
+  const folder = folderPath(context);
+  const account = accountForOffice(context.office);
+  return {
+    nextCursor: page.nextCursor,
+    files: page.files.map(({ id, name, size, uploadedAt }) => ({
+      id,
+      name,
+      size,
+      uploadedAt,
+      preview: seal<Preview>(account, purpose, { staff: staffId, folder, file: id }),
+    })),
+  };
+}
+
+/** Resolve only the clicked File ID. Renames within the same folder are safe. */
+export async function formalDocumentPreview(id: string, source: Exclude<Source, 'preview'>, token: string) {
+  const { context, staffId } = await staffDocumentContext('formal', id, source);
+  const folder = folderPath(context);
+  const { data, account } = unseal<Preview>(token, purpose);
+  if (account !== accountForOffice(context.office) || data.folder !== folder || data.staff !== staffId) {
+    throw new AppError('access_denied', 403);
+  }
+  const client = await clientForOffice(context.office);
+  const { result } = await client.filesGetMetadata({ path: data.file }).catch((error) => {
+    if (errorSummary(error).startsWith('path/not_found')) throw new AppError('document_unavailable', 404);
+    throw error;
+  });
+  if (
+    result['.tag'] !== 'file' ||
+    result.id !== data.file ||
+    !result.path_display ||
+    result.path_display.slice(0, result.path_display.lastIndexOf('/')).toLowerCase() !== folder.toLowerCase()
+  ) {
+    throw new AppError('document_unavailable', 404);
+  }
+  return dropboxPreviewUrl(result.path_display);
 }

@@ -3,7 +3,7 @@
 [Field audit](#crm-field-audit) · [List and detail rules](#how-to-read-the-audit)
 · [Open choices](#open-choices) · [Acceptance by workflow](#acceptance-by-workflow)
 
-**December 21, 2026 · Four controls and both [P0 reads](#acceptance-by-workflow) verified locally.** See the
+**December 21, 2026 · Four controls, both P0 reads and [formal Documents](#acceptance-by-workflow) verified locally.** See the
 [decisions](#decisions) for agreed behavior and the
 [migration checklist](migration-checklist.md#crm-application-status-editing)
 for release readiness. Hosted acceptance remains open.
@@ -153,6 +153,8 @@ The scenario checkboxes above track implementation and verification separately.
 - [x] **D7 · Payment status ownership (P1–P5).** Only legacy formal applications can be marked paid or refunded manually. Leave current Stripe states, including Pending, to Stripe callbacks. Reject direct overrides, imports, pre-evaluations and standalone payments.
 - [x] **D8 · Deadline eligibility (R5, T1–T4, P1–P3).** Show a CRM countdown only for a Paid formal application that is neither Completed nor Cancelled and has both a valid payment time and a supported turnaround. Preserve presets on Pending and Expired and original times on refunds. Hide the countdown for all three, including partial refunds. Use the same rule on save and reload.
 
+- [x] **D9 · Formal evaluation documents (R1a).** Reuse the existing Documents interface and Dropbox preview for historical formal cases. Keep the current indexed workflow. Defer pre-evaluation documents and AI Output. Historical uploads, deletion and report delivery are outside this read-only change.
+
 ### Shared acceptance checks
 
 Use the shared checkout for this review. Run local checks with synthetic
@@ -173,13 +175,14 @@ across six legacy tables. The inventory counts each reviewed column once
 per table, including foreign keys and fields already covered.
 [Evidence and source locations](archive/crm-parity-2026-12-21.md#field-audit-evidence)
 include both checkouts, database metadata and the boundaries of this review.
-The approved [D1–D8 decisions](#decisions) still apply. No rollout is implied.
+The approved [D1–D9 decisions](#decisions) still apply. No rollout is implied.
 
 **P0 reads.** The [list checks](archive/crm-parity-2026-12-21.md#list-field-verification)
 cover the seven columns and mobile cards in `5674a7f`. The
 [drawer checks](archive/crm-parity-2026-12-21.md#drawer-field-verification)
 cover one authorized record and section at a time. Each reader needs its own
-hosted rollout. Files, results and reconciliation have separate acceptance checks.
+hosted rollout. [Formal documents](archive/crm-parity-2026-12-21.md#formal-document-verification)
+passed a separate local check. Pre-evaluation results and reconciliation remain open.
 
 | Find a field or gap | Legacy tables | Fields |
 | --- | --- | ---: |
@@ -321,12 +324,13 @@ A temporary read failure keeps the list summary with a retry. Denied access
 or a changed record clears the details and offers a workspace refresh.
 Imports have no Education tab. Reads never send mail, run AI or create payments.
 The separate [Live drawer](../components/crm/live-case-drawer.tsx) and
-current six-table workflows retain their own readers. Historical Documents,
-AI results and Activity remain outside this P0 read.
+current six-table workflows retain their own readers. Historical formal cases
+also use the [staff documents endpoint](../app/api/staff-records/%5Bkind%5D/%5Bid%5D/documents/route.ts)
+for on-demand listing and preview. AI results and historical Activity remain separate.
 
 | Workflow | Gap or behavior to preserve | Proposed location |
 | --- | --- | --- |
-| Formal files | The old viewer uses office, full evaluee name and application ID. Upload also passes submission time for Los Angeles archiving. Imports disable Files. | **Documents** resolve the authorized historical office root and identity server-side. List file ID, display name, size and modified time on demand. Preview only on request. |
+| Formal files | The old viewer uses office, full evaluee name and application ID. Upload also passes submission time for Los Angeles archiving. Imports disable Files. | **Documents · covered locally.** Both historical readers use the authorized office, evaluee name and ID. List names, sizes and modification times on demand. Recheck each clicked file in its allowed folder. See [Dropbox rules](dropbox.md#historical-formal-documents-in-crm). |
 | Pre-evaluation files | The old viewer uses name and email in Miami. The uploader uses name, ID and creation time. The existing storage helper supports an email fallback. The Miami folder confers no staff access. | **Documents** verify the stored identity, ID folder and any authorized legacy email fallback. Deduplicate by file identity and withhold ambiguous matches. Never probe every folder while scrolling. |
 | Search and sort | Current search covers name, email, application ID, service, office/code and education. Old search also recognizes payment reference, formatted amount and date/time. Old headers offer payment ordering. Current UI sorts by name or creation date. | **Query** implement explicit reference, amount and date predicates and deterministic ordering across pages. Match scroll, batch and export semantics. Keep searching non-primary schools after reducing payloads. |
 | Paid-date totals | The old Applications summary counts Paid rows with valid `paid_at` in an inclusive browser-local range and sums `due_amount` with null contributing zero. It uses the applications array, including imports. New outstanding statistics measure something else. | **Query** all authorized matching rows, with an explicit reporting zone, start-inclusive and next-day-exclusive bounds. Return count and sum separately from settlement or net-refund reporting. Never combine a parent and its payment as two receipts. |
@@ -335,9 +339,10 @@ AI results and Activity remain outside this P0 read.
 
 ### Open choices
 
-R1–R4 remain pending. R5 was approved and recorded as D8.
+R1a and R5 are recorded in D9 and D8. R1b is deferred. R2–R4 remain pending.
 
-- [ ] **R1 · Documents and AI.** Start with view, preview and education-specific AI results. Review upload, correction and result delivery separately. Legacy Dropbox preview works through a link. Native download and delete in the old viewer are placeholders.
+- [x] **R1a · Formal documents.** The owner prioritized reading, refreshing and previewing formal supporting files. Keep the existing Liquid Glass drawer and office Dropbox account. See [D9](#decisions).
+- [ ] **R1b · Deferred by owner.** Revisit pre-evaluation folders and per-education AI Output separately. Review correction and result delivery before enabling writes.
 - [ ] **R2 · Reconciliation.** Start with the legacy application amount and count, explicitly label the reporting time zone and separate refunds. Decide whether imported `completed` counts in that report and whether to add net settlement totals. D1 alone does not authorize a reporting conversion.
 - [ ] **R3 · Payment links.** Decide the supported parents, where formal links belong and who may view standalone payments. Keep the existing provider workflow in place until those rules are agreed.
 - [ ] **R4 · Staff convenience.** Review the pre-evaluation result shortcut, copy email, payment sort, additional export columns and Excel. Preserve seven columns and the mobile card layout.
@@ -349,11 +354,12 @@ R1–R4 remain pending. R5 was approved and recorded as D8.
 | --- | --- | --- |
 | 1 | [x] **P0 · List reads and deadlines (local)** · F01–F03, F07, F09–F10, E02, R5 | Exercise the original, timed and batch readers, plus a current order. Compare cutoffs, weekends, preselected and retained dates. Missing speed or payment time must produce no invented date. Verify exact time retention, including T4, and preserve the hosted checks above. |
 | 2 | [x] **P0 · Drawer (local)** · F04–F08, F11–F12, E01–E03, PRE01–PRE03, linked PAY02–PAY03, IMP01–IMP03 | Open from each shortcut, switch cases during a slow request, retry failure and reload after an edit. Test different client and evaluee names, Other purpose, two schools with months, shipping and extra copies. Check imports with notes, no fake contact and no deadline. |
-| 3 | [ ] **Files and results** · E04, PRE01–PRE03, R1 | Test formal, ID-only and email-folder cases, duplicate files, ambiguous ownership, empty folders, pagination and denied access. Check two degrees with distinct results, missing and structured output, Completed lock and no release or email on read. |
+| 3a | [x] **Formal Documents (local)** · F01–F03, F12, R1a | [Verified](archive/crm-parity-2026-12-21.md#formal-document-verification) on-demand loading, pagination, deduplication, empty/error states, retry, office denial, revocation, rename and moved files, return from preview and responsive layout. |
+| 3b | [ ] **Pre-evaluation files and AI Output (deferred)** · E04, PRE01–PRE03, R1b | Test ID and email folders, duplicate files and ambiguous ownership. Check two degrees with distinct results, missing and structured output, Completed lock and no release or email on read. |
 | 4 | [ ] **Reconciliation** · F09–F11, IMP02–IMP03, PAY01–PAY04, R2–R4 | Test 21+ rows, a non-primary school, blank and manual IDs, partial and full refunds, multiple attempts, midnight and DST. Compare paid-date count, totals and exported rows by office. Check the export cap, unlinked payments and rejected mismatched parent types. |
 | 5 | [ ] **Permissions and performance** · all paths | Test allowed, denied, unassigned and revoked access, same-ID collisions and direct requests. Compare first, second and deep batch size, query time and visible results before and after changes. Confirm no per-row detail or Dropbox calls. Repeat on desktop and mobile. |
 
-[Hosted deadline and drawer checks](migration-checklist.md#crm-application-history)
+[Hosted deadline, drawer and formal document checks](migration-checklist.md#crm-application-history)
 remain open. This local pass did not modify the hosted database.
 
 ## Remaining workflows
@@ -361,7 +367,8 @@ remain open. This local pass did not modify the hosted database.
 Review one workflow at a time using the [field audit](#crm-field-audit).
 These items remain open until their replacement or retirement is verified.
 
-- [ ] Documents and historical AI results, including preview, upload and correction rules (F02, F12, E01–E04, PRE02, R1).
+- [ ] Verify formal file previews with authorized Dropbox accounts after rollout. Decide on historical uploads separately (F02, F12, R1a).
+- [ ] Pre-evaluation attachments and historical AI results, including correction rules (E01–E04, PRE02, R1b).
 - [ ] Standalone payment links and application-linked requests (PAY01–PAY04, R3).
 - [ ] Importing existing orders (IMP01–IMP03).
 - [ ] Paid-date totals, payment-ID search and export columns (F09–F11, IMP02–IMP03, PAY01–PAY04, R2, R4).
