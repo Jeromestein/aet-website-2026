@@ -7,7 +7,9 @@ import {
   EmailDetail,
   EmailHero,
   EmailReference,
-  EmailSignoff,
+  EmailClosing,
+  EmailDivider,
+  ReviewApplication,
   paragraph,
 } from '../email/parts';
 import { officeCc } from '../email/office-routing';
@@ -36,6 +38,7 @@ export async function notifyDueAmount(saved: SavedFee, transport: EmailTransport
   const cc = config.production ? officeCc(saved.office ?? '', recipient) : [];
   const statusUrl =
     'https://app.americantranslationservice.com/status?applicationId=' + encodeURIComponent(saved.id);
+  const action = { href: statusUrl, label: 'View Status' };
   const html = await render(
     <BrandedEmailLayout
       origin={config.origin}
@@ -44,8 +47,8 @@ export async function notifyDueAmount(saved: SavedFee, transport: EmailTransport
     >
       <EmailHero
         eyebrow="SERVICE FEE UPDATE"
-        description="Review the updated service fee and your application details."
-        action={{ href: statusUrl, label: 'View Status' }}
+        description="Check your updated fee before payment."
+        action={action}
       >
         Service Fee
         <br />
@@ -55,14 +58,14 @@ export async function notifyDueAmount(saved: SavedFee, transport: EmailTransport
         <Text style={paragraph}>
           Dear {saved.first_name} {saved.last_name},
         </Text>
-        <Text style={paragraph}>
-          We updated the service fee for your application. You can review the details on your application status
-          page.
-        </Text>
         <EmailReference id={saved.id} divider={false} />
         <EmailAmount title="UPDATED SERVICE FEE" cents={saved.amount} />
         <EmailDetail title="Services">{services(saved.service_type)}</EmailDetail>
-        <EmailSignoff />
+        <EmailDivider />
+        <EmailClosing action={action} hasOfficeCc={cc.length > 0} steps={[
+          <><ReviewApplication href={statusUrl} /> and check the total.</>,
+          'Pay any balance due online.',
+        ]} />
       </EmailContent>
     </BrandedEmailLayout>,
   );

@@ -1,12 +1,16 @@
-import { Button, Column, Heading, Hr, Row, Section, Text } from "react-email";
+import { Button, Column, Heading, Hr, Link, Row, Section, Text } from "react-email";
 import type { CSSProperties, ReactNode } from "react";
 import { mailColors as colors } from "./branded-layout";
 
 export const paragraph: CSSProperties = { margin: "0 0 16px", fontSize: "15px", lineHeight: "25px", color: colors.muted };
 export const label: CSSProperties = { margin: "0 0 10px", fontSize: "11px", lineHeight: "16px", letterSpacing: "1.6px", fontWeight: 600, color: colors.muted };
+type EmailAction = { href: string; label: string };
+function ActionButton({ action }: { action: EmailAction }) {
+  return <Button href={action.href} style={{ backgroundColor: colors.orange, color: "#FFFFFF", padding: "15px 24px", borderRadius: "28px", fontSize: "14px", lineHeight: "20px", fontWeight: 600, textDecoration: "none" }}>{action.label}</Button>;
+}
 export function EmailHero({ eyebrow, children, description, action, note }: {
   eyebrow: string; children: ReactNode; description: string;
-  action: { href: string; label: string }; note?: string;
+  action: EmailAction; note?: string;
 }) {
   return <Section className="email-gutter email-hero" style={{
     backgroundColor: "#142E45",
@@ -16,7 +20,7 @@ export function EmailHero({ eyebrow, children, description, action, note }: {
     <Text style={{ ...label, color: "#B8D5EA", marginBottom: "16px", letterSpacing: "2px" }}>{eyebrow}</Text>
     <Heading className="email-heading" style={{ margin: 0, fontSize: "44px", lineHeight: "48px", letterSpacing: "-1.6px", fontWeight: 600, color: "#FFFFFF" }}>{children}</Heading>
     <Text style={{ margin: "18px 0 26px", fontSize: "15px", lineHeight: "24px", color: "#D7E6F1", maxWidth: "410px" }}>{description}</Text>
-    <Button href={action.href} style={{ backgroundColor: colors.orange, color: "#FFFFFF", padding: "15px 24px", borderRadius: "28px", fontSize: "14px", lineHeight: "20px", fontWeight: 600, textDecoration: "none" }}>{action.label}</Button>
+    <ActionButton action={action} />
     {note && <Text style={{ margin: "15px 0 0", fontSize: "11px", lineHeight: "18px", color: "#B8CFDF" }}>{note}</Text>}
   </Section>;
 }
@@ -37,6 +41,27 @@ export function EmailPanel({ children }: { children: ReactNode }) {
 }
 export function EmailDivider() { return <Hr style={{ borderColor: colors.line, margin: "24px 0" }} />; }
 export function EmailSignoff() { return <Text style={{ margin: "22px 0 0", fontSize: "14px", lineHeight: "22px", color: colors.muted }}>Best regards,<br /><strong style={{ color: colors.ink }}>The AET Team</strong></Text>; }
+export function ReviewApplication({ href }: { href: string }) {
+  return <Link href={href} style={{ color: "#185E9A", fontWeight: 600, textDecoration: "underline" }}>Review your application</Link>;
+}
+export function EmailClosing({ action, steps, hasOfficeCc = false }: {
+  action: EmailAction; steps: ReactNode[]; hasOfficeCc?: boolean;
+}) {
+  return <>
+    {steps.length > 1 && <EmailHeading>What Happens Next?</EmailHeading>}
+    <Section style={{ marginBottom: "18px" }}>
+      {steps.map((step, index) => <Row key={index}>
+        {steps.length > 1 && <Column style={{ width: "32px", padding: "5px 0", verticalAlign: "top", fontSize: "12px", lineHeight: "22px", fontWeight: 600, color: "#507FA6" }}>{String(index + 1).padStart(2, "0")}</Column>}
+        <Column style={{ padding: "5px 0", fontSize: "14px", lineHeight: "22px", color: colors.ink }}>{step}</Column>
+      </Row>)}
+    </Section>
+    <ActionButton action={action} />
+    <Text style={{ ...paragraph, margin: "18px 0 0", fontSize: "13px", lineHeight: "21px" }}>
+      Have questions? Please <strong style={{ color: colors.ink }}>{hasOfficeCc ? "Reply All" : "Reply"}</strong> so our team can assist you.
+    </Text>
+    <EmailSignoff />
+  </>;
+}
 export function EmailAmount({ title, cents, children }: { title: string; cents: number; children?: ReactNode }) {
   return <Section style={{ margin: "22px 0", padding: "20px 0", borderTop: `1px solid ${colors.line}`, borderBottom: `1px solid ${colors.line}` }}><Text style={{ ...label, marginBottom: "7px", letterSpacing: "1px" }}>{title}</Text><Text style={{ margin: "0 0 7px", fontSize: "28px", lineHeight: "34px", fontWeight: 600, letterSpacing: "-0.7px" }}>{money(cents)}<span style={{ fontSize: "12px", fontWeight: 400, letterSpacing: 0, paddingLeft: "6px" }}>USD</span></Text>{children}</Section>;
 }

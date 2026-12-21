@@ -27,6 +27,16 @@ describe("formal business templates", () => {
   });
 });
 describe("formal delivery records", () => {
+  it("asks for Reply All only when the office is copied", async () => {
+    const copied = await renderFormalEmail(row);
+    expect(copied.cc).toHaveLength(1);
+    expect(copied.html).toContain("Reply All");
+    m.cloud = true;
+    const direct = await renderFormalEmail(row);
+    expect(direct.cc).toEqual([]);
+    expect(direct.html).toContain(">Reply</strong>");
+    expect(direct.html).not.toContain("Reply All");
+  });
   it("reads the referenced confirmed payment and current applicant", async () => {
     expect((await renderFormalEmail(row)).html).toContain("Current &lt;Applicant&gt;");
     expect(m.query.mock.calls[0][1]).toContain(receipt.id); expect(m.query.mock.calls[0][1]).toContain(app.id);

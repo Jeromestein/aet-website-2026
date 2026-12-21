@@ -33,10 +33,12 @@ export async function sampleEmail(kind: EmailPreviewKind, assetOrigin: string, p
       educations: [{ school: education.school_name, country: "GB", degree: education.degree_obtained, start: "2018-09", end: "2022-06" }],
     };
     data.evaluationRequest = selectEvaluationService(data.evaluationRequest, "document", 1);
-    return confirmationEmail(id, "en", data, intakeQuote(data), origin, assetOrigin);
+    // Show the customer copy with a fictional office CC and inert application URL.
+    return confirmationEmail(id, "en", data, intakeQuote(data), origin, assetOrigin, true, true);
   }
   const options = { assetOrigin, notice: "Preview only · Fictional application data. No email is sent and no live payment is processed." };
   if (kind === "payment" || kind === "fee_update" || kind === "report" || (kind === "information" && formalInformation)) {
+    const formalOptions = { ...options, hasOfficeCc: true };
     const data = initialData();
     data.client.name = "Sample Applicant";
     data.evaluee.first = "Sample";
@@ -44,10 +46,10 @@ export async function sampleEmail(kind: EmailPreviewKind, assetOrigin: string, p
     data.services.document.tier = "standard";
     data.services.translation = true;
     const formal = { id, locale: "en", data: { ...data, intakeVersion: 2 } };
-    if (kind === "report" || kind === "information") return workflowNotificationEmail(formal, kind, "Please upload a clear copy of your final academic transcript, including all pages. This is a fictional request for preview only.", origin, options);
+    if (kind === "report" || kind === "information") return workflowNotificationEmail(formal, kind, "Please upload a clear copy of your final academic transcript, including all pages. This is a fictional request for preview only.", origin, formalOptions);
     return kind === "payment"
-      ? paymentConfirmationEmail(formal, { id: "859e5e7c-2291-433e-9d9e-26a6e26577fd", amount_cents: 16000, paid_at: "2026-10-20T15:30:00Z", status: "paid" }, origin, options)
-      : feeUpdateEmail(formal, { total: pendingFee ? null : 16000, explanation: pendingFee ? "We are reviewing the translation requirements for the documents you submitted." : "Document by Document Evaluation: $110.00.\nTranslation of the submitted documents: $50.00.\nThis is a sample quote for preview only." }, origin, options);
+      ? paymentConfirmationEmail(formal, { id: "859e5e7c-2291-433e-9d9e-26a6e26577fd", amount_cents: 16000, paid_at: "2026-10-20T15:30:00Z", status: "paid" }, origin, formalOptions)
+      : feeUpdateEmail(formal, { total: pendingFee ? null : 16000, explanation: pendingFee ? "We are reviewing the translation requirements for the documents you submitted." : "Document by Document Evaluation: $110.00.\nTranslation of the submitted documents: $50.00.\nThis is a sample quote for preview only." }, origin, formalOptions);
   }
   const app = {
     id, locale: "en", first_name: "Sample", last_name: "Applicant",
