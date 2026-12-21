@@ -4,7 +4,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import { useVirtualizer, useWindowVirtualizer } from '@tanstack/react-virtual';
 import { CheckCheck, PanelRight, Truck } from 'lucide-react';
 import { date, label, money, officeCodes, purposeLabel, type WorkspaceRow } from '@/lib/crm/contracts';
-import { Badge, OfficeBadge } from './ui';
+import { ApplicationStatus, useLegacyCaption } from './application-status';
+import { OfficeBadge } from './ui';
 import CompletionProgress from './completion-progress';
 import s from './crm.module.css';
 
@@ -144,6 +145,8 @@ export function ApplicationRecords({
   moreError,
   loadMore,
 }: Props) {
+  const legacyCaption = useLegacyCaption();
+  const hint = (row: WorkspaceRow) => row.historical ? legacyCaption(row.kind) : documentHint(row);
   const mode = useSyncExternalStore(subscribeLayout, layout, () => 'panel');
   const scrollRef = useRef<HTMLDivElement>(null);
   const [margin, setMargin] = useState(0);
@@ -231,11 +234,7 @@ export function ApplicationRecords({
                 >
                   {row.name}
                 </button>
-                <Badge
-                  tone={row.status === 'completed' ? 'green' : row.status === 'processing' ? 'blue' : 'neutral'}
-                >
-                  {label(row.status)}
-                </Badge>
+                <ApplicationStatus row={row} />
                 <div className={s.recordId}>
                   {row.office && officeCodes[row.office] ? (
                     <OfficeBadge office={row.office} />
@@ -260,7 +259,7 @@ export function ApplicationRecords({
               </dl>
               <footer className={s.recordFooter}>
                 <PaymentTrigger compact row={row} liveData={liveData} onOpen={() => open(row, 'payment')} />
-                {!liveData && <small>{row.historical ? 'Read only' : documentHint(row)}</small>}
+                {!liveData && <small>{hint(row)}</small>}
               </footer>
               <CompletionProgress value={row.completion} />
             </article>
@@ -333,14 +332,9 @@ export function ApplicationRecords({
                   <PaymentTrigger row={row} liveData={liveData} onOpen={() => open(row, 'payment')} />
                 </td>
                 <td>
-                  <Badge
-                    tone={row.status === 'completed' ? 'green' : row.status === 'processing' ? 'blue' : 'neutral'}
-                  >
-                    <span className={s.statusDot} />
-                    {label(row.status)}
-                  </Badge>
+                  <ApplicationStatus row={row} />
                   <CompletionProgress value={row.completion} />
-                  {!liveData && <small className={s.cellHint}>{documentHint(row)}</small>}
+                  {!liveData && <small className={s.cellHint}>{hint(row)}</small>}
                 </td>
               </tr>
             );

@@ -25,6 +25,7 @@ not additional active task lists.
 | [Credential intake acceptance](credential-intake-testing.md) | New `/application` persistence, Status and confirmation email |
 | [Formal evaluation pilot](evaluation-application.md) | Earlier separate local workflow; not proof of v2 intake fulfillment |
 | [Staff authentication and CRM](staff-auth.md) | Password login, office grants, live records and migration switches |
+| [CRM parity checklist](crm-parity-checklist.md) | Application status editing rules, acceptance scenarios and decisions for the remaining CRM workflows |
 | [Dropbox](dropbox.md) | Current access rules and the planned file-only `aet_documents` index, File ID lookup and staff-confirmed directory scans |
 | [Email templates](email-templates.md) | Email visual design, planned English-only delivery, recipient rules and metadata-only delivery history |
 | [Payment configuration](../content/payment/README.md) | Standalone Payment, merchant routing and test/live boundaries |
@@ -95,8 +96,8 @@ Diagrams inside the archived review are historical snapshots.
 ## How to maintain these documents
 
 - **Current state:** edit `status.md` in place; keep it short and link evidence.
-- **Next action or acceptance gate:** update `migration-checklist.md`. Detailed
-  SEO checks remain in its linked specialist checklist instead of being copied.
+- **Next action or acceptance gate:** update `migration-checklist.md`. Keep
+  detailed CRM and SEO checks in their linked specialist checklists.
 - **Stable behavior or setup:** update the existing module guide or
   `development.md`; do not add a new guide for each small feature or fix.
 - **Detailed dated verification:** add to an appropriately dated log under

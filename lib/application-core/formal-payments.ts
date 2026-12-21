@@ -118,9 +118,11 @@ export async function reconcileFormalCore(id:string) {
   const rows=await db()`select checkout_session_id from ${coreTable(db(),'aet_payments')} where application_id=${id} and provider='stripe' and provider_account=${account()} and provider_mode=${mode()} and source='formal-evaluation' and payment_status in ('open','paid','partially_refunded') order by created_at desc limit 3`;
   for(const p of rows){const s=await (await client()).checkout.sessions.retrieve(p.checkout_session_id);await applyFormalCheckout(s,`reconcile:${s.id}:${s.status}:${s.payment_status}`,'checkout.reconciled');}
 }
-export async function cancelFormalCore(id:string,actor:string) {
+export async function cancelFormalCore(id:string,actor:string,check?:(row:Row)=>void) {
   const paid=await db().begin(async tx=>{
-    const a=await readFormal(id,tx,true);if(!a)throw new AppError('not_found',404);
+    const a=await readFormal(id,tx,true);
+    if(!a)throw new AppError('not_found',404);
+    check?.(a);
     if(['paid','partially_refunded','refunded'].includes(a.payment_status))throw new AppError('contact_for_cancellation',409);
     if(a.status==='cancelled')return null;
     for(const p of await tx`select * from ${coreTable(tx,'aet_payments')} where application_id=${id} and provider='stripe' and provider_account=${account()} and provider_mode=${mode()} and source='formal-evaluation' and payment_status='open'`){

@@ -1,0 +1,69 @@
+.control { display: inline-flex; vertical-align: middle; }
+.control .trigger { position: relative; isolation: isolate; display: inline-flex; align-items: center; padding: 0; height: auto; background: transparent; border: 0; cursor: pointer; border-radius: 20px; min-height: 34px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+  border-radius: 99px; background: #eff3f7; color: #506579;
+  font: 500 12px/1.4 Poppins, Arial, sans-serif; white-space: nowrap;
+  transition: box-shadow .15s, background .15s;
+}
+.pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .8; }
+.pill[data-state=submitted] { background: #edf3fa; color: #345d85; }
+.pill[data-state=processing] { background: #e4f0ff; color: #175fa3; }
+.pill[data-state=completed] { background: #e6f5ec; color: #226a48; }
+.pill[data-state=cancelled] { background: #f6eeed; color: #944541; }
+.trigger:is(:hover, :focus-visible, [aria-expanded=true]) .pill { box-shadow: 0 0 0 2px #759bc14d, inset 0 1px 1px white; }
+.menu, .confirm { font-family: Poppins, Arial, sans-serif; color: #1f374f; }
+.menu[data-glass-popup] {
+  min-width: min(226px, calc(100vw - 24px)); padding: 6px; border-radius: 24px;
+  outline: none; border: 0;
+}
+.menu[data-glass-popup]:not([data-glass-arriving]) {
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.menu[data-glass-popup]:not([data-glass-arriving]) [data-glass-list] {
+  border-radius: 18px; background: rgb(255 255 255 / 46%);
+}
+
+.menu .menuLabel { display: flex; justify-content: space-between; gap: 12px; color: #38546e; opacity: .86; }
+.menu [role=menuitem] { min-height: 44px; font-size: 14px; }
+.menu [role=menuitem][data-destructive] { color: #bb342d; }
+
+.confirm[role=alertdialog] h2 { margin: 0; font-size: 19px; letter-spacing: -.45px; line-height: 1.35; }
+.confirm[role=alertdialog] .identity { margin: -10px 0 0; font-size: 14px; overflow-wrap: anywhere; max-height: 4.5em; overflow-y: auto; }
+.change { display: flex; align-items: center; justify-content: center; gap: 10px; color: #697e94; margin-block: 3px; }
+.change .pill { white-space: normal; box-shadow: inset 0 0 0 1px #2243670a; }
+.confirm .note, .confirm .error { font-size: 13px; line-height: 1.5; margin: 0; }
+.confirm .error { color: #a02e26; }
+.confirm button:is(.save, .back) {
+  min-height: 46px; padding: 0 12px; border-radius: 30px; cursor: pointer; border: 0;
+  font: 600 14px Poppins, Arial, sans-serif; color: #233c51; background: #455f7914;
+}
+.confirm button.save { background: #145fae; color: white; box-shadow: inset 0 1px 1px #ffffff50; }
+.confirm button.save[data-cancel=true] { background: #b8332e; }
+.confirm button:disabled { opacity: .52; cursor: not-allowed; }
+.confirm button:enabled:hover { filter: brightness(.94); }
+.confirm button:focus-visible { outline: 2px solid #287dd4; outline-offset: 2px; }
+@media (pointer: coarse), (max-width: 760px) { .control .trigger { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .pill { transition: none; } }
+
+/* Keep the portalled alert above both the virtual list and the native case drawer. */
+.confirm[role=alertdialog] {
+  width: min(360px, calc(100vw - 28px)); box-sizing: border-box;
+  position: fixed; inset: 0; margin: auto; display: flex; flex-direction: column;
+  gap: 16px; height: fit-content; max-height: calc(100dvh - 32px);
+  padding: 23px 22px 14px; border-radius: 38px; border: 0;
+  outline: none; overflow: visible; isolation: isolate;
+}
+[data-glass-dialog][data-slot="alert-dialog-backdrop"]:has(+ .confirm) {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: rgb(15 36 57 / var(--glass-dialog-dim));
+}
+@media (max-height: 440px) {
+  .confirm[role=alertdialog] { overflow-y: auto !important; gap: 12px; }
+}

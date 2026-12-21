@@ -1,5 +1,6 @@
 import { GlassButton } from '@/components/liquid-glass/glass-button';
-import { label } from '@/lib/crm/contracts';
+import { ApplicationStatus } from './application-status';
+import { label, type WorkspaceRow } from '@/lib/crm/contracts';
 import { CopyApplicationId } from './application-actions';
 import { CaseDetailTabs } from './case-navigation';
 import { NewWindowIcon } from './new-window-icon';
@@ -12,6 +13,8 @@ type CaseDetailHeaderProps = {
   office: string | null;
   service: string;
   status: string;
+  statusRow?: Pick<WorkspaceRow, 'kind' | 'historical' | 'updated_at' | 'files'>;
+  onStatusSaved?: () => void;
   paymentStatus: string;
   caption?: string;
   statusHref?: string;
@@ -21,7 +24,7 @@ type CaseDetailHeaderProps = {
 };
 
 export function CaseDetailHeader({
-  id, name, office, service, status, paymentStatus, caption, statusHref, tabs, tab, onTab,
+  id, name, office, service, status, paymentStatus, statusRow, onStatusSaved, caption, statusHref, tabs, tab, onTab,
 }: CaseDetailHeaderProps) {
   return <>
     <header className={s.caseIdentity} data-crm-glass-ui="">
@@ -38,7 +41,10 @@ export function CaseDetailHeader({
       <CopyApplicationId id={id} />
       <div className={s.caseStates}>
         <strong>{service}</strong>
-        <span data-state={status}>{label(status)}</span>
+        {tab === 'overview' && statusRow
+          ? <ApplicationStatus overview row={{ ...statusRow, id, name, office: office || null, status, payment_status: paymentStatus }}
+              onDocuments={() => onTab('documents')} onSaved={onStatusSaved} />
+          : <span data-state={status}>{label(status)}</span>}
         <span data-state={paymentStatus}>{label(paymentStatus)}</span>
       </div>
       {caption && <p className={s.caseCaption}>{caption}</p>}

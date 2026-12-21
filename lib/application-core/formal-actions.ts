@@ -1,6 +1,6 @@
 import 'server-only';
 import { createHash, randomUUID } from 'node:crypto';
-import { db } from '../preeval/db';
+import { db, type Row } from '../preeval/db';
 import { AppError, validFile } from '../preeval/domain';
 import { filePath, uploadFile } from '../preeval/dropbox';
 import { coreTable } from './connection';
@@ -45,10 +45,11 @@ export async function addFormalFile(id:string,file:File,kind:'document'|'report'
   });
   if(!ready)throw new AppError('application_locked',409);
 }
-export async function formalStaffAction(id:string,raw:unknown){
+export async function formalStaffAction(id:string,raw:unknown,check?:(row:Row)=>void){
   const body=staffSchema.parse(raw);
   await db().begin(async tx=>{
     const a=await readFormal(id,tx,true);
+    check?.(a);
     if(a.version!==body.version)throw new AppError('stale_version',409);
     if(a.status==='cancelled')throw new AppError('application_locked',409);
     if(body.action==='notes')await tx`update ${coreTable(tx,'aet_service_detail')} set staff_notes=${body.notes} where id=${a.service_id}`;

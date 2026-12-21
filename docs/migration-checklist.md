@@ -1,6 +1,6 @@
 # AET Release Checklist
 
-Updated November 20, 2026. The first release is **pre-evaluation and credential
+Updated December 21, 2026. The first release is **pre-evaluation and credential
 evaluation together, through the unified `/application` entry**.
 Develop primarily on `main`, with local or configured Preview testing.
 Merging code does not activate new application workflows in Production.
@@ -20,19 +20,29 @@ preserves migration history and acceptance evidence.
 - [x] Verify locally that pre-evaluation and formal evaluation charge one processing fee, including office-adjusted quotes. New pre-evaluations total USD 18.85.
 - [ ] Verify both fee breakdowns and the matching Stripe totals on Preview before rollout.
 
+## CRM application status editing
+
+- [x] Compare the four controls with the legacy Applications table and its save handlers. Office reassignment is excluded.
+- [x] Record the approved [interaction plan and delivery order](crm-parity-checklist.md#delivery-order-and-interaction).
+- [x] Verify Status on desktop and mobile with synthetic records. Test legacy transitions, scope, concurrency and current formal workflow protections on isolated PostgreSQL. See [Status verification](archive/crm-parity-2026-12-21.md#status-verification).
+- [ ] Owner rollout for Status. Verify the audit schema and staff roles, review and install the [scoped function](../scripts/database/crm-application-status.sql), deploy the CRM and check S5 with designated test cases. Keep the live reader read-only.
+- [ ] Resolve the payment decisions and verify Due Amount, Paid At and Payment Status in that order. Keep actual refunds in Stripe Dashboard.
+
 ## CRM application history
 
 - [x] Combine historical and new applications before search, ordering, page counts and CSV export.
 - [x] Enforce assigned offices and explicit unassigned access for historical applications.
-- [x] Open historical records read-only and keep new application writes in the six-table schema.
-- [x] Show estimated deadlines in the merged CRM Status column and mobile cards for eligible paid formal orders.
+- [x] Default to read-only history until the scoped Status function is available. Keep current application writes in the six-table schema.
+- [x] Verify estimated deadlines locally in the merged CRM Status column and mobile cards for eligible paid formal orders.
+- [x] [December 21 Production comparison](archive/crm-parity-2026-12-21.md) confirmed the Boston count and matched two consecutive Miami batches and ten historical pre-evaluations under one administrator.
+- [ ] Restore historical deadline alerts in Production with the [updated history function](../scripts/database/production-crm-history.sql). Check the two approaching deadlines in the comparison, other eligible history and a paid new order on desktop and mobile. Verify historical dates again after enabling the batch function.
 - [ ] For CRM scroll batches, review the SQL emitted by `pnpm exec tsx scripts/database/print-crm-history-batch.mts`
   and apply it as the database owner. Compare the existing indexes with the
   [feed indexes](../scripts/database/crm-feed-indexes.sql) and apply missing equivalents outside
   a transaction. Verify an authorized second batch and its query plan on the hosted dataset.
   Older deployments can serve the feed through the existing staff-scoped history function
   until the database-side batch function is installed.
-- [ ] Apply the [updated history function](../scripts/database/production-crm-history.sql) and verify deadlines for a paid historical order and a paid new order in the hosted CRM.
+- [ ] Before retiring the old CRM, resolve the [remaining CRM workflows](crm-parity-checklist.md#remaining-workflows) and verify the agreed replacements against the [Production comparison](archive/crm-parity-2026-12-21.md#acceptance-plan).
 
 ## Terms and document requirements
 

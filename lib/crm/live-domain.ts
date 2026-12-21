@@ -11,9 +11,7 @@ export const liveChange = z.discriminatedUnion('action',[
  z.object({...base,action:z.literal('notes'),notes:z.string().max(10000)}).strict(),
  z.object({...base,action:z.literal('result'),educationId:z.uuid(),result:z.string().min(1).max(20000)}).strict(),
 ]);
-export function statusAllowed(current:string,payment:string,next:string){
- return next==='processing'?current==='submitted'&&payment==='paid':next==='completed'?current==='processing'&&payment==='paid':next==='cancelled'&&(current==='submitted'||current==='processing'&&payment!=='paid');
-}
+export { statusAllowed } from './application-status';
 export function cents(value:unknown):number|null {if(value===null||value===undefined||value==='')return null;const n=Number(value);return Number.isFinite(n)?Math.round(n*100):null;}
 export function services(value:Record<string,any>|null){
  const s=value||{};const labels=[];

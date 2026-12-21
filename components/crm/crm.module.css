@@ -585,7 +585,7 @@
 .caseId small { flex-basis: 100%; }
 .caseStates { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font-size: 13px; color: #53697d; }
 .caseStates strong { color: #284f75; overflow-wrap: anywhere; }
-.caseStates span::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 6px; vertical-align: 2px; border-radius: 50%; background: #7890a3; }
+.caseStates > span[data-state]::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 6px; vertical-align: 2px; border-radius: 50%; background: #7890a3; }
 .caseStates :is([data-state=paid], [data-state=completed])::before { background: #39815f; }
 .caseStates :is([data-state=unpaid], [data-state=pending])::before { background: #ab7326; }
 .workspace .caseCaption { margin-top: 5px; }

@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { WorkspaceBatch, WorkspaceSnapshot } from '@/lib/crm/contracts';
+import type { StatusResult } from '@/lib/crm/application-status';
+import type { CaseReference, WorkspaceBatch, WorkspaceSnapshot } from '@/lib/crm/contracts';
 import { request, WorkspaceError, errorMessage } from './ui';
 
 type Results = WorkspaceSnapshot | WorkspaceBatch;
@@ -62,7 +63,7 @@ export function useWorkspaceResults(query: string, revision: number, scroll: boo
       setSnapshot((previous) => {
         if (!previous || !('nextCursor' in previous)) return previous;
         const seen = new Set(previous.rows.map((row) => row.kind + row.id));
-        return { ...batch, rows: [...previous.rows, ...batch.rows.filter((row) => !seen.has(row.kind + row.id))] };
+        return { ...batch, statusAccess: previous.statusAccess, rows: [...previous.rows, ...batch.rows.filter((row) => !seen.has(row.kind + row.id))] };
       });
     } catch (err) {
       if (session.controller.signal.aborted) return;
@@ -73,5 +74,16 @@ export function useWorkspaceResults(query: string, revision: number, scroll: boo
       if (!session.controller.signal.aborted) setAppending(false);
     }
   }, [url]);
-  return { snapshot, loading, error, loadMore, appending, moreError };
+  function patchStatus(target: CaseReference, update: StatusResult) {
+    setSnapshot(previous => previous && ({
+      ...previous,
+      rows: previous.rows.map(row => {
+        if (row.id !== target.id || row.kind !== target.kind || !!row.historical !== !!target.historical) return row;
+        const closed = ['completed', 'cancelled'].includes(update.status);
+        return { ...row, ...update, attention: !closed && update.payment_status !== 'paid',
+          completion: closed ? null : row.completion };
+      }),
+    }));
+  }
+  return { snapshot, patchStatus, loading, error, loadMore, appending, moreError };
 }

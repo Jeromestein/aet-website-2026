@@ -243,6 +243,13 @@ mail remain English. Staff sign-in is separate.
   Keep empty education values as plain text.
   Payment precedes Status and opens its own tab; preserve payment-state colors.
   Mobile cards keep the same shortcuts, education/service and Updated At.
+- The Status badge opens a GlassMenu on desktop rows, mobile cards and Overview
+  when an action is available. Use a chevron only on actionable badges. Keep
+  the resting list lightweight and mount the glass anchor only during use.
+  Confirm a write in a GlassDialog showing the evaluee, office and status change.
+  Start focus on the safe action. Use explicit wording for cancellation and
+  retain the list position after saving. A document or release review opens
+  Documents without changing status.
 - A small blue truck in Service indicates recorded mailing, using legacy or saved
   test delivery selection; absent/no delivery gets no icon. Narrow desktop tables
   scroll locally rather than dropping columns.

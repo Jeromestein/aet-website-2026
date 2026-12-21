@@ -10,6 +10,7 @@ export function evalueeName(value: { pronouns?: string | null; first?: string | 
 export const WORKSPACE_PAGE_SIZE = 30;
 export const WORKSPACE_BATCH_SIZE = 20;
 export type WorkspaceBatch = Pick<WorkspaceSnapshot, 'rows' | 'staff' | 'cloudPreview' | 'liveData'> & {
+  statusAccess?: import('./application-status').StatusAccess;
   nextCursor: string | null;
 };
 

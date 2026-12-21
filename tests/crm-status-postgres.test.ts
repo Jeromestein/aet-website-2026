@@ -1,0 +1,129 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import postgres from 'postgres';
+
+const bin = process.env.APPLICATION_CORE_TEST_PG_BIN;
+const employee = '8f751dbe-d799-4467-a43a-f57250fe594c';
+const id = '3da06424-6636-48dd-854b-f89783ea109b';
+const updated = '2026-12-21T12:00:00.123Z';
+
+describe.skipIf(!bin)('CRM status on disposable PostgreSQL', () => {
+  let directory: string, admin: postgres.Sql, runtime: postgres.Sql;
+  let started = false;
+  function run(command: string, args: string[]) {
+    execFileSync(join(bin!, command), ['-D', join(directory, 'data'), ...args], { stdio: 'pipe', timeout: 30000 });
+  }
+  beforeAll(async () => {
+    directory = mkdtempSync(join(tmpdir(), 'crm-status-'));
+    run('initdb', ['-U', 'crm_test', '-A', 'trust', '--locale=C', '--encoding=UTF8']);
+    run('pg_ctl', ['-l', join(directory, 'pg.log'), '-o', `-F -k ${directory} -h '' -p 55449`, '-w', 'start']);
+    started = true;
+    const connection = { host: directory, database: 'postgres', port: 55449, onnotice: () => {} };
+    admin = postgres({ ...connection, max: 1, username: 'crm_test' });
+    await admin.unsafe(`
+      create role anon; create role authenticated; create role aet_runtime login; create role aet_crm_runtime;
+      create schema aet; create schema aet_private; create schema aet_crm;
+      create table aet_private.staff_accounts(auth_user_id uuid primary key, email text, offices text[], include_unassigned boolean, active boolean);
+      create table aet.aet_core_applications(id uuid primary key, primary_service text);
+      create table public.fce_applications(id uuid primary key,status text,payment_status text,office text,updated_at timestamptz,due_amount numeric);
+      create table public.fce_external_orders(like public.fce_applications including all);
+      create table aet_crm.audit(kind text,record_id text,actor text not null,action text,before_version text,after_version text,changes jsonb);
+    `);
+    await admin.unsafe(readFileSync('scripts/database/crm-application-status.sql', 'utf8'));
+    runtime = postgres({ ...connection, username: 'aet_runtime' });
+  }, 40000);
+  afterAll(async () => {
+    await runtime?.end();
+    await admin?.end();
+    if (started) run('pg_ctl', ['-m', 'immediate', '-w', 'stop']);
+    if (directory) rmSync(directory, { recursive: true, force: true });
+  });
+  beforeEach(async () => {
+    await admin`truncate public.fce_applications,public.fce_external_orders,aet.aet_core_applications,aet_crm.audit,aet_private.staff_accounts`;
+    await admin`insert into aet_private.staff_accounts values (${employee},'test@example.invalid','{Boston}',false,true)`;
+    await admin`insert into public.fce_applications values (${id},'submitted','paid','Boston',${updated},155.50)`;
+    await admin`insert into public.fce_external_orders values (${id},'processing','completed','Boston',${updated},95)`;
+  });
+  const change = (
+    next: string,
+    status = 'submitted',
+    payment = 'paid',
+    time = updated,
+    kind = 'formal',
+    office: string | null = 'Boston',
+  ) =>
+    runtime`select aet_crm.change_application_status(${employee},${kind},${id},${status},${payment},${office},${time},${next}) as saved`;
+
+  it('S1 serializes competing writes, persists both steps and audits each change once', async () => {
+    await expect(change('completed')).rejects.toMatchObject({ code: '23514' });
+    const two = await Promise.allSettled([change('processing'), change('processing')]);
+    expect(two.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    expect(two.find((r) => r.status === 'rejected')).toMatchObject({ reason: { code: '40001' } });
+    const [row] = await admin`select * from public.fce_applications`;
+    expect(row.status).toBe('processing');
+    await change('completed', 'processing', 'paid', row.updated_at.toISOString());
+    expect((await admin`select status from public.fce_applications`)[0].status).toBe('completed');
+    expect(await admin`select * from aet_crm.audit`).toHaveLength(2);
+    expect((await admin`select status from public.fce_external_orders`)[0].status).toBe('processing');
+  });
+  it('S2 preserves amount and payment when cancelling a paid submission', async () => {
+    await change('cancelled');
+    expect((await admin`select * from public.fce_applications`)[0]).toMatchObject({
+      status: 'cancelled',
+      payment_status: 'paid',
+      due_amount: '155.50',
+    });
+  });
+  it.each([
+    ['submitted', 'pending', 'processing'],
+    ['processing', 'expired', 'completed'],
+  ])('S2/S3 allows only cancellation for %s + %s', async (status, payment, blocked) => {
+    await admin`update public.fce_applications set status=${status}, payment_status=${payment}`;
+    await expect(change(blocked, status, payment)).rejects.toMatchObject({ code: '23514' });
+    await change('cancelled', status, payment);
+    expect((await admin`select status from public.fce_applications`)[0].status).toBe('cancelled');
+  });
+  it('S3 rejects cancellation while processing a paid case and isolates an import with the same ID', async () => {
+    await admin`update public.fce_applications set status='processing'`;
+    await expect(change('cancelled', 'processing')).rejects.toMatchObject({ code: '23514' });
+    await change('completed', 'processing', 'completed', updated, 'external');
+    expect((await admin`select status from public.fce_applications`)[0].status).toBe('processing');
+    expect((await admin`select status from public.fce_external_orders`)[0].status).toBe('completed');
+  });
+  it.each(['draft', 'completed', 'cancelled'])('S4 locks %s for all actions', async (status) => {
+    await admin`update public.fce_applications set status=${status}`;
+    for (const next of ['processing', 'completed', 'cancelled'])
+      await expect(change(next, status)).rejects.toMatchObject({ code: '23514' });
+  });
+  it('denies shadowed cases, mismatched snapshots and inactive staff', async () => {
+    await expect(change('processing', 'submitted', 'pending')).rejects.toMatchObject({ code: '40001' });
+    await expect(change('processing', 'submitted', 'paid', '2026-12-20T01:00:00Z')).rejects.toMatchObject({
+      code: '40001',
+    });
+    await admin`insert into aet.aet_core_applications values (${id},'evaluation')`;
+    await expect(change('processing')).rejects.toMatchObject({ code: '42501' });
+    await admin`update aet_private.staff_accounts set active=false`;
+    await expect(change('completed', 'processing', 'completed', updated, 'external')).rejects.toMatchObject({
+      code: '42501',
+    });
+  });
+  it('checks assigned and unassigned scope and never grants direct updates', async () => {
+    await expect(runtime`update public.fce_applications set status='completed'`).rejects.toMatchObject({
+      code: '42501',
+    });
+    await admin`update public.fce_applications set office='Miami'`;
+    await expect(change('processing')).rejects.toMatchObject({ code: '42501' });
+    await admin`update public.fce_applications set office=null`;
+    await expect(change('processing')).rejects.toMatchObject({ code: '42501' });
+    await admin`update aet_private.staff_accounts set include_unassigned=true`;
+    await change('processing', 'submitted', 'paid', updated, 'formal', null);
+  });
+  it('rolls back status if the audit cannot be recorded', async () => {
+    await admin`update aet_private.staff_accounts set email=null`;
+    await expect(change('processing')).rejects.toMatchObject({ code: '23502' });
+    expect((await admin`select status from public.fce_applications`)[0].status).toBe('submitted');
+  });
+});

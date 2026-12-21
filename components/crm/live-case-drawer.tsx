@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { date, label, money, type CaseReference, type WorkspaceRow } from '@/lib/crm/contracts';
 import { serviceBadgeLabel } from '@/lib/crm/service-badge';
+import { useLegacyCaption } from './application-status';
 import { CaseDetailHeader } from './case-detail-header';
 import { CaseDocuments } from './documents';
 import { EducationHistory, SelectedServices } from './record-details';
@@ -20,6 +21,7 @@ type LegacyDetail = {
 export default function LiveCaseDrawer({ target, initial, initialTab = 'overview', onClose }: {
   target: CaseReference; initial?: WorkspaceRow; initialTab?: string; onClose: () => void;
 }) {
+  const legacyCaption = useLegacyCaption();
   const [tab, setTab] = useState(initialTab);
   const [detail, setDetail] = useState<LegacyDetail | null>(null);
   const [error, setError] = useState('');
@@ -40,7 +42,7 @@ export default function LiveCaseDrawer({ target, initial, initialTab = 'overview
     {error && <p role="alert" className={s.formError}>{error}</p>}
     {row ? <>
       <CaseDetailHeader id={row.id} name={row.name} office={row.office} service={serviceBadgeLabel(row.kind === 'preeval' ? 'Pre-Evaluation' : row.service)}
-        status={row.status} paymentStatus={row.payment_status} caption="Legacy record · Read only"
+        status={row.status} paymentStatus={row.payment_status} statusRow={row} caption={legacyCaption(row.kind)}
         statusHref={row.kind === 'formal' ? 'https://app.americantranslationservice.com/status?applicationId=' + encodeURIComponent(row.id) : undefined}
         tabs={tabs} tab={tab} onTab={setTab}/>
       <div className={s.detailContent}>

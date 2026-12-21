@@ -1,0 +1,302 @@
+'use client';
+
+import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
+import { ArrowRight, Ban, ChevronDown, CircleCheck, CirclePlay, FileCheck2, Files } from 'lucide-react';
+import {
+  GlassMenu,
+  GlassMenuContent,
+  GlassMenuGroup,
+  GlassMenuItem,
+  GlassMenuLabel,
+  GlassMenuSeparator,
+  GlassMenuTrigger,
+} from '@/components/liquid-glass/glass-menu';
+import { GlassPopupAnchor, GlassPopupContext } from '@/components/liquid-glass/glass-popup';
+import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+} from '@/components/liquid-glass/glass-dialog';
+import { label, type WorkspaceRow } from '@/lib/crm/contracts';
+import {
+  statusActions,
+  type StatusAccess,
+  type StatusAction,
+  type StatusChange,
+  type StatusResult,
+  type StatusSource,
+} from '@/lib/crm/application-status';
+import { errorMessage, request, WorkspaceError } from './ui';
+import s from './application-status.module.css';
+
+const actions = {
+  processing: { icon: CirclePlay, text: 'Mark as Processing', confirm: 'Start processing?', button: 'Start' },
+  completed: { icon: CircleCheck, text: 'Mark as Completed', confirm: 'Mark as completed?', button: 'Complete' },
+  cancelled: { icon: Ban, text: 'Cancel Application', confirm: 'Cancel application?', button: 'Cancel case' },
+  documents: { icon: Files, text: 'Review documents' },
+  report: { icon: FileCheck2, text: 'Review report for release' },
+};
+type Target = Pick<
+  WorkspaceRow,
+  'kind' | 'id' | 'name' | 'status' | 'payment_status' | 'office' | 'updated_at' | 'historical' | 'files'
+>;
+type Choice = {
+  row: Target;
+  source: StatusSource;
+  next: StatusChange;
+  trigger: HTMLButtonElement;
+  onSaved?: () => void;
+};
+type Settings = { access?: StatusAccess; live: boolean; documents: (row: Target) => void };
+const Context = createContext<(Settings & { choose: (choice: Choice) => void }) | null>(null);
+
+function Pill({ status, editable = false }: { status: string; editable?: boolean }) {
+  return (
+    <span className={s.pill} data-state={status}>
+      {label(status)}
+      {editable && <ChevronDown size={13} aria-hidden />}
+    </span>
+  );
+}
+
+// Only the active menu needs a canvas, observers and glass animation listeners.
+function ActiveAnchor() {
+  const popup = useContext(GlassPopupContext);
+  return popup && <GlassPopupAnchor popup={popup} />;
+}
+
+export function useLegacyCaption() {
+  const context = useContext(Context);
+  return (kind: WorkspaceRow['kind']) =>
+    context?.access?.legacy === 'enabled' && (kind === 'formal' || kind === 'external')
+      ? 'Legacy record'
+      : 'Legacy · Read only';
+}
+
+export function ApplicationStatus({
+  row,
+  overview,
+  onDocuments,
+  onSaved,
+}: {
+  row: Target;
+  overview?: boolean;
+  onDocuments?: () => void;
+  onSaved?: () => void;
+}) {
+  const context = useContext(Context);
+  const [active, setActive] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const [container, setContainer] = useState<HTMLDialogElement | null>(null);
+  const source = row.historical || context?.live ? 'legacy' : 'current';
+  const access = context?.access;
+  const enabled = access && (source === 'legacy' ? access.legacy !== 'off' : access.current);
+  const options = enabled
+    ? statusActions(
+        row,
+        source,
+        row.files.some((f) => f.kind === 'document'),
+      )
+    : [];
+  if (!context || !options.length)
+    return overview ? <span data-state={row.status}>{label(row.status)}</span> : <Pill status={row.status} />;
+
+  function select(next: StatusAction) {
+    if (next === 'documents' || next === 'report') {
+      if (onDocuments) onDocuments();
+      else context?.documents(row);
+    } else if (button.current) {
+      context?.choose({ row, source, next, trigger: button.current, onSaved });
+    }
+  }
+  return (
+    <span
+      className={s.control}
+      data-crm-glass-ui=""
+      onClick={(event) => event.stopPropagation()}
+      ref={
+        overview
+          ? (node) => {
+              if (node) setContainer(node.closest('dialog'));
+            }
+          : undefined
+      }
+    >
+      <GlassMenu
+        container={container}
+        onOpenChange={(open) => {
+          if (open) setActive(true);
+        }}
+        onOpenChangeComplete={(open) => {
+          if (!open) setActive(false);
+        }}
+      >
+        <GlassMenuTrigger asChild>
+          <button
+            type="button"
+            data-glass-host=""
+            className={s.trigger}
+            ref={button}
+            aria-label={'Change status for ' + row.name + ', ' + label(row.status)}
+          >
+            {active && <ActiveAnchor />}
+            <Pill status={row.status} editable />
+          </button>
+        </GlassMenuTrigger>
+        <GlassMenuContent align="end" sideOffset={3} className={s.menu}>
+          <GlassMenuGroup>
+            <GlassMenuLabel className={s.menuLabel}>
+              Change Status<span>{label(row.status)}</span>
+            </GlassMenuLabel>
+            {options.map((next, index) => {
+              const { icon: Icon, text } = actions[next];
+              return (
+                <div key={next}>
+                  {next === 'cancelled' && index > 0 && <GlassMenuSeparator />}
+                  <GlassMenuItem destructive={next === 'cancelled'} onSelect={() => select(next)}>
+                    <Icon aria-hidden />
+                    {text}
+                  </GlassMenuItem>
+                </div>
+              );
+            })}
+          </GlassMenuGroup>
+        </GlassMenuContent>
+      </GlassMenu>
+    </span>
+  );
+}
+
+type Props = Settings & {
+  preview: boolean;
+  children: ReactNode;
+  saved: (row: Target, result: StatusResult) => void;
+};
+
+export function ApplicationStatusProvider({ access, live, documents, saved, preview, children }: Props) {
+  const [choice, setChoice] = useState<Choice | null>(null);
+  const [busy, setBusy] = useState(false);
+  const lock = useRef(false);
+  const [error, setError] = useState('');
+  const [blocked, setBlocked] = useState(false);
+  const readOnly = choice?.source === 'legacy' && access?.legacy !== 'enabled';
+  function close() {
+    if (lock.current) return;
+    const trigger = choice?.trigger;
+    setChoice(null);
+    requestAnimationFrame(() => trigger?.focus({ preventScroll: true }));
+  }
+  async function save() {
+    if (!choice || lock.current || readOnly || blocked) return;
+    const { row, next, source } = choice;
+    lock.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      const { id, kind, office, status, updated_at, payment_status } = row;
+      const result = await request<StatusResult>('/api/staff-workspace/status', {
+        id,
+        kind,
+        office,
+        status,
+        payment_status,
+        updated_at,
+        next,
+        source,
+        preview,
+      });
+      saved(row, result);
+      choice.onSaved?.();
+      setChoice(null);
+      const trigger = choice.trigger;
+      const fallback = trigger.closest<HTMLElement>('tr, article, dialog');
+      requestAnimationFrame(() => {
+        if (trigger.isConnected) trigger.focus({ preventScroll: true });
+        else fallback?.querySelector('button')?.focus({ preventScroll: true });
+      });
+    } catch (err) {
+      setBlocked(err instanceof WorkspaceError && [401, 403, 409].includes(err.status));
+      setError(
+        err instanceof WorkspaceError && err.code === 'invalid_status'
+          ? 'This action is no longer available. Refresh the application.'
+          : errorMessage(err),
+      );
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+  const cancel = choice?.next === 'cancelled';
+  return (
+    <Context.Provider
+      value={{
+        access,
+        live,
+        documents,
+        choose: (value) => {
+          setError('');
+          setBlocked(false);
+          setChoice(value);
+        },
+      }}
+    >
+      {children}
+      {choice && (
+        <GlassDialog
+          alert
+          open
+          container={choice.trigger.closest('dialog')}
+          onOpenChange={(open) => {
+            if (!open) close();
+          }}
+        >
+          <GlassDialogContent className={s.confirm} tint={0.86} blur={18} dim={0.23}>
+            <GlassDialogTitle>{actions[choice.next].confirm}</GlassDialogTitle>
+            <GlassDialogDescription className={s.identity}>
+              {choice.row.name} · {choice.row.office || 'Unassigned'}
+            </GlassDialogDescription>
+            <div className={s.change}>
+              <Pill status={choice.row.status} />
+              <ArrowRight size={17} aria-label="to" />
+              <Pill status={choice.next} />
+            </div>
+            {cancel && (
+              <p className={s.note}>
+                {choice.source === 'legacy'
+                  ? 'Payment stays unchanged. This action does not issue a refund.'
+                  : 'Any open checkout will expire.'}
+              </p>
+            )}
+            {readOnly && (
+              <p className={s.note}>Preview only. This workspace has read-only access to live records.</p>
+            )}
+            {error && (
+              <p role="alert" className={s.error}>
+                {error}
+              </p>
+            )}
+            <GlassDialogFooter>
+              <GlassDialogClose disabled={busy} className={s.back}>
+                {blocked || readOnly ? 'Close' : 'Back'}
+              </GlassDialogClose>
+              {!blocked && (
+                <button
+                  type="button"
+                  className={s.save}
+                  data-cancel={cancel}
+                  disabled={busy || readOnly}
+                  onClick={save}
+                >
+                  {busy ? 'Saving…' : actions[choice.next].button}
+                </button>
+              )}
+            </GlassDialogFooter>
+          </GlassDialogContent>
+        </GlassDialog>
+      )}
+    </Context.Provider>
+  );
+}

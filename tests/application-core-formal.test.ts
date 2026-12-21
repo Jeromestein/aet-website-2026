@@ -10,7 +10,8 @@ vi.mock('server-only',()=>({}));
 const m=vi.hoisted(()=>({sql:undefined as ReturnType<typeof postgres>|undefined,create:vi.fn(),retrieve:vi.fn(),intent:vi.fn(),list:vi.fn(),upload:vi.fn(),metadata:vi.fn()}));
 vi.mock('../lib/preeval/db',async()=>{const {convergedTableName}=await import('../lib/application-core/convergence-mode');const {businessTableName}=await import('../lib/preeval/config');return{db:()=>m.sql!,table:(name:string)=>m.sql!(convergedTableName(m.sql!,name)||businessTableName(name)),audit:async()=>{}};});
 vi.mock('next/headers',()=>({cookies:async()=>({get:()=>undefined,getAll:()=>[]})}));
-vi.mock('../lib/staff/session',()=>({staffSession:async()=>null,requireStaffApplication:vi.fn()}));
+vi.mock('../lib/staff/session',()=>({staffSession:async()=>null,requireStaffApplication:vi.fn(),
+  canAccessOffice:(staff:{offices:string[]},office:string)=>staff.offices.includes(office)}));
 vi.mock('../lib/dropbox/server',()=>({requireEnabled:()=>{},clientForOffice:async()=>({filesUpload:m.upload,filesGetMetadata:m.metadata}),seal:()=>'',folderPath:()=>''}));
 vi.mock('stripe',async(importOriginal)=>{const actual=await importOriginal<typeof import('stripe')>();return{default:class extends actual.default{constructor(...args:ConstructorParameters<typeof actual.default>){super(...args);this.checkout.sessions.create=m.create;this.checkout.sessions.retrieve=m.retrieve;this.paymentIntents.retrieve=m.intent;this.checkout.sessions.list=m.list;}}};});
 import {activateSixTablePreview} from '../lib/application-core/convergence-mode';
@@ -27,6 +28,7 @@ import {POST as lookupStatus} from '../app/api/customer-status/route';
 import {readIntake,saveIntake} from '../lib/application/intake-server';
 import {sendIntakeEmail} from '../lib/application/intake-email';
 import {formalRecords,projectWorkspaceRecords} from '../lib/crm/workspace-server';
+import {saveStatus,statusRequest} from '../lib/crm/status-server';
 import {contextFor} from '../lib/dropbox/application';
 import {convergeFormal} from '../scripts/database/converge-formal';
 import {fromLegacyFormal} from '../lib/legacy-application/mapping';
@@ -134,6 +136,28 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
   await expect(staffAction(a.id,{action:'notes',version:r.version,notes:'stale'},'staff')).rejects.toMatchObject({code:'stale_version'});
   expect((await application(a.id,false)).staff_notes).toBeUndefined();r=await application(a.id,true);
   await expect(staffAction(a.id,{action:'status',version:r.version,status:'processing',message:''},'staff')).rejects.toMatchObject({code:'payment_and_documents_required'});
+ });
+ it('keeps CRM status on the current workflow and cannot skip report release',async()=>{
+  const member={id:randomUUID(),role:'admin' as const,staffRole:'staff' as const,email:'office@example.invalid',offices:['Miami'],include_unassigned:false};
+  const access={current:true,legacy:'off' as const};
+  async function change(id:string,next:string){
+   const row=await readFormal(id);
+   return saveStatus(statusRequest.parse({source:'current',kind:'formal',preview:true,id,next,office:row.office,
+     status:row.status,payment_status:row.payment_status,updated_at:row.updated_at.toISOString()}),member,access);
+  }
+  const unpaid=await saveApplication(input());
+  await expect(change(unpaid.id,'cancelled')).resolves.toMatchObject({status:'cancelled',payment_status:'unpaid'});
+  const {id}=await saveApplication(input());
+  await sql()`insert into aet_preview_shared.aet_payments(application_id,amount_cents,payment_status,provider,provider_account,provider_mode,source,checkout_session_id)
+    values (${id},12000,'paid','stripe',${process.env.APPLICATION_CORE_PROVIDER_ACCOUNT!},'test','formal-evaluation',${'cs_'+id})`;
+  await expect(change(id,'cancelled')).rejects.toMatchObject({code:'invalid_status'});
+  await expect(change(id,'processing')).rejects.toMatchObject({code:'payment_and_documents_required'});
+  await sql()`insert into aet_preview_shared.aet_documents(id,application_id,storage_location,storage_file_id,storage_rev,original_filename,access_scope,upload_context)
+    values(${randomUUID()},${id},'AET_App',${'id:doc_'+id},'1','degree.pdf','customer_input','{}')`;
+  await expect(change(id,'processing')).resolves.toMatchObject({status:'processing',payment_status:'paid'});
+  await expect(change(id,'completed')).rejects.toMatchObject({code:'invalid_status'});
+  expect((await application(id,false)).status).toBe('processing');
+  expect((await sql()`select status from aet_preview_shared.aet_service_detail where application_id=${id}`)[0].status).toBe('processing');
  });
  it('adjusts a fixed fee, notifies the applicant and locks the new Stripe price after checkout',async()=>{
   const {id}=await saveApplication(input());

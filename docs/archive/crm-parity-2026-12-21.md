@@ -1,0 +1,186 @@
+# CRM migration review · December 21, 2026
+
+**Keep the old CRM available for operations.** The new list matched the
+sampled records, but two upcoming deadlines were missing. Staff still need the
+old workspace for several tasks, including importing orders and creating
+standalone payment links.
+
+Compared [legacy CRM](https://app.americantranslationservice.com/admin/CRM)
+and [new CRM](https://www.americantranslationservice.com/admin/CRM) with the
+same signed-in administrator. Evidence includes browser checks, read-only
+database metadata and aggregates, and a source review against local main
+`ce4b2e6` and the legacy checkout. The hosted commit was not independently
+identified. No business records, permissions or production configuration
+changed. No customer identifiers or documents are included here.
+
+## First priority · deadline alerts
+
+| Historical formal case | Legacy Estimated Completion Date | New Status |
+| --- | --- | --- |
+| Los Angeles, paid, submitted | December 23, 2026 · 1 day remaining | Submitted · Legacy · Read only |
+| Miami, paid, submitted | December 24, 2026 · 2 days remaining | Submitted · Legacy · Read only |
+
+Both searches by full application ID returned one matching case in each CRM.
+Both legacy alerts were absent from the new desktop list. The Miami alert was
+also absent on its mobile card. The remaining days above are the labels
+displayed during the check. Verify calendar behavior around midnight separately.
+
+The database had `aet.crm_history(uuid)` only. Both
+`aet.crm_history_with_timing(uuid)` and `aet.crm_history_batch(uuid,jsonb)`
+were absent. The [reader](../../lib/application-core/reader.ts) supplies null
+timing on the original path. The [list](../../lib/crm/workspace-feed.ts)
+therefore cannot compute a historical deadline. The planned
+[timing function](../../scripts/database/production-crm-history.sql) and
+[batch projection](../../lib/crm/history-projection.ts) include the payment
+timestamp and service information needed by the [calculator](../../lib/crm/completion.ts).
+
+An aggregate check found **75** paid historical formal cases with a payment
+date, a recognized service speed and a status of Submitted (15) or Processing
+(60). Miami accounts for 40, San Francisco 32 and Los Angeles 3. Only two had
+payment dates in the last 30 days. These are candidates for review. An old
+open status alone does not establish that work is overdue.
+
+## Record sources and sample checks
+
+| Source | Rows | Boston | New York | Miami | San Francisco | Los Angeles | Unassigned |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Legacy formal · `public.fce_applications` | 1,058 | 0 | 0 | 505 | 137 | 414 | 2 |
+| Imports · `public.fce_external_orders` | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
+| Legacy preliminary · `public.aet_core_applications` | 203 | 0 | 0 | 0 | 0 | 0 | 203 |
+| Current formal · `aet.aet_core_applications` | 2 | 1 | 0 | 0 | 0 | 1 | 0 |
+| Current preliminary · `aet.aet_core_applications` | 2 | 0 | 0 | 0 | 0 | 1 | 1 |
+
+One historical preliminary application also exists in the current table with
+the same ID and service. The reader prefers the current record. After that
+deduplication the expected all-office, unassigned-inclusive baseline is
+**1,265** applications, subject to service-detail joins and staff scope.
+This count is derived from the tables. A complete browser or export
+reconciliation remains open.
+
+- **Boston and New York.** The new office filter reached the end after one
+  Boston case. Its ID was absent in the old list. Boston had no legacy rows
+  and one current formal row. New York returned zero on both sites, consistent
+  with the source counts. This addresses the administrator's visibility
+  question. Restricted staff roles remain untested.
+- **Miami.** With All and Newest first, the first 40 Miami IDs in the new list
+  matched the first 40 Miami entries in the first 100 legacy rows in sequence. All 40
+  were unique. Updated date, case status and payment status matched. A paid,
+  submitted case remained in Paid and disappeared in Completed, then returned
+  in All. In the Los Angeles check, closing the service drawer retained the search.
+- **Pre-evaluation.** Matched the first ten new-list historical IDs against
+  legacy application links. Two paid cases showed Processing as In progress.
+  Eight submitted cases had blank legacy payment status and displayed Unknown.
+  The old Degree Equivalency query limits its result to 100 rows. It cannot
+  serve as a complete count of the 203 historical preliminary applications.
+
+## Workflow differences
+
+| Staff task | Old workspace | New workspace and verification boundary |
+| --- | --- | --- |
+| Work a historical case | Inline office, status, amount, payment status and paid-date actions | Historical records are read-only by design. The sampled drawers exposed Overview, Education, Service and Payment. |
+| Review historical files and AI results | Files and AI Output controls on Degree Equivalency | The sampled paid preliminary record showed only service and purpose under Service. The [drawer](../../components/crm/live-case-drawer.tsx) skips detail fetching for preloaded history rows. Documents, Activity and AI output depend on extra detail. File existence was not checked. |
+| Import existing orders | Import Orders page | More → Import orders explicitly directs staff to the previous workspace. Its New application link opens intake. |
+| Manage payments | Standalone link creation and a Payment Links table with payment IDs, dates, notes and source | Payment is accessible per case. The standalone list is hidden from navigation by design. The old creation workflow still needs coverage. |
+| Reconcile paid cases | Date-range totals, Excel and CSV controls | No equivalent date-range summary or Excel action was visible. The current CSV implementation has eleven columns and omits paid date and payment ID. No exports were downloaded. |
+| Find an application | Column search including payment IDs, sortable payment fields and 100-row pages | Office filters, name or creation-date sorting, rolling batches and search by application ID. Payment ID is absent from the new [search predicate](../../lib/crm/workspace-feed.ts). |
+| Use staff tools | GPA Calculator and Degree Equivalency AI Tester | GPA, Test and Email Templates links were visible. Test opens the Preview CRM. No equivalent standalone AI tester was visible. Individual tools were not run. |
+
+The [design guide](../design/business-ui.md#crm-workspace) intentionally hides
+some navigation. The [staff policy](../staff-auth.md) assigns password
+assistance to administrators. Keep these decisions separate from accidental
+regressions. At 390 px the expanded search sat above the filters. At 557 px
+the inline input measured 46 px with text and clear controls present, making
+long IDs difficult to review. At 1,440 px the new seven-column list fit in
+the workspace. The legacy 17-column table measured 2,200 px in the narrow
+window and needed horizontal scrolling.
+
+## Timing sample
+
+Five alternating runs per task in the same 557 × 854 in-app browser session.
+The timer stopped when the specified ID was rendered, even if the user would
+have to scroll to see the row. Each search was checked separately for a
+single match. Times in milliseconds include automation and browser scheduling. Runs used
+existing sessions and normal caches. Tab focus, cache state and network latency
+were uncontrolled. This is a directional comparison, with no server timing or
+cold-load measurements.
+
+| Task | Old runs | New runs | Old median | New median |
+| --- | --- | --- | ---: | ---: |
+| Reload to the same first case appearing | 4282, 4410, 2551, 7418, 4493 | 6724, 2158, 2830, 6462, 2524 | 4410 | 2830 |
+| Replace a search with a different full ID and wait for that case | 1268, 1370, 1288, 1391, 1299 | 1357, 1252, 1254, 1258, 1263 | 1299 | 1258 |
+
+The reload median improved by about 36%, but the new site was slower on two
+of five runs. The 41 ms search difference is too small for a firm conclusion.
+Each site found the same five queries individually. The legacy table filters
+loaded data locally. The new [results hook](../../components/crm/use-workspace-results.ts)
+waits 180 ms before requesting the server, including on initial load and filter
+changes. The old and new input and rendering costs are therefore different.
+
+The browser successfully crossed the 20-row boundary. The database still
+uses the original staff-scoped history function before the outer limit. None
+of the three proposed chronological expression indexes was present. The
+education and payment tables had single-column application indexes, which
+differ from the [proposed composite indexes](../../scripts/database/crm-feed-indexes.sql).
+Check actual plans before deciding which indexes to add.
+
+## Acceptance plan
+
+1. **Restore deadline visibility first.** Validate the timing projection in
+   isolation, retain the existing function signature and verify permissions.
+   After an approved rollout, compare paid historical and current cases on
+   desktop and mobile. Include completed, cancelled, missing-speed and
+   office-time-zone controls. Until then, check due dates in the old CRM.
+2. **Measure the list query separately.** Compare first, second and deep
+   batches using the same scoped data and sort. Check rows read and execution
+   time before and after the batch function and candidate indexes. Verify
+   no gaps or duplicates at equal timestamps, office changes, rapid searches
+   and the final short batch. Compare ordered IDs with a full reference query.
+   Measure exact-ID lookup separately and test limiting debounce to typing.
+3. **Close operational gaps.** Decide which legacy actions must move, which
+   retain a documented route to the old site and which can retire. Prioritize
+   active-case handling, files, payment reconciliation and imports. Validate
+   restricted offices and unassigned access across list, detail, export and
+   file access. Compare exported totals by paid date and office.
+4. **Verify writes separately.** In an isolated test environment with
+   synthetic data and controlled notifications, exercise edits, imports,
+   quote changes, payment links, uploads, recovery and report delivery.
+   Recheck each result in the staff and customer views. Use repeated
+   foreground desktop and mobile runs for medians and tail latency before
+   setting release thresholds.
+
+Local check: `pnpm exec vitest run tests/crm-*.test.ts` passed 66 tests in
+11 files. This review did not exercise live writes, payment actions, message
+delivery, file access, a second staff account or production query plans.
+
+## Status verification
+
+Local changes on shared main at `010f2e0`, using the existing development
+server on port 3021. This section records follow-up work after the comparison.
+
+- The signed-in local CRM exposed a menu for eligible cases. The live history
+  preview explained its read-only mode and disabled the final action. An
+  unauthenticated same-origin request returned 401. No hosted writes, grants,
+  deployments, real checkout changes or messages were made.
+- The in-app browser and supplemental Playwright runs exercised the workspace
+  with temporary synthetic feed and save responses at 1440 × 900 and 390 × 844.
+  Both layouts showed the eligible actions in the list and Overview, confirmed
+  Submitted → In progress → Completed, and removed the terminal action.
+  Back and Escape kept the previous status. Keyboard dismissal returned focus.
+  A simulated 503 allowed retry. Search remained intact and a separate
+  cancellation retained the desktop scroll offset at 975 px. The temporary
+  fixture page was removed. Browser saves used simulated responses.
+- `pnpm typecheck` passed. With `APPLICATION_CORE_TEST_PG_BIN` set to the
+  PostgreSQL 15 binary directory, `pnpm exec vitest run tests/crm-*.test.ts
+  tests/evaluation-workflow.test.ts tests/application-core-formal.test.ts`
+  passed 124 tests in 15 files. Disposable databases tested persistence
+  independently of the UI. The legacy suite exercised S1–S4, competing
+  submissions, inactive staff, office and unassigned scope, stale state,
+  same-ID isolation, shadowed history and rollback on audit failure.
+  A six-table fixture exercised unpaid cancellation, paid cancellation
+  rejection, document checks, synchronized processing in both current tables,
+  customer readback and rejection of completion without report release.
+- Legacy imports default to `completed` in the old Drizzle payment column
+  and require a paid date. Status alone treats that value as settled for imports.
+  The old payment value is preserved. Confirm this interpretation in hosted
+  acceptance. Hosted performance and the full HTTP-to-database flow remain
+  unverified. See [release tasks](../migration-checklist.md#crm-application-status-editing).

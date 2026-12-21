@@ -18,20 +18,26 @@ The Production CRM combines new evaluation applications with historical formal
 applications, imported orders and pre-evaluations. Employees can search, sort,
 page and export the records visible to their offices. Historical pre-evaluations
 require unassigned access because the original records have no office field.
-Historical details are read-only. New submissions use the six-table schema.
+Production history remains read-only. New submissions use the six-table schema.
+The local [Status shortcut](crm-parity-checklist.md#1-status) passed desktop
+and phone checks in the list and Overview. It routes current formal cases
+through the existing workflow. Legacy formal and import writes require the
+owner-applied function and deployment. Local live history permits a read-only
+preview. Pre-evaluations keep their separate process.
 The compact detail header, sliding section tabs and borderless client fields
 were checked on desktop and phone layouts with local sample data.
-The local Applications and Pre-Evaluation lists load 20 cases per scroll batch.
-Desktop rows and phone cards render around the visible range. The hosted history
-query and index rollout is tracked in the migration checklist.
+Applications and Pre-Evaluation use 20-case scroll batches and render around
+the visible range. The [December 21 Production comparison](archive/crm-parity-2026-12-21.md)
+matched 40 consecutive Miami cases across the first two batches. Production
+still uses the original history function. The database-side batch query and
+supporting indexes remain pending.
 In the local CRM, list search expands beside the filters on desktop and above
 them on phones. Both layouts were checked for typing and focus return on close.
 The restored **Test** sidebar link has been verified locally on desktop and mobile.
 On Production it opens the dedicated Preview CRM with Test selected after login.
-The merged CRM list now has a locally verified deadline bar under Status on
-desktop and mobile. Paid formal orders with a known turnaround show the days
-remaining and estimated completion date. Hosted rollout for historical orders
-requires the [updated read-only history function](../scripts/database/production-crm-history.sql).
+The deadline bar passed local desktop and mobile checks. On December 21,
+two paid historical cases showed approaching deadlines in the old CRM only.
+Production lacks the [history function that supplies timing](../scripts/database/production-crm-history.sql).
 See the [active checklist](migration-checklist.md) for tasks and
 [documentation index](README.md) for module guides.
 

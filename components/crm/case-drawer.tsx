@@ -37,6 +37,8 @@ export default function CaseDrawer({ target,initial,initialTab='overview',cloudP
     {!record && error && <div className={s.empty}><p>Application unavailable.</p><button className={s.secondaryButton} onClick={()=>run(async()=>{})}>Try again</button></div>}
     {record && <>
       <CaseDetailHeader id={record.id} name={name} office={office} service={service}
+        statusRow={formal && !busy ? { kind: 'formal', updated_at: record.updated_at, files } : undefined}
+        onStatusSaved={() => { void load().catch(e => setError(errorMessage(e))); }}
         status={record.status} paymentStatus={record.payment_status} statusHref={resultPath(record.locale || 'en',record.id)}
         tabs={['overview', 'education', 'service', 'documents', 'payment', 'activity', 'message']} tab={tab} onTab={setTab} />
       {notice&&<p role="status" className={s.helperText}>{notice}</p>}
