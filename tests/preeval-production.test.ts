@@ -9,6 +9,9 @@ import postgres from 'postgres';
 import Stripe from 'stripe';
 
 vi.mock('server-only', () => ({}));
+const bos = vi.hoisted(() => ({
+  create: vi.fn(), retrieve: vi.fn(), intent: vi.fn(), account: vi.fn(), list: vi.fn(), expire: vi.fn(),
+}));
 const m = vi.hoisted(() => ({ sql: undefined as ReturnType<typeof postgres> | undefined,
   create: vi.fn(), retrieve: vi.fn(), intent: vi.fn(), account: vi.fn(), list: vi.fn(), expire: vi.fn() }));
 vi.mock('../lib/preeval/db', async () => {
@@ -22,12 +25,13 @@ vi.mock('stripe', async original => {
   return { default: class extends actual.default {
     constructor(...args: ConstructorParameters<typeof actual.default>) {
       super(...args);
-      this.accounts.retrieve = m.account;
-      this.checkout.sessions.create = m.create;
-      this.checkout.sessions.retrieve = m.retrieve;
-      this.checkout.sessions.list = m.list;
-      this.checkout.sessions.expire = m.expire;
-      this.paymentIntents.retrieve = m.intent;
+      const account = args[0] === 'rk_live_synthetic_bos' || args[0] === 'rk_test_synthetic_bos' ? bos : m;
+      this.accounts.retrieve = account.account;
+      this.checkout.sessions.create = account.create;
+      this.checkout.sessions.retrieve = account.retrieve;
+      this.checkout.sessions.list = account.list;
+      this.checkout.sessions.expire = account.expire;
+      this.paymentIntents.retrieve = account.intent;
     }
   }};
 });
@@ -41,7 +45,11 @@ import { emailDispatchEnabled, applicationEmail, flushEmails, renderQueuedEmail 
 import { submitConverged, readConverged, saveResult, publishConverged } from '../lib/application-core/converged-store';
 import { compactNotificationRows } from '../lib/application-core/compact-notifications';
 import { createCoreShadowReader } from '../lib/application-core/reader';
-import { formalCore } from '../lib/application-core/formal-store';
+import { formalCore, formalApplication, readFormal } from '../lib/application-core/formal-store';
+import { checkoutFormalCore, reconcileFormalCore, cancelFormalCore } from '../lib/application-core/formal-payments';
+import { bosWebhookSecret, formalMerchant, verifiedStripeClient } from '../lib/application-core/stripe-accounts';
+import { POST as bosCallback } from '../app/api/stripe/webhook/bos/route';
+import { POST as statusLookup } from '../app/api/customer-status/route';
 import { applicationFolder } from '../lib/dropbox/paths';
 import { WORKSPACE_PAGE_SIZE } from '../lib/crm/contracts';
 import { requestMatchesApplicationOrigin } from '../lib/preview-environment';
@@ -58,6 +66,9 @@ const env = {
   STAFF_LEGACY_MIGRATION_ENABLED: 'false', STAFF_AUTH_CUTOVER_ENABLED: 'false',
   PREEVAL_STRIPE_MODE: 'live', STRIPE_LIVE_SECRET_KEY: 'sk_live_synthetic_never_sent',
   STRIPE_TEST_SECRET_KEY: 'sk_test_synthetic_never_sent',
+  APPLICATION_CORE_PROVIDER_ACCOUNT_BOS: 'acct_synthetic_bos',
+  STRIPE_TEST_SECRET_KEY_BOS: 'rk_test_synthetic_bos', STRIPE_LIVE_SECRET_KEY_BOS: 'rk_live_synthetic_bos',
+  STRIPE_TEST_WEBHOOK_SECRET_BOS: 'whsec_bos_test', STRIPE_LIVE_WEBHOOK_SECRET_BOS: 'whsec_bos_live',
   PREEVAL_STRIPE_LIVE_WEBHOOK_SECRET: 'whsec_synthetic_live_never_sent', STRIPE_TEST_WEBHOOK_SECRET: 'whsec_synthetic_test',
   PREEVAL_EMAIL_ENABLED: 'true', RESEND_DEFAULT_FROM_NAME: 'AET', RESEND_DEFAULT_FROM_ADDRESS: 'sender@example.invalid',
   SUPABASE_URL: 'https://example.invalid', SUPABASE_ANON_KEY: 'synthetic', STAFF_AUTH_DATABASE_URL: 'synthetic',
@@ -66,6 +77,8 @@ function productionEnv() { for (const [key, value] of Object.entries(env)) vi.st
 beforeEach(() => {
   productionEnv();
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('External network forbidden')));
+  for (const mock of Object.values(bos)) mock.mockReset();
+  bos.account.mockResolvedValue({ id:env.APPLICATION_CORE_PROVIDER_ACCOUNT_BOS });
   m.account.mockReset().mockResolvedValue({ id: 'acct_synthetic_live' });
 });
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
@@ -95,7 +108,12 @@ describe('explicit pre-evaluation release configuration (no providers contacted)
   it('does not require the test mailbox in Production', () => {
     vi.stubEnv('APPLICATION_TEST_EMAIL', ''); expect(configuration().production).toBe(true);
   });
-  it('keeps Preview recipients and test keys even with a live key present', () => {
+  it('maps only supported offices and rejects missing office data', () => {
+    for (const office of ['Miami','Los Angeles','San Francisco']) expect(formalMerchant(office)).toBe('main');
+    for (const office of ['Boston','New York']) expect(formalMerchant(office)).toBe('bos');
+    expect(() => formalMerchant('')).toThrow('payment_office_unavailable');
+  });
+  it('keeps Preview recipients and test keys even with a live key present', async () => {
     for (const [key, value] of Object.entries({ APP_ENV:'preview', APP_ORIGIN:'https://synthetic.vercel.app',
       APPLICATION_DATABASE_MODE:'cloud-preview', APPLICATION_CORE_MODE:'six-preview',
       APPLICATION_DATABASE_URL:env.APPLICATION_DATABASE_URL.replace('aet_runtime.', 'aet_preview_runtime.'),
@@ -105,6 +123,13 @@ describe('explicit pre-evaluation release configuration (no providers contacted)
     expect(preEvaluationPaymentMode()).toBe('test');
     expect(preEvaluationWebhookSecret()).toBe(env.STRIPE_TEST_WEBHOOK_SECRET);
     expect(stripeClient('pre-evaluation')).toBeDefined();
+    expect(bosWebhookSecret()).toBe(env.STRIPE_TEST_WEBHOOK_SECRET_BOS);
+    await verifiedStripeClient('bos');
+    expect(bos.account).toHaveBeenCalledOnce();
+    vi.stubEnv('STRIPE_TEST_SECRET_KEY_BOS',env.STRIPE_LIVE_SECRET_KEY_BOS);
+    await expect(verifiedStripeClient('bos')).rejects.toThrow('Only Stripe test keys');
+    vi.stubEnv('PREEVAL_STRIPE_TEST_ENABLED','false');
+    await expect(verifiedStripeClient('bos')).rejects.toThrow('External services are disabled');
     vi.stubEnv('PREEVAL_STRIPE_MODE', 'live'); expect(() => stripeClient('pre-evaluation')).toThrow('mode');
   });
   it('requires live mode, live keys and a dedicated live signing secret', () => {
@@ -199,8 +224,8 @@ describe.skipIf(!pg)('Production runtime rehearsal on an owned local PostgreSQL 
     const s={...sessions.get('cs_'+id)!,status:'complete',payment_status:'paid'} as Stripe.Checkout.Session;
     sessions.set(s.id,s); return s;
   }
-  async function webhook(s:Stripe.Checkout.Session, secret=env.PREEVAL_STRIPE_LIVE_WEBHOOK_SECRET) {
-    const payload=JSON.stringify({id:'evt_'+s.id,type:'checkout.session.completed',livemode:true,data:{object:s}});
+  async function webhook(s:{id:string}, secret=env.PREEVAL_STRIPE_LIVE_WEBHOOK_SECRET, type='checkout.session.completed') {
+    const payload=JSON.stringify({id:'evt_'+s.id,type,livemode:true,data:{object:s}});
     const signature=Stripe.webhooks.generateTestHeaderString({payload,secret});
     return POST(new Request(env.APP_ORIGIN+'/api/pre-evaluation/stripe-webhook',{method:'POST',body:payload,headers:{'stripe-signature':signature}}),
       {params:Promise.resolve({path:['stripe-webhook']})});
@@ -503,6 +528,250 @@ describe.skipIf(!pg)('Production runtime rehearsal on an owned local PostgreSQL 
     await expect(renderQueuedEmail({...mail,application_id:a.id,recipient:'other@example.invalid'})).rejects.toThrow('recipient_changed');
     await runtime`update aet.aet_core_applications set email='changed@example.invalid' where id=${a.id}`;
     const transport=vi.fn();expect((await flushEmails(transport,a.id))?.attempted).toBe(0);expect(transport).not.toHaveBeenCalled();
+  });
+  it.each(['open','pending'])('protects unsettled Boston pre-evaluation on main with a stored %s state',async state => {
+    const a = await ready();
+    await runtime`update aet.aet_core_applications set office='Boston' where id=${a.id}`;
+    await checkout(a.id);
+    await runtime`update aet.aet_payments set payment_status=${state} where application_id=${a.id}`;
+    const session = sessions.get('cs_'+a.id)!;
+    session.status = 'complete';
+    await expect(checkout(a.id)).rejects.toThrow('payment_reconciliation_required');
+    await expect(cancelApplication(a.id,'customer')).rejects.toThrow('payment_reconciliation_required');
+    expect(m.create).toHaveBeenCalledOnce();
+    expect(m.expire).not.toHaveBeenCalled();
+    expect(bos.create).not.toHaveBeenCalled();
+    expect((await readConverged(a.id))?.payment_status).toBe('pending');
+  });
+  describe('Boston formal evaluation payments', () => {
+    const total = 11359;
+    const account = env.APPLICATION_CORE_PROVIDER_ACCOUNT_BOS;
+    const secret = env.STRIPE_LIVE_WEBHOOK_SECRET_BOS;
+    async function submit(office = 'boston') {
+      const { initialDraft } = await import('../lib/application/model');
+      const { selectEvaluationService } = await import('../lib/application/evaluation');
+      const { saveIntake } = await import('../lib/application/intake-server');
+      const data = { ...initialDraft('evaluation'), evaluationTerms:true, contactName:'Test Client',
+        email:'east@example.invalid', phone:'+1 617 555 0101', office, pronouns:'mx', firstName:'Test',
+        lastName:'Applicant', purpose:'education', educations:[{school:'Test University',country:'GB',
+          degree:'Bachelor',start:'2014-09',end:'2018-06'}] };
+      data.evaluationRequest = selectEvaluationService(data.evaluationRequest,'document',1);
+      return (await saveIntake({requestId:randomUUID(),locale:'en',data})).id;
+    }
+    async function deliver(object:object, type='checkout.session.completed', key=secret, extra={}) {
+      const payload = JSON.stringify({id:'evt_'+randomUUID(),type,livemode:true,data:{object},...extra});
+      const signature = Stripe.webhooks.generateTestHeaderString({payload,secret:key});
+      return bosCallback(new Request(env.APP_ORIGIN+'/api/stripe/webhook/bos',{
+        method:'POST', body:payload, headers:{'stripe-signature':signature},
+      }));
+    }
+    function charge(id:string, amount_refunded=0) {
+      return {id:'ch_'+id,livemode:true,currency:'usd',payment_intent:'pi_'+id,amount:total,amount_refunded};
+    }
+    function settled(id:string) {
+      const session = sessions.get('cs_bos_'+id)!;
+      session.status='complete';
+      session.payment_status='paid';
+      return session;
+    }
+    async function customerStatus(id:string) {
+      const response = await statusLookup(new Request(env.APP_ORIGIN+'/api/customer-status',{
+        method:'POST',headers:{origin:env.APP_ORIGIN,'content-type':'application/json'},
+        body:JSON.stringify({applicationId:id}),
+      }));
+      expect(response.status).toBe(200);
+      return response.json();
+    }
+    beforeEach(() => {
+      bos.create.mockImplementation(async (args:Stripe.Checkout.SessionCreateParams) => {
+        const id = args.client_reference_id!;
+        const s = {id:'cs_bos_'+id,livemode:true,mode:'payment',status:'open',payment_status:'unpaid',
+          currency:'usd',amount_total:total,client_reference_id:id,metadata:args.metadata,
+          payment_intent:'pi_'+id,url:'https://checkout.example.invalid/bos'} as Stripe.Checkout.Session;
+        sessions.set(s.id,s);
+        return s;
+      });
+      bos.retrieve.mockImplementation(async (id:string) => sessions.get(id));
+      bos.expire.mockImplementation(async (id:string) => ({...sessions.get(id),status:'expired'}));
+      bos.intent.mockImplementation(async (id:string) => ({id,livemode:true,currency:'usd',status:'succeeded',
+        amount:total,latest_charge:charge(id.slice(3))}));
+    });
+    it('uses the stored office once, verifies both signatures and reconciles CRM, Status and one receipt', async () => {
+      const id = await submit();
+      const { workspaceSnapshot } = await import('../lib/crm/workspace-server');
+      const { flushFormalEmails } = await import('../lib/evaluation-application/email');
+      const staff = {email:'staff@example.invalid',offices:['Boston'],include_unassigned:false};
+      const readCase = async () => (await workspaceSnapshot({q:id},staff)).rows[0];
+      const urls = await Promise.all([checkoutFormalCore(id),checkoutFormalCore(id)]);
+      expect(urls).toEqual(['https://checkout.example.invalid/bos','https://checkout.example.invalid/bos']);
+      expect(bos.create).toHaveBeenCalledOnce();
+      expect(m.create).not.toHaveBeenCalled();
+      expect(bos.create.mock.calls[0][0]).toMatchObject({client_reference_id:id,customer_email:'east@example.invalid',
+        allowed_payment_method_types:['card','alipay']});
+      expect(await runtime`select provider_account,provider_mode,amount_cents from aet.aet_payments where application_id=${id}`)
+        .toEqual([{provider_account:account,provider_mode:'live',amount_cents:total}]);
+      expect(await readCase()).toMatchObject({payment_status:'pending',completion:null});
+      const s = settled(id);
+      expect((await deliver(s,undefined,env.PREEVAL_STRIPE_LIVE_WEBHOOK_SECRET)).status).toBe(400);
+      expect((await webhook(s,secret)).status).toBe(400);
+      expect((await webhook(s)).status).toBe(409);
+      expect((await deliver(s,undefined,secret,{account:env.APPLICATION_CORE_PROVIDER_ACCOUNT})).status).toBe(400);
+      expect((await deliver(s,undefined,secret,{livemode:false})).status).toBe(400);
+      expect((await deliver({...s,amount_total:10})).status).toBe(400);
+      expect((await readFormal(id)).payment_status).toBe('pending');
+      expect((await deliver(s)).status).toBe(200);
+      expect((await deliver(s)).status).toBe(200);
+      expect((await customerStatus(id))).toMatchObject({payment:'paid',workflow:{canPay:false,checkoutTotal:total}});
+      const record = await readCase();
+      expect(record.payment_status).toBe('paid');
+      expect(record.completion?.dueDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect((await formalApplication(id,true)).payments[0].paid_at).toBeTruthy();
+      const mail = vi.fn().mockResolvedValue('synthetic');
+      await flushFormalEmails(mail,id);
+      await flushFormalEmails(mail,id);
+      expect(mail).toHaveBeenCalledOnce();
+      expect(mail.mock.calls[0][0].recipient).toBe('east@example.invalid');
+      await expect(checkoutFormalCore(id)).rejects.toThrow('already_paid');
+      expect((await deliver(charge(id,100),'charge.refunded')).status).toBe(200);
+      expect((await customerStatus(id)).payment).toBe('partially_refunded');
+      expect((await deliver(charge(id,total),'charge.refunded')).status).toBe(200);
+      await deliver(charge(id,100),'charge.refunded');
+      await deliver(s);
+      expect((await readCase()).payment_status).toBe('refunded');
+      expect(bos.list).not.toHaveBeenCalled();
+      expect(m.intent).not.toHaveBeenCalled();
+    });
+    it('resolves a refund arriving before the paid event only on BOS', async () => {
+      const id = await submit();
+      await checkoutFormalCore(id);
+      const s = settled(id);
+      bos.list.mockResolvedValue({has_more:false,data:[s]});
+      expect((await deliver(charge(id,total),'charge.refunded')).status).toBe(200);
+      expect(bos.list).toHaveBeenCalledWith({payment_intent:s.payment_intent,limit:2});
+      await deliver(s);
+      const row = await readFormal(id);
+      expect(row.payment_status).toBe('refunded');
+      expect(row.notification_state.payment).toBeUndefined();
+    });
+    it('uses the original BOS account after an office change for reconciliation and cancellation', async () => {
+      const id = await submit();
+      await checkoutFormalCore(id);
+      await runtime`update aet.aet_core_applications set office='Miami' where id=${id}`;
+      settled(id);
+      bos.account.mockClear();
+      await reconcileFormalCore(id);
+      expect(bos.account).toHaveBeenCalledOnce();
+      expect(bos.intent).toHaveBeenCalledOnce();
+      expect((await readFormal(id)).payment_status).toBe('paid');
+      const other = await submit();
+      await checkoutFormalCore(other);
+      await runtime`update aet.aet_core_applications set office='Miami' where id=${other}`;
+      await cancelFormalCore(other,'customer');
+      expect(bos.expire).toHaveBeenCalledWith('cs_bos_'+other);
+      expect((await readFormal(other)).status).toBe('cancelled');
+      expect(m.retrieve).not.toHaveBeenCalled();
+    });
+    it('does not replace or cancel a completed but unsettled session, then accepts async success', async () => {
+      const id = await submit();
+      await checkoutFormalCore(id);
+      const s = sessions.get('cs_bos_'+id)!;
+      s.status='complete';
+      expect((await deliver(s)).status).toBe(200);
+      await expect(checkoutFormalCore(id)).rejects.toThrow('payment_reconciliation_required');
+      await expect(cancelFormalCore(id,'customer')).rejects.toThrow('payment_reconciliation_required');
+      expect(bos.create).toHaveBeenCalledOnce();
+      expect(bos.expire).not.toHaveBeenCalled();
+      expect((await readFormal(id)).payment_status).toBe('pending');
+      await deliver(settled(id),'checkout.session.async_payment_succeeded');
+      expect((await readFormal(id)).payment_status).toBe('paid');
+    });
+    it.each(['checkout.session.async_payment_failed','checkout.session.expired'])('allows a retry after %s', async type => {
+      const id = await submit();
+      await checkoutFormalCore(id);
+      const old = sessions.get('cs_bos_'+id)!;
+      old.status = type === 'checkout.session.expired' ? 'expired' : 'complete';
+      expect((await deliver(old,type)).status).toBe(200);
+      expect((await readFormal(id)).payment_status).toBe('unpaid');
+      bos.create.mockResolvedValueOnce({...old,id:'cs_retry_'+id,status:'open'});
+      await checkoutFormalCore(id);
+      expect(bos.create).toHaveBeenCalledTimes(2);
+      expect((await deliver(old,type)).status).toBe(200);
+      expect((await readFormal(id)).payment_status).toBe('pending');
+      expect(m.create).not.toHaveBeenCalled();
+    });
+    it('keeps the quote locked and blocks a second payment when the BOS account setting disappears', async () => {
+      const { formalStaffAction } = await import('../lib/application-core/formal-actions');
+      const id = await submit();
+      await checkoutFormalCore(id);
+      vi.stubEnv('APPLICATION_CORE_PROVIDER_ACCOUNT_BOS','');
+      await runtime`update aet.aet_core_applications set office='Miami' where id=${id}`;
+      const row = await formalApplication(id,true);
+      expect(row.canEditAmount).toBe(false);
+      await expect(formalStaffAction(id,{action:'adjust_amount',version:row.version,total:14000,
+        explanation:'Updated evaluation fee.'})).rejects.toMatchObject({code:'quote_locked'});
+      await expect(checkoutFormalCore(id)).rejects.toThrow('APPLICATION_CORE_PROVIDER_ACCOUNT_BOS');
+      expect(m.create).not.toHaveBeenCalled();
+    });
+    it('requires confirmed expiry on main before opening BOS and ignores late main expiry', async () => {
+      const id = await submit('miami');
+      await checkoutFormalCore(id);
+      const old = sessions.get('cs_'+id)!;
+      old.amount_total=total;
+      await runtime`update aet.aet_core_applications set office='Boston' where id=${id}`;
+      bos.account.mockRejectedValueOnce(new Error('more_permissions_required'));
+      await expect(checkoutFormalCore(id)).rejects.toThrow('more_permissions_required');
+      expect(m.expire).not.toHaveBeenCalled();
+      m.expire.mockResolvedValueOnce(old);
+      await expect(checkoutFormalCore(id)).rejects.toThrow('payment_reconciliation_required');
+      expect(bos.create).not.toHaveBeenCalled();
+      const expired = {...old,status:'expired'} as Stripe.Checkout.Session;
+      m.expire.mockResolvedValueOnce(expired);
+      await checkoutFormalCore(id);
+      expect(m.expire).toHaveBeenCalledWith(old.id);
+      expect(await runtime`select provider_account,payment_status from aet.aet_payments where application_id=${id} order by created_at`)
+        .toEqual([{provider_account:env.APPLICATION_CORE_PROVIDER_ACCOUNT,payment_status:'expired'},
+          {provider_account:account,payment_status:'open'}]);
+      expect((await webhook(expired)).status).toBe(200);
+      expect((await readFormal(id)).payment_status).toBe('pending');
+    });
+    it('recognizes a historical Boston payment on main and never charges it again', async () => {
+      const id = await submit('miami');
+      await checkoutFormalCore(id);
+      await runtime`update aet.aet_core_applications set office='Boston' where id=${id}`;
+      const s = {...sessions.get('cs_'+id)!,status:'complete',payment_status:'paid',amount_total:total} as Stripe.Checkout.Session;
+      m.intent.mockImplementation(bos.intent.getMockImplementation()!);
+      expect((await deliver(s)).status).toBe(409);
+      expect((await webhook(s)).status).toBe(200);
+      expect((await customerStatus(id)).payment).toBe('paid');
+      await expect(checkoutFormalCore(id)).rejects.toThrow('already_paid');
+      expect((await webhook(charge(id,total),undefined,'charge.refunded')).status).toBe(200);
+      expect((await customerStatus(id)).payment).toBe('refunded');
+      expect(m.list).not.toHaveBeenCalled();
+      expect(bos.list).not.toHaveBeenCalled();
+      expect(bos.create).not.toHaveBeenCalled();
+    });
+    it.each([
+      ['APPLICATION_CORE_PROVIDER_ACCOUNT_BOS',''],
+      ['APPLICATION_CORE_PROVIDER_ACCOUNT_BOS',env.APPLICATION_CORE_PROVIDER_ACCOUNT],
+      ['STRIPE_LIVE_SECRET_KEY_BOS',''],
+      ['STRIPE_LIVE_SECRET_KEY_BOS',env.STRIPE_TEST_SECRET_KEY_BOS],
+      ['STRIPE_LIVE_WEBHOOK_SECRET_BOS',''],
+      ['STRIPE_LIVE_WEBHOOK_SECRET_BOS',env.PREEVAL_STRIPE_LIVE_WEBHOOK_SECRET],
+    ])('never falls back to main with invalid %s', async (key,value) => {
+      const id = await submit();
+      vi.stubEnv(key,value);
+      await expect(checkoutFormalCore(id)).rejects.toThrow();
+      expect(bos.create).not.toHaveBeenCalled();
+      expect(m.create).not.toHaveBeenCalled();
+      expect(await runtime`select id from aet.aet_payments where application_id=${id}`).toHaveLength(0);
+    });
+    it('rejects a BOS key identifying the wrong Stripe account', async () => {
+      const id = await submit();
+      bos.account.mockResolvedValue({id:env.APPLICATION_CORE_PROVIDER_ACCOUNT});
+      await expect(checkoutFormalCore(id)).rejects.toThrow('account');
+      expect(bos.create).not.toHaveBeenCalled();
+      expect(m.create).not.toHaveBeenCalled();
+    });
   });
   it('cancels an unpaid Checkout and keeps the application recoverable for staff', async () => {
     const a=await ready();await checkout(a.id);await cancelApplication(a.id,'customer');

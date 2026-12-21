@@ -189,6 +189,13 @@ These checks do not activate hosted Production.
   status changes to new v2 intake in the restricted six-table Preview.
 - [x] Enable application-linked Checkout and signed payment reconciliation for
   new credential intake; reuse existing payment/workflow components where compatible.
+- [x] Verify office-based formal Checkout, original-account reconciliation, separate
+  BOS signatures, refunds and protection against duplicate payment locally.
+- [x] Configure [BOS formal payments](development.md#boston-formal-payments) and
+  verify [Boston and Miami on Preview](archive/stripe-formal-preview-2026-12-21.md)
+  with separate Stripe accounts, signed callbacks and CRM Test payment details.
+- [ ] Verify signed deliveries for both merchants after Production activation
+  using separately authorized live payments or normal customer traffic.
 - [x] Verify staff fee adjustments on main Preview for formal orders before first
   checkout. A USD 110.00 test order changed to USD 95.50 in CRM, customer Status
   and Stripe Sandbox. The fee email was delivered. The open Checkout blocked a
@@ -209,8 +216,8 @@ These checks do not activate hosted Production.
 ### Production configuration plan
 
 - [x] Document the [Production configuration plan](pre-evaluation-production-plan.md)
-  for both services, including the www origin, private six-table schema, shared
-  live webhook and staff publication of formal reports.
+  for both services, including the www origin, private six-table schema,
+  account-specific webhooks and staff publication of formal reports.
 - [x] Accept current mobile result/status checks as sufficient for first release;
   do not add a mandatory second mobile payment run.
 - [x] Confirm Stripe Dashboard as the manual refund workflow; retain existing

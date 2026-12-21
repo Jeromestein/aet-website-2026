@@ -1,5 +1,6 @@
 import { formalCore } from '../application-core/formal-store';
 import {checkoutFormalCore,applyFormalCheckout,refundFormalCore,reconcileFormalCore,cancelFormalCore} from '../application-core/formal-payments';
+import { requireOpenOrExpired, type Merchant } from '../application-core/stripe-accounts';
 import { paymentModeMatches } from '../preeval/payment-mode';
 import type Stripe from 'stripe';
 import { applyChargeRefund, syncCheckoutRefund } from '../preeval/stripe-refunds';
@@ -23,8 +24,7 @@ export async function checkout(id: string) {
     const [old] = await tx`select * from ${table("evaluation.payments")} where application_id=${id} and status in ('creating','open')`;
     if (old?.session_id) {
       const previous = await stripe.checkout.sessions.retrieve(old.session_id);
-      if (previous.status === 'open') return previous.url!;
-      if (previous.payment_status === 'paid') throw new AppError('payment_reconciliation_required', 409);
+      if (requireOpenOrExpired(previous) === 'open') return previous.url!;
       await tx`update ${table("evaluation.payments")} set status='expired',updated_at=now() where id=${old.id}`;
     }
     const amount = old?.amount_cents ?? checkoutTotal(base);
@@ -79,12 +79,14 @@ export async function reconcile(id: string) {
     await applyCheckout(session, `reconcile:${session.id}:${session.status}:${session.payment_status}`, 'checkout.reconciled');
   }
 }
-export async function handleStripeEvent(event: Stripe.Event) {
+export async function handleStripeEvent(event: Stripe.Event, merchant: Merchant = 'main') {
+  if (merchant === 'bos' && !formalCore()) throw new AppError('runtime_unavailable',503);
   if (formalCore() ? !paymentModeMatches(event) : event.livemode) throw new AppError(event.livemode ? 'live_event_rejected' : 'test_event_rejected');
   if (['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.expired', 'checkout.session.async_payment_failed'].includes(event.type)) {
+    if (formalCore()) return applyFormalCheckout(event.data.object as Stripe.Checkout.Session, event.id, event.type, merchant);
     await applyCheckout(event.data.object as Stripe.Checkout.Session, event.id, event.type);
   } else if (event.type === 'charge.refunded') {
-    if(formalCore())return refundFormalCore(event);
+    if(formalCore())return refundFormalCore(event, merchant);
     await applyChargeRefund(event, 'evaluation', pilot, () => stripeClient());
   }
 }
@@ -98,7 +100,7 @@ export async function cancel(id: string, actor: string) {
     for (const payment of await tx`select session_id from ${table("evaluation.payments")} where application_id=${id} and status='open'`) {
       const session = await stripeClient().checkout.sessions.retrieve(payment.session_id);
       if (session.payment_status === 'paid') return session;
-      if (session.status === 'open') await stripeClient().checkout.sessions.expire(session.id);
+      if (requireOpenOrExpired(session) === 'open') await stripeClient().checkout.sessions.expire(session.id);
       await tx`update ${table("evaluation.payments")} set status='expired',updated_at=now() where session_id=${session.id}`;
     }
     await tx`update ${table("evaluation.applications")} set status='cancelled',payment_status='unpaid',version=version+1,updated_at=now() where id=${id}`;

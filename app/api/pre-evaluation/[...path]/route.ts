@@ -1,3 +1,4 @@
+import { readRequestBody as read } from '@/lib/application-core/request-body';
 import { applicationUnavailableResponse } from '@/lib/application-release';
 import { preEvaluationInput } from '@/lib/application/preevaluation';
 import {formalCore} from '@/lib/application-core/formal-store';
@@ -61,23 +62,6 @@ const uuid = (id: string) => {
   if (!z.uuid().safeParse(id).success) throw new AppError("not_found", 404);
   return id;
 };
-async function read(request: Request, max = 24000) {
-  const reader = request.body?.getReader();
-  if (!reader) throw new AppError("invalid_request");
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  while (true) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    total += value.length;
-    if (total > max) {
-      await reader.cancel();
-      throw new AppError("request_too_large", 413);
-    }
-    chunks.push(value);
-  }
-  return Buffer.concat(chunks);
-}
 async function handler(
   request: Request,
   { params }: { params: Promise<{ path: string[] }> },
@@ -104,6 +88,8 @@ async function handler(
       } catch {
         throw new AppError("invalid_signature");
       }
+      if (event.account && formalCore() && event.account !== required('APPLICATION_CORE_PROVIDER_ACCOUNT'))
+        throw new AppError('invalid_payment');
       await handleStripeEvent(event);
       // The signed endpoint dispatches events for both application services.
       if (formalCore() || (!configuration().production && !configuration().cloudPreview)) {

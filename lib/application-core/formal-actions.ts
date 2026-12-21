@@ -4,7 +4,7 @@ import { db, type Row } from '../preeval/db';
 import { AppError, validFile } from '../preeval/domain';
 import { filePath, uploadFile } from '../preeval/dropbox';
 import { coreTable } from './connection';
-import { formalFiles, formalPayments, canEditFormalAmount, readFormal, touchFormal, queueFormalNotification } from './formal-store';
+import { formalFiles, hasFormalPaymentAttempt, canEditFormalAmount, readFormal, touchFormal, queueFormalNotification } from './formal-store';
 import { confirmQuote, staffSchema, type ConfirmedQuote } from '../evaluation-application/workflow';
 export async function addFormalFile(id:string,file:File,kind:'document'|'report') {
   const bytes=Buffer.from(await file.arrayBuffer());
@@ -54,8 +54,7 @@ export async function formalStaffAction(id:string,raw:unknown,check?:(row:Row)=>
     if(a.status==='cancelled')throw new AppError('application_locked',409);
     if(body.action==='notes')await tx`update ${coreTable(tx,'aet_service_detail')} set staff_notes=${body.notes} where id=${a.service_id}`;
     if(body.action==='quote' || body.action==='adjust_amount'){
-      const attempts=await tx`select id from (${formalPayments(tx)}) p where application_id=${id} limit 1`;
-      if(!canEditFormalAmount(a.status,a.payment_status,attempts.length>0))throw new AppError('quote_locked',409);
+      if(!canEditFormalAmount(a.status,a.payment_status,await hasFormalPaymentAttempt(tx,id)))throw new AppError('quote_locked',409);
       if(body.action==='adjust_amount' && a.amount_cents===body.total)throw new AppError('amount_unchanged',409);
       const q: ConfirmedQuote = body.action==='adjust_amount'
         ? {kind:'adjusted',total:body.total,explanation:body.explanation}

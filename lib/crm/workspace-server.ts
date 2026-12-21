@@ -1,6 +1,5 @@
 import { projectWorkspaceBatch } from './workspace-feed';
 import { workspaceListRow, type WorkspaceListRecord } from './workspace-timing';
-import { paymentScope } from '../application-core/converged-payment-state';
 import { formalCore, formalRows, formalFiles, formalPayments } from '../application-core/formal-store';
 import 'server-only';
 import { coreRuntimeEnabled } from '../application-core/runtime';
@@ -61,7 +60,7 @@ export function formalRecords(sql: Sql | TransactionSql) {
         'service_type',case when a.payment_status='paid' and a.status not in ('completed','cancelled')
           then jsonb_build_object('websiteQuote',jsonb_build_object('version',1) || a.quote) end,
         'paid_at',(select max(p.paid_at) from (${formalPayments(sql)}) p
-          where p.application_id=a.id and p.status=a.payment_status and ${paymentScope(sql)})) end as timing
+          where p.application_id=a.id and p.status=a.payment_status)) end as timing
     from (${formalRows(sql)}) a`;
   return sql`
       select 'formal'::text kind,a.id,coalesce(nullif(trim(concat_ws(' ',

@@ -5,21 +5,21 @@ import { db, type Row } from '../preeval/db';
 import { coreTable } from './connection';
 import { sixTableMode } from './convergence-mode';
 import { checkoutTotal } from '../application/checkout-pricing';
-import { convergedPaymentState, paymentScope, recordedCheckoutTotal } from './converged-payment-state';
+import { convergedPaymentState, formalPaymentScope, recordedCheckoutTotal } from './converged-payment-state';
 import { AppError } from '../preeval/domain';
 import { canDownloadReport, payableTotal } from '../evaluation-application/workflow';
 import { toLegacyFormal, toLegacyEducation } from '../legacy-application/mapping';
 import { applicationRecipient } from '../preeval/recipients';
 export type FormalDB = Sql | TransactionSql;
 export const formalCore = () => sixTableMode(db());
-export const formalPayments = (sql: FormalDB) => sql`select p.*,checkout_session_id as session_id,payment_intent_id as payment_intent,payment_status as status from ${coreTable(sql,'aet_payments')} p where source='formal-evaluation'`;
+export const formalPayments = (sql: FormalDB) => sql`select p.*,checkout_session_id as session_id,payment_intent_id as payment_intent,payment_status as status from ${coreTable(sql,'aet_payments')} p where ${formalPaymentScope(sql)}`;
 export const formalFiles = (sql: FormalDB) => sql`select d.*,original_filename as name,size_bytes::int as bytes,upload_state as state,storage_path as dropbox_path,
   case when access_scope='staff_only' then 'report' else 'document' end as kind,
   coalesce((upload_context->>'input_version')::int,0) as input_version,upload_context->>'sha256' as sha256
   from ${coreTable(sql,'aet_documents')} d join ${coreTable(sql,'aet_core_applications')} a on a.id=d.application_id where a.primary_service='evaluation'`;
 export const formalRows = (sql: FormalDB) => sql`select a.*,s.id as service_id,coalesce(a.submitted_snapshot->>'locale','en') as locale,s.input_version,s.staff_notes,s.customer_message,
   s.details->'quote' as quote,s.details->'confirmed_quote' as confirmed_quote,s.notification_state,s.result,s.amount_cents,
-  s.result->'documents'->0->>'document_id' as released_file_id,${convergedPaymentState(sql)} as payment_status,
+  s.result->'documents'->0->>'document_id' as released_file_id,${convergedPaymentState(sql, formalPaymentScope(sql))} as payment_status,
   jsonb_build_object(
     'client',coalesce(s.details->'client_extra','{}'::jsonb)||jsonb_build_object('name',coalesce(a.contact_name,''),'email',coalesce(a.email,''),'phone',coalesce(a.phone,''),'office',coalesce(a.office,''),'purpose',coalesce(a.purpose,'')),
     'evaluee',jsonb_build_object('title',coalesce(a.pronouns,''),'first',coalesce(a.first_name,''),'middle',coalesce(a.middle_name,''),'last',coalesce(a.last_name,''),'birth',coalesce(a.date_of_birth::text,'')),
@@ -33,7 +33,7 @@ export const formalRows = (sql: FormalDB) => sql`select a.*,s.id as service_id,c
   where a.primary_service='evaluation'`;
 export async function readFormal(id:string,sql:FormalDB=db(),lock=false):Promise<Row> {
   if(lock)await sql`select id from ${coreTable(sql,'aet_core_applications')} where id=${id} and primary_service='evaluation' for update`;
-  const [row]=await sql`select a.*,${recordedCheckoutTotal(sql)} as checkout_cents from (${formalRows(sql)}) a where a.id=${id}`;
+  const [row]=await sql`select a.*,${recordedCheckoutTotal(sql, formalPaymentScope(sql))} as checkout_cents from (${formalRows(sql)}) a where a.id=${id}`;
   if(!row)throw new AppError('not_found',404);
   return row;
 }
@@ -79,16 +79,21 @@ export async function submitFormal(data:Row,quote:Row,requestId:string,requestHa
 export function canEditFormalAmount(status: string, paymentStatus: string, hasPaymentAttempt: boolean) {
   return status !== 'cancelled' && status !== 'completed' && paymentStatus === 'unpaid' && !hasPaymentAttempt;
 }
+// A removed merchant configuration must never unlock the original quote.
+export async function hasFormalPaymentAttempt(sql: FormalDB, id: string) {
+  const [attempt] = await sql`select 1 from ${coreTable(sql,'aet_payments')}
+    where application_id=${id} and source='formal-evaluation' limit 1`;
+  return Boolean(attempt);
+}
 export async function formalApplication(id:string,admin:boolean) {
   const row=await readFormal(id);
   const files=await db()`select id,kind,name,bytes,input_version,created_at from (${formalFiles(db())}) f where application_id=${id} and state='ready' order by created_at`;
   row.files=files.filter(f=>admin||f.kind==='document'||canDownloadReport(row as never,f.id));
   row.total=payableTotal(row as never);
   row.checkoutTotal=row.checkout_cents ?? (row.total === null ? null : checkoutTotal(row.total));
-  if(admin){row.payments=await db()`select id,session_id,amount_cents,status,created_at,
-      case when ${paymentScope(db())} then paid_at end as paid_at
+  if(admin){row.payments=await db()`select id,session_id,amount_cents,status,created_at,paid_at
       from (${formalPayments(db())}) p where application_id=${id} order by created_at desc`;
-    row.canEditAmount=canEditFormalAmount(row.status,row.payment_status,row.payments.length>0);
+    row.canEditAmount=canEditFormalAmount(row.status,row.payment_status,row.payments.length>0 || await hasFormalPaymentAttempt(db(),id));
     row.audit=[];
   }
   else {delete row.staff_notes;delete row.notification_state;delete row.submitted_snapshot;delete row.request_hash;delete row.result;row.released_file_id=row.files.find((f:Row)=>f.kind==='report')?.id||null;}
@@ -98,7 +103,7 @@ export async function formalLegacy(id:string) {
   const a=await readFormal(id), legacy=toLegacyFormal(a.data,a.quote);
   const educations=await db()`select * from ${coreTable(db(),'aet_education')} where application_id=${id} order by sort_order,id`;
   return {row:{...legacy,id,status:a.status,payment_status:a.payment_status,office:a.office,due_amount:a.amount_cents===null?null:a.amount_cents/100,submitted_at:a.submitted_at,created_at:a.created_at,
-    paid_at:(await db()`select max(paid_at) as paid from ${coreTable(db(),'aet_payments')} where application_id=${id} and payment_status='paid'`)[0].paid},educations};
+    paid_at:(await db()`select max(paid_at) as paid from (${formalPayments(db())}) p where application_id=${id} and status='paid'`)[0].paid},educations};
 }
 export async function queueFormalNotification(sql:FormalDB,id:string,kind:string,key:string,extra:Row={}){
   if(!['confirmation','payment','fee_update','information','report'].includes(kind))throw new Error('Unsupported formal notification');
