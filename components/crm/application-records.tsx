@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import { useVirtualizer, useWindowVirtualizer } from '@tanstack/react-virtual';
 import { CheckCheck, PanelRight, Truck } from 'lucide-react';
 import { date, label, money, officeCodes, purposeLabel, type WorkspaceRow } from '@/lib/crm/contracts';
+import { dueLabel } from '@/lib/crm/due-amount';
 import { ApplicationStatus, useLegacyCaption } from './application-status';
 import { OfficeBadge } from './ui';
 import CompletionProgress from './completion-progress';
@@ -94,7 +95,8 @@ function PaymentTrigger({
       <span className={s.cellTitle}>
         {!compact && <PanelRight size={14} aria-hidden="true" />}
         <span className={s.amount}>
-          {(liveData || row.historical) && row.amount === null ? 'Not recorded' : money(row.amount)}
+          {row.kind === 'formal' ? dueLabel(row.amount, !!(liveData || row.historical))
+            : (liveData || row.historical) && row.amount === null ? 'Not recorded' : money(row.amount)}
         </span>
       </span>
       <small className={row.payment_status === 'paid' ? s.paymentPaid : s.paymentPending}>

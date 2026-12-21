@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { date, label, money, type CaseReference, type WorkspaceRow } from '@/lib/crm/contracts';
 import { serviceBadgeLabel } from '@/lib/crm/service-badge';
+import { FormalPaymentSummary } from './formal-payment-summary';
 import { useLegacyCaption } from './application-status';
 import { CaseDetailHeader } from './case-detail-header';
 import { CaseDocuments } from './documents';
@@ -62,7 +63,9 @@ export default function LiveCaseDrawer({ target, initial, initialTab = 'overview
           <><h3>Requested Service</h3><p>{row.service}</p><p>{label(row.purpose)}</p></>}
           {row.kind === 'preeval' && detail?.educations.map(e => e.ai_output ? <div key={e.id}><h3>{e.school_name}</h3><p>{typeof e.ai_output === 'string' ? e.ai_output : JSON.stringify(e.ai_output)}</p></div> : null)}
         </section>}
-        {tab === 'payment' && <section><h3>Recorded Payment</h3><p>{recordedAmount} · {label(row.payment_status)}</p>
+        {tab === 'payment' && <section>
+          {row.kind === 'formal' ? <FormalPaymentSummary legacy={row} /> :
+            <><h3>Recorded Payment</h3><p>{recordedAmount} · {label(row.payment_status)}</p></>}
           {detail?.row.payment_id && <p>{detail.row.payment_id} · {date(detail.row.paid_at || '')}</p>}
           {row.payments.map(p => <div className={s.detailPayment} key={p.id}><span>{label(p.status)} · {date(p.created_at)}</span><strong>{money(p.amount_cents)}</strong></div>)}
         </section>}

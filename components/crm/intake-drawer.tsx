@@ -15,7 +15,12 @@ import {FormalOperations,type FormalRecord} from './formal-operations';
 export default function IntakeDrawer({id,initial,initialTab='overview',onClose,onSaved}:{id:string;initial?:WorkspaceRow;initialTab?:string;onClose:()=>void;onSaved?:()=>void|Promise<void>}){
  const [workflow,setWorkflow]=useState<FormalRecord|null>(null);
  const [record,setRecord]=useState<IntakeReceipt|null>(null),[error,setError]=useState(''),[tab,setTab]=useState(initialTab),[busy,setBusy]=useState(false);
- async function load(signal?:AbortSignal){const value=await request<IntakeReceipt>('/api/application-intake/'+id,undefined,signal);setRecord(value);if(value.workflowEnabled)setWorkflow(await request<FormalRecord>('/api/evaluation/applications/'+id+'/admin',undefined,signal));}
+ async function reloadWorkflow(signal?:AbortSignal) {
+   const value=await request<FormalRecord>('/api/evaluation/applications/'+id+'/admin',undefined,signal);
+   setWorkflow(value);
+   return value;
+ }
+ async function load(signal?:AbortSignal){const value=await request<IntakeReceipt>('/api/application-intake/'+id,undefined,signal);setRecord(value);if(value.workflowEnabled)await reloadWorkflow(signal);}
  useEffect(()=>{const controller=new AbortController();load(controller.signal).catch(e=>{if(e.name!=='AbortError')setError(errorMessage(e));});return()=>controller.abort();},[id]);
  const details=record?intakeDetails(record,initial):null;
  return <WorkspaceDialog open onClose={onClose} title={(details?.name||'Test')+' application details'} drawer>
@@ -41,7 +46,7 @@ export default function IntakeDrawer({id,initial,initialTab='overview',onClose,o
    {tab==='documents'&&<CaseDocuments key={record.id} kind="formal" id={record.id} source="preview"/>}
    {tab==='payment'&&!workflow&&<div className={s.detailContent}><div className={s.paymentSummary}><span>Recorded amount</span><strong>{initial?.amount==null?'Not recorded':money(initial.amount)}</strong><Badge>{label(initial?.payment_status||'Not recorded')}</Badge></div><section><h3>Payment Activity</h3><p className={s.helperText}>Payment processing is not enabled for this test submission.</p></section></div>}
    {tab==='activity'&&!workflow&&<div className={s.detailContent}><h3>Application Activity</h3><div className={s.activity}><div><span className={s.activityDot}/><strong>Application submitted</strong><small>{date(record.createdAt)}</small></div></div><section><h3>Email Delivery</h3><dl className={s.detailGrid}><div><dt>Confirmation email</dt><dd>{label(record.email.state)}</dd></div><div><dt>Recipient</dt><dd>{record.email.recipient}</dd></div></dl></section></div>}
-   {workflow&&['overview','documents','payment','activity'].includes(tab)&&<FormalOperations record={workflow} tab={tab} onSaved={async()=>{await load();await onSaved?.();}}/>}
+   {workflow&&['overview','documents','payment','activity'].includes(tab)&&<FormalOperations reloadAmount={reloadWorkflow} record={workflow} tab={tab} onSaved={async()=>{await load();await onSaved?.();}}/>}
   </>}
   <div className={s.drawerFooter}><button className={s.textButton} disabled={busy} onClick={async()=>{setBusy(true);setError('');try{await load();}catch(e){setError(errorMessage(e));}finally{setBusy(false);}}}><RotateCcw size={14}/>Refresh</button><button className={s.textButton} onClick={onClose}>Back to list<ArrowRight size={15}/></button></div>
  </WorkspaceDialog>;

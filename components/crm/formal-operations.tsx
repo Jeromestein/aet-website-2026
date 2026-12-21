@@ -8,7 +8,7 @@ import {Badge,errorMessage,request} from './ui';
 import s from './crm.module.css';
 
 export type FormalRecord=ApplicationRecord & {notification_state?:Record<string,{id:string;kind:string;state:string;recipient:string;attempts:number}>};
-export function FormalOperations({record,tab,onSaved}:{record:FormalRecord;tab:string;onSaved:()=>Promise<void>}) {
+export function FormalOperations({record,tab,onSaved,reloadAmount}:{record:FormalRecord;tab:string;onSaved:()=>Promise<void>;reloadAmount:()=>Promise<FormalRecord>}) {
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const base=`/api/evaluation/applications/${record.id}`;
  async function run(endpoint:string,body:Record<string,unknown>|FormData,message:string){
@@ -42,7 +42,7 @@ export function FormalOperations({record,tab,onSaved}:{record:FormalRecord;tab:s
    {record.files.filter(f=>f.kind==='report').map(f=><div className={s.detailDocument} key={f.id}><FileText size={22}/><div><strong>{f.name}</strong><Badge tone={record.released_file_id===f.id?'green':'neutral'}>{record.released_file_id===f.id?'Released':f.input_version!==record.input_version?'Outdated draft':'Draft'}</Badge><a href={base+'/files/'+f.id}>Download PDF</a></div>{record.released_file_id!==f.id&&<button className={s.smallButton} disabled={record.status!=='processing'||record.payment_status!=='paid'||f.input_version!==record.input_version} onClick={()=>void run('staff',{action:'release',fileId:f.id,version:record.version},'Report published. Customer notification queued.')}>Release report</button>}</div>)}
    </section>}
    {tab==='payment'&&<>
-    <FormalPaymentSummary key={record.id} record={record} onSaved={onSaved} />
+    <FormalPaymentSummary key={record.id} record={record} reload={reloadAmount} />
     {record.confirmed_quote&&<p>{record.confirmed_quote.explanation}</p>}
     {record.quote.needsQuote&&record.confirmed_quote?.kind!=='adjusted'&&(record.canEditAmount??(record.payment_status==='unpaid'&&!locked))&&<section><h3>Confirm Quote</h3><p className={s.helperText}>Original estimate: {money(record.quote.min)} – {money(record.quote.max)}. Include any separately quoted translation fee below.</p><form className={s.form} key={'quote'+record.version} onSubmit={e=>form(e,'quote')}>
      <label>Website-priced services (USD)<input name="base" type="number" min={record.quote.min/100} max={record.quote.max/100} step="0.01" defaultValue={(record.confirmed_quote?.base??record.quote.min)/100} required/></label>

@@ -24,16 +24,20 @@ export const statusRequest = z
 type Change = z.infer<typeof statusRequest>;
 
 export async function statusAccess(production: boolean, live: boolean, preview: boolean): Promise<StatusAccess> {
-  if (live) return { legacy: process.env.NODE_ENV === 'development' ? 'preview' : 'off', current: false };
+  if (live) {
+    const access = process.env.NODE_ENV === 'development' ? 'preview' : 'off';
+    return { legacy: access, legacyAmount: access, current: false };
+  }
   const current = applicationsEnabled() && formalCore();
   if (!production || preview) return { legacy: 'off', current };
   // Check once per feed, never per row. A pending migration must not block the list.
-  const [capability] = await db()`select exists (
-    select from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid=p.pronamespace
-    where n.nspname='aet_crm' and p.proname='change_application_status'
-      and has_schema_privilege(n.oid, 'USAGE') and has_function_privilege(p.oid, 'EXECUTE')
-  ) as enabled`.catch(() => []);
-  return { legacy: capability?.enabled ? 'enabled' : 'off', current };
+  const [capability] = await db()`select
+    bool_or(p.proname='change_application_status') as enabled,
+    bool_or(p.proname='change_due_amount') and bool_or(p.proname='finish_due_amount_notice') as amount
+    from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid=p.pronamespace
+    where n.nspname='aet_crm' and p.proname in ('change_application_status','change_due_amount','finish_due_amount_notice')
+      and has_schema_privilege(n.oid, 'USAGE') and has_function_privilege(p.oid, 'EXECUTE')`.catch(() => []);
+  return { legacy: capability?.enabled ? 'enabled' : 'off', legacyAmount: capability?.amount ? 'enabled' : 'off', current };
 }
 
 export async function saveStatus(input: Change, staff: StaffSession, access: StatusAccess): Promise<StatusResult> {

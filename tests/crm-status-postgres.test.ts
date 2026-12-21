@@ -1,16 +1,34 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import postgres from 'postgres';
+import { POST } from '../app/api/staff-workspace/due-amount/route';
+
+const test = vi.hoisted(() => ({ runtime: undefined as postgres.Sql | undefined, send: vi.fn() }));
+vi.mock('server-only', () => ({}));
+vi.mock('../lib/preeval/db', () => ({ db: () => test.runtime! }));
+vi.mock('../lib/staff/session', () => ({
+  requireStaff: async () => ({ id: employee }),
+  canAccessOffice: () => true, // Exercise the separate database checks.
+}));
+vi.mock('../lib/preeval/auth', () => ({ sameOrigin: vi.fn() }));
+vi.mock('../lib/preeval/production', () => ({ productionMode: () => true }));
+vi.mock('../lib/application-release', () => ({ applicationsEnabled: () => false }));
+vi.mock('../lib/application-core/formal-store', () => ({ formalCore: () => false }));
+vi.mock('../lib/evaluation-application/email', () => ({ resendTransport: test.send }));
+vi.mock('../lib/preeval/config', () => ({
+  configuration: () => ({ production: true, origin: 'https://www.americantranslationservice.com' }),
+  required: () => 'sender@example.invalid',
+}));
 
 const bin = process.env.APPLICATION_CORE_TEST_PG_BIN;
 const employee = '8f751dbe-d799-4467-a43a-f57250fe594c';
 const id = '3da06424-6636-48dd-854b-f89783ea109b';
 const updated = '2026-12-21T12:00:00.123Z';
 
-describe.skipIf(!bin)('CRM status on disposable PostgreSQL', () => {
+describe.skipIf(!bin)('CRM status and due amount on disposable PostgreSQL', () => {
   let directory: string, admin: postgres.Sql, runtime: postgres.Sql;
   let started = false;
   function run(command: string, args: string[]) {
@@ -30,10 +48,14 @@ describe.skipIf(!bin)('CRM status on disposable PostgreSQL', () => {
       create table aet.aet_core_applications(id uuid primary key, primary_service text);
       create table public.fce_applications(id uuid primary key,status text,payment_status text,office text,updated_at timestamptz,due_amount numeric);
       create table public.fce_external_orders(like public.fce_applications including all);
-      create table aet_crm.audit(kind text,record_id text,actor text not null,action text,before_version text,after_version text,changes jsonb);
+      alter table public.fce_applications add column email text default 'applicant@example.invalid',
+        add column first_name text default 'Test', add column last_name text default 'Applicant', add column service_type jsonb default '{}';
+      create table aet_crm.audit(id uuid primary key default gen_random_uuid(),kind text,record_id text,actor text not null,action text,before_version text,after_version text,changes jsonb);
     `);
     await admin.unsafe(readFileSync('scripts/database/crm-application-status.sql', 'utf8'));
+    await admin.unsafe(readFileSync('scripts/database/crm-due-amount.sql', 'utf8'));
     runtime = postgres({ ...connection, username: 'aet_runtime' });
+    test.runtime = runtime;
   }, 40000);
   afterAll(async () => {
     await runtime?.end();
@@ -42,6 +64,7 @@ describe.skipIf(!bin)('CRM status on disposable PostgreSQL', () => {
     if (directory) rmSync(directory, { recursive: true, force: true });
   });
   beforeEach(async () => {
+    test.send.mockReset().mockResolvedValue('delivery-id');
     await admin`truncate public.fce_applications,public.fce_external_orders,aet.aet_core_applications,aet_crm.audit,aet_private.staff_accounts`;
     await admin`insert into aet_private.staff_accounts values (${employee},'test@example.invalid','{Boston}',false,true)`;
     await admin`insert into public.fce_applications values (${id},'submitted','paid','Boston',${updated},155.50)`;
@@ -125,5 +148,117 @@ describe.skipIf(!bin)('CRM status on disposable PostgreSQL', () => {
     await admin`update aet_private.staff_accounts set email=null`;
     await expect(change('processing')).rejects.toMatchObject({ code: '23502' });
     expect((await admin`select status from public.fce_applications`)[0].status).toBe('submitted');
+  });
+
+  describe('Due Amount', () => {
+    beforeEach(async () => {
+      await admin`update public.fce_applications set payment_status='pending', due_amount=100`;
+    });
+    const setFee = (
+      amount: number | null,
+      previous: number | null = 10000,
+      updated_at = updated,
+      office: string | null = 'Boston',
+    ) =>
+      POST(
+        new Request('http://localhost:3021/api/staff-workspace/due-amount', {
+          method: 'POST',
+          body: JSON.stringify({
+            source: 'legacy',
+            kind: 'formal',
+            id,
+            office,
+            status: 'submitted',
+            payment_status: 'pending',
+            previous,
+            updated_at,
+            ...(amount === null ? { action: 'clear' } : { action: 'set', amount }),
+          }),
+        }),
+      );
+    const fee = async () => (await admin`select due_amount*100 as cents from public.fce_applications`)[0].cents;
+    const audit = async () => admin`select id,changes from aet_crm.audit where action='due_amount'`;
+    it('A1 commits exactly one competing edit and sends the persisted value to the saved recipient', async () => {
+      const responses = await Promise.all([setFee(9550), setFee(9550)]);
+      expect(responses.map((r) => r.status).sort()).toEqual([200, 409]);
+      expect(Number(await fee())).toBe(9550);
+      expect((await admin`select due_amount from public.fce_external_orders`)[0].due_amount).toBe('95');
+      const events = await audit();
+      expect(events).toHaveLength(1);
+      expect(events[0].changes).toEqual({ from_cents: 10000, to_cents: 9550, notice: 'sent' });
+      expect(test.send).toHaveBeenCalledTimes(1);
+      const [mail] = test.send.mock.calls[0];
+      expect(mail).toMatchObject({
+        id: events[0].id,
+        recipient: 'applicant@example.invalid',
+        cc: expect.arrayContaining(['boston@aet21.com']),
+      });
+      expect(mail.html).toContain('$95.50');
+      expect(mail.html).toContain('https://app.americantranslationservice.com/status?applicationId=' + id);
+      expect(mail.html).not.toContain('checkout.stripe.com');
+    });
+    it('A2 keeps zero distinct from null and skips both notices', async () => {
+      const zero = await (await setFee(0)).json();
+      expect(zero).toMatchObject({ amount: 0, notice: 'skipped' });
+      expect(Number(await fee())).toBe(0);
+      expect(await (await setFee(null, 0, zero.updated_at)).json()).toMatchObject({
+        amount: null,
+        notice: 'skipped',
+      });
+      expect(await fee()).toBeNull();
+      expect((await audit()).map((r) => r.changes.notice)).toEqual(['skipped', 'skipped']);
+      expect(test.send).not.toHaveBeenCalled();
+    });
+    it('A3 accepts only changed, in-range amounts on the expected version', async () => {
+      for (const invalid of [-1, 0.01, 1000000]) expect((await setFee(invalid)).status).toBe(400);
+      expect((await setFee(10000)).status).toBe(409);
+      expect((await setFee(999999, 10001)).status).toBe(409);
+      expect((await setFee(999999, 10000, '2025-12-21T00:00:00Z')).status).toBe(409);
+      expect(test.send).not.toHaveBeenCalled();
+      expect((await setFee(999999)).status).toBe(200);
+      expect(Number(await fee())).toBe(999999);
+    });
+    it.each([
+      ['submitted', 'paid'],
+      ['submitted', 'refunded'],
+      ['processing', 'pending'],
+      ['completed', 'pending'],
+      ['cancelled', 'pending'],
+    ])('A4 locks %s + %s even after the drawer opens', async (status, payment) => {
+      await admin`update public.fce_applications set status=${status},payment_status=${payment}`;
+      for (const next of [9550, null]) expect((await setFee(next)).status).toBe(409);
+      expect(Number(await fee())).toBe(10000);
+      expect(await audit()).toHaveLength(0);
+      expect(test.send).not.toHaveBeenCalled();
+    });
+    it('denies other offices and cases superseded by a current evaluation', async () => {
+      await admin`update public.fce_applications set office='Miami'`;
+      expect((await setFee(9550)).status).toBe(403);
+      await admin`update public.fce_applications set office='Boston'`;
+      await admin`insert into aet.aet_core_applications values (${id},'evaluation')`;
+      expect((await setFee(9550)).status).toBe(403);
+      expect(test.send).not.toHaveBeenCalled();
+    });
+    it('saves an unassigned case only within scope and holds mail without a verified office', async () => {
+      await admin`update public.fce_applications set office=null, due_amount=null`;
+      expect((await setFee(100, null, updated, null)).status).toBe(403);
+      await admin`update aet_private.staff_accounts set include_unassigned=true`;
+      const result = await (await setFee(100, null, updated, null)).json();
+      expect(result).toMatchObject({ amount: 100, notice: 'failed' });
+      expect(test.send).not.toHaveBeenCalled();
+    });
+    it('A5 rolls back a failed audit, but never repeats a committed edit when mail fails', async () => {
+      await admin`update aet_private.staff_accounts set email=null`;
+      expect((await setFee(9550)).status).toBe(503);
+      expect(Number(await fee())).toBe(10000);
+      expect(test.send).not.toHaveBeenCalled();
+      await admin`update aet_private.staff_accounts set email='staff@example.invalid'`;
+      test.send.mockRejectedValueOnce(new Error('transport unavailable'));
+      expect(await (await setFee(9550)).json()).toMatchObject({ amount: 9550, notice: 'failed' });
+      expect((await setFee(9550)).status).toBe(409);
+      expect(Number(await fee())).toBe(9550);
+      expect((await audit()).map((r) => r.changes.notice)).toEqual(['failed']);
+      expect(test.send).toHaveBeenCalledTimes(1);
+    });
   });
 });

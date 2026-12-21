@@ -64,7 +64,7 @@ export async function renderFormalEmail(row: Row) {
     throw new EmailReviewRequired("fee_update_superseded");
   return { ...await feeUpdateEmail(app, current, config.origin, options), cc };
 }
-const resendTransport: EmailTransport = async mail => {
+export const resendTransport: EmailTransport = async mail => {
   const { data, error } = await new Resend(required("RESEND_API_KEY")).emails.send({
     from: mail.from, to: mail.recipient, cc: mail.cc, subject: mail.subject, html: mail.html,
   }, { idempotencyKey: mail.id });

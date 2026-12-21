@@ -184,3 +184,29 @@ server on port 3021. This section records follow-up work after the comparison.
   The old payment value is preserved. Confirm this interpretation in hosted
   acceptance. Hosted performance and the full HTTP-to-database flow remain
   unverified. See [release tasks](../migration-checklist.md#crm-application-status-editing).
+
+## Due Amount verification
+
+- Local shared checkout after Status commit `373839a`, with the existing
+  development server on port 3021. The in-app browser and supplemental
+  Playwright checks used the real CRM components with a temporary synthetic
+  feed and simulated save responses. The temporary route was removed.
+- At 1440 × 900 and 390 × 844, the Payment shortcut opened the editor, a
+  $100.00 → $95.50 change appeared in the drawer and list, and a paid
+  submission had no edit control. Escape from Clear retained the draft and
+  restored focus. Zero and Clear displayed $0.00 and N/A respectively.
+  The read-only preview disabled confirmation. A simulated 503 allowed
+  retry. A simulated delivery failure left the saved amount visible.
+  A current evaluation required an explanation and rejected zero before
+  accepting a $165.00 → $125.00 adjustment.
+- `pnpm typecheck` passed. With `APPLICATION_CORE_TEST_PG_BIN` pointing to
+  PostgreSQL 15, `pnpm exec vitest run tests/crm-*.test.ts
+  tests/evaluation-workflow.test.ts tests/application-core-formal.test.ts
+  tests/formal-email.test.ts` passed 156 tests in 17 files.
+  The legacy fee route ran against disposable PostgreSQL with simulated staff
+  and an intercepted email transport. Coverage included A1–A5, row locking,
+  same-ID isolation, office access, stale versions, rollback, delivery failure
+  and the rendered fee and Status link. No real orders, hosted database
+  changes, payment links, external messages or deployments were involved.
+- [A6](../crm-parity-checklist.md#2-due-amount) remains open for controlled
+  hosted verification after the owner applies the database functions.

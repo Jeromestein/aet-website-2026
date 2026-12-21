@@ -250,6 +250,11 @@ mail remain English. Staff sign-in is separate.
   Start focus on the safe action. Use explicit wording for cancellation and
   retain the list position after saving. A document or release review opens
   Documents without changing status.
+- Open Due Amount in the Payment drawer from the existing list or card shortcut.
+  Keep the saved fee visible while editing in a USD GlassInput. Separate Clear
+  from Cancel and Save. Use a GlassDialog to compare the two values and describe
+  the email effect before confirmation. Distinguish $0.00 from a cleared legacy
+  amount (N/A). Replace Edit with a lock explanation after payment.
 - A small blue truck in Service indicates recorded mailing, using legacy or saved
   test delivery selection; absent/no delivery gets no icon. Narrow desktop tables
   scroll locally rather than dropping columns.

@@ -1,8 +1,9 @@
 # CRM parity checklist
 
-**December 21, 2026 · Status verified locally.** See the
-[verification results](archive/crm-parity-2026-12-21.md#status-verification).
-Due Amount is next. Track release readiness in the
+**December 21, 2026 · Status and Due Amount verified locally.** See
+[Status verification](archive/crm-parity-2026-12-21.md#status-verification) and
+[Due Amount verification](archive/crm-parity-2026-12-21.md#due-amount-verification).
+Paid At is next. Track release readiness in the
 [migration checklist](migration-checklist.md#crm-application-status-editing).
 
 ## Application status editing
@@ -31,9 +32,9 @@ The rules below describe what the old Applications table allows staff to save.
 Record origin determines where changes belong. An application's age does
 not determine whether staff can edit its status.
 
-| Record source | Legacy behavior or current constraint | Status implementation |
+| Record source | Legacy behavior or current constraint | Implementation |
 | --- | --- | --- |
-| Formal applications in `public.fce_applications` | The legacy table supports all four controls. The new merged list currently opens these rows read-only. | The scoped function writes only to this table for a formal case. |
+| Formal applications in `public.fce_applications` | The legacy table supports all four controls. The local live reader is read-only. | Separate scoped functions handle Status and Due Amount. Each requires owner rollout. |
 | Imported orders in `public.fce_external_orders` | The status handler also updates imports. The other three handlers write only to `fce_applications`. The legacy list hardcodes Paid for imports. | Use the stored payment state. Treat the importer’s default `completed` as paid for Status eligibility only. Write only to the import. |
 | Pre-evaluations in `public.aet_core_applications` | The separate Degree Equivalency table checks payment records and attempts to email results on completion. | Keep this workflow separate. No shortcut is enabled. |
 | Current applications in `aet.aet_core_applications` | Formal evaluations already have quote, payment, document and report-release checks. Pre-evaluations have their own fulfillment process. | Only current formal applications use the shortcut. Existing checkout, document and report checks still apply. |
@@ -71,17 +72,23 @@ confirmation with saving disabled.
 
 ### 2. Due Amount
 
-**Set Due Amount** accepts USD 0.00–9,999.99 in one-cent increments. **Save**
-sets a value and **Clear** sets it to null. Both open **Confirm Due Amount
-Change**. The legacy save handler permits Submitted only, even though the
-menu also opens for Processing. It has no separate payment-state guard.
-After saving, it attempts a fee-update email to the applicant.
+Open **Payment → Edit amount** from a row or mobile card. The old menu also
+opened for Processing, but the handler only saved Submitted cases. The new
+legacy editor uses the same Submitted check at entry and on save. It also
+locks paid and refunded cases. Set a USD amount from 0.00 to 9,999.99 or
+use **Clear** to remove it. Confirm the applicant, old and new amounts and
+notification effect. A blank input never clears a value.
 
-- [ ] **A1** On a Submitted + Pending case, change 100.00 to 95.50. Confirm the new amount, reload and verify one fee-update notification with the saved value using a test mailbox.
-- [ ] **A2** Save 0.00, then Clear. Verify that zero displays as $0.00 and a cleared amount as N/A. Verify the agreed notification for both paths.
-- [ ] **A3** Accept 9,999.99. Reject negative amounts, 10,000.00, extra decimal places and blank Save. Clear is the explicit way to remove an amount.
-- [ ] **A4** Reject edits when Processing, Completed or Cancelled. Test Submitted + Paid separately once the policy below is settled.
-- [ ] **A5** Simulate a failed save and verify no email is sent. Simulate an email failure after a successful save and verify the saved amount remains visible without repeating the write.
+Current formal evaluations retain their versioned quote workflow, required
+explanation, $0.50 minimum and first-checkout lock. Clear is legacy-only.
+Imported orders, pre-evaluations and standalone payments have no fee editor.
+
+- [x] **A1** Change a Submitted + Pending case from $100.00 to $95.50. Read back the stored value and capture exactly one matching fee update in the simulated transport.
+- [x] **A2** Set zero, then Clear. Show $0.00 and N/A respectively. Send no email and create no payment link for either.
+- [x] **A3** Accept $9,999.99. Reject negatives, $10,000.00, extra decimals, unchanged values and blank Save.
+- [x] **A4** Reject edits for legacy Processing, Completed, Cancelled, Paid and Refunded cases, including payment after the editor opens.
+- [x] **A5** Roll back on audit failure without emailing. Retain a committed amount after email failure and prevent duplicate writes or notices.
+- [ ] **A6 · Hosted acceptance.** After owner rollout, verify permissions, CRM reload, customer Status, the audit and delivery to controlled test mailboxes including office copies. Confirm no delivery or payment link for zero or Clear.
 
 ### 3. Payment Status
 
@@ -118,10 +125,10 @@ leaves the payment status unchanged.
 Open items apply to the remaining payment controls.
 
 - [x] **D1 · Status scope.** Use the source, kind and ID for every change. A current formal application takes precedence over legacy formal history with the same ID. Imported orders have their own target. Keep pre-evaluation fulfillment separate.
-- [ ] **D2 · Amount eligibility.** Align the button with the Submitted-only save check. Decide whether to retain the old ability to change an already-paid Submitted case. The current formal quote flow locks at the first payment attempt and has a $0.50 minimum.
-- [ ] **D3 · Fee notifications.** The old email helper attempts payment-link creation when the amount is zero or cleared. Decide what the applicant should receive in each case. Proposed behavior is an accurate fee-update message without a payment link for either value.
+- [x] **D2 · Amount eligibility.** The owner chose to lock amounts after payment, even for Submitted applications. Keep existing current-formal checkout protections.
+- [x] **D3 · Fee notifications.** The owner chose no email for zero and Clear. Omit the legacy helper's payment-link attempt in both cases.
 - [ ] **D4 · Payment references.** The old refund path passes an empty method, which falls through to a PayPal note in `payment_id`. Preserve the real payment reference and record the refund separately. Show the timestamp that will actually be retained or set, including the time zone.
-- [x] **D5 · Interaction.** The owner approved the delivery order and interaction plan above. Only Status is assigned for implementation now.
+- [x] **D5 · Interaction.** The owner approved the delivery order and interaction plan above.
 
 ### Shared acceptance checks
 

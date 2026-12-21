@@ -1,72 +1,338 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
-import { Pencil } from 'lucide-react';
-import { label, money } from '@/lib/crm/contracts';
+import { createContext, useContext, useId, useRef, useState, type FormEvent } from 'react';
+import { ArrowRight, CircleCheck, Eraser, LockKeyhole, Mail, MailMinus, Pencil } from 'lucide-react';
+import { evalueeName, label, type CaseReference, type WorkspaceRow } from '@/lib/crm/contracts';
+import {
+  canEditLegacyAmount,
+  dueLabel,
+  parseAmount,
+  type AmountResult,
+  type DueAmountAccess,
+} from '@/lib/crm/due-amount';
 import type { ApplicationRecord } from '@/lib/evaluation-application/workflow';
-import { Badge, errorMessage, request } from './ui';
-import s from './crm.module.css';
+import { GlassButton } from '@/components/liquid-glass/glass-button';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
+import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+} from '@/components/liquid-glass/glass-dialog';
+import { Badge, errorMessage, request, WorkspaceError } from './ui';
+import dialog from './application-status.module.css';
+import s from './due-amount.module.css';
 
-export function FormalPaymentSummary({ record, onSaved }: {
-  record: ApplicationRecord;
-  onSaved: () => Promise<void>;
-}) {
-  const [editVersion, setEditVersion] = useState<number | null>(null);
+export const AmountContext = createContext<{
+  legacyAccess?: DueAmountAccess;
+  patch: (target: CaseReference, result: AmountResult) => void;
+} | null>(null);
+
+type Props = { legacy: WorkspaceRow } | { record: ApplicationRecord; reload: () => Promise<ApplicationRecord> };
+type Intent = { next: number | null; trigger: HTMLElement };
+const messages = {
+  skipped: 'Amount saved. No email was sent.',
+  sent: 'Amount saved. Fee update sent.',
+  queued: 'Amount saved. Fee update queued for delivery.',
+  failed: 'Amount saved. Email delivery could not be confirmed. Check delivery before contacting the applicant.',
+};
+
+export function FormalPaymentSummary(props: Props) {
+  const context = useContext(AmountContext);
+  const legacy = 'legacy' in props ? props.legacy : undefined;
+  const current = 'record' in props ? props.record : undefined;
+  const record = legacy ?? current!;
+  const amount = legacy ? legacy.amount : current!.total;
+  const name = legacy ? legacy.name : evalueeName(current!.data.evaluee);
+  const access = context?.legacyAccess ?? 'off';
+  const readOnly = !!legacy && access === 'preview';
+  const editable = legacy
+    ? access !== 'off' && canEditLegacyAmount(legacy)
+    : current!.canEditAmount && current!.payment_status === 'unpaid';
+  const version = legacy ? legacy.updated_at : current!.version;
+  const [editVersion, setEditVersion] = useState<typeof version | null>(null);
   const editing = editVersion !== null;
-  const [amount, setAmount] = useState('');
+  const [draft, setDraft] = useState('');
+  const [reason, setReason] = useState('');
+  const [intent, setIntent] = useState<Intent | null>(null);
+  const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+  const [blocked, setBlocked] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const total = Math.round(Number(amount) * 100);
-  const valid = /^\d+(\.\d{1,2})?$/.test(amount) && total >= 50 && total <= 999999 && total !== record.total;
+  const lock = useRef(false);
+  const editButton = useRef<HTMLButtonElement>(null);
+  const field = useId();
+  const parsed = parseAmount(draft, legacy ? 0 : 50);
+  const valid = parsed !== null && parsed !== amount && (!!legacy || reason.trim().length >= 3);
+  const changed = editing && !busy && (editVersion !== version || !editable);
+  const willEmail = intent ? (intent.next ?? 0) > 0 : (parsed ?? 0) > 0;
+  const display = (value: number | null) => dueLabel(value, !!legacy);
 
-  async function save(event: FormEvent<HTMLFormElement>) {
+  function edit() {
+    setDraft(amount === null ? '' : (amount / 100).toFixed(2));
+    setReason('');
+    setNotice('');
+    setError('');
+    setEditVersion(version);
+  }
+  function back() {
+    if (lock.current) return;
+    const trigger = intent?.trigger;
+    setIntent(null);
+    setError('');
+    if (blocked || changed) setEditVersion(null);
+    requestAnimationFrame(() => trigger?.focus({ preventScroll: true }));
+  }
+  function review(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!valid || busy) return;
-    const explanation = String(new FormData(event.currentTarget).get('explanation') ?? '').trim();
-    if (explanation.length < 3) {
-      setError('Enter a short explanation for the applicant.');
-      return;
-    }
+    if (!valid || busy || blocked || changed) return;
+    const trigger = (event.nativeEvent as SubmitEvent).submitter ?? event.currentTarget;
+    setIntent({ next: parsed, trigger });
+  }
+  async function save() {
+    if (!intent || lock.current || readOnly || !editable || blocked || changed) return;
+    lock.current = true;
     setBusy(true);
     setError('');
     try {
-      await request('/api/evaluation/applications/' + record.id + '/staff', {
-        action: 'adjust_amount', version: editVersion, total, explanation,
-      });
+      let result: AmountResult;
+      if ('legacy' in props) {
+        const { id, kind, status, payment_status, office, updated_at } = props.legacy;
+        result = await request<AmountResult>('/api/staff-workspace/due-amount', {
+          source: 'legacy',
+          id,
+          kind,
+          status,
+          payment_status,
+          office,
+          updated_at,
+          previous: amount,
+          ...(intent.next === null ? { action: 'clear' } : { action: 'set', amount: intent.next }),
+        });
+        context?.patch(props.legacy, result);
+      } else {
+        if (intent.next === null) return;
+        await request('/api/evaluation/applications/' + record.id + '/staff', {
+          action: 'adjust_amount',
+          version: props.record.version,
+          total: intent.next,
+          explanation: reason.trim(),
+        });
+        result = { amount: intent.next, updated_at: record.updated_at, notice: 'queued' };
+        try {
+          const refreshed = await props.reload();
+          result.updated_at = refreshed.updated_at;
+          result.amount = refreshed.total;
+        } catch {
+          setBlocked(true);
+          setError('Amount saved. Refresh the application to see its latest details.');
+        }
+        context?.patch({ id: record.id, kind: 'formal' }, result);
+      }
+      setNotice(messages[result.notice]);
       setEditVersion(null);
-      setSaved(true);
-      await onSaved();
+      setIntent(null);
+      requestAnimationFrame(() => editButton.current?.focus({ preventScroll: true }));
     } catch (err) {
+      setBlocked(err instanceof WorkspaceError && [401, 403, 409].includes(err.status));
       setError(errorMessage(err));
     } finally {
+      lock.current = false;
       setBusy(false);
     }
   }
 
-  return <div className={s.paymentSummary}>
-    <span>Application quote</span>
-    <div className={s.quoteAmountRow}>
-      <strong>{money(record.total)}</strong>
-      {record.canEditAmount && !editing && <button type="button" className={s.smallButton}
-        onClick={() => { setAmount(record.total === null ? '' : (record.total / 100).toFixed(2)); setError(''); setSaved(false); setEditVersion(record.version); }}>
-        <Pencil size={14} aria-hidden="true" /> Edit amount
-      </button>}
-    </div>
-    <Badge tone={record.payment_status === 'paid' ? 'green' : 'amber'}>{label(record.payment_status)}</Badge>
-    {editing && record.canEditAmount && <form className={s.form} onSubmit={save}>
-      <label>New amount due (USD)<input autoFocus required type="number" inputMode="decimal" min="0.50" max="9999.99" step="0.01"
-        value={amount} onChange={e => setAmount(e.target.value)} /></label>
-      <label>Explanation for the applicant<textarea name="explanation" required minLength={3} maxLength={2000} rows={2} /></label>
-      {valid && <p className={s.helperText} aria-live="polite">
-        {record.total === null ? 'New amount due: ' : 'Change from ' + money(record.total) + ' to '}{money(total)}. The applicant will receive a fee update by email.
-      </p>}
-      <div className={s.quoteActions}>
-        <button type="submit" className={s.primaryButton} disabled={busy || !valid}>{busy ? 'Saving…' : 'Confirm amount'}</button>
-        <button type="button" className={s.secondaryButton} disabled={busy} onClick={() => { setEditVersion(null); setError(''); }}>Cancel</button>
+  return (
+    <div className={s.summary} data-crm-glass-ui="">
+      <div className={s.heading}>
+        <h3>Due Amount</h3>
+        <Badge tone={record.payment_status === 'paid' ? 'green' : 'amber'}>{label(record.payment_status)}</Badge>
       </div>
-    </form>}
-    {saved && <p role="status" className={s.helperText}>Amount saved. Fee update queued for delivery.</p>}
-    {error && <p role="alert" className={s.formError}>{error}</p>}
-  </div>;
+      <div className={s.total}>
+        <strong>{display(amount)}</strong>
+        {editable && !editing && !blocked && (
+          <GlassButton
+            ref={editButton}
+            size="md"
+            pull={false}
+            className={s.button}
+            icon={<Pencil />}
+            iconPosition="start"
+            onClick={edit}
+          >
+            Edit amount
+          </GlassButton>
+        )}
+      </div>
+      {(!editable || blocked) && (
+        <p className={s.hint}>
+          <LockKeyhole size={15} aria-hidden />
+          {record.payment_status === 'paid'
+            ? 'Amount locked after payment.'
+            : legacy && legacy.status !== 'submitted'
+              ? 'Only submitted applications can be edited.'
+              : 'This amount is read-only.'}
+        </p>
+      )}
+      {changed && !intent && (
+        <p role="alert" className={s.error}>
+          This application changed. Cancel and review the latest amount.
+        </p>
+      )}
+      {editing && (
+        <form onSubmit={review} className={s.form}>
+          <label htmlFor={field}>New amount due</label>
+          <GlassInput
+            id={field}
+            autoFocus
+            size="lg"
+            inputMode="decimal"
+            type="text"
+            autoComplete="off"
+            className={s.field}
+            inputClassName={s.input}
+            start={<span>$</span>}
+            end={<span className={s.currency}>USD</span>}
+            clearable={false}
+            value={draft}
+            placeholder="0.00"
+            onValueChange={setDraft}
+            aria-invalid={!!draft && parsed === null}
+            aria-describedby={field + '-help'}
+          />
+          <p id={field + '-help'} className={draft && parsed === null ? s.error : s.help}>
+            Enter {legacy ? '$0.00' : '$0.50'} to $9,999.99 with up to two decimal places.
+          </p>
+          {!legacy && (
+            <label className={s.reason}>
+              Explanation for the applicant
+              <textarea
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                required
+                minLength={3}
+                maxLength={2000}
+                rows={2}
+              />
+            </label>
+          )}
+          <p className={s.hint}>
+            {willEmail ? <Mail size={17} aria-hidden /> : <MailMinus size={17} aria-hidden />}
+            {readOnly
+              ? 'Preview only. No changes or emails will be sent.'
+              : legacy
+                ? 'Positive amounts send a fee update. Zero and Clear send no email.'
+                : 'The fee update will include your explanation.'}
+          </p>
+          <div className={s.actions}>
+            {legacy && amount !== null && (
+              <button
+                type="button"
+                className={s.clear}
+                disabled={busy || changed}
+                onClick={(e) => setIntent({ next: null, trigger: e.currentTarget })}
+              >
+                <Eraser size={16} aria-hidden />
+                Clear
+              </button>
+            )}
+            <GlassButton
+              type="button"
+              className={s.button}
+              pull={false}
+              onClick={() => {
+                setEditVersion(null);
+                setError('');
+                requestAnimationFrame(() => editButton.current?.focus());
+              }}
+            >
+              Cancel
+            </GlassButton>
+            <GlassButton
+              type="submit"
+              className={s.primary}
+              material="tinted"
+              disabled={!valid || busy || changed}
+              pull={false}
+            >
+              Save
+            </GlassButton>
+          </div>
+        </form>
+      )}
+      {notice && (
+        <p
+          className={notice === messages.failed ? s.error : s.success}
+          role={notice === messages.failed ? 'alert' : 'status'}
+        >
+          {notice !== messages.failed && <CircleCheck size={16} aria-hidden />}
+          {notice}
+        </p>
+      )}
+      {!intent && error && (
+        <p role="alert" className={s.error}>
+          {error}
+        </p>
+      )}
+      {intent && (
+        <GlassDialog
+          alert
+          open
+          container={intent.trigger.closest('dialog')}
+          onOpenChange={(open) => {
+            if (!open) back();
+          }}
+        >
+          <GlassDialogContent className={dialog.confirm} tint={0.86} blur={18} dim={0.23}>
+            <GlassDialogTitle>
+              {intent.next === null ? 'Clear due amount?' : 'Confirm Due Amount Change'}
+            </GlassDialogTitle>
+            <GlassDialogDescription className={dialog.identity}>{name}</GlassDialogDescription>
+            <div className={s.change}>
+              <span>{display(amount)}</span>
+              <ArrowRight size={18} aria-label="to" />
+              <strong>{display(intent.next)}</strong>
+            </div>
+            <p className={dialog.note}>
+              {readOnly
+                ? 'Preview only. Saving and email delivery are disabled for live records here.'
+                : willEmail
+                  ? 'Email the updated fee to the applicant.'
+                  : intent.next === null
+                    ? 'This removes the amount. No email will be sent.'
+                    : 'The amount will be set to zero. No email will be sent.'}
+            </p>
+            {changed && (
+              <p role="alert" className={dialog.error}>
+                This application changed. Review the latest amount.
+              </p>
+            )}
+            {error && (
+              <p role="alert" className={dialog.error}>
+                {error}
+              </p>
+            )}
+            <GlassDialogFooter>
+              <GlassDialogClose disabled={busy} className={dialog.back}>
+                {changed || blocked || readOnly ? 'Close' : 'Back'}
+              </GlassDialogClose>
+              {!blocked && !changed && (
+                <button
+                  type="button"
+                  className={dialog.save}
+                  data-cancel={intent.next === null}
+                  disabled={busy || readOnly}
+                  onClick={save}
+                >
+                  {busy ? 'Saving…' : intent.next === null ? 'Clear' : willEmail ? 'Save & notify' : 'Save'}
+                </button>
+              )}
+            </GlassDialogFooter>
+          </GlassDialogContent>
+        </GlassDialog>
+      )}
+    </div>
+  );
 }

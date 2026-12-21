@@ -126,6 +126,13 @@ that now retain a handling office. All email flows share the sender environment 
 
 ## Payment and fee delivery
 
+The legacy CRM [Due Amount editor](crm-parity-checklist.md#2-due-amount)
+uses the saved contact, office CC, service, amount and legacy Status link.
+Only a positive saved change triggers a fee update. The audit ID is the
+delivery idempotency key. A missing or unknown office prevents sending.
+The audit records the delivery outcome separately from the fee edit.
+Zero and Clear skip delivery. No checkout link is created.
+
 `evaluation.emails` contains the application ID, payment or quote-audit ID,
 recipient, dedupe key and delivery/retry metadata. Payment confirmation is queued
 atomically with the first successful payment transition. Replayed webhooks and

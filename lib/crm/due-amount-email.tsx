@@ -1,0 +1,76 @@
+import 'server-only';
+import { render, Text } from 'react-email';
+import { BrandedEmailLayout } from '../email/branded-layout';
+import {
+  EmailAmount,
+  EmailContent,
+  EmailDetail,
+  EmailHero,
+  EmailReference,
+  EmailSignoff,
+  paragraph,
+} from '../email/parts';
+import { officeCc } from '../email/office-routing';
+import type { EmailTransport } from '../email/delivery';
+import { configuration, required } from '../preeval/config';
+import { applicationRecipient } from '../preeval/recipients';
+import { services } from './live-domain';
+
+export type SavedFee = {
+  id: string;
+  event_id: string;
+  amount: number | null;
+  updated_at: string;
+  first_name: string;
+  last_name: string;
+  service_type: Record<string, unknown> | null;
+  email: string;
+  office: string | null;
+};
+
+export async function notifyDueAmount(saved: SavedFee, transport: EmailTransport) {
+  if (saved.amount === null || saved.amount === 0) return;
+  const config = configuration();
+  const recipient = applicationRecipient(saved.email);
+  const cc = config.production ? officeCc(saved.office ?? '', recipient) : [];
+  const statusUrl =
+    'https://app.americantranslationservice.com/status?applicationId=' + encodeURIComponent(saved.id);
+  const html = await render(
+    <BrandedEmailLayout
+      origin={config.origin}
+      statusUrl={statusUrl}
+      preview="Review the updated service fee for your AET application."
+    >
+      <EmailHero
+        eyebrow="SERVICE FEE UPDATE"
+        description="Review the updated service fee and your application details."
+        action={{ href: statusUrl, label: 'View Status' }}
+      >
+        Service Fee
+        <br />
+        Updated
+      </EmailHero>
+      <EmailContent>
+        <Text style={paragraph}>
+          Dear {saved.first_name} {saved.last_name},
+        </Text>
+        <Text style={paragraph}>
+          We updated the service fee for your application. You can review the details on your application status
+          page.
+        </Text>
+        <EmailReference id={saved.id} divider={false} />
+        <EmailAmount title="UPDATED SERVICE FEE" cents={saved.amount} />
+        <EmailDetail title="Services">{services(saved.service_type)}</EmailDetail>
+        <EmailSignoff />
+      </EmailContent>
+    </BrandedEmailLayout>,
+  );
+  await transport({
+    id: saved.event_id,
+    recipient,
+    cc,
+    from: `${required('RESEND_DEFAULT_FROM_NAME')} <${required('RESEND_DEFAULT_FROM_ADDRESS')}>`,
+    subject: 'AET Services Service Fee Update',
+    html,
+  });
+}

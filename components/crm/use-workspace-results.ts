@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { AmountResult } from '@/lib/crm/due-amount';
 import type { StatusResult } from '@/lib/crm/application-status';
 import type { CaseReference, WorkspaceBatch, WorkspaceSnapshot } from '@/lib/crm/contracts';
 import { request, WorkspaceError, errorMessage } from './ui';
@@ -85,5 +86,13 @@ export function useWorkspaceResults(query: string, revision: number, scroll: boo
       }),
     }));
   }
-  return { snapshot, patchStatus, loading, error, loadMore, appending, moreError };
+  function patchAmount(target: CaseReference, { amount, updated_at }: AmountResult) {
+    setSnapshot(previous => previous && ({
+      ...previous,
+      rows: previous.rows.map(row =>
+        row.id === target.id && row.kind === target.kind && !!row.historical === !!target.historical
+          ? { ...row, amount, updated_at } : row),
+    }));
+  }
+  return { snapshot, patchAmount, patchStatus, loading, error, loadMore, appending, moreError };
 }

@@ -26,7 +26,9 @@ preserves migration history and acceptance evidence.
 - [x] Record the approved [interaction plan and delivery order](crm-parity-checklist.md#delivery-order-and-interaction).
 - [x] Verify Status on desktop and mobile with synthetic records. Test legacy transitions, scope, concurrency and current formal workflow protections on isolated PostgreSQL. See [Status verification](archive/crm-parity-2026-12-21.md#status-verification).
 - [ ] Owner rollout for Status. Verify the audit schema and staff roles, review and install the [scoped function](../scripts/database/crm-application-status.sql), deploy the CRM and check S5 with designated test cases. Keep the live reader read-only.
-- [ ] Resolve the payment decisions and verify Due Amount, Paid At and Payment Status in that order. Keep actual refunds in Stripe Dashboard.
+- [x] Verify Due Amount on desktop and mobile with synthetic records, disposable PostgreSQL and intercepted email. See [Due Amount verification](archive/crm-parity-2026-12-21.md#due-amount-verification).
+- [ ] Owner rollout for Due Amount. Review and install the [scoped functions](../scripts/database/crm-due-amount.sql), deploy the CRM and run [A6](crm-parity-checklist.md#2-due-amount) with controlled recipients.
+- [ ] Verify Paid At, resolve the payment reference decision and verify Payment Status. Keep actual refunds in Stripe Dashboard.
 
 ## CRM application history
 
