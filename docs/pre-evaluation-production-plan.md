@@ -2,8 +2,10 @@
 
 Production reopened the unified direct link on November 20 with
 `APPLICATIONS_ENABLED=true` on `https://www.americantranslationservice.com`. Credential
-evaluation shares the six-table runtime and live Stripe destination with
-pre-evaluation. It uses the saved applicant email, private application documents,
+evaluation shares the six-table runtime and main Stripe destination with
+pre-evaluation. The [Boston formal payment configuration](development.md#boston-formal-payments)
+adds a separate BOS destination for the next release. Credential evaluation uses
+the saved applicant email, private application documents,
 employee office permissions and PDF publication. Public website Apply buttons
 continue to use the existing application during manual acceptance.
 
@@ -50,7 +52,8 @@ The Production direct-link release uses `https://www.americantranslationservice.
 | Result | `/status?applicationId=ID` |
 | Retrieve an application | `/status` |
 | Unified staff workspace | `/admin/CRM` |
-| Stripe live event destination | `/api/pre-evaluation/stripe-webhook` |
+| Main Stripe live event destination | `/api/pre-evaluation/stripe-webhook` |
+| BOS Stripe live event destination (next release) | `/api/stripe/webhook/bos` |
 
 Customer pages also support `/zh` and `/es`; the API and staff paths are unprefixed.
 Use the same canonical origin for Checkout returns and customer mail links. Do not
@@ -82,6 +85,7 @@ values from the provider.
 | `PREEVAL_STRIPE_MODE` | `live` |
 | `STRIPE_LIVE_SECRET_KEY` | Existing authorized live merchant key or a scoped replacement; verify its actual account and permissions |
 | `PREEVAL_STRIPE_LIVE_WEBHOOK_SECRET` | New secret belonging to the exact live destination above; never the test/CLI secret |
+| `APPLICATION_CORE_PROVIDER_ACCOUNT_BOS`, `STRIPE_LIVE_SECRET_KEY_BOS`, `STRIPE_LIVE_WEBHOOK_SECRET_BOS` | Boston NYC office account ID, live key and signing secret for the BOS destination. See [Boston formal payments](development.md#boston-formal-payments). |
 | `PREEVAL_STRIPE_TEST_ENABLED` | `false` |
 | `PREEVAL_AI_ENABLED` | `true` |
 | `OPENAI_API_KEY` | Authorized server-only key with access to the accepted model |
@@ -178,10 +182,10 @@ explicit unassigned access in CRM. See the [document routing guide](dropbox.md).
 
 ## Stripe destination and manual refund procedure
 
-Configure a **live, own-account, snapshot-event** HTTPS destination matching the
-SDK/accepted event format, not a thin-event payload. Use the existing SDK's
-compatible API version; do not upgrade the account-wide API version for this launch.
-Subscribe only to the events already handled:
+Keep the main account destination and add the separate BOS destination.
+Use **own-account, snapshot-event** HTTPS destinations with the existing SDK's
+compatible API version. Keep the account-wide API version unchanged.
+Subscribe each destination to these five events.
 
 - `checkout.session.completed`
 - `checkout.session.async_payment_succeeded`

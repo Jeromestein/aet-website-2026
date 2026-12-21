@@ -112,8 +112,8 @@ script reads either naming scheme and writes the new database keys going forward
 | `APPLICATION_TEST_EMAIL` | Controlled recipient for application mail and test Checkout on the six-table local/Preview runtime. Both services use the saved applicant email in Production. |
 | `PREEVAL_AI_ENABLED`, `PREEVAL_OPENAI_MODEL` | Optional pre-evaluation AI capability and model override. Missing switch means off; the current model default is `gpt-6.1-sol`. The API key is required when AI is enabled. |
 | `PREEVAL_EMAIL_ENABLED` | Optional pre-evaluation Preview/Production mail opt-in; dispatch also requires an application ID. It does not control newer formal-intake confirmation mail, and the older local-database dispatcher bypasses this flag. |
-| `PREEVAL_STRIPE_MODE`, `PREEVAL_STRIPE_LIVE_WEBHOOK_SECRET` | Application payment mode and signing secret for the live webhook shared by both evaluation services. Test is the default. Live requires the configured main/Production deployment. The standalone Payment page has its own configuration. |
-| `PREEVAL_STRIPE_TEST_ENABLED` | Optional permission for pre-evaluation test payment calls in cloud-preview. Missing means no opt-in; local pilot behavior and formal-payment restrictions are unchanged. This does not select live/test mode for the shared Payment page. |
+| `PREEVAL_STRIPE_MODE`, `PREEVAL_STRIPE_LIVE_WEBHOOK_SECRET` | Application payment mode and the main account's live webhook secret. Test is the default. Live requires the configured main/Production deployment. See [Boston formal payments](#boston-formal-payments) for the second account. |
+| `PREEVAL_STRIPE_TEST_ENABLED` | Set to `true` to allow test Stripe calls for both services in the six-table Preview. The standalone Payment page has its own mode. |
 | `DROPBOX_LEGACY_PILOT_ROOT` | Historical pilot-path compatibility. The saved-path resolver still requires it, even though new uploads use office/application folders. Retain it while those readers remain. |
 | `PREEVAL_AI_DAILY_RECOVERY_ENABLED` | Optional scheduled AI recovery only; absent/false disables that endpoint's work. On-demand AI does not require this switch. |
 
@@ -306,6 +306,54 @@ rollback. The pilot accepts local testing and an explicitly configured Preview o
 binding a production domain does not make it production-ready. Keep the existing AET App
 operational until the separately authorized cutover. No deployment or DNS change
 was made as part of the English-only staff update.
+### Boston formal payments
+
+The six-table application uses the saved office when creating formal Checkout.
+Boston and New York use BOS. Miami, Los Angeles and San Francisco use the main
+account. Pre-evaluation stays on main for every office. Retain the existing main
+account settings and its `/api/pre-evaluation/stripe-webhook` destination.
+
+| Vercel server setting | Main Preview | Production |
+| --- | --- | --- |
+| `APPLICATION_CORE_PROVIDER_ACCOUNT_BOS` | BOS Test Mode account ID | BOS Live account ID |
+| API key | `STRIPE_TEST_SECRET_KEY_BOS` | `STRIPE_LIVE_SECRET_KEY_BOS` |
+| Endpoint signing secret | `STRIPE_TEST_WEBHOOK_SECRET_BOS` | `STRIPE_LIVE_WEBHOOK_SECRET_BOS` |
+| `PREEVAL_STRIPE_MODE` | `test` (default) | `live` |
+| `PREEVAL_STRIPE_TEST_ENABLED` | `true` | `false` or unset |
+
+1. In Stripe, select the Boston NYC office account. Use its **Test Mode** with
+   the existing test key. A separate Sandbox has its own account and keys.
+   For each restricted key, enable **Accounts → Read** (`connected_account_read`
+   for `GET /v1/account`) and keep **Checkout Sessions → Write** for creating,
+   retrieving, listing and expiring sessions. Verify the key can retrieve
+   PaymentIntents with `latest_charge` expanded. The application reads the
+   charge through this expansion. It never calls the Charges API directly or
+   issues refunds. Confirm card availability and enable Alipay on BOS if needed.
+2. In each mode create one **Your account** snapshot event destination. Use the
+   SDK-compatible API version (`2026-09-30.endive`) with the
+   [five application events](pre-evaluation-production-plan.md#stripe-destination-and-manual-refund-procedure).
+   Use the exact HTTPS URL without a redirect or authentication challenge.
+   - Test Mode → `https://aet-main-preview-meiyutechs-projects.vercel.app/api/stripe/webhook/bos`
+   - Live → `https://www.americantranslationservice.com/api/stripe/webhook/bos`
+3. Copy each destination's own `whsec_...` directly into its matching Vercel
+   environment. Keep signing secrets distinct across accounts and modes.
+   A missing or mismatched BOS account, missing secret or unavailable key
+   blocks new BOS Checkout. Never switch to main as a workaround.
+4. Deploy Preview first and point the main Preview alias at that deployment.
+   Both webhook routes honor the application release gate. Test one Boston
+   order and a main-account control. Verify the merchant, signed delivery
+   (HTTP 200), Status, CRM, a single receipt after replay and a test refund.
+   Check the Live key permissions separately before an owner-approved release.
+   Enable the BOS Live destination only after the Production domain serves the
+   new route and an unsigned POST returns HTTP 400 with `invalid_signature`.
+
+Keep both account IDs and their original webhook destinations configured.
+Payments use the saved `provider_account` and mode for follow-up operations.
+Existing paid Boston orders on main stay there. Review open main-account Boston
+links before cutover. On retry the server confirms expiry on main before giving
+out a BOS link. A completed, unsettled session blocks retry and cancellation
+until Stripe confirms the payment outcome. No data migration is required.
+
 ### Stripe Checkout
 
 Stripe Checkout uses `STRIPE_PAYMENT_MODE`

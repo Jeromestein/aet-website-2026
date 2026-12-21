@@ -1,39 +1,18 @@
 import { converged,publishConverged } from "../application-core/converged-store";
 import { checkoutConverged,applyConvergedCheckout,reconcileConverged,refundConverged,cancelConverged } from "../application-core/converged-payments";
-import Stripe from "stripe";
-import { preEvaluationPaymentMode, paymentModeMatches } from './payment-mode';
+import type Stripe from "stripe";
+import { stripeClient, requireOpenOrExpired } from '../application-core/stripe-accounts';
+export { stripeClient, verifiedPreEvaluationStripeClient } from '../application-core/stripe-accounts';
+import { paymentModeMatches } from './payment-mode';
 import { checkoutTotal, applicationLineItems } from '../application/checkout-pricing';
 import { pilotBase } from './saved-pricing';
 import { coreProfile, isCoreApplication, syncCoreWorkflow } from "../application-core/runtime";
 import { applyChargeRefund, syncCheckoutRefund } from "./stripe-refunds";
 import { table, db } from "./db";
-import { required, configuration, requireExternalServices } from "./config";
+import { configuration } from "./config";
 import { PREVIOUS_BASE_CENTS, AppError, resultPath, type Language } from "./domain";
 import { applicationEmail } from "./email";
 
-// Existing formal-evaluation callers retain the cloud-preview restriction.
-export function stripeClient(scope: "pre-evaluation" | "formal-evaluation" = "formal-evaluation") {
-  const config = configuration();
-  if (config.production && scope !== 'pre-evaluation')
-    throw new Error('Formal evaluation is not enabled for Production');
-  const mode = scope === 'pre-evaluation' ? preEvaluationPaymentMode() : 'test';
-  if (!config.production && (scope !== "pre-evaluation" || process.env.PREEVAL_STRIPE_TEST_ENABLED !== "true"))
-    requireExternalServices();
-  const key = required(mode === 'live' ? 'STRIPE_LIVE_SECRET_KEY' : 'STRIPE_TEST_SECRET_KEY');
-  if (!key.startsWith(`sk_${mode}_`) && !key.startsWith(`rk_${mode}_`))
-    throw new Error(`Only Stripe ${mode} keys are permitted.`);
-  return new Stripe(key, { maxNetworkRetries: 2, timeout: 20000 });
-}
-/** Verify the live key's actual account before creating or reconciling payments. */
-export async function verifiedPreEvaluationStripeClient() {
-  const client = stripeClient('pre-evaluation');
-  if (preEvaluationPaymentMode() === 'live') {
-    const expected = required('APPLICATION_CORE_PROVIDER_ACCOUNT');
-    const account = await client.accounts.retrieve(null);
-    if (account.id !== expected) throw new Error('Stripe account does not match the configured application account');
-  }
-  return client;
-}
 // Report the same capability enforced by payment actions without exposing configuration.
 export function canVerifyPreEvaluationPayment(): boolean {
   try {
@@ -71,9 +50,7 @@ export async function checkout(id: string, locale?: Language) {
       await tx`select * from ${table("preeval.payments")} where application_id=${id} and status in ('creating','open') order by created_at desc limit 1`;
     if (existing?.session_id) {
       const old = await stripe.checkout.sessions.retrieve(existing.session_id);
-      if (old.status === "open") return old.url!;
-      if (old.payment_status === "paid")
-        throw new AppError("payment_reconciliation_required", 409);
+      if (requireOpenOrExpired(old) === "open") return old.url!;
       await tx`update ${table("preeval.payments")} set status='expired',updated_at=now() where id=${existing.id}`;
     }
     const base = (await isCoreApplication(id, tx) ? (await coreProfile(tx, id)).base_cents : app.base_cents) ?? PREVIOUS_BASE_CENTS;
@@ -208,7 +185,7 @@ export async function cancelApplication(id: string, actor: string) {
         payment.session_id,
       );
       if (session.payment_status === "paid") return session;
-      if (session.status === "open")
+      if (requireOpenOrExpired(session) === "open")
         await stripeClient("pre-evaluation").checkout.sessions.expire(payment.session_id);
       await tx`update ${table("preeval.payments")} set status='expired',updated_at=now() where session_id=${payment.session_id}`;
     }

@@ -7,7 +7,7 @@ import type { TransactionSql } from 'postgres';
 import { db,type Row } from '../preeval/db';
 import { configuration } from '../preeval/config';
 import { AppError,PREVIOUS_BASE_CENTS,resultPath,type Language } from '../preeval/domain';
-import { verifiedPreEvaluationStripeClient } from '../preeval/payments';
+import { verifiedPreEvaluationStripeClient, requireOpenOrExpired } from './stripe-accounts';
 import { applicationRecipient } from '../preeval/recipients';
 import { preEvaluationPaymentMode, preEvaluationPaymentTag, paymentModeMatches } from '../preeval/payment-mode';
 import { readConverged,providerAccount,publishConverged,setStatus } from './converged-store';
@@ -41,12 +41,16 @@ export async function checkoutConverged(id:string, locale?: Language) {
     const base = a.base_cents ?? PREVIOUS_BASE_CENTS;
     const total = a.checkout_cents ?? checkoutTotal(base);
     if (base <= 0 || total < base) throw new AppError('quote_required',409);
-    let [p]=await tx`select * from ${coreTable(tx,'aet_payments')} where application_id=${id} and payment_status in ('creating','open') and provider_account=${account()} and provider_mode=${mode()} for update`;
+    const attempts=await tx`select * from ${coreTable(tx,'aet_payments')} where application_id=${id}
+      and payment_status in ('creating','open','pending') and provider='stripe'
+      and provider_account=${account()} and provider_mode=${mode()} and source is distinct from 'formal-evaluation' for update`;
+    let [p]=attempts;
+    if(attempts.length>1 || (p && p.payment_status!=='creating' && !p.checkout_session_id))
+      throw new AppError('payment_reconciliation_required',409);
     if(p?.checkout_session_id){
       const old=await (await client()).checkout.sessions.retrieve(p.checkout_session_id);
       if(!paymentModeMatches(old) || old.metadata?.applicationId!==id || old.metadata?.pilot!==preEvaluationPaymentTag() || old.amount_total!==p.amount_cents)throw new AppError('invalid_payment');
-      if(old.status==='open')return old.url!;
-      if(old.payment_status==='paid')throw new AppError('payment_reconciliation_required',409);
+      if(requireOpenOrExpired(old)==='open')return old.url!;
       await tx`update ${coreTable(tx,'aet_payments')} set payment_status='expired',updated_at=now() where id=${p.id}`;p=undefined!;
     }
     if(!p)[p]=await tx`insert into ${coreTable(tx,'aet_payments')}(application_id,amount_cents,payment_status,provider,provider_account,provider_mode,source)
@@ -67,9 +71,9 @@ export async function applyConvergedCheckout(s:Stripe.Checkout.Session,eventId:s
   if(s.metadata?.pilot!==preEvaluationPaymentTag())return;
   const id=s.metadata?.applicationId;if(!id)throw new AppError('invalid_payment');
   await db().begin(async tx=>{
-    await readConverged(id,tx,true);
+    if (!await readConverged(id,tx,true)) throw new AppError('unknown_payment',409);
     const [p]=await tx`select * from ${coreTable(tx,'aet_payments')} where application_id=${id} and checkout_session_id=${s.id}
-      and provider='stripe' and provider_account=${account()} and provider_mode=${mode()} for update`;
+      and provider='stripe' and provider_account=${account()} and provider_mode=${mode()} and source is distinct from 'formal-evaluation' for update`;
     if(!p)throw new AppError('unknown_payment',409);
     if(s.client_reference_id!==id || s.currency!=='usd' || s.amount_total!==p.amount_cents)throw new AppError('invalid_payment');
     let refunded=p.refunded_cents>0;const intent=intentId(s.payment_intent);
@@ -107,7 +111,9 @@ export async function applyConvergedCheckout(s:Stripe.Checkout.Session,eventId:s
 export async function refundConverged(event:Stripe.Event) {
   const c=event.data.object as Stripe.Charge,intent=intentId(c.payment_intent);
   if(!intent)throw new AppError('unresolved_refund',409);
-  let [p]=await db()`select * from ${coreTable(db(),'aet_payments')} where payment_intent_id=${intent} and provider_account=${account()} and provider_mode=${mode()} and source is distinct from 'formal-evaluation'`;
+  let [p]=await db()`select * from ${coreTable(db(),'aet_payments')} where payment_intent_id=${intent} and provider='stripe' and provider_account=${account()} and provider_mode=${mode()}`;
+  // The shared main webhook also dispatches this event to the formal handler.
+  if (p?.source === 'formal-evaluation') return;
   if(!p){
     const sessions=await (await client()).checkout.sessions.list({payment_intent:intent,limit:2});
     if(sessions.has_more||sessions.data.length!==1)throw new AppError('unresolved_refund',409);
@@ -115,7 +121,8 @@ export async function refundConverged(event:Stripe.Event) {
     if(!paymentModeMatches(s)||intentId(s.payment_intent)!==intent)throw new AppError('invalid_payment');
     if(s.metadata?.pilot!==preEvaluationPaymentTag())return;
     if(!s.metadata.applicationId || s.client_reference_id!==s.metadata.applicationId || s.mode!=='payment' || s.currency!==c.currency || s.amount_total!==c.amount)throw new AppError('invalid_payment');
-    [p]=await db()`select * from ${coreTable(db(),'aet_payments')} where application_id=${s.metadata.applicationId} and checkout_session_id=${s.id} and provider_account=${account()} and provider_mode=${mode()}`;
+    [p]=await db()`select * from ${coreTable(db(),'aet_payments')} where application_id=${s.metadata.applicationId} and checkout_session_id=${s.id}
+      and provider='stripe' and provider_account=${account()} and provider_mode=${mode()} and source is distinct from 'formal-evaluation'`;
     if(!p)throw new AppError('unresolved_refund',409);
   }
   await db().begin(async tx=>{
@@ -128,7 +135,9 @@ export async function refundConverged(event:Stripe.Event) {
   });
 }
 export async function reconcileConverged(id:string) {
-  const rows=await db()`select checkout_session_id from ${coreTable(db(),'aet_payments')} where application_id=${id} and provider_account=${account()} and provider_mode=${mode()} and payment_status in ('open','paid','partially_refunded') order by created_at desc limit 3`;
+  const rows=await db()`select checkout_session_id from ${coreTable(db(),'aet_payments')} where application_id=${id}
+    and provider='stripe' and provider_account=${account()} and provider_mode=${mode()} and source is distinct from 'formal-evaluation'
+    and payment_status in ('open','pending','paid','partially_refunded') order by created_at desc limit 3`;
   for(const p of rows){const s=await (await client()).checkout.sessions.retrieve(p.checkout_session_id);await applyConvergedCheckout(s,`reconcile:${s.id}:${s.status}:${s.payment_status}`,'checkout.reconciled');}
 }
 export async function cancelConverged(id:string,actor:string) {
@@ -136,11 +145,14 @@ export async function cancelConverged(id:string,actor:string) {
     const a=await readConverged(id,tx,true);if(!a)throw new AppError('not_found',404);
     if(['paid','partially_refunded'].includes(a.payment_status))throw new AppError('contact_for_cancellation',409);
     if(a.status==='cancelled')return null;
-    for(const p of await tx`select * from ${coreTable(tx,'aet_payments')} where application_id=${id} and provider_account=${account()} and provider_mode=${mode()} and payment_status='open'`){
+    for(const p of await tx`select * from ${coreTable(tx,'aet_payments')} where application_id=${id}
+        and provider='stripe' and provider_account=${account()} and provider_mode=${mode()} and source is distinct from 'formal-evaluation'
+        and payment_status in ('open','pending')`){
+      if(!p.checkout_session_id)throw new AppError('payment_reconciliation_required',409);
       const s=await (await client()).checkout.sessions.retrieve(p.checkout_session_id);
       if(!paymentModeMatches(s) || s.metadata?.applicationId!==id || s.metadata?.pilot!==preEvaluationPaymentTag())throw new AppError('invalid_payment');
       if(s.payment_status==='paid')return s;
-      if(s.status==='open')await (await client()).checkout.sessions.expire(s.id);
+      if(requireOpenOrExpired(s)==='open')await (await client()).checkout.sessions.expire(s.id);
       await tx`update ${coreTable(tx,'aet_payments')} set payment_status='expired',updated_at=now() where id=${p.id}`;
     }
     await setStatus(tx,id,'cancelled');await tx`update ${coreTable(tx,'aet_ai_runs')} set lease=null,locked_at=null,state='superseded' where application_id=${id} and current`;

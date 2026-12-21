@@ -15,7 +15,19 @@ vi.mock('../lib/dropbox/server',()=>({requireEnabled:()=>{},clientForOffice:asyn
   filesDownload:m.download,filesListFolder:m.folder,filesListFolderContinue:m.more}),
   seal:(account:string,_purpose:string,data:unknown)=>JSON.stringify({account,data}),
   unseal:(token:string)=>JSON.parse(token),folderPath:()=>''}));
-vi.mock('stripe',async(importOriginal)=>{const actual=await importOriginal<typeof import('stripe')>();return{default:class extends actual.default{constructor(...args:ConstructorParameters<typeof actual.default>){super(...args);this.checkout.sessions.create=m.create;this.checkout.sessions.retrieve=m.retrieve;this.paymentIntents.retrieve=m.intent;this.checkout.sessions.list=m.list;}}};});
+vi.mock('stripe',async(importOriginal)=>{
+  const actual=await importOriginal<typeof import('stripe')>();
+  return {default:class extends actual.default {
+    constructor(...args:ConstructorParameters<typeof actual.default>) {
+      super(...args);
+      this.accounts.retrieve=vi.fn().mockResolvedValue({id:args[0]==='rk_test_synthetic_bos'?'acct_test_bos':'acct_synthetic'});
+      this.checkout.sessions.create=m.create;
+      this.checkout.sessions.retrieve=m.retrieve;
+      this.paymentIntents.retrieve=m.intent;
+      this.checkout.sessions.list=m.list;
+    }
+  }};
+});
 import {activateSixTablePreview} from '../lib/application-core/convergence-mode';
 import {canEditFormalAmount,formalRows,readFormal,formalApplication,formalLegacy,indexFormalDocument,commitFormalDocument} from '../lib/application-core/formal-store';
 import {saveApplication} from '../lib/evaluation-application/server';
@@ -200,6 +212,35 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
   await checkout(id);
   expect(m.create.mock.lastCall?.[0].line_items).toHaveLength(1);
   expect(m.create.mock.lastCall?.[0].line_items[0].price_data.unit_amount).toBe(order.total);
+ });
+ it('uses the BOS test account and controlled recipient for a Boston Preview order',async()=>{
+  const settings={APPLICATION_CORE_PROVIDER_ACCOUNT_BOS:'acct_test_bos',STRIPE_TEST_SECRET_KEY_BOS:'rk_test_synthetic_bos',
+    STRIPE_TEST_WEBHOOK_SECRET_BOS:'whsec_test_bos'};
+  const original=Object.keys(settings).map(key=>[key,process.env[key]] as const);
+  try {
+   for(const [key,value] of Object.entries(settings)) vi.stubEnv(key,value);
+   const raw=input();
+   raw.data.client.office='Boston';
+   raw.data.client.email='applicant@example.invalid';
+   const {id}=await saveApplication(raw);
+   const amount=(await application(id,false)).checkoutTotal;
+   const session={id:'cs_bos_'+id,livemode:false,mode:'payment',client_reference_id:id,currency:'usd',amount_total:amount,
+    status:'complete',payment_status:'paid',payment_intent:'pi_'+id};
+   m.create.mockResolvedValueOnce({...session,status:'open',payment_status:'unpaid',url:'https://checkout.example.invalid/bos'});
+   await checkout(id);
+   const params=m.create.mock.lastCall?.[0];
+   expect(params.customer_email).toBe('synthetic@example.invalid');
+   expect(params.metadata.pilot).toBe('aet-formal-2026-local');
+   expect(await sql()`select provider_account,provider_mode from aet_preview_shared.aet_payments where application_id=${id}`)
+    .toEqual([{provider_account:'acct_test_bos',provider_mode:'test'}]);
+   m.intent.mockResolvedValueOnce({id:session.payment_intent,livemode:false,status:'succeeded',currency:'usd',amount,
+    latest_charge:{livemode:false,currency:'usd',amount,amount_refunded:0,payment_intent:session.payment_intent}});
+   await handleStripeEvent({id:'evt_bos',type:'checkout.session.completed',livemode:false,
+    data:{object:{...session,metadata:params.metadata}}} as Stripe.Event,'bos');
+   expect((await readFormal(id)).payment_status).toBe('paid');
+  } finally {
+   for(const [key,value] of original) vi.stubEnv(key,value);
+  }
  });
  it('retains a single payment and receipt on repeated/out-of-order callbacks; refunds withhold reports',async()=>{
   const a=await saveApplication(input()),r=await application(a.id,true),session:any={mode:'payment',id:'cs_'+a.id,livemode:false,client_reference_id:a.id,metadata:{pilot:'aet-formal-2026-local',applicationId:a.id},currency:'usd',amount_total:r.checkoutTotal,status:'complete',payment_status:'paid',payment_intent:'pi_'+a.id};
