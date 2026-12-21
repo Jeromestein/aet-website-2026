@@ -1,17 +1,24 @@
 import type { ConfirmedQuote } from '@/lib/evaluation-application/workflow';
 import { z } from 'zod';
+import { legacyDetails } from './legacy-details';
 import { paymentDeadline } from './payment-window';
 import { officeNames, type IntakeReceipt } from '@/lib/application/intake';
 import { completionFor, type Completion } from '@/lib/crm/completion';
 import { cents, services, timestamp } from '@/lib/crm/live-domain';
 export const statusLookup = z.object({ applicationId: z.string().trim().toLowerCase().pipe(z.uuid()) }).strict();
+type IntakeDetails = {
+ request: IntakeReceipt['data']['evaluationRequest'];
+ delivery: IntakeReceipt['data']['evaluationDelivery'];
+ quote: IntakeReceipt['quote'];
+};
 export type CustomerStatus = {
  source: 'live' | 'preview';
- documents?: {state: 'ready'; token: string; canUpload: boolean} | {state: 'unavailable'};
+ documents?: {state: 'ready'; token: string; canUpload: boolean} | {state: 'unavailable'}
+   | {state: 'indexed'; files: {id:string;name:string;size:number;uploadedAt:string}[]};
  portalUrl: string | null;
- details?: {request: IntakeReceipt['data']['evaluationRequest']; delivery: IntakeReceipt['data']['evaluationDelivery']; quote: IntakeReceipt['quote']};
+ details?: IntakeDetails | ReturnType<typeof legacyDetails>;
  email?: IntakeReceipt['email'];
- workflow?: {checkoutTotal?:number|null;production?:boolean;canPay:boolean;message:string;confirmedQuote:ConfirmedQuote|null;report:{id:string;name:string}|null};
+ workflow?: {readOnly?:boolean;checkoutTotal?:number|null;production?:boolean;canPay:boolean;message:string;confirmedQuote:ConfirmedQuote|null;report:{id:string;name:string}|null};
  id: string; status: string; payment: string; submitted: string; paid: string; office: string | null; services: string; amount: number | null; completion: Completion | null; deadline: string | null;
  client: {name:string;country:string;street:string;city:string;phone:string;fax:string;email:string;purpose:string;notes:string};
  evaluee: {first:string;middle:string;last:string;birth:string;pronouns:string};
@@ -30,6 +37,7 @@ export function projectStatus(row: Record<string, any>, educations: Record<strin
   const submitted = timestamp(row.submitted_at);
   return {
     source,
+    details: legacyDetails(row, educations.map(entry => text(entry.id))),
     portalUrl: source==='preview'?null: 'https://app.americantranslationservice.com/status?applicationId='+encodeURIComponent(row.id),
     client: {name:text(row.name),country:text(row.country),street:[row.street_address,row.street_address2].map(text).filter(Boolean).join(', '),city:[row.city,row.region,row.zip_code].map(text).filter(Boolean).join(', '),phone:text(row.phone),fax:text(row.fax),email:text(row.email),purpose:text(row.purpose),notes:text(row.purpose_other)},
     evaluee: {first:text(row.first_name),middle:text(row.middle_name),last:text(row.last_name),birth,pronouns:text(row.pronouns)},
@@ -43,7 +51,7 @@ export function projectStatus(row: Record<string, any>, educations: Record<strin
 
 // Normalize saved intake data into the same customer contract as legacy records.
 // Capabilities describe connected operations; the UI does not select a layout by source.
-export function projectIntakeStatus(receipt: IntakeReceipt): CustomerStatus {
+export function projectIntakeStatus(receipt: IntakeReceipt): CustomerStatus & {details: IntakeDetails} {
  const {data,quote}=receipt;
  const address=data.evaluationDelivery.address;
  return {

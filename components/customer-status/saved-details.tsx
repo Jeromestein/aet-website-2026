@@ -13,19 +13,23 @@ import review from '@/components/application/application.module.css';
 import { StatusSection } from './status-section';
 import s from './status.module.css';
 
-// Always use the stored quote for a submitted application.
+// Render the supplied amounts without repricing from current rates.
 export function SavedServiceDetails({record,locale}:{record:CustomerStatus;locale:Locale}) {
  const p=useTranslations('pricing'),ec=evaluationCopy[locale],t=intakeCopy[locale];
  const fees=useTranslations('evaluationWorkflow');
  const details=record.details;
- if(!details)return null;
+ if(!details?.quote)return null;
  const {request,quote}=details;
  const confirmed=record.workflow?.confirmedQuote;
  const exactEstimate=quote.min===quote.max && !quote.needsQuote;
  const adjustment=confirmed?.kind==='adjusted' && exactEstimate ? confirmed.total-quote.min : null;
  const money=(value:number,signed=false)=>new Intl.NumberFormat(locale,{style:'currency',currency:'USD',signDisplay:signed?'exceptZero':'auto'}).format(value/100);
  const range=(min:number,max:number)=><><span className={s.currency}>{money(min)}</span>{min!==max&&<> – <span className={s.currency}>{money(max)}</span></>}</>;
- const lineName=(id:string)=>id==='documentAdditional'||id==='courseAdditional' ? ec.additionalFees : p('services.'+([...evaluationReports,...shipping].find(rate=>rate.id===id)?.label||id));
+ const lineName=(id:string)=>{
+  const key = 'services.' + ([...evaluationReports,...shipping].find(rate=>rate.id===id)?.label || id);
+  return p.has(key) ? p(key) : ec.additionalFees;
+ };
+ const originalAmount = record.portalUrl && record.amount !== null ? record.amount : null;
  return <div className={s.savedDetails}>
   <ul className={review.feeLines}>{quote.lines.map(line => {
     const indexes = line.id === 'course' || line.id === 'document' ? request.services[line.id].educationIndexes : [];
@@ -48,14 +52,15 @@ export function SavedServiceDetails({record,locale}:{record:CustomerStatus;local
   </dl>
   <FeeTotal label={confirmed ? fees(confirmed.kind==='adjusted'?'adjustedTotal':'confirmedTotal') : t.total}
     amount={confirmed ? money(confirmed.total) : range(quote.min,quote.max)} />
+  {originalAmount !== null && <FeeTotal label={fees('confirmedTotal')} amount={money(originalAmount)} />}
   {confirmed?.explanation && <p className={s.feeExplanation}>{confirmed.explanation}</p>}
-  <p>{ec.feeScope}</p>{request.translation&&<p>{ec.translation}{!confirmed&&<> · {ec.awaitingQuote}</>}</p>}{quote.needsQuote&&!confirmed&&<p>{t.pending}</p>}
+  <p>{ec.feeScope}</p>{request.translation&&<p>{ec.translation}{!confirmed&&originalAmount===null&&<> · {ec.awaitingQuote}</>}</p>}{quote.needsQuote&&!confirmed&&originalAmount===null&&<p>{t.pending}</p>}
  </div>;
 }
 
-export function ConfirmationEmail({id,email:initialEmail,locale}:{id:string;email:NonNullable<CustomerStatus['email']>;locale:Locale}) {
+export function ConfirmationEmail({id,email:initialEmail,locale,readOnly}:{readOnly?:boolean;id:string;email:NonNullable<CustomerStatus['email']>;locale:Locale}) {
  const t=intakeCopy[locale];
  const [email,setEmail]=useState(initialEmail),[busy,setBusy]=useState(false),[error,setError]=useState('');
  async function retry(){setBusy(true);setError('');try{const response=await fetch('/api/application-intake/'+id,{method:'POST'});if(!response.ok)throw new Error();setEmail((await response.json()).email);}catch{setError(t.retryError);}finally{setBusy(false);}}
- return <StatusSection aria-labelledby="email-heading"><div className={s.sectionHeading}><Mail size={24}/><h2 id="email-heading">{t.email}</h2></div><p role="status">{({queued:t.queued,sending:t.sendingEmail,sent:t.sent,failed:t.failedEmail})[email.state]}</p><p>{email.recipient}</p>{email.state!=='sent'&&<><button type="button" className={s.portal} disabled={busy} onClick={retry}>{busy?t.sendingEmail:t.retry}</button><p>{t.retryNote}</p></>}{error&&<p role="alert" className={s.error}>{error}</p>}</StatusSection>;
+ return <StatusSection aria-labelledby="email-heading"><div className={s.sectionHeading}><Mail size={24}/><h2 id="email-heading">{t.email}</h2></div><p role="status">{({queued:t.queued,sending:t.sendingEmail,sent:t.sent,failed:t.failedEmail})[email.state]}</p><p>{email.recipient}</p>{!readOnly&&email.state!=='sent'&&<><button type="button" className={s.portal} disabled={busy} onClick={retry}>{busy?t.sendingEmail:t.retry}</button><p>{t.retryNote}</p></>}{error&&<p role="alert" className={s.error}>{error}</p>}</StatusSection>;
 }

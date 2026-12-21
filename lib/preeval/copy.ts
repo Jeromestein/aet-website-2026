@@ -68,7 +68,6 @@ const en = {
   payment: "Payment",
   processing: "Assessment",
   pay: "Pay & unlock result",
-  refresh: "Refresh status",
   locked:
     "Your preliminary result will appear here after payment is confirmed.",
   waiting:
@@ -199,7 +198,6 @@ const zh: Copy = {
   payment: "付款状态",
   processing: "评估进度",
   pay: "付款并查看结果",
-  refresh: "刷新状态",
   locked: "付款确认后，您可以在这里查看初步评估结果。",
   waiting: "正在评估中，您可以稍后通过邮件中的链接返回。",
   failed: "本次评估需要处理，员工可以重试或更新结果。",
@@ -323,7 +321,6 @@ const es: Copy = {
   payment: "Pago",
   processing: "Evaluación",
   pay: "Pagar y ver resultado",
-  refresh: "Actualizar estado",
   locked:
     "El resultado preliminar aparecerá aquí después de confirmar el pago.",
   waiting:

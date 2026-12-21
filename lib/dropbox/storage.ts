@@ -11,6 +11,8 @@ import { initialStorage, validateStorage, type DocumentIdentity, type DocumentSt
  * First writer wins; later profile/office edits never rewrite the saved location.
  * Use the application's creation transaction when available. */
 export async function resolveStorage(context: DocumentIdentity, tx?: TransactionSql): Promise<DocumentStorage> {
+  // An authorized historical record has no current application or document index.
+  if (context.kind === 'evaluation' && context.legacyFormal) return initialStorage(context);
   const sql = tx ?? db();
   if(formalCore()){
     if(context.kind==='evaluation')await readFormal(context.id,sql);

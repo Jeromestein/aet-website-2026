@@ -1,11 +1,13 @@
 "use client";
-import {useState} from 'react';
 import {useTranslations} from 'next-intl';
+import {UploadedFileRow, UploadedFilesPanel} from '@/components/documents/upload-panel';
+import fileStyles from '@/components/documents/documents.module.css';
 import {FileManager} from '@/components/documents/file-manager';
-import {Upload,CreditCard,Landmark,ArrowRight,Info,CheckCircle2} from 'lucide-react';
+import {Upload,CreditCard,ArrowRight,CheckCircle2} from 'lucide-react';
 import type {Locale} from '@/i18n/routing';
 import type {CustomerStatus} from '@/lib/customer-status/model';
 import {sectionsCopy} from '@/lib/customer-status/sections-copy';
+import {statusCopy} from '@/lib/customer-status/copy';
 import { GlassNotices } from '@/components/liquid-glass/glass-notices';
 import { StatusSection } from './status-section';
 import s from './status.module.css';
@@ -16,13 +18,16 @@ import { FeeTotal } from '@/components/application/review-fees';
 import { DeliveryReview } from '@/components/application/report-delivery';
 import { applicationCopy } from '@/lib/application/copy';
 import { countryLabel } from '@/lib/legacy-application/countries';
-export function StatusSections({record,locale,onBusyChange,onRefreshPayment}:{record:CustomerStatus;locale:Locale;onRefreshPayment:()=>Promise<void>;onBusyChange?:(busy:boolean)=>void}) {
+export function StatusSections({record,locale,serviceLabel,expired,onRefreshPayment}:{record:CustomerStatus;locale:Locale;serviceLabel?:string;expired:boolean;onRefreshPayment:()=>Promise<void>}) {
  const t=sectionsCopy[locale];
  const documents=useTranslations('documents');
- const [method,setMethod]=useState('zelle'),[showZelle,setShowZelle]=useState(false);
- const portal=record.portalUrl;
- const money=record.amount===null?t.unknown:new Intl.NumberFormat(locale,{style:'currency',currency:'USD'}).format(record.amount/100);
- const openPortal=(label: string=t.portal)=>portal?<a className={s.portal} href={portal} target="_blank" rel="noreferrer">{label}<ArrowRight size={17}/></a>:null;
+ const portal = record.portalUrl;
+ const copy = statusCopy[locale];
+ const canContinue = !expired && ['submitted', 'processing'].includes(record.status) &&
+   ['pending', 'unpaid', 'failed'].includes(record.payment);
+ const currency = new Intl.NumberFormat(locale, {style: 'currency', currency: 'USD'});
+ const money = record.amount === null ? t.unknown : currency.format(record.amount / 100);
+ const paymentLabel = copy.payments[record.payment as keyof typeof copy.payments] || copy.unknown;
  const c = applicationCopy[locale];
  const missing = {en:'Not provided',zh:'未提供',es:'No proporcionado'}[locale];
  const emptyEducation = {en:'No education information provided.',zh:'未提供教育信息。',es:'No se proporcionó información académica.'}[locale];
@@ -42,40 +47,52 @@ export function StatusSections({record,locale,onBusyChange,onRefreshPayment}:{re
     <GlassNotices items={[{ value: 'official-records', label: t.requirementsLabel, title: t.licensure, body: t.licensureNote, closeLabel: t.closeRequirements }]} />
    </div>
    {record.documents?.state==='ready'
-    ? <FileManager embedded uploadPanelId="status-upload" key={record.documents.token} token={record.documents.token} canUpload={record.documents.canUpload} onBusyChange={onBusyChange}/>
-    : <p className={s.sectionNotice} role="status">{documents('errors.unavailable')}</p>}
+    ? <FileManager embedded uploadPanelId="status-upload" key={record.documents.token} token={record.documents.token} canUpload={record.documents.canUpload}/>
+    : record.documents?.state === 'indexed'
+    ? <UploadedFilesPanel disabled={false} onRefresh={() => location.reload()}>
+       {record.documents.files.length ? <ul className={fileStyles.files}>{record.documents.files.map(file =>
+         <UploadedFileRow key={file.id} name={file.name} size={file.size} uploadedAt={file.uploadedAt}/>)}</ul>
+         : <p>{documents('empty')}</p>}
+      </UploadedFilesPanel>
+    : <><p className={s.sectionNotice} role="status">{documents('errors.unavailable')}</p>
+       {portal && <a className={s.portal} href={portal} target="_blank" rel="noreferrer">{t.refresh}<ArrowRight size={17}/></a>}</>}
 
   </StatusSection>
-  {record.workflow?<FormalWorkflow record={record} locale={locale} part="payment" onRefreshPayment={onRefreshPayment}/>:<StatusSection aria-labelledby="payment-heading"><div className={s.sectionHeading}><CreditCard size={24}/><h2 id="payment-heading">{t.payment}</h2>{record.payment!=='paid'&&<span className={s.previewBadge}>{t.soon}</span>}</div>
-   {record.payment==='paid'?<div className={s.paidState}><CheckCircle2 size={26}/><div><strong>{t.paid}</strong><p>{t.paidNote}</p></div></div>:<>
-    <p className={s.sectionNotice}><Info size={17}/>{portal?t.paymentNotice:({en:'Payment is not connected for this application. No payment is requested here.',zh:'此申请尚未接通付款，此处无需支付。',es:'El pago no está conectado para esta solicitud. No se solicita ningún pago aquí.'}[locale])}</p>
-    {showZelle?<div className={s.zellePanel}><h3>{t.zelleDetails}</h3><p>{t.zelleHelp}</p>{openPortal()}<button className={s.backButton} type="button" onClick={()=>setShowZelle(false)}>{t.back}</button></div>:<>
-     <fieldset className={s.paymentMethods} disabled={!portal}><legend>{t.paymentIntro}</legend>{(['zelle','online'] as const).map(value=><label key={value} data-selected={method===value}><input type="radio" name="status-payment-method" value={value} checked={method===value} onChange={()=>setMethod(value)}/>{value==='zelle'?<Landmark size={22}/>:<CreditCard size={22}/>}<span><strong>{value==='zelle'?t.zelle:t.online}</strong><small>{value==='zelle'?t.zelleNote:t.onlineNote}</small></span></label>)}</fieldset>
-     <div className={s.amountRow}><span>{t.total}</span><strong>{money}</strong></div>
-     {record.amount===null&&<p>{t.pendingQuote}</p>}
-     {!portal?<button type="button" className={s.unavailable} disabled>{t.soon}</button>:method==='zelle'?<button type="button" className={s.portal} onClick={()=>setShowZelle(true)}>{t.continueZelle}<ArrowRight size={17}/></button>:openPortal(t.continueOnline)}
-    </>}
-   </>}
-  </StatusSection>}
+  {record.workflow ? <FormalWorkflow record={record} locale={locale} part="payment" onRefreshPayment={onRefreshPayment}/> :
+   <StatusSection aria-labelledby="payment-heading">
+    <div className={s.sectionHeading}><CreditCard size={24}/><h2 id="payment-heading">{t.payment}</h2></div>
+    {record.payment === 'paid'
+      ? <div className={s.paidState}><CheckCircle2 size={26}/><div><strong>{t.paid}</strong><p>{t.paidNote}</p></div></div>
+      : <>
+        <div className={s.amountRow}><span>{copy.payment}</span><strong>{expired ? copy.payments.expired : paymentLabel}</strong></div>
+        {record.amount !== null && <div className={s.amountRow}><span>{t.total}</span><strong>{money}</strong></div>}
+        {expired && <p>{copy.expired}</p>}
+        {canContinue && !portal && <p>{t.soon}</p>}
+        {canContinue && portal && <>
+          {record.amount === null && <p>{t.pendingQuote}</p>}
+          <a className={s.portal} href={portal} target="_blank" rel="noreferrer">{t.portal}<ArrowRight size={17}/></a>
+        </>}
+      </>}
+   </StatusSection>}
   {!record.workflow?.report && <FormalWorkflow record={record} locale={locale} part="report"/>}
-  {record.email&&<ConfirmationEmail key={record.id+record.email.state} id={record.id} email={record.email} locale={locale}/>}
+  {record.email&&<ConfirmationEmail readOnly={record.workflow?.readOnly} key={record.id+record.email.state} id={record.id} email={record.email} locale={locale}/>}
   <ApplicationReviewTemplate locale={locale}
     contact={{ name: client.name, email: client.email, phone: client.phone, office: record.office }}
     extraContact={legacyContact.filter(([, value]) => value)}
     service={[
-      [c.serviceLabel, record.details ? c.evaluation : record.services],
+      [c.serviceLabel, serviceLabel || record.services || c.evaluation],
       [c.pronouns, pronounLabels[evaluee.pronouns] || evaluee.pronouns],
       [c.personHeading, [evaluee.first, evaluee.middle, evaluee.last].filter(Boolean).join(' ')],
       [c.dateOfBirth, evaluee.birth], [c.purpose, purposeLabels[client.purpose.replace(/^evaluation-/, '')] || client.purpose],
     ]}
     education={record.educations} emptyEducation={emptyEducation} notes={client.notes}
-    delivery={record.details
+    delivery={record.details?.delivery
       ? <DeliveryReview locale={locale} value={record.details.delivery} email={client.email || missing} />
       : <p>{t.delivery} · {missing}</p>}
     fees={<>
-      {record.details ? <SavedServiceDetails record={record} locale={locale} />
+      {record.details?.quote ? <SavedServiceDetails record={record} locale={locale} />
         : <FeeTotal label={t.total} amount={money} />}
-      {!record.workflow?.confirmedQuote && <p>{t.quote}</p>}
+      {!record.workflow?.confirmedQuote && record.payment !== 'paid' && (!portal || record.amount === null) && <p>{t.quote}</p>}
     </>}
   />
  </>;

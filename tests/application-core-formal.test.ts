@@ -23,6 +23,7 @@ import {flushFormalEmails} from '../lib/evaluation-application/email';
 import {initialDraft} from '../lib/application/model';
 import {selectEvaluationService} from '../lib/application/evaluation';
 import {formalStatusPath} from '../lib/evaluation-application/workflow';
+import {readLocalPreviewStatus} from '../lib/customer-status/local-preview';
 import {POST as lookupStatus} from '../app/api/customer-status/route';
 import {readIntake,saveIntake} from '../lib/application/intake-server';
 import {sendIntakeEmail} from '../lib/application/intake-email';
@@ -87,6 +88,14 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
   await expect(saveApplication({...raw,data:{...raw.data,notes:'changed'}})).rejects.toMatchObject({code:'idempotency_conflict'});
   const r=await application(a.id,true);expect(r.quote).toEqual(quote(raw.data));expect(r.data.educations).toEqual(raw.data.educations);expect(r.payment_status).toBe('unpaid');expect(r.audit).toEqual([]);
   const legacy=await formalLegacy(a.id);expect(legacy.educations).toHaveLength(1);
+  expect(await readLocalPreviewStatus(a.id)).toMatchObject({id:a.id, source:'preview', portalUrl:null,
+    details:{delivery:{report:'pdf'},quote:{min:r.quote.min}},workflow:{readOnly:true,canPay:false}});
+  const lookup=await lookupStatus(new Request('https://aet-test.vercel.app/api/customer-status?source=preview',{method:'POST',
+    headers:{origin:'https://aet-test.vercel.app','content-type':'application/json'},body:JSON.stringify({applicationId:a.id})}));
+  expect(lookup.status).toBe(200);
+  expect(await lookup.json()).toMatchObject({id:a.id, portalUrl:null, client:{name:raw.data.client.name},
+    educations:[{school:raw.data.educations[0].school}], details:{delivery:{report:'pdf'},quote:{min:r.quote.min}},
+    workflow:{canPay:true}});
   const workspace=await projectWorkspaceRecords(sql(),formalRecords(sql()),{view:'formal',q:a.id},{email:'staff@example.invalid',offices:['Miami'],include_unassigned:false},true);expect(workspace.total).toBe(1);expect(workspace.rows[0].amount).toBe(r.total);
   const other=await projectWorkspaceRecords(sql(),formalRecords(sql()),{q:a.id},{email:'staff@example.invalid',offices:['Boston'],include_unassigned:false},true);expect(other.total).toBe(0);
  });
@@ -95,10 +104,15 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
   data.evaluationRequest=selectEvaluationService(data.evaluationRequest,'document',1);
   const raw={requestId:randomUUID(),locale:'zh',data};const created=await saveIntake(raw);expect((await saveIntake(raw)).id).toBe(created.id);
   const receipt=await readIntake(created.id);expect(receipt.data.contactName).toBe(data.contactName);expect(receipt.locale).toBe('zh');expect(receipt.workflowEnabled).toBe(true);
+  expect(await readLocalPreviewStatus(created.id)).toMatchObject({id:created.id,client:{name:data.contactName},
+    educations:[{school:data.educations[0].school}],details:{quote:receipt.quote},documents:{state:'indexed', files:[]},
+    workflow:{readOnly:true,canPay:false,report:null}});
   const status=await lookupStatus(new Request('https://aet-test.vercel.app/api/customer-status',{method:'POST',
     headers:{origin:'https://aet-test.vercel.app','content-type':'application/json'},body:JSON.stringify({applicationId:created.id})}));
   expect(status.status).toBe(200);
-  expect(await status.json()).toMatchObject({id:created.id,payment:'unpaid',client:{name:data.contactName}});
+  expect(await status.json()).toMatchObject({id:created.id,payment:'unpaid',client:{name:data.contactName},
+    evaluee:{first:data.firstName},educations:[{school:data.educations[0].school}],
+    details:{delivery:{report:'pdf'},quote:receipt.quote},workflow:{canPay:true}});
   const transport=vi.fn().mockResolvedValue('mail_intake_six');await sendIntakeEmail(created.id,transport);await sendIntakeEmail(created.id,transport);
   expect(transport).toHaveBeenCalledTimes(1);expect((await readIntake(created.id)).email.state).toBe('sent');
  });
@@ -195,10 +209,14 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
   const transport=vi.fn().mockResolvedValue('mail_formal');await flushFormalEmails(transport);await flushFormalEmails(transport);expect(transport).toHaveBeenCalledTimes(1);
   const docId=randomUUID(),reportId=randomUUID();
   await sql()`insert into aet_preview_shared.aet_documents(id,application_id,storage_location,storage_file_id,storage_rev,original_filename,access_scope,upload_context) values(${docId},${a.id},'AET_App',${'id:doc_'+a.id},'1','degree.pdf','customer_input','{}'),(${reportId},${a.id},'AET_App',${'id:report_'+a.id},'1','report.pdf','staff_only','{"input_version":1}')`;
+  expect(await readLocalPreviewStatus(a.id)).toMatchObject({payment:'paid', documents:{files:[{id:docId}]},
+    workflow:{checkoutTotal:r.checkoutTotal,report:null}});
   let next=await application(a.id,true);await staffAction(a.id,{action:'status',version:next.version,status:'processing',message:''},'staff');next=await application(a.id,true);
   await staffAction(a.id,{action:'release',version:next.version,fileId:reportId},'staff');expect((await application(a.id,false)).files.some(f=>f.id===reportId)).toBe(true);
+  expect((await readLocalPreviewStatus(a.id))?.workflow?.report).toEqual({id:reportId,name:'report.pdf'});
   charge.amount_refunded=r.checkoutTotal;await handleStripeEvent({id:'evt_refund',type:'charge.refunded',livemode:false,data:{object:charge}} as Stripe.Event);
   expect((await application(a.id,false)).files.some(f=>f.id===reportId)).toBe(false);expect((await application(a.id,true)).payment_status).toBe('refunded');
+  expect((await readLocalPreviewStatus(a.id))?.workflow?.report).toBeNull();
   await applyCheckout(session,'evt_repeat','checkout.session.completed');expect((await application(a.id,true)).payment_status).toBe('refunded');
  });
  it('tracks shared uploads by File ID and detects changed content without duplicating files',async()=>{

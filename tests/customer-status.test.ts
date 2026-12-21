@@ -56,3 +56,49 @@ describe('shared status source adapters',()=>{
   expect(JSON.stringify(projectIntakeStatus(receipt))).not.toMatch(/secret|private|providerId|access_hash|staff_notes/);
  });
 });
+
+describe('historical services in the common application review', () => {
+  const service = { coursebyCourse: { firstDegree: {speed:'8day'}, secondDegrees:2 } };
+  it('keeps extra degrees, paper copies and shipping separate from office charges', () => {
+    const result = projectStatus({
+      service_type: service, due_amount: '381.25', delivery_method:'ups_express_domestic',
+      additional_services:['pdf_with_hard_copy','extra_copy'], additional_services_quantity:{extra_copy:2},
+    });
+    expect(result.amount).toBe(38125);
+    expect(result.details).toMatchObject({
+      delivery: { report:'paper', extraCopies:2, shipping:'domesticUps' },
+      quote: { min:41800, max:41800, lines:[
+        {id:'course',min:18000}, {id:'courseAdditional',quantity:2,min:12000},
+        {id:'paper',min:2000}, {id:'extraCopy',quantity:2,min:4000}, {id:'domesticUps',min:5800},
+      ] },
+    });
+  });
+  it('uses a valid saved quote and its education links without repricing or inferring links', () => {
+    const websiteQuote = {version:2,currency:'USD',min:12345,max:12345,needsQuote:false,
+      lines:[{id:'course',quantity:1,min:12345,max:12345}],selectedEducationIds:{course:['second']}};
+    const result = projectStatus({service_type:{...service,websiteQuote}}, [{id:'first'},{id:'second'}]);
+    expect(result.details?.quote?.min).toBe(12345);
+    expect(result.details?.request.services.course.educationIndexes).toEqual([1]);
+    expect(result.amount).toBeNull();
+    expect(projectStatus({service_type:service},[{id:'first'}]).details?.request.services.course.educationIndexes).toEqual([]);
+    expect(projectStatus({service_type:{...service,websiteQuote:{...websiteQuote,min:1}}}).details?.quote).toBeNull();
+  });
+  it('preserves a standalone extra copy without adding a PDF or inventing a quantity', () => {
+    const result = projectStatus({ service_type:service, additional_services:['extra_copy'],delivery_method:'no_delivery_needed' });
+    expect(result.details?.delivery).toMatchObject({report:'extraCopy', extraCopies:null, shipping:'noDelivery'});
+    expect(result.details?.quote?.needsQuote).toBe(true);
+  });
+  it('does not turn incomplete choices or unpriced services into a balance', () => {
+    for (const row of [
+      {service_type:{...service,translation:{required:true}}},
+      {service_type:{...service,customizedService:{required:true}}},
+      {service_type:service,delivery_method:'unknown'},
+      {service_type:service,additional_services:['extra_copy']},
+    ]) {
+      const result=projectStatus(row);
+      expect(result.amount).toBeNull();
+      expect(result.details?.quote?.needsQuote).toBe(true);
+    }
+    expect(projectStatus({service_type:{}}).details).toMatchObject({delivery:null,quote:null});
+  });
+});

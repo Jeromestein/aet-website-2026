@@ -220,6 +220,21 @@ These checks do not activate hosted Production.
   then switch both public evaluation buttons together with owner approval.
   Keep translation and unresolved historical links on the old site.
 
+### Legacy formal Status links
+
+- [x] Compare the historical ID's details, empty file list and estimated fees
+  with the original portal. On desktop and mobile at `localhost:3021/zh/status`,
+  verify the shared review with that ID and two synthetic Preview records
+  covering multiple qualifications, saved payments, files and a released report.
+  Test current-ID priority, local throttling and explicit Preview isolation.
+- [x] Verify desktop and mobile Status footers for historical, current and
+  synthetic pre-evaluation results. Keep file refresh and eligible cancellation
+  available after removing the page-level refresh and lookup buttons.
+- [ ] After owner deployment, verify a signed-out lookup on `www` for a
+  historical ID, a current ID and an unknown ID. Compare the original portal's
+  contact, education, service, delivery, fees and files. Verify a permitted
+  upload with a designated test application and the original payment handoff.
+
 ### Legacy pre-evaluation email links
 
 - [x] On November 20, verify one historical Production application at `/status` with

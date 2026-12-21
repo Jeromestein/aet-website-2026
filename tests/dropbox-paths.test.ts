@@ -23,6 +23,15 @@ describe('Application storage identity', () => {
     expect(applicationFolder(identity)).toBe('/Team Files/WebsitesDev/Miami/Jane Doe - ' + identity.id);
     expect(applicationFolder({ ...identity, kind: 'evaluation' })).toBe(applicationFolder(identity));
   });
+  it('keeps legacy formal documents at the original office without touching the new index', async () => {
+    for (const [office, root] of [['Boston','/WebsitesDev'], ['New York','/WebsitesDev'],
+        ['San Francisco','/Team Files/WebsitesDev'], ['Los Angeles','/Team Files/WebsitesDev']] as const) {
+      const storage = await resolveStorage({...identity, kind:'evaluation', legacyFormal:true, office});
+      expect(storage.write.path).toBe(root + '/' + office + '/Jane Doe - ' + identity.id);
+      expect(storage.reads).toEqual([storage.write]);
+    }
+    expect(records.size).toBe(0);
+  });
   it('retains explicit email history without writing new files there', () => {
     const storage = initialStorage({ ...identity, legacyFolderKey: 'Case.Email@example.test' });
     expect(storage.reads).toHaveLength(2);

@@ -10,6 +10,10 @@ import { Dropbox, type files } from 'dropbox';
 import { accountForOffice, CHUNK_SIZE, DocumentError, HASH_BLOCK_SIZE, safeSegment, validateFile, type Account, type ApplicationKind, type FileEntry, type FilePage, type Office } from './shared';
 
 export type ApplicationContext = DocumentIdentity;
+function isCoreFormal(context: ApplicationContext) {
+  return context.kind === 'evaluation' && !context.legacyFormal &&
+    ['six-production', 'six-preview'].includes(process.env.APPLICATION_CORE_MODE || '') && formalCore();
+}
 type UploadContext = {
   application: ApplicationContext; sessionId: string; fileName: string; mime: string;
   size: number; offset: number; contentHash: string; aiAttempt?: string | null;
@@ -164,7 +168,7 @@ async function finishAIUpload(context: ApplicationContext, attempt: string | nul
 }
 async function commitAIUpload(context: ApplicationContext, attempt: string | null | undefined,
   commit: () => Promise<files.FileMetadata>) {
-  if(context.kind==='evaluation'&&['six-production','six-preview'].includes(process.env.APPLICATION_CORE_MODE || '')&&formalCore()){
+  if(isCoreFormal(context)){
     try{return await commitFormalDocument(context.id,accountForOffice(context.office),commit);}
     catch(error){if(error instanceof AppError&&error.code==='application_locked')throw new DocumentError('readOnly',403);throw error;}
   }
@@ -191,7 +195,7 @@ function validateAIFile(context: ApplicationContext, name: string, size: number)
   if (size > 20 * 1024 * 1024) throw new DocumentError('tooLarge', 413);
 }
 export async function uploadSmall(context: ApplicationContext, file: File) {
-  if(context.kind==='evaluation'&&['six-production','six-preview'].includes(process.env.APPLICATION_CORE_MODE || '')&&formalCore()&&['cancelled','completed'].includes((await readFormal(context.id)).status))throw new DocumentError('readOnly',403);
+  if(isCoreFormal(context)&&['cancelled','completed'].includes((await readFormal(context.id)).status))throw new DocumentError('readOnly',403);
   validateAIFile(context, file.name, file.size);
   validateFile(file.name, file.size, file.type);
   if (file.size > CHUNK_SIZE) throw new DocumentError('tooLarge', 413);
@@ -211,7 +215,7 @@ export async function uploadSmall(context: ApplicationContext, file: File) {
   return finishResult(dbx, context, result);
 }
 export async function startUpload(context: ApplicationContext, data: Record<string, unknown>, expires: number) {
-  if(context.kind==='evaluation'&&['six-production','six-preview'].includes(process.env.APPLICATION_CORE_MODE || '')&&formalCore()&&['cancelled','completed'].includes((await readFormal(context.id)).status))throw new DocumentError('readOnly',403);
+  if(isCoreFormal(context)&&['cancelled','completed'].includes((await readFormal(context.id)).status))throw new DocumentError('readOnly',403);
   const { fileName, fileSize, mime, contentHash } = data;
   if (typeof fileName !== 'string' || typeof fileSize !== 'number' || typeof mime !== 'string' ||
     typeof contentHash !== 'string' || !/^[a-f0-9]{64}$/.test(contentHash)) throw new DocumentError('invalid');
@@ -305,7 +309,7 @@ export async function listFiles(context: ApplicationContext, cursor?: string | n
     }
     const next = result.has_more ? { binding, index, cursor: result.cursor }
       : index + 1 < storage.reads.length ? { binding, index: index + 1, cursor: null } : null;
-    if(context.kind==='evaluation'&&['six-production','six-preview'].includes(process.env.APPLICATION_CORE_MODE || '')&&formalCore())for(const entry of result.entries){if(entry['.tag']==='file')await indexFormalDocument(context.id,accountForOffice(location.office),entry);}
+    if(isCoreFormal(context))for(const entry of result.entries){if(entry['.tag']==='file')await indexFormalDocument(context.id,accountForOffice(location.office),entry);}
     return { files: result.entries.filter((entry): entry is files.FileMetadataReference => entry['.tag'] === 'file').map(fileEntry),
       nextCursor: next ? seal(accountForOffice(context.office), 'cursor', next) : null };
   }

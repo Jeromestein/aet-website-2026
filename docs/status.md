@@ -130,6 +130,20 @@ redirect to Status and preserve the checkout return and upload-retry state. `/ap
 formal choice after its existing release gate. Public Production CTAs and release
 gates are unchanged.
 
+Historical and current formal IDs use the same Status review for contact,
+evaluee, education, services, delivery, fees and documents. The Production
+reader checks the current application first. Only a missing ID outside explicit
+Preview can use the historical lookup. Saved quotes take precedence over the
+historical tariff. An estimate never becomes a balance due. Historical files
+use their original office folders and eligible payments use the original portal.
+
+On port 3021, the local cloud reader shows current Preview records read-only
+and can resolve historical IDs when Live is enabled. Explicit Preview never
+uses Live. Local request limits run in the dev process because the old Preview
+rate table was retired. Desktop and mobile checks covered a historical ID
+and two existing synthetic Preview records, including a released report.
+[Hosted verification](migration-checklist.md#legacy-formal-status-links) is pending.
+
 In the local unified form, Boston is available only for Credential Evaluation.
 The form saves contact/organization, phone, handling office, applicant identity,
 residence country, one education and customer notes in existing canonical fields.
@@ -180,7 +194,7 @@ for Production acceptance.
 | Pre-evaluation | The unified main Preview journey passed, including uploads, AI, Sandbox payment, result release and customer email. | Verify the live journey and a manual Stripe refund with its resulting customer and CRM state. |
 | Failure recovery | Both fixes verified on hosted dev Preview: failed upload replacement, stale-finish rejection, paid-result read recovery and direct webhook replay without duplicates | Broader mobile/provider recovery is deferred; manual refund/state verification remains in controlled live acceptance |
 | Unified `/application` | Both services share the three-step form and Status handoff. The local progress indicator uses fixed step positions and a sliding glass marker, verified on desktop and mobile. Local mock submissions verified the light-surface Sweep after confirmation on desktop and mobile, failure and retry, direct receipts without View Transitions, and the reduced-motion pre-evaluation handoff. The Production direct link is open for testing. | Verify both services in Production before switching the public Apply buttons. Translation intake stays on the legacy site. |
-| Status and documents | One lookup opens the matching evaluation by ID. Both services share the upload controls. Submitted details use the same read-only section layout as the application review. Formal status results show office requests first and support direct links to the upload picker. Desktop and mobile file selection were verified with a local fixture. Staff can download or preview supporting files from CRM. | Verify applicant uploads and downloads in both live journeys. Complete hosted recovery and East-account access checks. |
+| Status and documents | One lookup opens the matching evaluation by ID. Both services share the upload controls. Result pages retain document and payment refresh controls without page-level refresh or application switching in the footer. Submitted details use the same read-only section layout as the application review. Formal status results show office requests first and support direct links to the upload picker. Desktop and mobile file selection were verified with a local fixture. Staff can download or preview supporting files from CRM. | Verify applicant uploads and downloads in both live journeys. Complete hosted recovery and East-account access checks. |
 | AICE calendar | Public `/admin/calendar` (Calendar) reads 26 dated records from [saved JSON](../data/aice/README.md). Month/week/schedule and details show source-confirmed Free badges for four events; two unverified leads and one undated record remain excluded. On mobile, Schedule opens at today’s events, the next event date this month, or the last listed date if all events are past. November 25 data and desktop/mobile checks passed ([verification](archive/calendar-update-2026-11-25.md)) | Local update only; database, ingestion, OpenAI refresh and scheduling remain deferred |
 | Shared form controls | Global custom select arrow (14px right inset, 44px text clearance) and rounded field focus halo; composite shells share one ring. Local in-app desktop/mobile checks passed for CRM sample filters, calendar and Payment; earlier application/Blog focus checks passed | Hosted deployment not performed; CRM visual check used fictional preview records |
 | Link icon cleanup | Removed 33 diagonal outbound-arrow icons/text markers across website, CRM, Calendar, application samples, Payment and email preview; removed obsolete arrow-only table column and styling. Local desktop/mobile visual checks passed for CRM sidebar, calendar details and homepage service cards | Local source changes only; not deployed |

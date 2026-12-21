@@ -143,10 +143,10 @@ For formal applications with saved service details, show each selected service
 with its turnaround and associated qualifications. For records that lack those details,
 show the saved service name as plain text aligned with the fields below.
 
-On local and Preview result pages, show Refresh and Check another application
-at the bottom. Pre-evaluation also offers Cancel there when the order is eligible.
-Hide this action group in Production. A pending formal payment keeps its refresh
-control in the Payment section and updates in place when the customer uses it.
+Omit the page-level Refresh and Check another application buttons from all
+Status result footers. Keep refresh controls beside the uploaded files and
+pending formal payments. Eligible pre-evaluations retain Cancel on local and
+Preview result pages only.
 
 Document selection/upload actions are orange; saved rows, checkmarks and completion
 feedback are green. Keep file limits and office help compact/readable on phones.

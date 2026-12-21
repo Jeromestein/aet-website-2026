@@ -300,6 +300,8 @@
       "domesticFirst": "EE. UU. — USPS First-Class Mail",
       "domesticPriority": "EE. UU. — USPS Priority Mail",
       "domesticExpress": "EE. UU. — USPS Express Mail",
+      "noDelivery": "No se necesita envío",
+      "domesticUps": "EE. UU. — UPS Express Mail",
       "internationalFirst": "Internacional — USPS First-Class Mail",
       "internationalExpress": "Internacional — USPS Express Mail",
       "internationalFedex": "Internacional — FedEx Priority Mail",

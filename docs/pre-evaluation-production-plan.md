@@ -93,7 +93,7 @@ values from the provider.
 | `EMAIL_ASSET_ORIGIN` | Public HTTPS origin serving the existing email assets; proposed `https://www.americantranslationservice.com` |
 | `DROPBOX_DOCUMENTS_ENABLED` | `true` |
 | `DROPBOX_AET_App_KEY`, `DROPBOX_AET_App_SECRET`, `DROPBOX_AET_App_REFRESH_TOKEN`, `DROPBOX_AET_App_NAMESPACE_ID` | Existing original-account credentials; verify access to the new folder |
-| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Existing staff Auth project settings; verify the intended project |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | AET project settings for staff Auth and the server-side historical formal Status lookup. The latter selects customer application fields and linked education for one non-draft ID through the existing Data API. Staff notes and payment identifiers are excluded. Keep this lookup available when revising legacy access policies. |
 | `STAFF_AUTH_DATABASE_URL` | Existing restricted staff-membership connection, separate from business data credentials |
 | `STAFF_LEGACY_MIGRATION_ENABLED`, `STAFF_AUTH_CUTOVER_ENABLED` | Both explicitly `false` |
 | `CRM_DATA_SOURCE` | `preview` — the current adapter selector; `six-production` directs it to real new-order data |

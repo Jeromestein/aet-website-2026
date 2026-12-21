@@ -300,6 +300,8 @@
       "domesticFirst": "美国境内 — USPS First-Class Mail",
       "domesticPriority": "美国境内 — USPS Priority Mail",
       "domesticExpress": "美国境内 — USPS Express Mail",
+      "noDelivery": "无需邮寄",
+      "domesticUps": "美国境内 — UPS Express Mail",
       "internationalFirst": "国际 — USPS First-Class Mail",
       "internationalExpress": "国际 — USPS Express Mail",
       "internationalFedex": "国际 — FedEx Priority Mail",

@@ -15,6 +15,7 @@ export function withDocuments(record: CustomerStatus, submittedAt = record.submi
   try {
     requireEnabled();
     const context = statusDocumentContext(record, submittedAt);
+    if (record.portalUrl) context.legacyFormal = true;
     return { ...record, documents: {
       state: 'ready', token: seal(accountForOffice(context.office), 'access', context),
       canUpload: context.canUpload === true,
