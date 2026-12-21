@@ -268,3 +268,62 @@ server on port 3021. This section records follow-up work after the comparison.
 - [P5 and the shared hosted checks](../crm-parity-checklist.md#4-payment-status)
   remain open. Pre-existing free-text payment IDs were left as found.
   Only new manual actions produce structured history.
+
+## Field audit evidence
+
+**December 21, 2026.** Reviewed `aet-app` at `af97e29` and the staff CRM
+in `aet-website-2026` through `a94281f`, including Payment Status
+`940e850`. The customer Status page has a separate reader. Its own legacy
+detail support does not populate the staff drawer. See the
+[field matrix and proposed checks](../crm-parity-checklist.md#crm-field-audit).
+
+### Read-only checks
+
+- Matched the column names in the six `pgTable` declarations in
+  `aet-app/drizzle/schema.ts` against the corresponding `public` tables in
+  `information_schema.columns`. The sets matched for all six. The 78
+  table/column pairs cover formal applications (32), formal education (7),
+  imports (13), preliminary applications (10), preliminary education (8)
+  and payments (8). Stored values were outside this check.
+- Checked the corresponding current tables under `aet` and the
+  `aet_crm.audit` column list. Reviewed function signatures, imported defaults
+  and foreign keys via database metadata only. No application rows, customer
+  files, provider requests or messages were involved.
+- Of the three staff history readers checked, only `aet.crm_history(uuid)`
+  was present. It returns 18 columns, including service and JSON arrays,
+  without the timing field. The timed and batch signatures and the six
+  scoped functions for the four editing controls were absent at this check.
+  The hosted application revision was not verified in this audit.
+- The import defaults are `status = processing` and `payment_status = completed`.
+  Neither is a stored `paid` flag. The validated foreign key on
+  `public.aet_core_payments.application_id` references
+  `public.aet_core_applications.id`. Formal-only and imported IDs do not
+  satisfy that foreign key. No link creation or production writes were tested.
+
+### Legacy code inspected
+
+Paths below are relative to `aet-app/src/app/(frontend)/(aet-app)/`.
+The legacy admin entry at `src/app/(payload)/admin/CRM/page.tsx` mounts
+Applications, Payments and Degree Equivalency as separate tables.
+
+| Checklist references | Source and finding |
+| --- | --- |
+| F01–F13, IMP01–IMP03 | `utils/actions.tsx` 279–389 loads formal applications and educations, then maps imports with synthetic defaults. `components/FCEApplicationForm/types.ts` 128–201 distinguishes client name, evaluee, service, payment and education fields. |
+| F01–F12, E01–E03 | `components/ApplicationsTable/columns.tsx` 82–995, `EducationDetailsDialog.tsx` 31–49 and `ServicesDetailsDialog.tsx` 18–43. `components/StatusCheck/SelectedServicesCard.tsx` handles saved quotes, speeds, extra degrees, delivery and quantities. |
+| F07, F10, R5 | `components/ApplicationsTable/columns.tsx` 648–692 and `components/FCEApplicationForm/utils.ts` 70 onward use a supplied payment time. The [local calculator](../../lib/crm/completion.ts) also checks application status, payment time and turnaround without requiring a Paid flag for historical formal records. |
+| F09–F11, IMP02–IMP03 | `components/ApplicationsTable/DueAmountSummary.tsx` 17–81 uses the applications array. `hooks/useTableSearch.ts` checks date/time, fee and payment reference. `index.tsx` 149–210 uses visible accessor columns and the paginated row model for Excel and CSV. |
+| E04, PRE01–PRE04 | `utils/actions.tsx` 515–556 caps the old preliminary list at 100 and merges the first payment without an explicit payment order. `components/DegreeEquivalencyTable/columns.tsx` 110–464 reads the first education result. `hooks/useAiOutputChange.ts` 26–98 rechecks Completed and writes by education ID. `hooks/useStatusChange.ts` 44–199 queries a single payment and attempts completion email. Validate both parent and education when designing corrections. |
+| F02, F12, PRE02 | `components/ApplicationsTable/FilesDialog.tsx` 17–53 and `components/DegreeEquivalencyTable/DegreeEquivalencyFilesDialog.tsx` 20–62 pass different folder keys. `components/Dropbox/Viewer.tsx`, `FileList.tsx`, `Uploader.tsx`, `api/dropbox/viewFilesListFolder/route.tsx` and `api/dropbox/upload/route.tsx` distinguish preview links, listing, uploads and archive paths. |
+| PAY01–PAY04 | `utils/actions.tsx` 451–476 and `components/PaymentsTable/columns.tsx` 32–193 read payment records directly. `components/ApplicationsTable/PaymentLinkDialog.tsx` 38–55 and `components/Stripe/PaymentLinkCreator.tsx` 39–57 pass amounts and IDs through `utils/stripe/actions.tsx` 76–107. `api/stripe/create-payment-link/route.ts` 62–105 creates a single-use link before saving its ID. `api/stripe/webhook/route.ts` 37–61 writes the payment intent and paid time. |
+| IMP01–IMP03 | `components/OrderImportForm/index.tsx` 41–55 and `schema.ts` define the single-order insert and historic office options. The new workflow must check staff scope independently. |
+
+### New code inspected
+
+| Path | Why it matters |
+| --- | --- |
+| [Staff workspace](../../app/api/staff-workspace/route.ts) and [reader selection](../../lib/application-core/reader.ts) | Production merges current and historical records. The separate Live mode, current Preview and old Production fallback can return different data. Only the fallback explicitly marks timing unavailable. |
+| [Timed reader](../../scripts/database/production-crm-history.sql), [batch reader](../../scripts/database/crm-history-batch.ts) and [shared projection](../../lib/crm/history-projection.ts) | Both upgraded paths must stay consistent with the non-scroll reader. Formal timing is server input, imported paid time is dropped, and legacy education summaries already contain both year and month. |
+| [Scroll batches](../../lib/crm/workspace-feed.ts), [snapshot and export](../../lib/crm/workspace-server.ts), [CSV fields](../../lib/crm/contracts.ts) and [row display](../../components/crm/application-records.tsx) | Compare query predicates before changing summary payloads. The UI uses the first education, while search and CSV can use more than one. |
+| [Workspace selection](../../components/crm/workspace.tsx), [legacy drawer](../../components/crm/live-case-drawer.tsx), [Live details](../../lib/crm/live-server.ts) and [Live gate](../../lib/crm/live-db.ts) | A preloaded unified record skips the Live detail fetch. Local Live access and the customer lookup cannot stand in for a Production staff detail endpoint. |
+| [Staff documents](../../lib/crm/documents-server.ts), [document identity](../../lib/dropbox/application.ts) and [storage paths](../../lib/dropbox/paths.ts) | The existing staff listing disables uploads. Validate original roots and stored identities separately from the current upload path. An empty projected files array does not establish folder contents. |
+| [Current formal store](../../lib/application-core/formal-store.ts), [case drawer](../../components/crm/case-drawer.tsx), [deadline calculator](../../lib/crm/completion.ts) and [manual payment history](../../scripts/database/crm-payment-status.sql) | Current quote, document release, provider payment and staff audit flows each have independent fields and permissions. Preserve those distinctions. |
