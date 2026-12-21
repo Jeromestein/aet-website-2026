@@ -5,7 +5,7 @@ import { applicationCopy } from '@/lib/application/copy';
 import { deliveryCopy } from '@/lib/application/delivery-copy';
 import { evaluationCopy } from '@/lib/application/evaluation-copy';
 import { countryLabel } from '@/lib/legacy-application/countries';
-import { GlassButton } from '@/components/liquid-glass/glass-button';
+import { CompactAction } from '@/components/ui/compact-action';
 import type { EducationDraft } from '@/lib/application/model';
 import s from './application.module.css';
 
@@ -38,8 +38,8 @@ export function ApplicationReviewTemplate({ locale, contact, extraContact = [], 
     return <section aria-labelledby={heading}>
       <div className={s.reviewHeading}>
         <Heading id={heading}>{title}</Heading>
-        {onEdit && <GlassButton size="sm" className={s.glassAction} icon={<Pencil aria-hidden="true" />}
-          iconPosition="start" pull={false} onClick={() => onEdit(step)} aria-label={c.edit + ' · ' + title}>{c.edit}</GlassButton>}
+        {onEdit && <CompactAction className={s.glassAction} icon={<Pencil aria-hidden="true" />}
+          onClick={() => onEdit(step)} aria-label={c.edit + ' · ' + title}>{c.edit}</CompactAction>}
       </div>
       {content}
     </section>;

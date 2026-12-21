@@ -21,7 +21,7 @@ import type { Locale } from '@/i18n/routing';
 import { getOffice, phoneHref } from '@/lib/contact';
 import { siteOrigin } from '@/lib/seo';
 import { getPathname } from '@/i18n/navigation';
-import { GlassButton } from '@/components/liquid-glass/glass-button';
+import { CompactAction } from '@/components/ui/compact-action';
 import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass/glass-button-group';
 import { GlassNotices } from '@/components/liquid-glass/glass-notices';
 import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog';
@@ -29,7 +29,7 @@ import { sidebarCardTint } from '@/components/ui/glass-presets';
 import { useCompactLayout } from '@/components/ui/use-compact-layout';
 import { GlassCard } from '@/components/liquid-glass/glass-card';
 import { GlassLayer } from '@/components/liquid-glass/glass-layer';
-import { GlassPopover, GlassPopoverCloseIcon, GlassPopoverContent, GlassPopoverTitle, GlassPopoverTrigger } from '@/components/liquid-glass/glass-popover';
+import { DockedPopover } from '@/components/ui/docked-popover';
 import '@/components/ui/glass-utilities.css';
 import { ApplicationDatePicker } from './application-date-picker';
 import { ApplicationSubmitButton, type SubmitPhase } from './submit-button';
@@ -418,11 +418,11 @@ export function GeneralApplication({ locale, initialService, production = false 
                     </Field>;
                   })}</div>
                 </fieldset>)}
-                {data.service === 'evaluation' && <GlassButton size="sm" material="tinted" className={`${s.glassAction} ${s.addEducation}`} pull={false}
-                  icon={<Plus aria-hidden="true" />} iconPosition="start" disabled={data.educations.length >= 10}
+                {data.service === 'evaluation' && <CompactAction material="tinted" className={`${s.glassAction} ${s.addEducation}`}
+                  icon={<Plus aria-hidden="true" />} disabled={data.educations.length >= 10}
                   onClick={() => setData(current => ({ ...current, educations: [...current.educations, emptyEducation()] }))}>
                   {c.addEducation}
-                </GlassButton>}
+                </CompactAction>}
               </section>
               {data.service === 'evaluation' && <>
                 <EvaluationServices locale={locale} value={data.evaluationRequest} educations={data.educations} errors={errors} onChange={updateEvaluation} />
@@ -512,18 +512,13 @@ export function GeneralApplication({ locale, initialService, production = false 
         </div>
       </form>
       <aside className={s.aside}>
-        {compact && step < 2 && <div className={s.summaryDock}>
-          <GlassPopover>
-            <GlassPopoverTrigger type="button" className={s.summaryTrigger}><ClipboardCheck aria-hidden="true" />{c.viewSummary}</GlassPopoverTrigger>
-            <GlassPopoverContent over="edge" side="top" align="end" className={s.summaryPopover}>
-              <div className={s.summaryHeading}>
-                <GlassPopoverTitle>{c.summary}</GlassPopoverTitle>
-                <GlassPopoverCloseIcon label={c.closeSummary} />
-              </div>
-              <div className={s.summaryBody}>{summaryDetails}</div>
-            </GlassPopoverContent>
-          </GlassPopover>
-        </div>}
+        {compact && step < 2 && <DockedPopover
+          icon={<ClipboardCheck aria-hidden="true" />} label={c.viewSummary}
+          title={c.summary} closeLabel={c.closeSummary}
+          classes={{ trigger: s.summaryTrigger, panel: s.summaryPopover, heading: s.summaryHeading, body: s.summaryBody }}
+        >
+          {summaryDetails}
+        </DockedPopover>}
         {!compact && <GlassCard className={s.summary} tint={sidebarCardTint}><div className={s.summaryHeading}><ClipboardCheck size={22} strokeWidth={1.6} aria-hidden="true" /><h2>{c.summary}</h2></div>
           {summaryDetails}
           <p className={s.summaryNote}>{c.summaryNote}</p>
@@ -534,9 +529,9 @@ export function GeneralApplication({ locale, initialService, production = false 
         <section className={s.help}>
           <h3>{c.helpTitle}</h3>
           <p>{c.helpBody}</p>
-          <GlassButton asChild size="sm" className={s.glassAction} icon={<Phone aria-hidden="true" />} iconPosition="start" pull={false}>
+          <CompactAction asChild className={s.glassAction} icon={<Phone aria-hidden="true" />}>
             <a href={phoneHref(irvinePhone)} aria-label={`${c.la} · ${irvinePhone}`}>{irvinePhone}</a>
-          </GlassButton>
+          </CompactAction>
         </section>
       </aside>
     </div>

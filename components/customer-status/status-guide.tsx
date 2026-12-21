@@ -3,9 +3,7 @@
 import { CircleHelp } from 'lucide-react';
 import type { Locale } from '@/i18n/routing';
 import { statusCopy } from '@/lib/customer-status/copy';
-import {
-  GlassPopover, GlassPopoverCloseIcon, GlassPopoverContent, GlassPopoverTitle, GlassPopoverTrigger,
-} from '@/components/liquid-glass/glass-popover';
+import { DockedPopover } from '@/components/ui/docked-popover';
 import { sidebarCardTint } from '@/components/ui/glass-presets';
 import { useCompactLayout } from '@/components/ui/use-compact-layout';
 import { GlassCard } from '@/components/liquid-glass/glass-card';
@@ -33,19 +31,13 @@ export function StatusGuide({ locale }: { locale: Locale }) {
   );
 
   return (
-    <div className={s.guideDock} data-status-glass="">
-      <GlassPopover>
-        <GlassPopoverTrigger className={s.guideTrigger}>
-          <CircleHelp aria-hidden="true" />{t.guide}
-        </GlassPopoverTrigger>
-        <GlassPopoverContent over="edge" side="top" align="end" className={s.guidePanel}>
-          <div className={s.guideHeader}>
-            <GlassPopoverTitle>{t.next}</GlassPopoverTitle>
-            <GlassPopoverCloseIcon label={t.closeGuide} />
-          </div>
-          <div className={s.guideBody}>{instructions}</div>
-        </GlassPopoverContent>
-      </GlassPopover>
-    </div>
+    <DockedPopover
+      data-status-glass=""
+      icon={<CircleHelp aria-hidden="true" />} label={t.guide}
+      title={t.next} closeLabel={t.closeGuide}
+      classes={{ dock: s.guideDock, trigger: s.guideTrigger, panel: s.guidePanel, heading: s.guideHeader, body: s.guideBody }}
+    >
+      {instructions}
+    </DockedPopover>
   );
 }

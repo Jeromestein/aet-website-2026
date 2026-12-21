@@ -238,16 +238,10 @@ fieldset > .sectionHint { margin-top: 0; }
 .stepGroup .stepForward { margin-inline-start: auto; background: #15803d; color: white; max-width: 100%; }
 .stepGroup button, .startOver button { border: 0; background: transparent; color: inherit; font-family: inherit; font-weight: 600; }
 .stepForward button { height: auto; min-height: 40px; max-width: 100%; white-space: normal; line-height: 1.25; }
-.summaryDock {
-  position: fixed;
-  z-index: 40;
-  right: max(16px, env(safe-area-inset-right));
-  bottom: calc(16px + env(safe-area-inset-bottom));
-}
 .summaryTrigger { font-family: inherit; color: var(--ink); }
 .summaryPopover[data-glass-popup] { width: min(360px, calc(100vw - 32px)); color: var(--ink); z-index: 60; }
 .summaryPopover .summaryHeading { justify-content: space-between; margin: 0; }
-.summaryBody { max-height: min(50dvh, 350px); overflow-y: auto; overscroll-behavior: contain; }
+.summaryBody { max-height: min(50dvh, 350px); }
 .summaryBody dl { margin: 0; }
 .summaryBody dl:first-child > div { display: grid; grid-template-columns: minmax(5em, 1fr) minmax(0, 1.5fr); gap: 12px; padding: 6px 0; }
 .summaryBody dt { font-size: 13px; color: var(--muted); }

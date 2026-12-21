@@ -1,0 +1,11 @@
+.dock {
+  position: fixed;
+  z-index: 40;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+}
+
+.body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

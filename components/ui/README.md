@@ -11,7 +11,9 @@ Start here when adding a control or updating Liquid Glass. See the
 | Other customer text fields | [FormInput](form-input.tsx) | Width overrides, field layout and error text |
 | Controlled single selection | [FormSelect](form-select.tsx) | Supply real options and an optional placeholder. The wrapper adds the empty option and reports empty values as an empty string. |
 | Search, embedded fields or filters with null defaults | [GlassInput](../liquid-glass/glass-input.tsx) or [GlassSelect](../liquid-glass/glass-select.tsx) | Search behavior, clear buttons and filter defaults |
-| Buttons, links and icon actions | [GlassButton and GlassIconButton](../liquid-glass/glass-button.tsx) | Use `asChild` for links. Give icon-only actions an accessible name. |
+| Small actions and links | [CompactAction](compact-action.tsx) | A small button with an optional leading icon and no drag. Pass `asChild` with one link for phone numbers, PDFs and CRM shortcuts. |
+| Other buttons and icon actions | [GlassButton and GlassIconButton](../liquid-glass/glass-button.tsx) | Choose the size and interaction. Give icon-only actions an accessible name. |
+| Mobile summary or guide | [DockedPopover](docked-popover.tsx) | Supply localized labels, content and CSS classes. The shared component handles safe-area placement, header, close button and scrolling. Keep visibility, width and height in the feature. |
 | Checkboxes and radio buttons | [Checkbox and Radio](../liquid-glass/controls/Checkbox.tsx) | Native input type, group name and checked state |
 | Dates | [ApplicationDatePicker](../application/application-date-picker.tsx) for customer dates, [GlassDateReel](../liquid-glass/glass-date-reel.tsx) for custom editors | Date limits, time zones and confirmation rules |
 | Application review and Status | [ApplicationReviewTemplate](../application/review-template.tsx) | Pass `onEdit` only in the application form. Status stays read-only. |

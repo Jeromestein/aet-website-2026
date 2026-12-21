@@ -87,12 +87,6 @@
 .requirementsDisclosure { margin-bottom: 28px; }
 
 
-.guideDock {
-  position: fixed;
-  z-index: 40;
-  right: max(16px, env(safe-area-inset-right));
-  bottom: calc(16px + env(safe-area-inset-bottom));
-}
 .guideDock .guideTrigger { font-family: inherit; color: var(--ink); }
 .guideTrigger:not([data-glass-ready]) {
   -webkit-backdrop-filter: blur(8px);
@@ -106,7 +100,7 @@
 }
 .guideHeader { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .guideHeader h2 { margin: 0; }
-.guideBody { max-height: min(58dvh, 440px); overflow-y: auto; overscroll-behavior: contain; }
+.guideBody { max-height: min(58dvh, 440px); }
 .guideBody ol { margin: 0; }
 .guideBody li { margin-bottom: 16px; }
 .guideBody .help { padding-top: 12px; }

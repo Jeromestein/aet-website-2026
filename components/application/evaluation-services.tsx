@@ -1,6 +1,6 @@
 'use client';
 
-import { GlassButton } from '@/components/liquid-glass/glass-button';
+import { CompactAction } from '@/components/ui/compact-action';
 import { Checkbox, Radio } from '@/components/liquid-glass/controls/Checkbox';
 import { useTranslations } from 'next-intl';
 import { getPathname } from '@/i18n/navigation';
@@ -47,11 +47,11 @@ export function EvaluationServices({ locale, value, educations, errors, onChange
           </label>
           <div className={s.evaluationOptionMeta}>
             <span className={s.evaluationPrice}>{p('format.from', { amount: formatPrice(group.rates[0].price, locale, p) })}</span>
-            <GlassButton asChild size="sm" className={s.glassAction} icon={<FileText aria-hidden="true" />} iconPosition="start" pull={false}>
+            <CompactAction asChild className={s.glassAction} icon={<FileText aria-hidden="true" />}>
               <a href={group.id === 'document' ? '/evaluation_report.pdf' : '/cbcevaluation_report.pdf'} target="_blank" rel="noopener noreferrer" aria-label={c.sampleReport + ' · ' + (group.id === 'document' ? common.degreeSample : common.courseSample) + ' · PDF · ' + common.sampleNewTab}>
                 <span className={s.sampleFull}>{c.sampleReport}</span><span className={s.sampleShort}>{c.sampleShort}</span>
               </a>
-            </GlassButton>
+            </CompactAction>
           </div>
         </div>;
       })}

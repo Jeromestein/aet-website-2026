@@ -1,4 +1,4 @@
-import { GlassButton } from '@/components/liquid-glass/glass-button';
+import { CompactAction } from '@/components/ui/compact-action';
 import { ApplicationStatus } from './application-status';
 import { label, type WorkspaceRow } from '@/lib/crm/contracts';
 import { CopyApplicationId } from './application-actions';
@@ -34,9 +34,9 @@ export function CaseDetailHeader({
         <p>{office || 'Unassigned'}</p>
       </div>
       {statusHref && (
-        <GlassButton asChild size="sm" icon={<NewWindowIcon />} iconPosition="start" pull={false} className={s.statusShortcut}>
+        <CompactAction asChild icon={<NewWindowIcon />} className={s.statusShortcut}>
           <a href={statusHref} target="_blank" rel="noopener noreferrer">Status<span className={s.srOnly}> (opens in a new tab)</span></a>
-        </GlassButton>
+        </CompactAction>
       )}
       <CopyApplicationId id={id} />
       <div className={s.caseStates}>

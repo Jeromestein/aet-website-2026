@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
-import { GlassButton } from '@/components/liquid-glass/glass-button';
+import { CompactAction } from '@/components/ui/compact-action';
 import { dropboxPreviewUrl, formatFileSize, type FileEntry } from '@/lib/dropbox/shared';
 import type { WorkspaceRow } from '@/lib/crm/contracts';
 import { SupportingDocumentRow, usePreviewReturn } from './supporting-document-row';
@@ -109,16 +109,13 @@ export function CaseDocuments({ kind, id, source = 'live', history, active = tru
               </span>
             )}
           </h3>
-          <GlassButton
-            size="sm"
+          <CompactAction
             icon={<RotateCcw aria-hidden="true" />}
-            iconPosition="start"
-            pull={false}
             disabled={busy}
             onClick={() => void load()}
           >
             Refresh
-          </GlassButton>
+          </CompactAction>
         </div>
         <p className={s.helperText}>Open files in Dropbox using your office account.</p>
         {error && (
@@ -150,9 +147,9 @@ export function CaseDocuments({ kind, id, source = 'live', history, active = tru
             ),
         )}
         {cursor && (
-          <GlassButton disabled={busy} size="sm" pull={false} onClick={() => void load(cursor)}>
+          <CompactAction disabled={busy} onClick={() => void load(cursor)}>
             Load more files
-          </GlassButton>
+          </CompactAction>
         )}
       </section>
     );

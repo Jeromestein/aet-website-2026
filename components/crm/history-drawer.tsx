@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
+import { CompactAction } from '@/components/ui/compact-action';
 import { date, evalueeName, label, money, purposeLabel, type WorkspaceRow } from '@/lib/crm/contracts';
 import { historySections, type HistoryContact, type HistoryDetails } from '@/lib/crm/history-section';
 import { countryName } from '@/lib/crm/detail-presentation';
@@ -193,9 +194,9 @@ export default function HistoryDrawer({ row, initialTab, onClose, onRefresh }: P
                     ? 'Only the list summary is available for this record.'
                     : 'Could not load the full details. Showing the list summary.'}
                 </p>
-                <GlassButton size="sm" onClick={retry} pull={false}>
+                <CompactAction onClick={retry}>
                   Try again
-                </GlassButton>
+                </CompactAction>
               </div>
             )}
             {row.kind === 'formal' && (
