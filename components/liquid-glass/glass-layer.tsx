@@ -875,14 +875,19 @@ export function GlassLayer({
         const bezel = bevelWidth > 0 ? { depth: bevelWidth, bend: (tuned?.refraction ?? 2) * 0.5 * bevelWidth, zoom: tuned?.zoom, split: 0.2 * Math.max(0, tuned?.dispersion ?? 0.6), shine: tuned?.rimShine } : undefined
         // (One that bends the other way reads the page past its own edge: room for that.)
         const outward = bezel && bezel.bend < 0 ? Math.ceil(-bezel.bend) + 2 : 0
-        const padX = Math.max(8, Math.ceil(reach * (1 + most) - w / 2 + 2), melt, swing, beside, outward)
-        const above = Math.max(10, Math.ceil(hy * (1 + most) - h / 2 + 2), melt, Math.ceil(beside / 3), outward)
+        const besideFor = (stretch: number) => Math.max(8, Math.ceil(reach * (1 + stretch) - w / 2 + 2), melt, swing, beside, outward)
+        const aboveFor = (stretch: number) => Math.max(10, Math.ceil(hy * (1 + stretch) - h / 2 + 2), melt, Math.ceil(beside / 3), outward)
+        const padX = besideFor(most)
+        const above = aboveFor(most)
         // Below the glass the canvas keeps room for its drop shadow. Glass that casts none (a card:
         // its shadow is CSS) needs no more there than above it, and a canvas that much smaller is
         // that much less to paint, upload, shade and copy on every frame.
         const padBottom = Math.max(!cast ? above : Math.round(sh * Math.max(0.8, below + 0.08) + 4) + (beside ? 8 : 0), outward)
         // Glass that grows keeps its canvas to steps of GROW: the rest of a step is spare room above it.
         const padTop = above + (roomX > 0 || roomY > 0 ? (GROW - ((Math.ceil(h) + above + padBottom) % GROW)) % GROW : 0)
+        // The room a pull takes is for the glass alone: the shadow ends where it did before the
+        // pull (it fades out before the canvas's edge, and would jump with that edge otherwise).
+        const pullRoom = most ? { x: padX - besideFor(0), top: above - aboveFor(0) } : undefined
         // Glass that grows sideways keeps its canvas's width to steps of GROW_WIDE: the rest of a step is spare room past its right edge.
         const spare = roomX > 0 && !fixedWidth ? (GROW_WIDE - ((Math.ceil(w) + 2 * padX) % GROW_WIDE)) % GROW_WIDE : 0
         const origin = `${padX + w / 2}px ${padTop + h / 2}px`
@@ -927,6 +932,7 @@ export function GlassLayer({
           top: -padTop - host.clientTop,
           width: w + 2 * padX + spare,
           height: h + padTop + padBottom,
+          room: pullRoom,
           unit,
           cx: padX + w / 2,
           cy: padTop + h / 2,

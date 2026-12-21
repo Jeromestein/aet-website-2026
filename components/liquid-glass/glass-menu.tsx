@@ -1,9 +1,10 @@
 'use client'
 
 // GlassMenu — a menu its button grows into. The button's glass is the menu: pressed, its outline
-// pours towards where the menu lies (below, above or beside it), the label goes, and the items
-// show as the glass opens over them. Closing runs the same path back, and a close turned round
-// half way carries on from where it is (GlassPopup with `opening: 'grow'`, `glass-popup.tsx`).
+// is thrown towards where the menu lies (below, above or beside it), swells into it, lands a
+// little past it and settles; the label goes, and the items come into focus under the glass.
+// Closing, it shrinks back into the button, and a close turned round half way carries on from
+// where it is (GlassPopup with `opening: 'grow'`, `glass-popup.tsx`; the motion is MENU in `engine.ts`).
 //
 //   <GlassMenu>
 //     <GlassMenuTrigger aria-label="More" className="w-12 px-0"><Ellipsis /></GlassMenuTrigger>

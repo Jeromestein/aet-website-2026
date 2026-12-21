@@ -46,6 +46,9 @@ The local [application form design update](archive/application-liquid-glass-2026
 Date and month pickers support wheel input with reduced motion enabled.
 Shared glass controls reuse background snapshots during distant pointer movement
 and omit unused WebGL depth and stencil buffers.
+Glass buttons keep their shadows stable during pulls and refresh rim reflections
+after nearby scrolling stops. CRM menus expand from the trigger and settle into
+place. Reduced motion skips the reflection fade and menu bounce.
 
 Local checkout now uses one processing fee for both application types. New
 pre-evaluations cost USD 18.00 plus USD 0.85. Formal checkout uses the latest
