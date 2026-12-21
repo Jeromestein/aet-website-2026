@@ -28,6 +28,7 @@ preserves migration history and acceptance evidence.
 - [ ] Owner rollout for Status. Verify the audit schema and staff roles, review and install the [scoped function](../scripts/database/crm-application-status.sql), deploy the CRM and check S5 with designated test cases. Keep the live reader read-only.
 - [x] Verify Due Amount on desktop and mobile with synthetic records, disposable PostgreSQL and intercepted email. See [Due Amount verification](archive/crm-parity-2026-12-21.md#due-amount-verification).
 - [x] Move legacy Payment rules and audit writes into TypeScript. Verify scoped views, staged grants, connection reuse, stale writes and rollback on disposable PostgreSQL.
+- [x] Verify [isolated CRM Payment on Preview](archive/crm-payment-preview-2026-12-21.md) with synthetic Boston and Miami records. Keep Production checks separate.
 - [ ] Owner rollout for Due Amount. Follow the [Payment access guide](crm-payment-access.md) to deploy the backend and enable the private views and [amount grants](../scripts/database/crm-due-amount.sql). Run [A6](crm-parity-checklist.md#2-due-amount) with controlled recipients.
 - [x] Verify legacy Paid At editing and current Stripe read-only dates with synthetic records and disposable PostgreSQL. See [Paid At verification](archive/crm-parity-2026-12-21.md#paid-at-verification).
 - [ ] Owner rollout for Paid At. Verify timing support in the history reader, apply the [timestamp grants](../scripts/database/crm-paid-at.sql) and check [T5](crm-parity-checklist.md#3-paid-at).

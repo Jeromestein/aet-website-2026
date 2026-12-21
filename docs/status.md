@@ -36,7 +36,8 @@ records Zelle, PayPal and refunds for eligible legacy formal applications.
 The Payment drawer shows separate manual events and preserves the original
 payment reference. Stripe status remains read-only. Legacy formal Payment
 edits and audit writes now share a TypeScript transaction. Local PostgreSQL
-checks passed with a restricted role. Hosted deployment, [Supabase view
+checks passed with a restricted role. [Preview verification](archive/crm-payment-preview-2026-12-21.md)
+passed with synthetic orders. Production deployment, [Supabase view
 grants](crm-payment-access.md) and acceptance with controlled recipients are pending.
 Application status, payment status, due amount and payment date share a
 [CRM confirmation dialog](../components/ui/README.md#confirm-a-crm-change).
