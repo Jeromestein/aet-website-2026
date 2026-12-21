@@ -1,0 +1,248 @@
+'use client';
+
+import { useState } from 'react';
+import { GlassButton } from '@/components/liquid-glass/glass-button';
+import { date, evalueeName, label, money, purposeLabel, type WorkspaceRow } from '@/lib/crm/contracts';
+import {
+  historySections,
+  type HistorySection,
+  type HistoryContact,
+  type HistoryDetails,
+} from '@/lib/crm/history-section';
+import { countryName } from '@/lib/crm/detail-presentation';
+import { formatPaymentTime } from '@/lib/crm/paid-at';
+import { serviceBadgeLabel } from '@/lib/crm/service-badge';
+import { useLegacyCaption } from './application-status';
+import { CaseDetailHeader } from './case-detail-header';
+import CaseDrawerSkeleton from './case-drawer-skeleton';
+import { FormalPaymentSummary } from './formal-payment-summary';
+import { EducationHistory, ServiceBreakdown } from './record-details';
+import { WorkspaceDialog, errorMessage } from './ui';
+import { useHistorySection } from './use-history-section';
+import s from './crm.module.css';
+
+function Field({ name, value, wide }: { name: string; value?: string | null; wide?: boolean }) {
+  return (
+    <div className={wide ? s.historyWide : undefined}>
+      <dt>{name}</dt>
+      <dd>{value?.trim() ? value : 'Not recorded'}</dd>
+    </div>
+  );
+}
+
+function HistoryOverview({ row, contact }: { row: WorkspaceRow; contact?: HistoryContact }) {
+  const imported = row.kind === 'external';
+  const formal = row.kind === 'formal';
+  const address =
+    contact &&
+    [
+      contact.street_address,
+      contact.street_address2,
+      contact.city,
+      [contact.region, contact.zip_code].filter(Boolean).join(' '),
+      contact.country && countryName(contact.country),
+    ]
+      .filter(Boolean)
+      .join(', ');
+  const name =
+    imported && contact
+      ? evalueeName({ first: contact.first_name, middle: contact.middle_name, last: contact.last_name })
+      : row.name;
+  return (
+    <>
+      <section>
+        <h3>{imported ? 'Imported Order' : 'Client Information'}</h3>
+        <dl className={s.clientFields}>
+          {formal && contact && <Field name="Client or organization" value={contact.name} />}
+          <Field name={imported ? 'Name' : 'Evaluee name'} value={name} />
+          {!imported && <Field name="Email" value={contact?.email ?? row.email} />}
+          {formal && contact && <Field name="Phone" value={contact.phone} />}
+          {formal && contact?.fax && <Field name="Fax" value={contact.fax} />}
+          {formal && contact && <Field name="Address" value={address} wide />}
+          {!formal && <Field name="Purpose" value={purposeLabel(contact?.purpose ?? row.purpose)} />}
+          {imported && contact && <Field name="Order notes" value={contact.notes} wide />}
+        </dl>
+      </section>
+      <section>
+        <h3>Order Information</h3>
+        <dl className={s.clientFields}>
+          <Field name="Office" value={row.office || 'Unassigned'} />
+          {formal && contact && (
+            <Field
+              name="Submitted at"
+              value={contact.submitted_at ? formatPaymentTime(contact.submitted_at) : null}
+            />
+          )}
+          <Field name="Created at" value={date(row.created_at)} />
+          <Field name="Updated at" value={date(row.updated_at)} />
+        </dl>
+      </section>
+    </>
+  );
+}
+
+function PaymentDetails({ row, payment }: { row: WorkspaceRow; payment?: HistoryDetails['payment'] }) {
+  if (row.kind === 'formal')
+    return (
+      <>
+        <FormalPaymentSummary
+          legacy={row.paid_at === undefined && payment ? { ...row, paid_at: payment.paid_at } : row}
+        />
+        {payment && (
+          <dl className={s.clientFields}>
+            <Field name="Payment ID / Notes" value={payment.payment_id} wide />
+          </dl>
+        )}
+      </>
+    );
+  return (
+    <>
+      <section>
+        <h3>Recorded Payment</h3>
+        <dl className={s.clientFields}>
+          <Field name="Payment status" value={label(row.payment_status)} />
+          <Field name="Due amount" value={row.amount === null ? null : money(row.amount)} />
+          {row.kind === 'external' && payment && (
+            <Field name="Paid at" value={payment.paid_at ? formatPaymentTime(payment.paid_at) : null} wide />
+          )}
+        </dl>
+      </section>
+      {payment?.payments && (
+        <section>
+          <h3>
+            Payment Records <span className={s.sectionCount}>{payment.payments.length}</span>
+          </h3>
+          <div className={s.educationHistory}>
+            {payment.payments.map((p) => (
+              <article key={p.id} className={s.educationHistoryCard}>
+                <dl>
+                  <Field name="Payment status" value={label(p.status)} />
+                  <Field name="Amount" value={money(p.amount_cents)} />
+                  <Field name="Payment ID / Notes" value={p.payment_id} />
+                  <Field name="Paid at" value={p.paid_at ? formatPaymentTime(p.paid_at) : null} />
+                </dl>
+              </article>
+            ))}
+            {!payment.payments.length && <p>No payments recorded.</p>}
+          </div>
+        </section>
+      )}
+      {!payment &&
+        row.payments.map((p) => (
+          <div className={s.detailPayment} key={p.id}>
+            <span>
+              {label(p.status)} · {date(p.created_at)}
+            </span>
+            <strong>{money(p.amount_cents)}</strong>
+          </div>
+        ))}
+    </>
+  );
+}
+
+type Props = { row: WorkspaceRow; initialTab: string; onClose: () => void; onRefresh: () => void };
+
+export default function HistoryDrawer({ row, initialTab, onClose, onRefresh }: Props) {
+  const tabs = historySections.filter((name) => name !== 'education' || row.kind !== 'external');
+  const [tab, setTab] = useState<HistorySection>(() => tabs.find((name) => name === initialTab) ?? 'overview');
+  const { details, loading, error, blocked, retry } = useHistorySection(row, tab);
+  const legacyCaption = useLegacyCaption();
+  const imported = row.kind === 'external';
+  const service = imported ? 'Imported order' : serviceBadgeLabel(row.service);
+  return (
+    <WorkspaceDialog
+      open
+      onClose={onClose}
+      title={blocked ? 'Application details' : row.name + ' application details'}
+      drawer
+    >
+      {blocked ? (
+        <div className={s.detailContent}>
+          <p className={s.formError} role="alert">
+            {errorMessage(error)}
+          </p>
+          <GlassButton onClick={onRefresh} pull={false}>
+            Refresh workspace
+          </GlassButton>
+        </div>
+      ) : (
+        <>
+          <CaseDetailHeader
+            id={row.id}
+            name={row.name}
+            office={row.office}
+            service={service}
+            status={row.status}
+            paymentStatus={row.payment_status}
+            statusRow={row}
+            caption={legacyCaption(row.kind)}
+            statusHref={
+              row.kind === 'formal'
+                ? 'https://app.americantranslationservice.com/status?applicationId=' + encodeURIComponent(row.id)
+                : undefined
+            }
+            tabs={tabs}
+            tab={tab}
+            onTab={(next) => setTab(next as HistorySection)}
+          />
+          <div className={`${s.detailContent} ${s.historyContent}`} aria-busy={loading}>
+            {error && (
+              <div role="alert" className={s.historyNotice}>
+                <p>
+                  {error.code === 'history_unavailable'
+                    ? 'Only the list summary is available for this record.'
+                    : 'Could not load the full details. Showing the list summary.'}
+                </p>
+                <GlassButton size="sm" onClick={retry} pull={false}>
+                  Try again
+                </GlassButton>
+              </div>
+            )}
+            {loading && tab !== 'payment' && <CaseDrawerSkeleton fieldsOnly />}
+            {tab === 'overview' && !loading && <HistoryOverview row={row} contact={details.overview} />}
+            {tab === 'education' && !loading && (
+              <section>
+                <h3>
+                  Education History{' '}
+                  <span className={s.sectionCount}>
+                    {details.education?.educations.length ?? row.educations.length}
+                  </span>
+                </h3>
+                {details.education ? (
+                  <EducationHistory educations={details.education.educations} />
+                ) : (
+                  row.educations.map((e, i) => (
+                    <article key={i} className={s.educationHistoryCard}>
+                      <strong>{e.degree}</strong>
+                      <p>{[e.school, e.country].filter(Boolean).join(' · ')}</p>
+                      <p>{[e.start, e.end].filter(Boolean).join(' – ')}</p>
+                    </article>
+                  ))
+                )}
+              </section>
+            )}
+            {tab === 'service' &&
+              !loading &&
+              (details.service?.details ? (
+                <ServiceBreakdown details={details.service.details} />
+              ) : (
+                <section>
+                  <h3>Requested Service</h3>
+                  <dl className={s.clientFields}>
+                    <Field name="Service" value={row.service} />
+                    <Field name="Purpose" value={purposeLabel(details.service?.purpose ?? row.purpose)} />
+                  </dl>
+                </section>
+              ))}
+            {tab === 'payment' && <PaymentDetails row={row} payment={details.payment} />}
+            {tab === 'payment' && loading && (
+              <p role="status" className={s.helperText}>
+                Loading payment details…
+              </p>
+            )}
+          </div>
+        </>
+      )}
+    </WorkspaceDialog>
+  );
+}

@@ -38,7 +38,9 @@ preserves migration history and acceptance evidence.
 
 - [x] Compare the 78 legacy table fields with the unified staff CRM. See the [field audit](crm-parity-checklist.md#crm-field-audit) and [source evidence](archive/crm-parity-2026-12-21.md#field-audit-evidence).
 - [x] Verify [P0 formal list fields and paid-only deadlines](archive/crm-parity-2026-12-21.md#list-field-verification) locally across original, timed, batch and current readers.
-- [ ] Review remaining [open choices](crm-parity-checklist.md#open-choices) alongside the [drawer and reporting work](crm-parity-checklist.md#acceptance-by-workflow).
+- [x] Verify [P0 on-demand drawer sections](archive/crm-parity-2026-12-21.md#drawer-field-verification) locally for formal, pre-evaluation and imported records.
+- [ ] Review and install the [history section function](../scripts/database/crm-history-section.sql) as database owner. After deployment verify each kind, direct tab entry, revoked and unassigned access, refresh after edits and summary-only fallback.
+- [ ] Review remaining [open choices](crm-parity-checklist.md#open-choices) alongside the [files, results and reporting work](crm-parity-checklist.md#acceptance-by-workflow).
 - [x] Combine historical and new applications before search, ordering, page counts and CSV export.
 - [x] Enforce assigned offices and explicit unassigned access for historical applications.
 - [x] Default to read-only history until the scoped Status function is available. Keep current application writes in the six-table schema.

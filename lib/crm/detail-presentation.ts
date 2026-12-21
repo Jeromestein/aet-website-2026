@@ -9,11 +9,14 @@ export function studyMonth(value: unknown) {
   const month = text(part.month), year = text(part.year);
   return month && year ? `${month.padStart(2, '0')}/${year}` : year || 'Not recorded';
 }
+export function countryName(country:string) {
+  return countries.find(item => item.code === country.toUpperCase())?.labels.en || country || 'Not recorded';
+}
 export function educationDetails(value: unknown) {
   const row = object(value), country = text(row.country_of_study);
   return {
     school: text(row.school_name) || 'Not recorded',
-    country: countries.find(item => item.code === country.toUpperCase())?.labels.en || country || 'Not recorded',
+    country: countryName(country),
     degree: text(row.degree_obtained) || 'Not recorded',
     period: `${studyMonth(row.study_start_date)} – ${studyMonth(row.study_end_date)}`,
   };
@@ -43,7 +46,7 @@ export function serviceDetails(value: unknown) {
   const row=object(value), service=object(row.service_type), sections:ServiceSection[]=[];
   const add=(title:string,...lines:string[])=>sections.push({title,lines});
   const purpose=text(row.purpose);
-  add('Purpose:',({'evaluation-education':'Evaluation - Education','evaluation-employment':'Evaluation - Employment','evaluation-uscis':'Evaluation - USCIS'} as Record<string,string>)[purpose]||purpose||'Not recorded');
+  add('Purpose:',({other:'Other',education:'Education',employment:'Employment',immigration:'Immigration',translation:'Translation',evaluation:'Evaluation',interpretation:'Interpretation',visa:'Visa','evaluation-immigration':'Evaluation - Immigration','evaluation-education':'Evaluation - Education','evaluation-employment':'Evaluation - Employment','evaluation-uscis':'Evaluation - USCIS'} as Record<string,string>)[purpose]||purpose||'Not recorded');
   add('Service Notes:',text(row.purpose_other)||'Not provided');
   let total=0, known=true, hasSelection=false;
   const requestQuote=!!(service.translation?.required||service.customizedService?.required);

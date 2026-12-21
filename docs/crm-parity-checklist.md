@@ -3,7 +3,7 @@
 [Field audit](#crm-field-audit) · [List and detail rules](#how-to-read-the-audit)
 · [Open choices](#open-choices) · [Acceptance by workflow](#acceptance-by-workflow)
 
-**December 21, 2026 · Four controls and [P0 list data](#acceptance-by-workflow) verified locally.** See the
+**December 21, 2026 · Four controls and both [P0 reads](#acceptance-by-workflow) verified locally.** See the
 [decisions](#decisions) for agreed behavior and the
 [migration checklist](migration-checklist.md#crm-application-status-editing)
 for release readiness. Hosted acceptance remains open.
@@ -175,11 +175,11 @@ per table, including foreign keys and fields already covered.
 include both checkouts, database metadata and the boundaries of this review.
 The approved [D1–D8 decisions](#decisions) still apply. No rollout is implied.
 
-**P0 list data.** The [local checks](archive/crm-parity-2026-12-21.md#list-field-verification)
-cover the seven columns and mobile cards. Historical deadlines still require
-the owner to enable the scoped reader in Production. The next implementation
-step is an authorized drawer read for a single case and section. Leave
-reconciliation to an explicit report request.
+**P0 reads.** The [list checks](archive/crm-parity-2026-12-21.md#list-field-verification)
+cover the seven columns and mobile cards in `5674a7f`. The
+[drawer checks](archive/crm-parity-2026-12-21.md#drawer-field-verification)
+cover one authorized record and section at a time. Each reader needs its own
+hosted rollout. Files, results and reconciliation have separate acceptance checks.
 
 | Find a field or gap | Legacy tables | Fields |
 | --- | --- | ---: |
@@ -224,15 +224,15 @@ source as `internal`. The unified key is historical + formal + ID.
 | F01 | `id`, `office`, `status` | **Covered.** Find and open a case, copy the ID, open the original Status link, apply office scope and determine actions. Office reassignment is excluded. | **List** and **Query**. Recheck scope on every detail request. |
 | F02 | `pronouns`, `first_name`, `middle_name`, `last_name` | **Covered** as the evaluee display name. Original parts are needed to locate historical files without a title. | **List** formatted evaluee name. **Detail** server uses raw parts for Documents. |
 | F03 | `created_at`, `updated_at` | **Partial.** Both instants are available. The list emphasizes Updated, the drawer shows dates, and sort uses creation time or name. Legacy time-of-day search and updated-time sort are absent. | **List** timestamps and version check. **Query** date filters, sort and export. |
-| F04 | `name`, `email`, `phone`, `fax` | **Partial.** Email is searchable and visible in Overview. The unified `name` is the evaluee. The original client or organization name, phone and fax do not reach that drawer. | **Query** email. **Detail → Overview** contact name, email and phone, with fax only if needed. Keep contact and evaluee distinct. |
-| F05 | `country`, `street_address`, `street_address2`, `city`, `region`, `zip_code` | **Partial.** Country survives. The full client address is unavailable in the preloaded drawer. It is separate from country of study. | **Detail → Overview** and authorized delivery review. No street address in list responses. |
-| F06 | `purpose`, `purpose_other` | **Partial.** The purpose code survives. The old table substitutes free text for Other, and Service also uses those notes. | **List** purpose label and whether more detail exists. **Detail → Service** full wording. |
-| F07 | `service_type` | **Partial / Rollout.** Service labels survive. Both upgraded readers supply the selected speed or saved quote to the server for eligible cases. Line items, extra degrees and quote ranges are missing from the unified Service section. | **List** calculate deadlines on the server and return a service label plus due date, days, tone and elapsed percentage. **Detail → Service** selected lines, speed, quantities and saved pricing. |
-| F08 | `delivery_method`, `additional_services`, `additional_services_quantity` | **Partial.** The mailing indicator reaches the list. Delivery option, report format, additional copies and quantities are missing from the unified detail. | **List** mailing flag. **Detail → Service** exact method, options, quantities and applicable fees. Preserve the agreed amount when historical prices are unknown. |
+| F04 | `name`, `email`, `phone`, `fax` | **Covered locally.** Overview separates the original client or organization from the evaluee and includes email, phone and available fax. | **Query** email. **Detail → Overview** contact fields. |
+| F05 | `country`, `street_address`, `street_address2`, `city`, `region`, `zip_code` | **Covered locally.** Overview combines both address lines, city, region, postal code and country. Country of study stays with the school. | **Detail → Overview** and authorized delivery review. No street address in list responses. |
+| F06 | `purpose`, `purpose_other` | **Covered locally.** Service displays the purpose and the full notes, including the wording behind Other. | **List** purpose label and whether more detail exists. **Detail → Service** full wording. |
+| F07 | `service_type` | **Local / Rollout.** Service prefers saved quote lines and ranges. Earlier orders use the legacy speed and extra-degree selections. Deadline timing has its own rollout. | **List** calculate deadlines on the server and return a service label plus due date, days, tone and elapsed percentage. **Detail → Service** selected lines, speed, quantities and saved pricing. |
+| F08 | `delivery_method`, `additional_services`, `additional_services_quantity` | **Covered locally.** Service shows the delivery option, report format, copy count and applicable charges. A recorded amount takes priority over estimates. | **List** mailing flag. **Detail → Service** exact method, options, quantities and applicable fees. Preserve the agreed amount when historical prices are unknown. |
 | F09 | `due_amount`, `payment_status` | **Covered** for display and eligibility. Local edits still require hosted functions. Legacy decimal dollars become integer cents. | **List** amount and payment state. **Detail → Payment** confirmation, fee notices and manual history. **Query** totals and export. Keep zero, null and refunded distinct. |
 | F10 | `paid_at` | **Rollout.** The original reader omits formal payment time. The timed and batch readers preserve the exact payment instant. The list distinguishes a preset, actual receipt, retained date and missing or unavailable date. | **List** exact instant for the existing shortcuts and server calculation. **Query** paid-date filtering and export. **Detail → Payment** local time with zone. Distinguish unavailable timing from a known null. |
-| F11 | `payment_id` | **Gap.** Legacy Payment ID (notes) can contain a provider reference or a free-text marker. Unified history omits it. New CRM manual events are separate. | **Detail → Payment** original value. **Query** reference lookup and explicit export. Preserve raw notes and never infer a provider refund from them. |
-| F12 | `submitted_at` | **Gap.** The old file uploader uses the submission date, including Los Angeles archive routing. Creation and update dates are not evidence of submission. | **Detail → Overview / Documents** server-side routing. Resolve missing dates explicitly before any archive write. |
+| F11 | `payment_id` | **Covered locally.** Payment shows the original reference or free-text marker separately from staff payment events. Search and export remain open. | **Detail → Payment** original value. **Query** reference lookup and explicit export. Preserve raw notes and never infer a provider refund from them. |
+| F12 | `submitted_at` | **Covered locally.** Overview shows the submission instant with its zone. Missing submissions stay missing. The old uploader uses this date for Los Angeles archive routing. | **Detail → Overview / Documents** server-side routing. Resolve missing dates explicitly before any archive write. |
 | F13 | `date_of_birth`, `current_step` | **Hold.** Stored identity and form progress. Neither is an active Applications column or required for the four shortcuts. | **Hold** pending a specific identity or intake support need. Exclude from ordinary list and export. |
 
 ### Education and AI results
@@ -242,7 +242,7 @@ E01–E03 apply to **each** table. E04 applies only to pre-evaluations.
 
 | Ref | Legacy fields | Staff function and current coverage | Proposed read location |
 | --- | --- | --- | --- |
-| E01 | `id`, `application_id` | **Partial.** The server joins to the application and orders by education ID. IDs are omitted from the returned education summaries. | **Detail → Education** return each stable education ID and validate its parent, kind and staff scope. Never target an edit by array position. |
+| E01 | `id`, `application_id` | **Covered locally.** Each education belongs to the authorized application and kind. The section returns stable IDs in ID order. | **Detail → Education** return each stable education ID and validate its parent, kind and staff scope. Never target an edit by array position. |
 | E02 | `degree_obtained`, `school_name`, `country_of_study` | **Covered.** The feed already contains all education summaries. The row shows the first degree and school plus the additional record count. | **List** primary school, degree and count. **Detail → Education** all schools, degrees and countries. **Query** search all degrees, including non-primary ones, and retain education export. |
 | E03 | `study_start_date`, `study_end_date` | **Covered.** Both history projections retain year and month. The original dialog formats the same parts in a different order. | **Detail → Education** complete month/year ranges. **Query** retain existing date search behavior. Keep partial dates partial. |
 | E04 | `ai_output` | **Gap.** The old pre-evaluation view previews and edits the first education result, checking Completed before save. The merged drawer lacks these values. A separate Live detail view can display them. | **List** optional result count only if needed for triage. **Detail → Education** load each result against its education ID. Preserve text and structured results. Separate correction, release and email actions. |
@@ -254,9 +254,9 @@ The unified staff reader requires explicit unassigned access.
 
 | Ref | Legacy fields | Staff function and current coverage | Proposed read location |
 | --- | --- | --- | --- |
-| PRE01 | `id`, `first_name`, `middle_name`, `last_name` | **Partial.** Evaluee and ID survive. The old name links to the pre-evaluation result. The unified historical header supplies a Status link for formal cases only. | **List** identity. **Detail → Overview** an authorized result shortcut for the correct workflow. Never treat the formal URL as a pre-evaluation link. |
-| PRE02 | `email` | **Partial.** Available for search and Overview. The old copy-email shortcut is missing. Some historical Dropbox reads use this address as a folder key. | **Query** email search. **Detail → Overview** email and copy. **Detail → Documents** resolve the folder key server-side after authorization. |
-| PRE03 | `purpose`, `status`, `created_at`, `updated_at` | **Partial.** Display data is present. The legacy status handler checks payment and attempts result email on completion. Formal status shortcuts intentionally exclude this workflow. | **List** purpose, status and dates. **Detail** payment, education result and release checks before any later workflow action. **Query** date filters. |
+| PRE01 | `id`, `first_name`, `middle_name`, `last_name` | **Partial.** Overview identifies the pre-evaluation by name and ID. The legacy result shortcut remains under R4. Only formal cases show the original Status link. | **List** identity. **Detail → Overview** an authorized result shortcut for the correct workflow. Never treat the formal URL as a pre-evaluation link. |
+| PRE02 | `email` | **Partial.** Search and the scoped Overview provide email. Copy remains under R4. Some historical Dropbox reads use this address as a folder key. | **Query** email search. **Detail → Overview** email and copy. **Detail → Documents** resolve the folder key server-side after authorization. |
+| PRE03 | `purpose`, `status`, `created_at`, `updated_at` | **Partial.** Overview and Service show the recorded purpose. The header and dates use the versioned row. Completion, result release and mail remain separate. | **List** purpose, status and dates. **Detail** payment, education result and release checks before any later workflow action. **Query** date filters. |
 | PRE04 | `source` | **Hold.** Available in the old row, with its old column commented out. The merged list omits it. | **Hold** unless origin reporting is requested. Keep acquisition source separate from record origin and payment source. |
 
 ### Payments and payment links
@@ -269,8 +269,8 @@ standalone rows in the payments view.
 | Ref | Legacy fields | Staff function and current coverage | Proposed read location |
 | --- | --- | --- | --- |
 | PAY01 | `id`, `application_id` | **Partial.** The nested payment row has its own ID. A link can occupy that ID. The hidden payments view does not reproduce the full old ledger. | **Query** a dedicated, authorized ledger including standalone payments and valid associations. **Detail → Payment** transaction and verified parent. Keep unlinked rows unlinked. |
-| PAY02 | `payment_id`, `paid_at` | **Partial.** The historical payment object puts these in `session_id` and `created_at`. The drawer shows a date without the payment reference. Neither alias establishes the actual checkout session or creation time. | **List** selected payment time only where needed. **Detail → Payment** explicit provider reference and settlement instant per attempt. **Query** ID lookup, paid-date totals and export. |
-| PAY03 | `due_amount`, `payment_status` | **Partial.** Old pre-evaluation rows take the first returned payment. The new SQL favors Paid, then the most recent payment time, then ID. The full list of attempts is also sent. | **List** one amount and state from the same chosen attempt. **Detail → Payment** all attempts. **Query** separate application counts and transaction totals. Confirm refund and retry rules first. |
+| PAY02 | `payment_id`, `paid_at` | **Partial.** Payment shows the original reference and payment instant for each associated pre-evaluation attempt. The list aliases are insufficient for reconciliation. | **List** selected payment time only where needed. **Detail → Payment** explicit provider reference and settlement instant per attempt. **Query** ID lookup, paid-date totals and export. |
+| PAY03 | `due_amount`, `payment_status` | **Partial.** The list prioritizes Paid, then the latest payment time, then ID. Payment shows all linked pre-evaluation attempts with their own amounts and states. | **List** one amount and state from the same chosen attempt. **Detail → Payment** all attempts. **Query** separate application counts and transaction totals. Confirm refund and retry rules first. |
 | PAY04 | `source`, `notes` | **Gap.** The old Payments table shows both. The merged payment projection drops them. Link descriptions are stored as notes. | **Detail → Payment** source and notes. **Query** payment-specific filtering or explicitly selected report columns. Keep free text out of application batches. |
 
 **Linking constraint.** The old formal dialog can send a formal ID to link
@@ -288,9 +288,9 @@ parent application ID. The old importer accepts one order at a time.
 
 | Ref | Legacy fields | Staff function and current coverage | Proposed read location |
 | --- | --- | --- | --- |
-| IMP01 | `id`, `first_name`, `middle_name`, `last_name`, `office`, `purpose`, `created_at`, `updated_at` | **Covered** for identification. The unified kind is External. Import entry still points staff to the old workflow. | **List** order identity, office, purpose and timestamps. **Query** filter by origin. **Detail** retain the original name parts. No fictitious contact, education, Status URL or file location. |
+| IMP01 | `id`, `first_name`, `middle_name`, `last_name`, `office`, `purpose`, `created_at`, `updated_at` | **Covered locally.** Overview reads the original name parts and purpose for External orders. Import entry still points staff to the old workflow. | **List** order identity, office, purpose and timestamps. **Query** filter by origin. **Detail** retain the original name parts. No fictitious contact, education, Status URL or file location. |
 | IMP02 | `status`, `due_amount`, `payment_status` | **Partial.** The old list forces Paid. The stored defaults are Processing and payment `completed`. D1 treats this as paid only for application Status eligibility. | **List** stored values and amount. **Query** keep any reporting conversion explicit. No formal payment or fee controls. |
-| IMP03 | `paid_at`, `notes` | **Gap.** Import captures both. The old list uses the payment date, while its notes column is commented out. Both values are dropped from unified history. | **Detail → Payment / Overview** read-only payment time and notes. **Query** paid-date reporting and export. Keep imports outside formal deadline calculations. |
+| IMP03 | `paid_at`, `notes` | **Covered locally.** Overview shows order notes and Payment shows the original payment time. Reporting remains open. | **Detail → Payment / Overview** read-only payment time and notes. **Query** paid-date reporting and export. Keep imports outside formal deadline calculations. |
 
 ### Current orders and shared behavior
 
@@ -306,21 +306,23 @@ ownership rules when presenting current and historical records together.
 | Documents | `aet.aet_documents` supplies file metadata. Current lists already carry file arrays. Historical `files: []` is a placeholder. | **List** authorized document count or readiness only where known. Preserve the supporting-document check for Status. **Detail → Documents** metadata, pagination and user-initiated preview. No per-row Dropbox requests. |
 | Activity | `aet_crm.audit` records staff changes separately. The scoped manual payment history reads only payment events. The historical Activity tab requires a full detail response. | **Detail → Activity** permitted action, actor, time and changes. **Detail → Payment** separate manual events only. Never infer a missing action from a legacy text reference. |
 
-### Where the unified drawer loses data
+### Unified drawer reads
 
-In [LiveCaseDrawer](../components/crm/live-case-drawer.tsx), a preloaded row
-skips the detail fetch. Documents and Activity require that response.
-Service falls back to labels, and the per-education AI section has no records
-to render. The existing [staff detail route](../app/api/staff-records/%5Bkind%5D/%5Bid%5D/route.ts)
-uses the separate Live reader. Simply removing the early return would leave
-the unified Production path without an authorized detail source.
+[HistoryDrawer](../components/crm/history-drawer.tsx) opens the historical row
+immediately and loads Overview, Education, Service or Payment on first selection.
+List shortcuts go directly to the requested tab. The
+[staff GET](../app/api/staff-workspace/history/route.ts) and
+[read-only function](../scripts/database/crm-history-section.sql) check the
+source, kind, ID, current-record precedence, staff office access and row version.
+Closing the drawer, changing the record or saving a new version drops cached
+sections. Requests for an earlier selection cannot populate the new one.
 
-**Proposal.** Keep the summary for instant opening. Request Overview,
-Education, Service, Payment, Documents or Activity when selected, including
-a direct jump from a list shortcut. Authorize by staff, office, origin, kind
-and ID on the server. Cancel obsolete requests on case switches and separate
-loading, empty, unavailable and denied states. Keep section reads free of
-writes, emails, AI execution and payment-link creation.
+A temporary read failure keeps the list summary with a retry. Denied access
+or a changed record clears the details and offers a workspace refresh.
+Imports have no Education tab. Reads never send mail, run AI or create payments.
+The separate [Live drawer](../components/crm/live-case-drawer.tsx) and
+current six-table workflows retain their own readers. Historical Documents,
+AI results and Activity remain outside this P0 read.
 
 | Workflow | Gap or behavior to preserve | Proposed location |
 | --- | --- | --- |
@@ -346,13 +348,13 @@ R1–R4 remain pending. R5 was approved and recorded as D8.
 | Order | Check | Acceptance with synthetic data |
 | --- | --- | --- |
 | 1 | [x] **P0 · List reads and deadlines (local)** · F01–F03, F07, F09–F10, E02, R5 | Exercise the original, timed and batch readers, plus a current order. Compare cutoffs, weekends, preselected and retained dates. Missing speed or payment time must produce no invented date. Verify exact time retention, including T4, and preserve the hosted checks above. |
-| 2 | [ ] **Drawer** · F04–F08, F11–F12, E01–E03, PRE01–PRE03, IMP01–IMP03 | Open from each shortcut, switch cases during a slow request, retry failure and reload after an edit. Test different client and evaluee names, Other purpose, two schools with months, shipping and extra copies. Check imports with notes, no fake contact and no deadline. |
+| 2 | [x] **P0 · Drawer (local)** · F04–F08, F11–F12, E01–E03, PRE01–PRE03, linked PAY02–PAY03, IMP01–IMP03 | Open from each shortcut, switch cases during a slow request, retry failure and reload after an edit. Test different client and evaluee names, Other purpose, two schools with months, shipping and extra copies. Check imports with notes, no fake contact and no deadline. |
 | 3 | [ ] **Files and results** · E04, PRE01–PRE03, R1 | Test formal, ID-only and email-folder cases, duplicate files, ambiguous ownership, empty folders, pagination and denied access. Check two degrees with distinct results, missing and structured output, Completed lock and no release or email on read. |
 | 4 | [ ] **Reconciliation** · F09–F11, IMP02–IMP03, PAY01–PAY04, R2–R4 | Test 21+ rows, a non-primary school, blank and manual IDs, partial and full refunds, multiple attempts, midnight and DST. Compare paid-date count, totals and exported rows by office. Check the export cap, unlinked payments and rejected mismatched parent types. |
 | 5 | [ ] **Permissions and performance** · all paths | Test allowed, denied, unassigned and revoked access, same-ID collisions and direct requests. Compare first, second and deep batch size, query time and visible results before and after changes. Confirm no per-row detail or Dropbox calls. Repeat on desktop and mobile. |
 
-[Hosted deadline verification](migration-checklist.md#crm-application-history)
-remains open. This local pass did not modify the hosted database.
+[Hosted deadline and drawer checks](migration-checklist.md#crm-application-history)
+remain open. This local pass did not modify the hosted database.
 
 ## Remaining workflows
 

@@ -361,3 +361,41 @@ real payment requests or mail delivery were involved.
 Type checking and 259 tests across 24 suites passed. The
 [hosted checks](../migration-checklist.md#crm-application-history) still require
 the scoped timing function and subsequent batch verification.
+
+## Drawer field verification
+
+The second P0 covers [workflow 2](../crm-parity-checklist.md#acceptance-by-workflow).
+The comparison used the [legacy sources](#field-audit-evidence) in `aet-app`,
+especially the formal, import and pre-evaluation reads in `utils/actions.tsx`,
+the Applications table shortcuts, the education and service dialogs and
+`StatusCheck/SelectedServicesCard.tsx`. The list continues to supply the
+header. Selecting a section adds one scoped read on a cache miss.
+
+| Section | Synthetic result |
+| --- | --- |
+| Overview | Kept the client organization distinct from the evaluee. Displayed email, phone, fax, both address lines and a submitted time distinct from creation. An import showed its notes and no invented contact or Status URL. |
+| Education | Two schools retained separate IDs, countries, degrees and month/year ranges. An unrelated pre-evaluation with the same application ID returned only its own school. Imports had no Education tab. |
+| Service | Other retained the full notes. Five business days, another degree, domestic shipping, a paper report and two extra copies appeared with the stored $347 amount. A later saved zero stayed $0.00. |
+| Payment | Displayed the original formal reference, both associated pre-evaluation attempts and the imported payment time. No order gained additional payment actions. |
+
+The [integration tests](../../tests/crm-history-section-postgres.test.ts) used a
+disposable PostgreSQL 15 cluster over a local socket, synthetic records and
+a stub staff session. The real [GET handler](../../app/api/staff-workspace/history/route.ts)
+ran with the runtime role against the [section function](../../scripts/database/crm-history-section.sql).
+The checks covered staff and unassigned grants, revocation, actual office,
+same-ID collisions across kinds, same-service precedence, stale versions,
+unexpected fields and missing function. The role had no direct table read.
+Neither private quote data nor education AI output reached these sections.
+
+The in-app browser exercised the real workspace with simulated responses from
+those fixtures on port 3021 at 1440 × 900 and 390 × 844. Playwright checked
+direct tab entry, reuse, a failed read and retry, a slow response after a
+case switch, loss of access and invalidation after a simulated amount edit.
+Across 320, 375, 390, 430 and 1440 px widths the four sections had no
+horizontal overflow and the tab rail stayed in place. The temporary preview
+and fixture were removed.
+
+`pnpm typecheck` and 288 tests across 25 suites passed. No hosted database,
+real orders, payment provider, mail or file storage were used for this pass.
+Hosted installation and acceptance remain on the
+[migration checklist](../migration-checklist.md#crm-application-history).

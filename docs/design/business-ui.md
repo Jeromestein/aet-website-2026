@@ -293,6 +293,11 @@ mail remain English. Staff sign-in is separate.
   in both search states, with a navy pill marking the active filter.
   Display Client Information as a borderless field grid
   with two desktop columns and one on phones.
+- For a historical row, keep the known identity and sticky tab rail in place
+  while the selected section loads. Keep Payment controls in place during
+  refresh. Offer retry alongside the summary if details are unavailable.
+  Separate client and evaluee names. Use the shared education and service
+  cards. Show imported order notes without inventing contacts or schools.
 - The blue service label shows saved selections in this order: Document by
   Document, Course by Course, Expert Opinion Letter, Position Evaluation,
   Translation, Customized Evaluation, Pre-Evaluation. Join selections with

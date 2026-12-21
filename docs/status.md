@@ -55,6 +55,11 @@ formal cases with a known payment time and turnaround show a countdown.
 Presets and refunded times remain visible without a deadline. On December 21,
 two paid historical cases showed approaching deadlines in the old CRM only.
 Production lacks the [history function that supplies timing](../scripts/database/production-crm-history.sql).
+
+The [local history drawer](archive/crm-parity-2026-12-21.md#drawer-field-verification)
+loads contacts, education, selected services and payment details by section.
+Imported orders retain their notes and payment time. Hosted access depends on
+the [scoped section reader](../scripts/database/crm-history-section.sql).
 See the [active checklist](migration-checklist.md) for tasks and
 [documentation index](README.md) for module guides.
 

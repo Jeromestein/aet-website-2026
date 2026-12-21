@@ -19,29 +19,27 @@ type LegacyDetail = {
   audit: {action:string; actor:string; created_at:string}[];
 };
 
-export default function LiveCaseDrawer({ target, initial, initialTab = 'overview', onClose }: {
-  target: CaseReference; initial?: WorkspaceRow; initialTab?: string; onClose: () => void;
+export default function LiveCaseDrawer({ target, initialTab = 'overview', onClose }: {
+  target: CaseReference; initialTab?: string; onClose: () => void;
 }) {
   const legacyCaption = useLegacyCaption();
   const [tab, setTab] = useState(initialTab);
   const [detail, setDetail] = useState<LegacyDetail | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {
-    // Unified list rows already contain the entire authorized history projection.
-    if (initial) return;
     const controller = new AbortController();
     request<LegacyDetail>(`/api/staff-records/${target.kind}/${encodeURIComponent(target.id)}`, undefined, controller.signal)
       .then(setDetail).catch(e => { if (e.name !== 'AbortError') setError(errorMessage(e)); });
     return () => controller.abort();
-  }, [initial, target.id, target.kind]);
+  }, [target.id, target.kind]);
 
-  const row = initial ?? detail?.summary;
+  const row = detail?.summary;
   const tabs = target.kind === 'payment' ? ['overview','payment','activity'] : ['overview','education','service','payment'];
   if (detail && target.kind !== 'payment') tabs.push('documents','activity');
   const recordedAmount = row?.amount == null ? 'Not recorded' : money(row.amount);
   return <WorkspaceDialog open onClose={onClose} title={(row?.name || 'Application') + ' application details'} drawer>
     {error && <p role="alert" className={s.formError}>{error}</p>}
-    {row ? <>
+    {row && detail ? <>
       <CaseDetailHeader id={row.id} name={row.name} office={row.office} service={serviceBadgeLabel(row.kind === 'preeval' ? 'Pre-Evaluation' : row.service)}
         status={row.status} paymentStatus={row.payment_status} statusRow={row} caption={legacyCaption(row.kind)}
         statusHref={row.kind === 'formal' ? 'https://app.americantranslationservice.com/status?applicationId=' + encodeURIComponent(row.id) : undefined}
@@ -57,8 +55,7 @@ export default function LiveCaseDrawer({ target, initial, initialTab = 'overview
           {detail?.row.street_address && <div><dt>Address</dt><dd>{[detail.row.street_address,detail.row.street_address2,detail.row.city,detail.row.region,detail.row.zip_code,detail.row.country].filter(Boolean).join(', ')}</dd></div>}
           {(detail?.row.purpose_other || detail?.row.notes) && <div><dt>Notes</dt><dd>{detail.row.purpose_other || detail.row.notes}</dd></div>}
         </dl></section>}
-        {tab === 'education' && <section><h3>Education History</h3>{detail ? <EducationHistory educations={detail.educations}/> :
-          row.educations.length ? row.educations.map((e,i) => <article key={i} className={s.educationHistoryCard}><strong>{e.degree}</strong><p>{[e.school,e.country].filter(Boolean).join(' · ')}</p><p>{[e.start,e.end].filter(Boolean).join(' – ')}</p></article>) : <p>No education records found.</p>}</section>}
+        {tab === 'education' && <section><h3>Education History</h3><EducationHistory educations={detail.educations}/></section>}
         {tab === 'service' && <section>{detail && row.kind === 'formal' ? <SelectedServices application={detail.row}/> :
           <><h3>Requested Service</h3><p>{row.service}</p><p>{label(row.purpose)}</p></>}
           {row.kind === 'preeval' && detail?.educations.map(e => e.ai_output ? <div key={e.id}><h3>{e.school_name}</h3><p>{typeof e.ai_output === 'string' ? e.ai_output : JSON.stringify(e.ai_output)}</p></div> : null)}
