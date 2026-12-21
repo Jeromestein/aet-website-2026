@@ -255,6 +255,11 @@ mail remain English. Staff sign-in is separate.
   from Cancel and Save. Use a GlassDialog to compare the two values and describe
   the email effect before confirmation. Distinguish $0.00 from a cleared legacy
   amount (N/A). Replace Edit with a lock explanation after payment.
+- Place Payment Status above Due Amount. Reuse the Status pill and GlassMenu
+  for eligible manual actions. In a GlassDialog show the applicant, office,
+  status change, amount and payment time. Label a refund as a CRM record
+  and use a destructive confirmation. Keep the Stripe label and lock visible
+  on current cases. Show manual events below Paid At with the latest first.
 - Show Paid At below Due Amount. Use one GlassDateReel for the local date and
   24-hour time. Label the time zone and compare the saved and proposed times
   in a GlassDialog. Keep Clear separate and state which payment status remains.

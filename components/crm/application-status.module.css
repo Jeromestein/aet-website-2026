@@ -9,7 +9,9 @@
 .pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .8; }
 .pill[data-state=submitted] { background: #edf3fa; color: #345d85; }
 .pill[data-state=processing] { background: #e4f0ff; color: #175fa3; }
-.pill[data-state=completed] { background: #e6f5ec; color: #226a48; }
+.pill[data-state=pending], .pill[data-state=expired] { background: #fff3dc; color: #905910; }
+.pill[data-state=refunded] { background: #f1ecfe; color: #685095; }
+.pill[data-state=paid], .pill[data-state=completed] { background: #e6f5ec; color: #226a48; }
 .pill[data-state=cancelled] { background: #f6eeed; color: #944541; }
 .trigger:is(:hover, :focus-visible, [aria-expanded=true]) .pill { box-shadow: 0 0 0 2px #759bc14d, inset 0 1px 1px white; }
 .menu, .confirm { font-family: Poppins, Arial, sans-serif; color: #1f374f; }

@@ -53,7 +53,7 @@ type Choice = {
 type Settings = { access?: StatusAccess; live: boolean; documents: (row: Target) => void };
 const Context = createContext<(Settings & { choose: (choice: Choice) => void }) | null>(null);
 
-function Pill({ status, editable = false }: { status: string; editable?: boolean }) {
+export function StatusPill({ status, editable = false }: { status: string; editable?: boolean }) {
   return (
     <span className={s.pill} data-state={status}>
       {label(status)}
@@ -68,11 +68,59 @@ function ActiveAnchor() {
   return popup && <GlassPopupAnchor popup={popup} />;
 }
 
+export function StatusMenu({
+  container,
+  trigger,
+  name,
+  title,
+  status,
+  children,
+}: {
+  container: HTMLDialogElement | null;
+  trigger?: React.Ref<HTMLButtonElement>;
+  name: string;
+  title: string;
+  status: string;
+  children: ReactNode;
+}) {
+  const [active, setActive] = useState(false);
+  return (
+    <GlassMenu
+      container={container}
+      onOpenChange={(open) => {
+        if (open) setActive(true);
+      }}
+      onOpenChangeComplete={(open) => {
+        if (!open) setActive(false);
+      }}
+    >
+      <GlassMenuTrigger asChild>
+        <button type="button" data-glass-host="" className={s.trigger} ref={trigger} aria-label={name}>
+          {active && <ActiveAnchor />}
+          <StatusPill status={status} editable />
+        </button>
+      </GlassMenuTrigger>
+      <GlassMenuContent align="end" sideOffset={3} className={s.menu}>
+        <GlassMenuGroup>
+          <GlassMenuLabel className={s.menuLabel}>
+            {title}
+            <span>{label(status)}</span>
+          </GlassMenuLabel>
+          {children}
+        </GlassMenuGroup>
+      </GlassMenuContent>
+    </GlassMenu>
+  );
+}
+
 export function useLegacyCaption() {
   const context = useContext(Context);
   return (kind: WorkspaceRow['kind']) =>
     (context?.access?.legacy === 'enabled' && (kind === 'formal' || kind === 'external')) ||
-    (kind === 'formal' && (context?.access?.legacyAmount === 'enabled' || context?.access?.legacyPaidAt === 'enabled'))
+    (kind === 'formal' &&
+      (context?.access?.legacyAmount === 'enabled' ||
+        context?.access?.legacyPaidAt === 'enabled' ||
+        context?.access?.legacyPayment === 'enabled'))
       ? 'Legacy record'
       : 'Legacy · Read only';
 }
@@ -89,7 +137,6 @@ export function ApplicationStatus({
   onSaved?: () => void;
 }) {
   const context = useContext(Context);
-  const [active, setActive] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const [container, setContainer] = useState<HTMLDialogElement | null>(null);
   const source = row.historical || context?.live ? 'legacy' : 'current';
@@ -103,7 +150,11 @@ export function ApplicationStatus({
       )
     : [];
   if (!context || !options.length)
-    return overview ? <span data-state={row.status}>{label(row.status)}</span> : <Pill status={row.status} />;
+    return overview ? (
+      <span data-state={row.status}>{label(row.status)}</span>
+    ) : (
+      <StatusPill status={row.status} />
+    );
 
   function select(next: StatusAction) {
     if (next === 'documents' || next === 'report') {
@@ -126,47 +177,26 @@ export function ApplicationStatus({
           : undefined
       }
     >
-      <GlassMenu
+      <StatusMenu
         container={container}
-        onOpenChange={(open) => {
-          if (open) setActive(true);
-        }}
-        onOpenChangeComplete={(open) => {
-          if (!open) setActive(false);
-        }}
+        trigger={button}
+        name={'Change status for ' + row.name + ', ' + label(row.status)}
+        title="Change Status"
+        status={row.status}
       >
-        <GlassMenuTrigger asChild>
-          <button
-            type="button"
-            data-glass-host=""
-            className={s.trigger}
-            ref={button}
-            aria-label={'Change status for ' + row.name + ', ' + label(row.status)}
-          >
-            {active && <ActiveAnchor />}
-            <Pill status={row.status} editable />
-          </button>
-        </GlassMenuTrigger>
-        <GlassMenuContent align="end" sideOffset={3} className={s.menu}>
-          <GlassMenuGroup>
-            <GlassMenuLabel className={s.menuLabel}>
-              Change Status<span>{label(row.status)}</span>
-            </GlassMenuLabel>
-            {options.map((next, index) => {
-              const { icon: Icon, text } = actions[next];
-              return (
-                <div key={next}>
-                  {next === 'cancelled' && index > 0 && <GlassMenuSeparator />}
-                  <GlassMenuItem destructive={next === 'cancelled'} onSelect={() => select(next)}>
-                    <Icon aria-hidden />
-                    {text}
-                  </GlassMenuItem>
-                </div>
-              );
-            })}
-          </GlassMenuGroup>
-        </GlassMenuContent>
-      </GlassMenu>
+        {options.map((next, index) => {
+          const { icon: Icon, text } = actions[next];
+          return (
+            <div key={next}>
+              {next === 'cancelled' && index > 0 && <GlassMenuSeparator />}
+              <GlassMenuItem destructive={next === 'cancelled'} onSelect={() => select(next)}>
+                <Icon aria-hidden />
+                {text}
+              </GlassMenuItem>
+            </div>
+          );
+        })}
+      </StatusMenu>
     </span>
   );
 }
@@ -260,9 +290,9 @@ export function ApplicationStatusProvider({ access, live, documents, saved, prev
               {choice.row.name} · {choice.row.office || 'Unassigned'}
             </GlassDialogDescription>
             <div className={s.change}>
-              <Pill status={choice.row.status} />
+              <StatusPill status={choice.row.status} />
               <ArrowRight size={17} aria-label="to" />
-              <Pill status={choice.next} />
+              <StatusPill status={choice.next} />
             </div>
             {cancel && (
               <p className={s.note}>

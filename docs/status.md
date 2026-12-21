@@ -33,6 +33,11 @@ The local [Paid At editor](crm-parity-checklist.md#3-paid-at) supports setting,
 changing and clearing dates for Pending and Expired legacy formal payments.
 Current Stripe timestamps are read-only. Hosted legacy editing awaits the
 scoped function and owner deployment.
+The local [Payment Status editor](crm-parity-checklist.md#4-payment-status)
+records Zelle, PayPal and refunds for eligible legacy formal applications.
+The Payment drawer shows separate manual events and preserves the original
+payment reference. Stripe status remains read-only. Hosted activation and
+acceptance are pending.
 The compact detail header, sliding section tabs and borderless client fields
 were checked on desktop and phone layouts with local sample data.
 Applications and Pre-Evaluation use 20-case scroll batches and render around

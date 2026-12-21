@@ -18,3 +18,20 @@ export function settlementTime(attempts: { status: string; paid_at?: string | nu
   }
   return latest;
 }
+
+export function formatPaymentTime(instant: string | null, zone = Intl.DateTimeFormat().resolvedOptions().timeZone) {
+  if (!instant) return 'N/A';
+  const date = new Date(instant);
+  if (!Number.isFinite(date.getTime())) return 'Unavailable';
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: date.getSeconds() ? '2-digit' : undefined,
+    hourCycle: 'h23',
+    timeZone: zone,
+    timeZoneName: 'short',
+  }).format(date);
+}

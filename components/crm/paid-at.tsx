@@ -5,7 +5,7 @@ import { CalendarClock, CircleCheck, LockKeyhole } from 'lucide-react';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import type { LegacyAccess } from '@/lib/crm/application-status';
 import type { WorkspaceRow } from '@/lib/crm/contracts';
-import { canEditLegacyPaidAt, type PaidAtResult } from '@/lib/crm/paid-at';
+import { canEditLegacyPaidAt, formatPaymentTime, type PaidAtResult } from '@/lib/crm/paid-at';
 import s from './paid-at.module.css';
 import payment from './due-amount.module.css';
 
@@ -37,22 +37,7 @@ export function PaidAt({
     canEditLegacyPaidAt(legacy) &&
     !blocked;
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  function format(instant: string | null) {
-    if (!instant) return 'N/A';
-    const date = new Date(instant);
-    if (!Number.isFinite(date.getTime())) return 'Unavailable';
-    return new Intl.DateTimeFormat('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: date.getSeconds() ? '2-digit' : undefined,
-      hourCycle: 'h23',
-      timeZone: zone,
-      timeZoneName: 'short',
-    }).format(date);
-  }
+  const format = (instant: string | null) => formatPaymentTime(instant, zone);
   function close() {
     onEdit(false);
     requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));

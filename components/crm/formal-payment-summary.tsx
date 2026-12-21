@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useId, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, CircleCheck, Eraser, LockKeyhole, Mail, MailMinus, Pencil } from 'lucide-react';
-import { evalueeName, label, type CaseReference, type WorkspaceRow } from '@/lib/crm/contracts';
+import { evalueeName, type CaseReference, type WorkspaceRow } from '@/lib/crm/contracts';
 import {
   canEditLegacyAmount,
   dueLabel,
@@ -11,6 +11,8 @@ import {
 } from '@/lib/crm/due-amount';
 import type { StatusAccess } from '@/lib/crm/application-status';
 import { settlementTime, type PaidAtResult } from '@/lib/crm/paid-at';
+import { PaymentHistory, PaymentStatus } from './payment-status';
+import type { PaymentResult } from '@/lib/crm/payment-status';
 import { PaidAt } from './paid-at';
 import type { ApplicationRecord } from '@/lib/evaluation-application/workflow';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
@@ -23,13 +25,13 @@ import {
   GlassDialogFooter,
   GlassDialogTitle,
 } from '@/components/liquid-glass/glass-dialog';
-import { Badge, errorMessage, request, WorkspaceError } from './ui';
+import { errorMessage, request, WorkspaceError } from './ui';
 import dialog from './application-status.module.css';
 import s from './due-amount.module.css';
 
 export const PaymentContext = createContext<{
   access?: StatusAccess;
-  patch: (target: CaseReference, result: AmountResult | PaidAtResult) => void;
+  patch: (target: CaseReference, result: AmountResult | PaidAtResult | PaymentResult) => void;
 } | null>(null);
 
 type Props = { legacy: WorkspaceRow } | { record: ApplicationRecord; reload: () => Promise<ApplicationRecord> };
@@ -149,9 +151,18 @@ export function FormalPaymentSummary(props: Props) {
 
   return (
     <div className={s.summary} data-crm-glass-ui="">
+      <PaymentStatus
+        legacy={legacy}
+        status={record.payment_status}
+        access={context?.access?.legacyPayment ?? 'off'}
+        editing={editing || editingTime}
+        onSaved={result => {
+          setNotice('');
+          if (legacy) context?.patch(legacy, result);
+        }}
+      />
       <div className={s.heading}>
         <h3>Due Amount</h3>
-        <Badge tone={record.payment_status === 'paid' ? 'green' : 'amber'}>{label(record.payment_status)}</Badge>
       </div>
       <div className={s.total}>
         <strong>{display(amount)}</strong>
@@ -174,6 +185,8 @@ export function FormalPaymentSummary(props: Props) {
           <LockKeyhole size={15} aria-hidden />
           {record.payment_status === 'paid'
             ? 'Amount locked after payment.'
+            : record.payment_status === 'refunded'
+              ? 'Amount locked after refund.'
             : legacy && legacy.status !== 'submitted'
               ? 'Only submitted applications can be edited.'
               : 'This amount is read-only.'}
@@ -281,6 +294,7 @@ export function FormalPaymentSummary(props: Props) {
       )}
       {!editing && (
         <PaidAt
+          key={record.payment_status}
           legacy={legacy}
           value={legacy ? legacy.paid_at : settlementTime(current?.payments)}
           access={context?.access?.legacyPaidAt ?? 'off'}
@@ -291,6 +305,9 @@ export function FormalPaymentSummary(props: Props) {
           }}
           onSaved={result => { if (legacy) context?.patch(legacy, result); }}
         />
+      )}
+      {legacy && context?.access?.legacyPayment === 'enabled' && ['paid', 'refunded'].includes(record.payment_status) && (
+        <PaymentHistory key={legacy.id + record.payment_status} id={legacy.id} />
       )}
       {intent && (
         <GlassDialog

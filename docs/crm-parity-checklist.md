@@ -1,17 +1,23 @@
 # CRM parity checklist
 
-**December 21, 2026 · Three controls verified locally.** See the results for
-[Status](archive/crm-parity-2026-12-21.md#status-verification),
-[Due Amount](archive/crm-parity-2026-12-21.md#due-amount-verification) and
-[Paid At](archive/crm-parity-2026-12-21.md#paid-at-verification).
-Payment Status is next. Track release readiness in the
-[migration checklist](migration-checklist.md#crm-application-status-editing).
+**December 21, 2026 · Four controls verified locally.** See the
+[decisions](#decisions) for agreed behavior and the
+[migration checklist](migration-checklist.md#crm-application-status-editing)
+for release readiness. Hosted acceptance remains open.
+
+| Control | Implementation | Local verification | Hosted check |
+| --- | --- | --- | --- |
+| Status | `373839a` | [S1–S4](archive/crm-parity-2026-12-21.md#status-verification) | S5 |
+| Due Amount | `144efcc` | [A1–A5](archive/crm-parity-2026-12-21.md#due-amount-verification) | A6 |
+| Paid At | `97f2610` | [T1–T3](archive/crm-parity-2026-12-21.md#paid-at-verification), [T4](archive/crm-parity-2026-12-21.md#payment-status-verification) | T5 |
+| Payment Status | [Rules](../lib/crm/payment-status.ts) · [API](../app/api/staff-workspace/payment-status/route.ts) · [Database](../scripts/database/crm-payment-status.sql) | [P1–P4](archive/crm-parity-2026-12-21.md#payment-status-verification) | P5 |
 
 ## Application status editing
 
-The four controls are **Status**, **Due Amount**, **Payment Status** and
-**Paid At**. Office reassignment is excluded. Keep office visibility and
-authorization in place. Creating a payment link is a separate workflow.
+Use the legacy `app` CRM as the reference for the new `www` CRM. The sites
+share a database and use distinct tables. Keep office visibility and
+authorization in place. Office reassignment is excluded. Creating a payment
+link is a separate workflow.
 
 ### Delivery order and interaction
 
@@ -35,10 +41,10 @@ not determine whether staff can edit its status.
 
 | Record source | Legacy behavior or current constraint | Implementation |
 | --- | --- | --- |
-| Formal applications in `public.fce_applications` | The legacy table supports all four controls. The local live reader is read-only. | Separate scoped functions handle Status, Due Amount and Paid At. Each requires owner rollout. |
+| Formal applications in `public.fce_applications` | The legacy table supports all four controls. The local live reader is read-only. | Separate scoped functions handle Status, Due Amount, Paid At and Payment Status. Each requires owner rollout. |
 | Imported orders in `public.fce_external_orders` | The status handler also updates imports. The other three handlers write only to `fce_applications`. The legacy list hardcodes Paid for imports. | Use the stored payment state. Treat the importer’s default `completed` as paid for Status eligibility only. Write only to the import. |
 | Pre-evaluations in `public.aet_core_applications` | The separate Degree Equivalency table checks payment records and attempts to email results on completion. | Keep this workflow separate. No shortcut is enabled. |
-| Current applications in `aet.aet_core_applications` | Formal evaluations already have quote, payment, document and report-release checks. Pre-evaluations have their own fulfillment process. | Only current formal applications use the shortcut. Existing checkout, document and report checks still apply. |
+| Current applications in `aet.aet_core_applications` | Formal evaluations already have quote, payment, document and report-release checks. Pre-evaluations have their own fulfillment process. | Current formal cases retain the Status shortcut and versioned quotes. Stripe owns Payment Status and Paid At. Existing checkout, document and report checks still apply. |
 
 ### 1. Status
 
@@ -104,14 +110,17 @@ Current Stripe payment times are read-only, including pending checkouts.
 - [x] **T1** Save a Pending case near local midnight. Verify the stored instant, timezone conversion, drawer readback and deadline.
 - [x] **T2** Replace and clear an Expired time. Verify N/A, unchanged payment state and an empty deadline.
 - [x] **T3** Lock all other payment states. Check cancellation in the picker and confirmation dialog, stale writes, the preview guard and Stripe read-only display.
-- [ ] **T4** Repeat with the new Payment Status action once available. A simulated settlement preserved the selected time and locked editing locally.
+- [x] **T4** Save a manual time, then record a payment through the Payment Status route. Retain the original time and lock subsequent date changes.
 - [ ] **T5 · Hosted acceptance.** After owner rollout, compare both CRMs, staff access, the audit and deadline after reload on designated test cases.
 
 ### 4. Payment Status
 
-Use **Payment Options** and **Confirm Payment Status Change**. The action
-records a manual payment or refund in the CRM. The payment provider handles
-the actual transfer or refund separately.
+Open **Payment → Payment Status** for a legacy formal application. Use the
+status menu and confirm the applicant, office, method, amount and the Paid At
+effect. Record the change in the CRM only. Staff handle any actual movement
+of funds separately. Send no email, create no payment link and never call a
+payment provider. Current Stripe status and payment time remain read-only.
+See **D4** and **D7** below for the differences from the old handler.
 
 | Current payment | Application condition | Action and effect |
 | --- | --- | --- |
@@ -120,32 +129,37 @@ the actual transfer or refund separately.
 | Paid | Completed or Cancelled | No manual payment-state change. |
 | Failed, Refunded or other values | Any | No manual payment-state change. |
 
-- [ ] **P1** Confirm a Pending payment via Zelle with no Paid At. Verify Paid, the correct method note and a newly populated timestamp. Application status stays unchanged.
-- [ ] **P2** Confirm an Expired payment via PayPal with a preselected Paid At. Verify the exact original time is preserved and the amount is unchanged. Repeat with the methods swapped.
-- [ ] **P3** Mark a Paid, Processing case as Refunded. Verify a null amount, unchanged timestamp, unchanged application status and no provider refund call. Check payment-reference handling against the decision below.
-- [ ] **P4** Reject a refund on Completed or Cancelled cases, a second refund, a second manual payment and unsupported payment methods. Validate the refund rule on the server as well as in the menu.
+- [x] **P1** Confirm a Pending payment via Zelle with no Paid At. Verify Paid, a separate method event and a newly populated timestamp. Application status stays unchanged.
+- [x] **P2** Confirm an Expired payment via PayPal with a preselected Paid At. Verify the exact original time is preserved and the amount is unchanged. Repeat with the methods swapped.
+- [x] **P3** Mark a Paid, Processing case as Refunded. Verify a null amount, unchanged timestamp, unchanged application status and no provider refund call. Preserve the original payment ID. Reopen Payment and verify separate method and refund events.
+- [x] **P4** Reject a refund on Completed or Cancelled cases, a second refund, a second manual payment and unsupported payment methods. Validate the refund rule on the server as well as in the menu.
+- [ ] **P5 · Hosted acceptance.** After owner rollout, use designated test records to check assigned offices, reload both CRMs and customer Status, verify the audit and confirm the provider was untouched. Verify the new Stripe case remains read-only.
 
 ### Decisions
 
-Open items apply to the remaining payment controls.
+Owner decisions recorded December 21, 2026. Checked decisions indicate agreement.
+The scenario checkboxes above track implementation and verification separately.
 
-- [x] **D1 · Status scope.** Use the source, kind and ID for every change. A current formal application takes precedence over legacy formal history with the same ID. Imported orders have their own target. Keep pre-evaluation fulfillment separate.
-- [x] **D2 · Amount eligibility.** The owner chose to lock amounts after payment, even for Submitted applications. Keep existing current-formal checkout protections.
-- [x] **D3 · Fee notifications.** The owner chose no email for zero and Clear. Omit the legacy helper's payment-link attempt in both cases.
-- [ ] **D4 · Payment references.** The old refund path passes an empty method, which falls through to a PayPal note in `payment_id`. Preserve the real payment reference and record the refund separately. Show the timestamp that will actually be retained or set, including the time zone.
-- [x] **D5 · Interaction.** The owner approved the delivery order and interaction plan above.
-- [x] **D6 · Payment date ownership.** The owner approved legacy manual dates only. Report the recorded Stripe settlement time on current orders. Never override it or substitute an attempt's creation time.
+- [x] **D1 · Status scope (S1–S5).** Use the source, kind and ID for every change. A current formal application takes precedence over legacy formal history with the same ID. Imported orders have their own target. Keep pre-evaluation fulfillment separate.
+- [x] **D2 · Amount eligibility (A4).** The owner chose to lock amounts after payment, even for Submitted applications. Keep existing current-formal checkout protections.
+- [x] **D3 · Fee notifications (A1–A2, A5).** The owner chose no email for zero and Clear. Omit the legacy helper's payment-link attempt in both cases.
+- [x] **D4 · Payment references and refunds (P1–P4, T4).** The old refund path passes an empty method and writes a misleading PayPal note. Leave `payment_id` untouched, including null. Record Zelle or PayPal in a separate audit event and each refund as its own event without a method. A CRM refund clears Due Amount and preserves Paid At, including null. Show the retained time with its zone or explain that confirmation sets the time.
+- [x] **D5 · Interaction and scope.** Use the delivery order above. Keep Office unchanged. Only Status changes directly in the list. Use the shared Liquid Glass controls in Payment for the other three edits on desktop and mobile.
+- [x] **D6 · Payment date ownership (T1–T5).** The owner approved legacy manual dates only. Report the recorded Stripe settlement time on current orders. Never override it or substitute an attempt's creation time.
+- [x] **D7 · Payment status ownership (P1–P5).** Only legacy formal applications can be marked paid or refunded manually. Leave current Stripe states, including Pending, to Stripe callbacks. Reject direct overrides, imports, pre-evaluations and standalone payments.
 
 ### Shared acceptance checks
 
-Use isolated test cases and controlled email/payment providers. For each
-checked scenario, record the build, environment and observed result in a
-dated verification note linked from this checklist. These shared items stay
-open until all four controls have been exercised.
+Use the shared checkout for this review. Run local checks with synthetic
+applications, disposable PostgreSQL and simulated email and payment providers.
+Keep real orders and live history read-only. Record evidence in the dated notes
+linked above. Hosted verification follows owner rollout.
 
-- [ ] **V1** Test an authorized office, a denied office and unassigned access. Recheck permission and the current record state on save. A stale or duplicate submission must not overwrite a newer change or send a second email.
-- [ ] **V2** For each control, cancel once and confirm once. Check the list, drawer and persisted record after reload. Preserve search and scroll position when the case still matches. Remove it from filters it no longer satisfies.
-- [ ] **V3** Test desktop and mobile, including keyboard focus, disabled actions, network failure and retry. Verify audit history and any customer-visible status, amount, email or deadline affected by the change.
+- [x] **V1** Test an authorized office, a denied office and unassigned access. Recheck permission and the current record state on save. A stale or duplicate submission must not overwrite a newer change or send a second email.
+- [x] **V2a · Local.** Cancel and confirm changes on desktop and mobile. Check list and drawer updates, independent database readback and removal from the Paid filter after a refund.
+- [ ] **V2b · Hosted.** For each control, compare the list, drawer and persisted record after reload. Check search and scroll retention for matching cases and removal from every filter a case no longer satisfies.
+- [x] **V3a · Local.** Exercise focus return, disabled actions, simulated failure and retry. Check persisted audit history.
+- [ ] **V3b · Hosted.** Verify each customer-visible status, amount, email or deadline affected by the change with controlled test cases.
 
 ## Remaining workflows
 
@@ -176,7 +190,7 @@ unless specified otherwise.
 | Payment Status | `hooks/usePaymentStatusChange.ts` 45–119 |
 | Paid At | `hooks/usePaidAtChange.ts` 40–89 |
 
-Current checkout at `ce4b2e6` · [status rules](../lib/crm/live-domain.ts),
+Initial comparison of the new checkout at `ce4b2e6` · [status rules](../lib/crm/live-domain.ts),
 [read-only route](../app/api/staff-records/%5Bkind%5D/%5Bid%5D/route.ts),
 [quote eligibility](../lib/application-core/formal-store.ts),
 [formal staff actions](../lib/application-core/formal-actions.ts) and

@@ -30,7 +30,9 @@ preserves migration history and acceptance evidence.
 - [ ] Owner rollout for Due Amount. Review and install the [scoped functions](../scripts/database/crm-due-amount.sql), deploy the CRM and run [A6](crm-parity-checklist.md#2-due-amount) with controlled recipients.
 - [x] Verify legacy Paid At editing and current Stripe read-only dates with synthetic records and disposable PostgreSQL. See [Paid At verification](archive/crm-parity-2026-12-21.md#paid-at-verification).
 - [ ] Owner rollout for Paid At. Verify timing support in the history reader, review and install the [scoped function](../scripts/database/crm-paid-at.sql), deploy the CRM and check [T5](crm-parity-checklist.md#3-paid-at).
-- [ ] Resolve the payment reference decision and verify Payment Status, including the preselected timestamp in T4. Keep actual refunds in Stripe Dashboard.
+- [x] Record [D1–D7](crm-parity-checklist.md#decisions). Verify Payment Status, separate receipt and refund history, original references, T4 and the Stripe read-only boundary. See [Payment Status verification](archive/crm-parity-2026-12-21.md#payment-status-verification).
+- [ ] Owner rollout for Payment Status. Confirm timing support and staff audit, install the [scoped write and history functions](../scripts/database/crm-payment-status.sql), deploy and check [P5](crm-parity-checklist.md#4-payment-status) on designated records. Actual refunds stay with the payment provider.
+- [ ] Complete [shared hosted checks V2b and V3b](crm-parity-checklist.md#shared-acceptance-checks) for the four controls.
 
 ## CRM application history
 

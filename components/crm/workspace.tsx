@@ -68,7 +68,16 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
   const changeView = (value: WorkspaceView) => { setView(value); setSearchOpen(false); setFilter('all'); setSearch(''); setPage(1); setMenuOpen(false); };
   const open = (row: CaseReference, tab = 'overview') => { setSelected({ id: row.id, kind: row.kind, historical: row.historical }); setDetailTab(tab); };
   const openModal = (value: Modal) => { setMenuOpen(false); setModal(value); };
-  const rows = loading ? [] : snapshot?.rows || [], stats = snapshot && 'stats' in snapshot ? snapshot.stats : null;
+  // Keep the open drawer bound to the full snapshot when a change removes its row from the filter.
+  const visibleRows = filter === 'all' ? snapshot?.rows : snapshot?.rows.filter(row => {
+    if (!row.historical) return true;
+    if (filter === 'paid') return row.payment_status === 'paid';
+    if (filter === 'attention') return row.attention;
+    if (filter === 'processing') return ['processing', 'reviewing'].includes(row.status);
+    if (filter === 'completed') return row.status === 'completed';
+    return true;
+  });
+  const rows = loading ? [] : visibleRows || [], stats = snapshot && 'stats' in snapshot ? snapshot.stats : null;
   const paged = snapshot && 'page' in snapshot ? snapshot : null;
   const total = paged?.total ?? rows.length, visiblePage = paged?.page || 1, pageSize = paged?.pageSize || WORKSPACE_PAGE_SIZE, pages = Math.max(1, Math.ceil(total / pageSize));
   const pageNumbers = Array.from({ length: Math.min(5, pages) }, (_, i) => Math.max(1, Math.min(visiblePage - 2, pages - 4)) + i);

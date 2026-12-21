@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import postgres from 'postgres';
 import { POST } from '../app/api/staff-workspace/due-amount/route';
+import { GET as paymentHistory, POST as savePayment } from '../app/api/staff-workspace/payment-status/route';
 import { POST as savePaidAt } from '../app/api/staff-workspace/paid-at/route';
 
 const test = vi.hoisted(() => ({ runtime: undefined as postgres.Sql | undefined, send: vi.fn() }));
@@ -49,13 +50,14 @@ describe.skipIf(!bin)('CRM application editing on disposable PostgreSQL', () => 
       create table aet.aet_core_applications(id uuid primary key, primary_service text);
       create table public.fce_applications(id uuid primary key,status text,payment_status text,office text,updated_at timestamptz,due_amount numeric);
       create table public.fce_external_orders(like public.fce_applications including all);
-      alter table public.fce_applications add column paid_at timestamptz, add column email text default 'applicant@example.invalid',
+      alter table public.fce_applications add column paid_at timestamptz, add column payment_id text, add column email text default 'applicant@example.invalid',
         add column first_name text default 'Test', add column last_name text default 'Applicant', add column service_type jsonb default '{}';
-      create table aet_crm.audit(id uuid primary key default gen_random_uuid(),kind text,record_id text,actor text not null,action text,before_version text,after_version text,changes jsonb);
+      create table aet_crm.audit(id uuid primary key default gen_random_uuid(),kind text,record_id text,actor text not null,action text,before_version text,after_version text,changes jsonb,created_at timestamptz not null default now());
     `);
     await admin.unsafe(readFileSync('scripts/database/crm-application-status.sql', 'utf8'));
     await admin.unsafe(readFileSync('scripts/database/crm-due-amount.sql', 'utf8'));
     await admin.unsafe(readFileSync('scripts/database/crm-paid-at.sql', 'utf8'));
+    await admin.unsafe(readFileSync('scripts/database/crm-payment-status.sql', 'utf8'));
     runtime = postgres({ ...connection, username: 'aet_runtime' });
     test.runtime = runtime;
   }, 40000);
@@ -150,6 +152,180 @@ describe.skipIf(!bin)('CRM application editing on disposable PostgreSQL', () => 
     await admin`update aet_private.staff_accounts set email=null`;
     await expect(change('processing')).rejects.toMatchObject({ code: '23502' });
     expect((await admin`select status from public.fce_applications`)[0].status).toBe('submitted');
+  });
+
+  const endpoint = 'http://localhost:3021/api/staff-workspace/payment-status';
+  const history = () => paymentHistory(new Request(endpoint + '?id=' + id));
+  const payment = (action: string, overrides: object = {}) =>
+    savePayment(
+      new Request(endpoint, {
+        method: 'POST',
+        body: JSON.stringify({
+          id,
+          kind: 'formal',
+          source: 'legacy',
+          office: 'Boston',
+          status: 'submitted',
+          payment_status: action === 'refund' ? 'paid' : 'pending',
+          updated_at: updated,
+          amount: 15550,
+          paid_at: null,
+          action,
+          ...overrides,
+        }),
+      }),
+    );
+
+  describe('Payment Status', () => {
+    const original = '2026-12-18T22:35:17.123456Z';
+    it.each(['zelle', 'paypal'])(
+      'P1 records a Pending receipt via %s at confirmation exactly once',
+      async (method) => {
+        await admin`update public.fce_applications set payment_status='pending', payment_id='ref-test'`;
+        const results = await Promise.all([payment(method), payment(method)]);
+        expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+        const saved = await results.find((r) => r.ok)!.json();
+        expect(saved).toMatchObject({ payment_status: 'paid', amount: 15550, paid_at: saved.updated_at });
+        const [row] = await admin`select *, paid_at=updated_at as exact from public.fce_applications`;
+        expect(row).toMatchObject({
+          status: 'submitted',
+          payment_id: 'ref-test',
+          payment_status: 'paid',
+          due_amount: '155.50',
+          exact: true,
+        });
+        expect((await payment(method, { ...snapshot(saved) })).status).toBe(409);
+        const events = await (await history()).json();
+        expect(events).toEqual([{ at: saved.paid_at, method, amount: 15550, payment_status: 'paid' }]);
+        expect(test.send).not.toHaveBeenCalled();
+      },
+    );
+    function snapshot(saved: {
+      payment_status: string;
+      amount: number | null;
+      paid_at: string | null;
+      updated_at: string;
+    }) {
+      const { payment_status, amount, paid_at, updated_at } = saved;
+      return { payment_status, amount, paid_at, updated_at };
+    }
+    it.each(['paypal', 'zelle'])(
+      'P2/P3 preserves the exact time and reference across %s and refund',
+      async (method) => {
+        await admin`update public.fce_applications set payment_status='expired',status='processing',
+        paid_at=${original}::text::timestamptz,payment_id='receipt-46'`;
+        const paid = await (
+          await payment(method, { status: 'processing', payment_status: 'expired', paid_at: original })
+        ).json();
+        expect(paid).toMatchObject({
+          amount: 15550,
+          payment_status: 'paid',
+          paid_at: expect.stringContaining('.123456'),
+        });
+        const refunded = await (await payment('refund', { status: 'processing', ...snapshot(paid) })).json();
+        expect(refunded).toMatchObject({ amount: null, payment_status: 'refunded', paid_at: paid.paid_at });
+        expect((await payment('refund', { status: 'processing', ...snapshot(refunded) })).status).toBe(409);
+        const [row] =
+          await admin`select *,paid_at=${original}::text::timestamptz as exact from public.fce_applications`;
+        expect(row).toMatchObject({
+          status: 'processing',
+          payment_id: 'receipt-46',
+          payment_status: 'refunded',
+          due_amount: null,
+          exact: true,
+        });
+        expect(await (await history()).json()).toEqual([
+          { method: null, payment_status: 'refunded', amount: 15550, at: refunded.updated_at },
+          { method, payment_status: 'paid', amount: 15550, at: paid.updated_at },
+        ]);
+        const events = await admin`select actor,changes from aet_crm.audit order by created_at desc`;
+        expect(events[0]).toMatchObject({
+          actor: 'test@example.invalid',
+          changes: { from: 'paid', to: 'refunded', method: null, from_cents: 15550, to_cents: null },
+        });
+        expect(test.send).not.toHaveBeenCalled();
+      },
+    );
+    it.each([null, 0])('P1 keeps a %s amount unchanged and cannot create a fee or reference', async (amount) => {
+      await admin`update public.fce_applications set due_amount=${amount},payment_status='pending',status='cancelled'`;
+      const saved = await payment('zelle', { amount, status: 'cancelled' });
+      expect(await saved.json()).toMatchObject({ payment_status: 'paid', amount });
+      expect((await admin`select payment_id,status from public.fce_applications`)[0]).toMatchObject({
+        payment_id: null,
+        status: 'cancelled',
+      });
+      expect(test.send).not.toHaveBeenCalled();
+    });
+    it('P3 preserves a missing Paid At and a missing reference', async () => {
+      expect(await (await payment('refund')).json()).toMatchObject({ paid_at: null, amount: null });
+      expect((await admin`select payment_id from public.fce_applications`)[0].payment_id).toBeNull();
+    });
+    it.each(['completed', 'cancelled'])(
+      'P4 enforces the refund lock on %s even at the SQL boundary',
+      async (status) => {
+        await admin`update public.fce_applications set status=${status}`;
+        expect((await payment('refund', { status })).status).toBe(409);
+        await expect(
+          runtime`select aet_crm.change_payment_status(${employee},${id},'Boston',${status},'paid',${updated},null,15550,'refund')`,
+        ).rejects.toMatchObject({ code: '23514' });
+        expect(await (await history()).json()).toEqual([]);
+      },
+    );
+    it('P4 rejects unsupported methods, mixed targets and stale payment fields', async () => {
+      expect((await payment('cash')).status).toBe(400);
+      for (const changes of [
+        { source: 'current' },
+        { kind: 'external' },
+        { kind: 'preeval' },
+        { kind: 'payment' },
+        { method: 'paypal' },
+        { payment_id: 'replace' },
+        { paid_at: undefined },
+      ])
+        expect((await payment('refund', changes)).status).toBe(400);
+      for (const changes of [
+        { amount: 0 },
+        { paid_at: original },
+        { status: 'processing' },
+        { updated_at: original },
+      ]) {
+        const response = await payment('refund', changes);
+        expect(response.status).toBe(409);
+        expect(await response.json()).toEqual({ error: 'stale_version' });
+      }
+      expect(await (await history()).json()).toEqual([]);
+    });
+    it('checks read and write scope for inactive, shadowed, denied and unassigned records', async () => {
+      const denied = async () => {
+        expect((await history()).status).toBe(403);
+        expect((await payment('refund')).status).toBe(403);
+      };
+      await admin`update aet_private.staff_accounts set active=false`;
+      await denied();
+      await admin`update aet_private.staff_accounts set active=true`;
+      await admin`insert into aet.aet_core_applications values (${id},'evaluation')`;
+      await denied();
+      await admin`truncate aet.aet_core_applications`;
+      await admin`update public.fce_applications set office='Miami'`;
+      await denied();
+      await admin`update public.fce_applications set office=null`;
+      await denied();
+      await admin`update aet_private.staff_accounts set include_unassigned=true`;
+      expect((await payment('refund', { office: null })).status).toBe(200);
+      expect(await (await history()).json()).toHaveLength(1);
+    });
+    it('denies reader execution and rolls back both changes on audit failure', async () => {
+      const grants = await admin`select has_function_privilege('aet_crm_runtime',oid,'EXECUTE') as allowed
+        from pg_proc where proname in ('change_payment_status','payment_history')`;
+      expect(grants).toEqual([{ allowed: false }, { allowed: false }]);
+      await admin`update aet_private.staff_accounts set email=null`;
+      expect((await payment('refund')).status).toBe(503);
+      expect((await admin`select * from public.fce_applications`)[0]).toMatchObject({
+        payment_status: 'paid',
+        due_amount: '155.50',
+      });
+      expect(await (await history()).json()).toEqual([]);
+    });
   });
 
   describe('Paid At', () => {
@@ -254,10 +430,16 @@ describe.skipIf(!bin)('CRM application editing on disposable PostgreSQL', () => 
       expect((await write(instant)).status).toBe(503);
       expect((await admin`select paid_at from public.fce_applications`)[0].paid_at).toBeNull();
     });
+    it('V1 accepts a date on an unassigned application only with explicit access', async () => {
+      await admin`update public.fce_applications set office=null`;
+      expect((await write(instant, { office: null })).status).toBe(403);
+      await admin`update aet_private.staff_accounts set include_unassigned=true`;
+      expect((await write(instant, { office: null })).status).toBe(200);
+    });
     it('T4 locks a preselected time when a subsequent payment preserves it', async () => {
       const saved = await (await write(instant)).json();
-      // Simulate the separate legacy settlement, which preserves a preselected date.
-      await admin`update public.fce_applications set payment_status='paid',paid_at=coalesce(paid_at,now())`;
+      const result = await payment('zelle', { paid_at: saved.paid_at, updated_at: saved.updated_at });
+      expect(await result.json()).toMatchObject({ payment_status: 'paid', paid_at: saved.paid_at });
       expect((await write(null, { previous: saved.paid_at, updated_at: saved.updated_at })).status).toBe(409);
       expect((await admin`select paid_at from public.fce_applications`)[0].paid_at.toISOString()).toBe(instant);
     });
@@ -291,6 +473,17 @@ describe.skipIf(!bin)('CRM application editing on disposable PostgreSQL', () => 
       );
     const fee = async () => (await admin`select due_amount*100 as cents from public.fce_applications`)[0].cents;
     const audit = async () => admin`select id,changes from aet_crm.audit where action='due_amount'`;
+    it('V1 serializes a fee change against a manual receipt without a stray email or lost payment', async () => {
+      const [adjustment, receipt] = await Promise.all([setFee(9550), payment('paypal', { amount: 10000 })]);
+      expect([adjustment.status, receipt.status].sort()).toEqual([200, 409]);
+      const [stored] =
+        await admin`select payment_status, (due_amount*100)::int as cents from public.fce_applications`;
+      expect(stored).toEqual(
+        receipt.ok ? { payment_status: 'paid', cents: 10000 } : { payment_status: 'pending', cents: 9550 },
+      );
+      expect(test.send).toHaveBeenCalledTimes(receipt.ok ? 0 : 1);
+      expect(await admin`select id from aet_crm.audit`).toHaveLength(1);
+    });
     it('A1 commits exactly one competing edit and sends the persisted value to the saved recipient', async () => {
       const responses = await Promise.all([setFee(9550), setFee(9550)]);
       expect(responses.map((r) => r.status).sort()).toEqual([200, 409]);

@@ -10,6 +10,7 @@ export type StatusAccess = {
   current: boolean;
   legacyAmount?: LegacyAccess;
   legacyPaidAt?: LegacyAccess;
+  legacyPayment?: LegacyAccess;
 };
 
 type State = { kind: CaseKind; status: string; payment_status: string };

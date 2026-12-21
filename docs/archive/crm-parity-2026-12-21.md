@@ -237,5 +237,34 @@ server on port 3021. This section records follow-up work after the comparison.
   records, audit rollback, deadlines and locking after simulated settlement.
   Provider callbacks used test doubles. No real orders, Stripe transactions,
   customer messages, hosted database changes or deployments were involved.
-- [T4 and T5](../crm-parity-checklist.md#3-paid-at) remain open for integration
-  with the upcoming Payment Status editor and controlled hosted acceptance.
+- [T4](../crm-parity-checklist.md#3-paid-at) was subsequently verified below.
+  T5 remains open for controlled hosted acceptance.
+
+## Payment Status verification
+
+- The shared checkout on `main` after `97f2610` used the existing server on
+  port 3021. The in-app browser and the Playwright CLI exercised the CRM
+  components with a temporary synthetic feed, in-memory payment responses
+  and simulated errors. The test page was removed. Screenshots were saved
+  locally as `output/playwright/crm-payment-{desktop,mobile}*.png`.
+- At 1440 × 900 and 390 × 844, a Zelle payment kept the selected time,
+  locked the fee and date and enabled processing. Recording the refund
+  cleared the amount to N/A and left two distinct events on drawer reopen.
+  The application disappeared from the Paid filter. An Expired PayPal case
+  with no time showed the confirmation-time rule and a timestamp after save.
+  The shared Status trigger restored the label and focus after Escape.
+  The confirmation also fit 320, 375 and 430 px widths.
+- Back preserved the payment. The menu was unavailable during amount or
+  date editing. Preview disabled saving, a simulated 503 allowed retry and
+  a 409 blocked resubmission. Completed and Cancelled paid cases, Failed,
+  Refunded and current Stripe cases had no manual action.
+- `pnpm typecheck` passed. The Paid At suite command above passed **222 tests
+  in 20 files**. The real route handlers ran separately against disposable
+  PostgreSQL 15 with synthetic staff. Tests covered P1–P4, T4, V1, mixed fee
+  and payment races, duplicate submissions, original references, null and
+  microsecond timestamps, office permissions, same-ID precedence, history
+  read access and rollback on audit failure. No hosted database, real order,
+  payment provider, email transport or deployment was used for these changes.
+- [P5 and the shared hosted checks](../crm-parity-checklist.md#4-payment-status)
+  remain open. Pre-existing free-text payment IDs were left as found.
+  Only new manual actions produce structured history.
