@@ -264,6 +264,9 @@ mail remain English. Staff sign-in is separate.
   24-hour time. Label the time zone and compare the saved and proposed times
   in a GlassDialog. Keep Clear separate and state which payment status remains.
   Show a lock and Stripe attribution for provider-managed timestamps.
+  In the list, pair the local date with the formal payment state. Label a preset
+  and identify the original paid date after a refund. Keep the full instant and
+  zone in Payment. Show an additional count beside the first degree when needed.
 - A small blue truck in Service indicates recorded mailing, using legacy or saved
   test delivery selection; absent/no delivery gets no icon. Narrow desktop tables
   scroll locally rather than dropping columns.
@@ -271,7 +274,8 @@ mail remain English. Staff sign-in is separate.
   days and muted completion date. Green: >2 calendar days; amber: 0–2; red: overdue.
   Calculate elapsed time from payment to the estimated deadline. Historical formal
   orders follow the original 1 pm Eastern cutoff. New formal orders use the saved
-  turnaround and the handling office's 1 pm cutoff. Omit timing for missing payment
+  turnaround and the handling office's 1 pm cutoff. Only Paid qualifies for a
+  countdown. Presets and refunds retain the date. Omit timing for missing payment
   dates, unknown turnaround, completed or cancelled cases, and other order types.
   Show the same timing in mobile cards and preserve the existing case notes.
 - Detail drawers occupy half the desktop viewport (535px minimum) and the full

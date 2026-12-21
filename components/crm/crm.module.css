@@ -136,6 +136,7 @@
   min-height: 78px;
 }
 .table :is(.detailCell, .detailCellEmpty) > small { line-height: 1.6; margin-top: 5px; }
+.table tr:has(.completion) :is(.detailCell, .detailCellEmpty) { justify-content: center; }
 .table .paymentTrigger .amount { line-height: 1.45; }
 .cellTitle { display: block; font-size: 14px; font-weight: 500; color: #36536c; line-height: 1.55; }
 .cellHint { display: block; color: #617586; font-size: 12px; font-weight: 500; margin-top: 5px; line-height: 1.6; }
@@ -146,7 +147,11 @@
 .amber { color: #866231; background: #fcf4e8; }
 .statusDot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
 .amount { display: block; color: #36536c; font-size: 15px; font-weight: 600; }
-.paymentPaid, .paymentPending { display: flex; gap: 3px; align-items: center; font-size: 12px; margin-top: 4px; }
+.educationCount { display: inline-block; margin-inline-start: 5px; padding-inline: 5px; border-radius: 6px; background: #edf4fa; font-size: 12px; font-variant-numeric: tabular-nums; }
+.paymentPaid, .paymentPending { display: flex; flex-wrap: wrap; gap: 2px 6px; align-items: center; font-size: 12px; margin-top: 4px; }
+.paymentPaid > span:first-child { display: inline-flex; align-items: center; gap: 3px; }
+.paymentDate { color: #617586; font-variant-numeric: tabular-nums; }
+.table .paymentPending .paymentDate { flex-basis: 100%; }
 .paymentPaid { color: #357a58; }
 .paymentPending { color: #92692e; }
 .updated { color: #506779; font-size: 13px !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -388,7 +393,9 @@
   .recordFooter .paymentTrigger { display: inline-flex; width: auto; min-height: 44px; align-items: center; flex-wrap: wrap; gap: 6px; }
   .recordFooter .paymentTrigger small { margin: 0; }
   .recordFooter .paymentTrigger small::before { content: '·'; color: #617586; margin-right: 3px; }
+  .recordFooter .paymentDate::before { content: '·'; margin-inline-end: 5px; }
   .recordSummary .completion { margin: 0 0 8px; }
+  .recordSummary .completion .completionDate time { display: inline; }
   .mobileCard { text-align: left; padding: 18px !important; border-top: 1px solid #edf1f4 !important; }
   .mobileIdentity { display: flex; gap: 11px; align-items: center; width: 100%; padding: 0; text-align: left; color: var(--crm-text); }
   .mobileIdentity > span:nth-child(2) { flex: 1; min-width: 0; }
@@ -758,7 +765,7 @@
   .listMain .pageHeading > div:first-child { display: contents; }
   .listMain .headingIntro { grid-area: 1 / 1; margin: 0; }
   .listMain .headingIntro .eyebrow { display: none; }
-  .listMain .pageHeading h1 { grid-area: 1 / 2; font-size: clamp(22px, 6vw, 29px); margin: 0; }
+  .listMain .pageHeading h1 { grid-area: 1 / 2; font-size: clamp(19px, 6vw, 29px); margin: 0; }
   .listMain .headerMenus { grid-area: 1 / 3; }
   .listMain .pageHeading p { grid-column: 1 / -1; max-width: none; line-height: 1.45; }
 }

@@ -287,6 +287,85 @@ describe.skipIf(!pg)('Production runtime rehearsal on an owned local PostgreSQL 
       has_function_privilege('authenticated','aet.crm_history_with_timing(uuid)','EXECUTE') timing_customer`;
     expect(rights).toMatchObject({writes:false,anonymous:false,customer:false,timing_anonymous:false,timing_customer:false});
   });
+  it('keeps the same formal list across original, timed and batch readers, with paid-only deadlines', async () => {
+    const { workspaceBatch, workspaceSnapshot } = await import('../lib/crm/workspace-server');
+    const staff = {id:randomUUID(),email:'reader@example.invalid',offices:['Los Angeles','Boston'],include_unassigned:false};
+    await admin`insert into aet_private.staff_accounts values (${staff.id},${staff.offices},true,false)`;
+    // A Friday one second after 1 pm Eastern is still before the Pacific cutoff.
+    await admin`insert into public.fce_applications(name,first_name,last_name,pronouns,date_of_birth,email,country,
+      street_address,city,region,zip_code,phone,purpose,delivery_method,service_type,office,created_at,updated_at,
+      status,payment_status,paid_at,due_amount)
+      select 'Separate Client',first_name,last_name,title,'2000-01-01','timing-list@example.invalid','US',
+        'Main','Boston','MA','02108','617-555-0100','education',
+        case when n=1 then 'usps_priority_domestic' else 'no_delivery_needed' end,
+        jsonb_build_object('coursebyCourse',jsonb_build_object('firstDegree',jsonb_build_object('speed',speed)),
+          'privateNote','DO NOT RETURN'),
+        case when n%2=1 then 'Los Angeles' else 'Boston' end,
+        '2026-12-18 14:00Z'::timestamptz-n*interval '1 hour','2026-12-21 16:00Z'::timestamptz-n*interval '5 minutes',
+        state,payment,instant::timestamptz,fee
+      from (values
+        (1,'Maya','Chen','ms','processing','paid','2026-12-18T18:00:01.123456Z','3day',195.50),
+        (2,'Alex','Rivera','mr','submitted','pending','2026-12-18T16:00Z','5day',120),
+        (3,'Anika','Patel','ms','processing','paid','2026-12-17T16:00Z','8day',185),
+        (4,'Daniel','Park','mr','submitted','paid','2026-12-16T16:00Z','3day',150),
+        (5,'Elena','Martin','ms','submitted','refunded','2026-12-16T16:00Z','3day',null),
+        (6,'Noah','Taylor','mx','submitted','expired','2026-12-15T16:00Z','3day',0),
+        (7,'Sam','Williams','mr','submitted','paid',null,'3day',110),
+        (8,'Ivy','Diaz','ms','submitted','paid','2026-12-18T16:00Z',null,100),
+        (9,'Leo','Wilson','mr','completed','paid','2026-12-18T16:00Z','3day',95),
+        (10,'Amy','Lee','ms','cancelled','paid','2026-12-18T16:00Z','3day',95)
+      ) x(n,first_name,last_name,title,state,payment,instant,speed,fee)`;
+    await admin`insert into public.fce_educations(application_id,school_name,degree_obtained,country_of_study,
+      study_start_date,study_end_date)
+      select id,'Northbridge University','Bachelor of Arts','Canada','{"year":2018,"month":9}','{"year":2022,"month":6}'
+      from public.fce_applications where email='timing-list@example.invalid'`;
+    await admin`insert into public.fce_educations(application_id,school_name,degree_obtained,country_of_study,
+      study_start_date,study_end_date)
+      select id,'Westlake College','Master of Science','Canada','{}','{}'
+      from public.fce_applications where email='timing-list@example.invalid' and first_name='Maya'`;
+    const query = { q:'timing-list@example.invalid' };
+    const scroll = async () => (await workspaceBatch(query,staff,true)).rows;
+    const snapshot = async () => (await workspaceSnapshot(query,staff,true)).rows;
+    const batch = await scroll();
+    expect(batch).toHaveLength(10);
+    expect(batch).toEqual(await snapshot());
+    expect(batch[0]).toMatchObject({
+      historical:true,kind:'formal',name:'Ms. Maya Chen',office:'Los Angeles',purpose:'education',
+      amount:19550,status:'processing',payment_status:'paid',service:'Course by Course',mailDelivery:true,
+      created_at:expect.stringContaining('2026-12-18'),updated_at:expect.stringContaining('2026-12-21'),
+      paid_at:expect.stringContaining('.123456'),completion:{dueDate:'2026-12-23'},
+    });
+    expect(batch[0].educations).toHaveLength(2);
+    expect(batch.map(r=>r.completion?.dueDate ?? null)).toEqual([
+      '2026-12-23',null,'2026-12-28','2026-12-18',null,null,null,null,null,null,
+    ]);
+    for (const i of [1,4,5,7,8,9]) expect(batch[i].paid_at).toBeTruthy();
+    expect(batch[4].amount).toBeNull();
+    expect(batch[5].amount).toBe(0);
+    expect(batch[6].paid_at).toBeNull();
+    expect(JSON.stringify(batch)).not.toMatch(/timing"|service_type|sort_name|DO NOT RETURN|Separate Client/);
+    const projected = await runtime`select timing from aet.crm_history_with_timing(${staff.id}::uuid)
+      where email='timing-list@example.invalid'`;
+    expect(JSON.stringify(projected)).not.toContain('DO NOT RETURN');
+    expect(projected.filter(r=>r.timing?.service_type)).toHaveLength(4);
+
+    // Hide upgraded signatures only in this disposable database. The original
+    // 18-column wrapper still has its normal authenticated implementation.
+    const migration = readFileSync('scripts/database/production-crm-history.sql','utf8');
+    await admin.unsafe('alter function aet.crm_history_batch(uuid,jsonb) rename to fixture_batch');
+    try {
+      expect(await scroll()).toEqual(batch);
+      await admin.unsafe(migration.replaceAll('crm_history_with_timing','fixture_timed'));
+      await admin.unsafe('drop function aet.crm_history_with_timing(uuid)');
+      const original = await scroll();
+      expect(original).toEqual(await snapshot());
+      expect(original).toEqual(batch.map(({paid_at,...row}) => ({...row,completion:null})));
+      expect(original[0]).not.toHaveProperty('paid_at');
+    } finally {
+      await admin.unsafe(migration);
+      await admin.unsafe('alter function aet.fixture_batch(uuid,jsonb) rename to crm_history_batch');
+    }
+  });
   it('seeks the next live batch on an indexed historical source', async () => {
     const { projectWorkspaceBatch, workspaceBatchQuery, feedOptions } = await import('../lib/crm/workspace-feed');
     const { historyProjection } = await import('../lib/crm/history-projection');
@@ -330,8 +409,9 @@ describe.skipIf(!pg)('Production runtime rehearsal on an owned local PostgreSQL 
     expect(mail.mock.calls[0][0].html).not.toContain('Payments are disabled');
     const staff = {email:'staff@example.invalid',offices:['Miami'],include_unassigned:false};
     const readCase = async () => (await workspaceSnapshot({q:id},staff)).rows[0];
-    expect((await readCase()).completion).toBeNull();
+    expect(await readCase()).toMatchObject({paid_at:null,completion:null});
     await checkoutFormalCore(id);
+    expect(await readCase()).toMatchObject({payment_status:'pending',paid_at:null,completion:null});
     expect(m.create.mock.calls[0][0]).toMatchObject({customer_email:data.email,metadata:{pilot:'aet-formal-2026-production'}});
     const paid = {...sessions.get('cs_'+id)!,amount_total:11359,status:'complete',payment_status:'paid'} as Stripe.Checkout.Session;
     const pi='pi_'+id;
@@ -342,10 +422,22 @@ describe.skipIf(!pg)('Production runtime rehearsal on an owned local PostgreSQL 
     expect((await webhook(paid)).status).toBe(200);
     expect(await runtime`select payment_status,provider_mode from aet.aet_payments where application_id=${id}`)
       .toMatchObject([{payment_status:'paid',provider_mode:'live'}]);
-    expect((await readCase()).completion?.dueDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    const settled = await readCase();
+    const { workspaceBatch } = await import('../lib/crm/workspace-server');
+    expect((await workspaceBatch({q:id},staff,false)).rows).toEqual([settled]);
+    expect(settled.paid_at).toBeTruthy();
+    expect(settled.completion?.dueDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     await flushFormalEmails(mail,id);
     expect(mail).toHaveBeenCalledTimes(2);
     expect(mail.mock.calls[1][0].recipient).toBe(data.email);
+    for (const state of ['partially_refunded','refunded']) {
+      await admin`update aet.aet_payments set payment_status=${state},
+        refunded_cents=case when ${state}='refunded' then amount_cents else 1 end where application_id=${id}`;
+      expect(await readCase()).toMatchObject({payment_status:state,paid_at:settled.paid_at,completion:null});
+      expect((await workspaceBatch({q:id},staff,false)).rows[0]).toMatchObject({
+        payment_status:state,paid_at:settled.paid_at,completion:null,
+      });
+    }
   });
   it('delivers real-address confirmation and paid-result mail once using six tables', async () => {
     const a=await ready(); const transport=vi.fn().mockResolvedValue('synthetic-mail-id');

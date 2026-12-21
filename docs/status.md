@@ -49,7 +49,10 @@ In the local CRM, list search expands beside the filters on desktop and above
 them on phones. Both layouts were checked for typing and focus return on close.
 The restored **Test** sidebar link has been verified locally on desktop and mobile.
 On Production it opens the dedicated Preview CRM with Test selected after login.
-The deadline bar passed local desktop and mobile checks. On December 21,
+The [local list](archive/crm-parity-2026-12-21.md#list-field-verification) shows
+payment dates and additional degrees on desktop and mobile. Only open Paid
+formal cases with a known payment time and turnaround show a countdown.
+Presets and refunded times remain visible without a deadline. On December 21,
 two paid historical cases showed approaching deadlines in the old CRM only.
 Production lacks the [history function that supplies timing](../scripts/database/production-crm-history.sql).
 See the [active checklist](migration-checklist.md) for tasks and

@@ -1,10 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useVirtualizer, useWindowVirtualizer } from '@tanstack/react-virtual';
 import { CheckCheck, PanelRight, Truck } from 'lucide-react';
 import { date, label, money, officeCodes, purposeLabel, type WorkspaceRow } from '@/lib/crm/contracts';
 import { dueLabel } from '@/lib/crm/due-amount';
+import { formatPaymentTime } from '@/lib/crm/paid-at';
 import { ApplicationStatus, useLegacyCaption } from './application-status';
 import { OfficeBadge } from './ui';
 import CompletionProgress from './completion-progress';
@@ -54,6 +55,11 @@ function DetailTrigger({
         {!compact && <PanelRight size={14} aria-hidden="true" />}
         <span>
           {title}
+          {section === 'education' && row.educations.length > 1 && (
+            <span className={s.educationCount} title={`${row.educations.length} education records`}>
+              +{row.educations.length - 1}
+            </span>
+          )}
           {section === 'service' && row.mailDelivery && (
             <span
               className={s.mailIcon}
@@ -73,6 +79,31 @@ function DetailTrigger({
   );
 }
 
+// Match the local time in the Payment drawer. The server applies the office cutoff separately.
+const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+const fullDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+function PaymentDate({ row }: { row: WorkspaceRow }) {
+  if (row.kind !== 'formal') return null;
+  const { paid_at, payment_status } = row;
+  if (!paid_at || !Number.isFinite(Date.parse(paid_at))) {
+    if (payment_status !== 'paid') return null;
+    return <span className={s.paymentDate}>{paid_at === null ? 'No paid date' : 'Date unavailable'}</span>;
+  }
+  const day = new Date(paid_at);
+  const formatter = day.getFullYear() === new Date().getFullYear() ? shortDate : fullDate;
+  const prefix =
+    payment_status === 'paid' ? '' :
+    payment_status === 'pending' || payment_status === 'expired' ? 'Preset ' :
+    payment_status === 'refunded' || payment_status === 'partially_refunded' ? 'Paid ' : 'Recorded ';
+  return (
+    <time className={s.paymentDate} dateTime={paid_at} title={formatPaymentTime(paid_at)}>
+      {prefix}
+      {formatter.format(day)}
+    </time>
+  );
+}
+
 function PaymentTrigger({
   row,
   liveData,
@@ -84,11 +115,13 @@ function PaymentTrigger({
   liveData?: boolean;
   onOpen: () => void;
 }) {
+  const description = useId();
   return (
     <button
       type="button"
       className={`${s.detailCell} ${s.paymentTrigger}`}
       aria-label={`View payment for ${row.name}`}
+      aria-describedby={description}
       aria-haspopup="dialog"
       onClick={onOpen}
     >
@@ -99,9 +132,12 @@ function PaymentTrigger({
             : (liveData || row.historical) && row.amount === null ? 'Not recorded' : money(row.amount)}
         </span>
       </span>
-      <small className={row.payment_status === 'paid' ? s.paymentPaid : s.paymentPending}>
-        {!compact && row.payment_status === 'paid' && <CheckCheck size={12} />}
-        {label(row.payment_status)}
+      <small id={description} className={row.payment_status === 'paid' ? s.paymentPaid : s.paymentPending}>
+        <span>
+          {!compact && row.payment_status === 'paid' && <CheckCheck size={12} />}
+          {label(row.payment_status)}
+        </span>
+        <PaymentDate row={row} />
       </small>
     </button>
   );

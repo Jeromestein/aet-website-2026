@@ -327,3 +327,37 @@ Applications, Payments and Degree Equivalency as separate tables.
 | [Workspace selection](../../components/crm/workspace.tsx), [legacy drawer](../../components/crm/live-case-drawer.tsx), [Live details](../../lib/crm/live-server.ts) and [Live gate](../../lib/crm/live-db.ts) | A preloaded unified record skips the Live detail fetch. Local Live access and the customer lookup cannot stand in for a Production staff detail endpoint. |
 | [Staff documents](../../lib/crm/documents-server.ts), [document identity](../../lib/dropbox/application.ts) and [storage paths](../../lib/dropbox/paths.ts) | The existing staff listing disables uploads. Validate original roots and stored identities separately from the current upload path. An empty projected files array does not establish folder contents. |
 | [Current formal store](../../lib/application-core/formal-store.ts), [case drawer](../../components/crm/case-drawer.tsx), [deadline calculator](../../lib/crm/completion.ts) and [manual payment history](../../scripts/database/crm-payment-status.sql) | Current quote, document release, provider payment and staff audit flows each have independent fields and permissions. Preserve those distinctions. |
+
+## List field verification
+
+The first P0 covers formal applications in the unified staff list. The owner
+approved [D8](../crm-parity-checklist.md#decisions) after the field audit
+(`c921781`). It supersedes the earlier T1 expectation for a Pending date.
+The [staff projection](../../lib/crm/workspace-timing.ts) applies this rule
+without changing the customer Status calculator.
+
+| Local source | Observed result |
+| --- | --- |
+| Original 18-column history function | The same ten authorized formal cases loaded. The list omitted `paid_at` and returned no countdown. A known null from an upgraded reader remains distinct from an unavailable field. |
+| Timed, batch and restricted Live | The timed and batch lists agreed on identity, office, dates, service, mail indicator, education, status, amount and timing. An active Los Angeles historical case paid on Friday, December 18 at 13:00:01 Eastern with three business days was due Wednesday, December 23. The original six fractional digits survived. The Live projection also suppressed non-Paid deadlines. |
+| Current formal | A simulated Stripe checkout had no settlement or countdown before confirmation. After the simulated callback, scroll and snapshot agreed on the payment time and saved turnaround. Partial and full refund fixtures retained settlement without a countdown. |
+| Edits | A Pending or Expired preset alone produced no countdown. Confirming the payment used the original preset. A CRM refund removed the estimate and retained the instant. Missing time, missing speed, Completed and Cancelled produced no estimate. |
+
+The [database rehearsal](../../tests/preeval-production.test.ts) used a disposable
+PostgreSQL 15 cluster and synthetic accounts and orders. Historical timing
+excluded an unrelated service note. Raw timing, turnaround and cursor keys
+did not reach list rows. Scroll still returns up to 20 records without
+per-row detail calls. The existing multi-page and indexed seek checks passed.
+No claim about hosted latency follows from these checks.
+
+The existing local server on port 3021 rendered the real CRM workspace
+with the ten-row test response. The in-app browser verified the desktop
+table at 1440 × 900 and cards at 390 × 844, including opening Payment from
+a Paid case and a Pending case. Playwright checked the same layouts plus
+320, 375 and 430 px widths without horizontal page or payment control overflow.
+The temporary preview and fixture were removed. No hosted database changes,
+real payment requests or mail delivery were involved.
+
+Type checking and 259 tests across 24 suites passed. The
+[hosted checks](../migration-checklist.md#crm-application-history) still require
+the scoped timing function and subsequent batch verification.

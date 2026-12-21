@@ -4,8 +4,8 @@ import type { PendingQuery, Sql, TransactionSql } from 'postgres';
 import { z } from 'zod';
 import type { Row } from '../preeval/db';
 import { AppError } from '../preeval/domain';
-import { completionFor } from './completion';
-import { WORKSPACE_BATCH_SIZE, type WorkspaceBatch, type WorkspaceRow } from './contracts';
+import { workspaceListRow, type WorkspaceListRecord } from './workspace-timing';
+import { WORKSPACE_BATCH_SIZE, type WorkspaceBatch } from './contracts';
 import { officeNames, workspaceQuery } from './workspace-query';
 
 type DB = Sql | TransactionSql;
@@ -169,7 +169,7 @@ export async function projectWorkspaceBatch(
 ): Promise<WorkspaceBatch> {
   const opts = feedOptions(raw, staff);
   const [result] = await workspaceBatchQuery(sql, records, opts, includesHistory, liveData);
-  const selected: Row[] = result.rows.slice(0, WORKSPACE_BATCH_SIZE);
+  const selected: WorkspaceListRecord[] = result.rows.slice(0, WORKSPACE_BATCH_SIZE);
   const last = selected.at(-1);
   const nextCursor =
     last && (result.has_more || result.rows.length > WORKSPACE_BATCH_SIZE)
@@ -184,18 +184,7 @@ export async function projectWorkspaceBatch(
         ).toString('base64url')
       : null;
   const now = new Date();
-  const rows = selected.map(({ sort_name, timing, ...row }) => ({
-    ...row,
-    ...(row.kind === 'formal' && !timing?.unavailable ? { paid_at: timing?.paid_at ?? null } : {}),
-    completion: timing
-      ? completionFor(
-          row.kind,
-          { ...timing, status: row.status },
-          now,
-          row.historical || liveData ? undefined : row.office,
-        )
-      : null,
-  })) as WorkspaceRow[];
+  const rows = selected.map((row) => workspaceListRow(row, now, liveData));
   return {
     rows,
     nextCursor,

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { completionFor } from '@/lib/crm/completion';
+import { workspaceTiming } from '@/lib/crm/workspace-timing';
 import { legacyPaymentActions, paymentActions, type PaymentResult } from '@/lib/crm/payment-status';
 import { statusAccess } from '@/lib/crm/status-server';
 import { sameOrigin } from '@/lib/preeval/auth';
@@ -78,7 +78,7 @@ export async function POST(request: Request) {
       amount: saved.amount,
       paid_at: saved.paid_at,
       updated_at: saved.updated_at,
-      completion: completionFor('formal', saved),
+      completion: workspaceTiming({ ...saved, kind: 'formal', historical: true }, saved).completion,
     };
     return NextResponse.json(result, { headers });
   } catch (error) {

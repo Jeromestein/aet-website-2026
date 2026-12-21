@@ -3,7 +3,7 @@
 [Field audit](#crm-field-audit) · [List and detail rules](#how-to-read-the-audit)
 · [Open choices](#open-choices) · [Acceptance by workflow](#acceptance-by-workflow)
 
-**December 21, 2026 · Four controls verified locally.** See the
+**December 21, 2026 · Four controls and [P0 list data](#acceptance-by-workflow) verified locally.** See the
 [decisions](#decisions) for agreed behavior and the
 [migration checklist](migration-checklist.md#crm-application-status-editing)
 for release readiness. Hosted acceptance remains open.
@@ -107,13 +107,14 @@ Only Pending and Expired payments allow manual changes. The legacy handler
 does not add an application-status condition. Use the browser's local time,
 confirm the old and new values with time zones, then save the instant or
 clear it to null. Keep the payment status, amount and application status
-unchanged. Recalculate eligible legacy deadlines using the Eastern cutoff.
+unchanged. A preset does not start the clock. After payment confirmation,
+calculate eligible legacy deadlines using the Eastern cutoff (D8).
 Current Stripe payment times are read-only, including pending checkouts.
 
-- [x] **T1** Save a Pending case near local midnight. Verify the stored instant, timezone conversion, drawer readback and deadline.
+- [x] **T1** Save a Pending case near local midnight. Verify the stored instant, timezone conversion and drawer readback. Expect no countdown while Pending (D8).
 - [x] **T2** Replace and clear an Expired time. Verify N/A, unchanged payment state and an empty deadline.
 - [x] **T3** Lock all other payment states. Check cancellation in the picker and confirmation dialog, stale writes, the preview guard and Stripe read-only display.
-- [x] **T4** Save a manual time, then record a payment through the Payment Status route. Retain the original time and lock subsequent date changes.
+- [x] **T4** Save a manual time, then record a payment through the Payment Status route. Retain the original time, start the eligible countdown from that instant and lock subsequent date changes.
 - [ ] **T5 · Hosted acceptance.** After owner rollout, compare both CRMs, staff access, the audit and deadline after reload on designated test cases.
 
 ### 4. Payment Status
@@ -134,7 +135,7 @@ See **D4** and **D7** below for the differences from the old handler.
 
 - [x] **P1** Confirm a Pending payment via Zelle with no Paid At. Verify Paid, a separate method event and a newly populated timestamp. Application status stays unchanged.
 - [x] **P2** Confirm an Expired payment via PayPal with a preselected Paid At. Verify the exact original time is preserved and the amount is unchanged. Repeat with the methods swapped.
-- [x] **P3** Mark a Paid, Processing case as Refunded. Verify a null amount, unchanged timestamp, unchanged application status and no provider refund call. Preserve the original payment ID. Reopen Payment and verify separate method and refund events.
+- [x] **P3** Mark a Paid, Processing case as Refunded. Verify a null amount, unchanged timestamp, no countdown, unchanged application status and no provider refund call. Preserve the original payment ID. Reopen Payment and verify separate method and refund events.
 - [x] **P4** Reject a refund on Completed or Cancelled cases, a second refund, a second manual payment and unsupported payment methods. Validate the refund rule on the server as well as in the menu.
 - [ ] **P5 · Hosted acceptance.** After owner rollout, use designated test records to check assigned offices, reload both CRMs and customer Status, verify the audit and confirm the provider was untouched. Verify the new Stripe case remains read-only.
 
@@ -150,6 +151,7 @@ The scenario checkboxes above track implementation and verification separately.
 - [x] **D5 · Interaction and scope.** Use the delivery order above. Keep Office unchanged. Only Status changes directly in the list. Use the shared Liquid Glass controls in Payment for the other three edits on desktop and mobile.
 - [x] **D6 · Payment date ownership (T1–T5).** The owner approved legacy manual dates only. Report the recorded Stripe settlement time on current orders. Never override it or substitute an attempt's creation time.
 - [x] **D7 · Payment status ownership (P1–P5).** Only legacy formal applications can be marked paid or refunded manually. Leave current Stripe states, including Pending, to Stripe callbacks. Reject direct overrides, imports, pre-evaluations and standalone payments.
+- [x] **D8 · Deadline eligibility (R5, T1–T4, P1–P3).** Show a CRM countdown only for a Paid formal application that is neither Completed nor Cancelled and has both a valid payment time and a supported turnaround. Preserve presets on Pending and Expired and original times on refunds. Hide the countdown for all three, including partial refunds. Use the same rule on save and reload.
 
 ### Shared acceptance checks
 
@@ -166,16 +168,17 @@ linked above. Hosted verification follows owner rollout.
 
 ## CRM field audit
 
-**December 21, 2026 · Proposal for review.** The audit covers all 78 columns
+**December 21, 2026 · Field inventory and follow-up.** The audit covers all 78 columns
 across six legacy tables. The inventory counts each reviewed column once
 per table, including foreign keys and fields already covered.
 [Evidence and source locations](archive/crm-parity-2026-12-21.md#field-audit-evidence)
 include both checkouts, database metadata and the boundaries of this review.
-The approved [D1–D7 decisions](#decisions) still apply. No rollout is implied.
+The approved [D1–D8 decisions](#decisions) still apply. No rollout is implied.
 
-**Recommended first change.** Restore timing for historical formal applications
-using the existing scoped reader. Keep the seven visible columns. Follow with
-an authorized drawer read for a single case and section. Leave payment
+**P0 list data.** The [local checks](archive/crm-parity-2026-12-21.md#list-field-verification)
+cover the seven columns and mobile cards. Historical deadlines still require
+the owner to enable the scoped reader in Production. The next implementation
+step is an authorized drawer read for a single case and section. Leave
 reconciliation to an explicit report request.
 
 | Find a field or gap | Legacy tables | Fields |
@@ -190,7 +193,8 @@ reconciliation to an explicit report request.
   unified feed, drawer, search, export and current application workflows.
 - [x] Reconcile the six legacy column inventories with read-only database metadata.
   Separate gaps in the query, the interface, deployment and workflow.
-- [ ] Review the proposed read locations and [open choices](#open-choices).
+- [x] Confirm list timing and the R5 decision. Verify the first P0 locally.
+- [ ] Review the remaining read locations and [open choices](#open-choices).
   Track implementation under [acceptance by workflow](#acceptance-by-workflow).
 
 ### How to read the audit
@@ -223,10 +227,10 @@ source as `internal`. The unified key is historical + formal + ID.
 | F04 | `name`, `email`, `phone`, `fax` | **Partial.** Email is searchable and visible in Overview. The unified `name` is the evaluee. The original client or organization name, phone and fax do not reach that drawer. | **Query** email. **Detail → Overview** contact name, email and phone, with fax only if needed. Keep contact and evaluee distinct. |
 | F05 | `country`, `street_address`, `street_address2`, `city`, `region`, `zip_code` | **Partial.** Country survives. The full client address is unavailable in the preloaded drawer. It is separate from country of study. | **Detail → Overview** and authorized delivery review. No street address in list responses. |
 | F06 | `purpose`, `purpose_other` | **Partial.** The purpose code survives. The old table substitutes free text for Other, and Service also uses those notes. | **List** purpose label and whether more detail exists. **Detail → Service** full wording. |
-| F07 | `service_type` | **Partial / Rollout.** Service labels survive. Deadline logic needs the selected speed or saved quote turnaround. Line items, extra degrees and quote ranges are missing from the unified Service section. | **List** calculate deadlines on the server and return a service label plus due date, days, tone and elapsed percentage. **Detail → Service** selected lines, speed, quantities and saved pricing. |
+| F07 | `service_type` | **Partial / Rollout.** Service labels survive. Both upgraded readers supply the selected speed or saved quote to the server for eligible cases. Line items, extra degrees and quote ranges are missing from the unified Service section. | **List** calculate deadlines on the server and return a service label plus due date, days, tone and elapsed percentage. **Detail → Service** selected lines, speed, quantities and saved pricing. |
 | F08 | `delivery_method`, `additional_services`, `additional_services_quantity` | **Partial.** The mailing indicator reaches the list. Delivery option, report format, additional copies and quantities are missing from the unified detail. | **List** mailing flag. **Detail → Service** exact method, options, quantities and applicable fees. Preserve the agreed amount when historical prices are unknown. |
 | F09 | `due_amount`, `payment_status` | **Covered** for display and eligibility. Local edits still require hosted functions. Legacy decimal dollars become integer cents. | **List** amount and payment state. **Detail → Payment** confirmation, fee notices and manual history. **Query** totals and export. Keep zero, null and refunded distinct. |
-| F10 | `paid_at` | **Rollout.** The original reader omits formal payment time. The local timed reader enables deadlines, date editing and manual payment confirmation. | **List** exact instant for the existing shortcuts and server calculation. **Query** paid-date filtering and export. **Detail → Payment** local time with zone. Distinguish unavailable timing from a known null. |
+| F10 | `paid_at` | **Rollout.** The original reader omits formal payment time. The timed and batch readers preserve the exact payment instant. The list distinguishes a preset, actual receipt, retained date and missing or unavailable date. | **List** exact instant for the existing shortcuts and server calculation. **Query** paid-date filtering and export. **Detail → Payment** local time with zone. Distinguish unavailable timing from a known null. |
 | F11 | `payment_id` | **Gap.** Legacy Payment ID (notes) can contain a provider reference or a free-text marker. Unified history omits it. New CRM manual events are separate. | **Detail → Payment** original value. **Query** reference lookup and explicit export. Preserve raw notes and never infer a provider refund from them. |
 | F12 | `submitted_at` | **Gap.** The old file uploader uses the submission date, including Los Angeles archive routing. Creation and update dates are not evidence of submission. | **Detail → Overview / Documents** server-side routing. Resolve missing dates explicitly before any archive write. |
 | F13 | `date_of_birth`, `current_step` | **Hold.** Stored identity and form progress. Neither is an active Applications column or required for the four shortcuts. | **Hold** pending a specific identity or intake support need. Exclude from ordinary list and export. |
@@ -239,7 +243,7 @@ E01–E03 apply to **each** table. E04 applies only to pre-evaluations.
 | Ref | Legacy fields | Staff function and current coverage | Proposed read location |
 | --- | --- | --- | --- |
 | E01 | `id`, `application_id` | **Partial.** The server joins to the application and orders by education ID. IDs are omitted from the returned education summaries. | **Detail → Education** return each stable education ID and validate its parent, kind and staff scope. Never target an edit by array position. |
-| E02 | `degree_obtained`, `school_name`, `country_of_study` | **Covered.** The feed already contains all education summaries. The row uses the first degree and school. | **List** primary school, degree and count. **Detail → Education** all schools, degrees and countries. **Query** search all degrees, including non-primary ones, and retain education export. |
+| E02 | `degree_obtained`, `school_name`, `country_of_study` | **Covered.** The feed already contains all education summaries. The row shows the first degree and school plus the additional record count. | **List** primary school, degree and count. **Detail → Education** all schools, degrees and countries. **Query** search all degrees, including non-primary ones, and retain education export. |
 | E03 | `study_start_date`, `study_end_date` | **Covered.** Both history projections retain year and month. The original dialog formats the same parts in a different order. | **Detail → Education** complete month/year ranges. **Query** retain existing date search behavior. Keep partial dates partial. |
 | E04 | `ai_output` | **Gap.** The old pre-evaluation view previews and edits the first education result, checking Completed before save. The merged drawer lacks these values. A separate Live detail view can display them. | **List** optional result count only if needed for triage. **Detail → Education** load each result against its education ID. Preserve text and structured results. Separate correction, release and email actions. |
 
@@ -329,26 +333,26 @@ writes, emails, AI execution and payment-link creation.
 
 ### Open choices
 
-These recommendations are pending review. They do not change D1–D7.
+R1–R4 remain pending. R5 was approved and recorded as D8.
 
 - [ ] **R1 · Documents and AI.** Start with view, preview and education-specific AI results. Review upload, correction and result delivery separately. Legacy Dropbox preview works through a link. Native download and delete in the old viewer are placeholders.
 - [ ] **R2 · Reconciliation.** Start with the legacy application amount and count, explicitly label the reporting time zone and separate refunds. Decide whether imported `completed` counts in that report and whether to add net settlement totals. D1 alone does not authorize a reporting conversion.
 - [ ] **R3 · Payment links.** Decide the supported parents, where formal links belong and who may view standalone payments. Keep the existing provider workflow in place until those rules are agreed.
 - [ ] **R4 · Staff convenience.** Review the pre-evaluation result shortcut, copy email, payment sort, additional export columns and Excel. Preserve seven columns and the mobile card layout.
-- [ ] **R5 · Deadline eligibility.** The old column and the local legacy calculator use the payment time and service speed on open formal cases. A preselected time can start a countdown before settlement, and a retained time can keep it visible after a refund. Review visibility for Pending, Expired and Refunded separately from D4 and D6. Preserve the stored timestamp in every case.
+- [x] **R5 · Deadline eligibility.** The legacy column relied on a date and speed alone. The owner chose Paid-only deadlines in the new CRM. See [D8](#decisions) and the [verification results](archive/crm-parity-2026-12-21.md#list-field-verification).
 
 ### Acceptance by workflow
 
-| Order | Check | Proposed acceptance with synthetic data |
+| Order | Check | Acceptance with synthetic data |
 | --- | --- | --- |
-| 1 | [ ] **Read paths and deadlines** · F01–F03, F07, F09–F10, R5 | Exercise the original, timed and batch readers, plus a current order. Compare cutoffs, weekends, preselected and retained dates. Missing speed or payment time must produce no invented date. Verify exact time retention, including T4, and preserve the hosted checks above. |
+| 1 | [x] **P0 · List reads and deadlines (local)** · F01–F03, F07, F09–F10, E02, R5 | Exercise the original, timed and batch readers, plus a current order. Compare cutoffs, weekends, preselected and retained dates. Missing speed or payment time must produce no invented date. Verify exact time retention, including T4, and preserve the hosted checks above. |
 | 2 | [ ] **Drawer** · F04–F08, F11–F12, E01–E03, PRE01–PRE03, IMP01–IMP03 | Open from each shortcut, switch cases during a slow request, retry failure and reload after an edit. Test different client and evaluee names, Other purpose, two schools with months, shipping and extra copies. Check imports with notes, no fake contact and no deadline. |
 | 3 | [ ] **Files and results** · E04, PRE01–PRE03, R1 | Test formal, ID-only and email-folder cases, duplicate files, ambiguous ownership, empty folders, pagination and denied access. Check two degrees with distinct results, missing and structured output, Completed lock and no release or email on read. |
 | 4 | [ ] **Reconciliation** · F09–F11, IMP02–IMP03, PAY01–PAY04, R2–R4 | Test 21+ rows, a non-primary school, blank and manual IDs, partial and full refunds, multiple attempts, midnight and DST. Compare paid-date count, totals and exported rows by office. Check the export cap, unlinked payments and rejected mismatched parent types. |
 | 5 | [ ] **Permissions and performance** · all paths | Test allowed, denied, unassigned and revoked access, same-ID collisions and direct requests. Compare first, second and deep batch size, query time and visible results before and after changes. Confirm no per-row detail or Dropbox calls. Repeat on desktop and mobile. |
 
-All boxes in this section describe future verification. This audit made no
-changes to application logic, schema, permissions or records.
+[Hosted deadline verification](migration-checklist.md#crm-application-history)
+remains open. This local pass did not modify the hosted database.
 
 ## Remaining workflows
 

@@ -3,7 +3,7 @@ import {completionFor} from '../lib/crm/completion';
 vi.mock('server-only',()=>({}));
 import {liveRow} from '../lib/crm/live-server';
 const now=new Date('2026-10-16T19:00:00Z');
-const row=(speed='7day',paid_at='2026-10-14T16:00:00Z')=>({status:'processing',paid_at,service_type:{foreignCredentialEvaluation:{firstDegree:{speed}}}});
+const row=(speed='7day',paid_at='2026-10-14T16:00:00Z')=>({status:'processing',payment_status:'paid',paid_at,service_type:{foreignCredentialEvaluation:{firstDegree:{speed}}}});
 const calc=(r:Record<string,any>,time=now)=>completionFor('formal',r,time);
 describe('estimated processing timeline',()=>{
   it('matches the legacy inclusive weekdays and Eastern cutoff',()=>{
@@ -49,6 +49,9 @@ describe('estimated processing timeline',()=>{
   });
   it('exposes completion only through the applicable live record projection',()=>{
     expect(liveRow('formal',{id:'fixture',...row()}).completion?.dueDate).toBe('2026-10-22');
+    for(const payment_status of ['pending','expired','refunded','partially_refunded','unpaid','unknown']){
+      expect(liveRow('formal',{id:'fixture',...row(),payment_status})).toMatchObject({paid_at:row().paid_at,completion:null});
+    }
     expect(liveRow('external',{id:'fixture',...row()}).completion).toBeNull();
   });
 });

@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { completionFor } from '@/lib/crm/completion';
 import { canEditLegacyPaidAt, type PaidAtResult } from '@/lib/crm/paid-at';
 import { statusAccess } from '@/lib/crm/status-server';
 import { sameOrigin } from '@/lib/preeval/auth';
@@ -45,7 +44,8 @@ export async function POST(request: Request) {
     const result: PaidAtResult = {
       paid_at: saved.paid_at,
       updated_at: saved.updated_at,
-      completion: completionFor('formal', saved),
+      // Pending and expired dates are presets until payment is confirmed.
+      completion: null,
     };
     return NextResponse.json(result, { headers });
   } catch (error) {

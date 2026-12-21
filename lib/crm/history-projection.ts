@@ -48,5 +48,20 @@ WITH applications AS (
       order by p.paid_at desc nulls last,p.id) from public.aet_core_payments p
       where a.kind='preeval' and p.application_id=a.id),'[]'::jsonb) as payments,
     CASE WHEN a.kind='formal' AND a.paid_at IS NOT NULL THEN
-      jsonb_build_object('paid_at',a.paid_at,'service_type',a.service_type) END as timing
+      jsonb_build_object('paid_at', a.paid_at, 'service_type',
+        CASE WHEN a.payment_status='paid' AND a.status NOT IN ('completed','cancelled') THEN
+          CASE WHEN a.service_type->>'websiteQuote' IS NOT NULL
+            THEN jsonb_build_object('websiteQuote',a.service_type->'websiteQuote')
+            ELSE jsonb_strip_nulls(jsonb_build_object(
+              'foreignCredentialEvaluation',jsonb_build_object('speed',coalesce(
+                nullif(a.service_type #>> '{foreignCredentialEvaluation,firstDegree,speed}',''),a.service_type #>> '{foreignCredentialEvaluation,speed}')),
+              'coursebyCourse',jsonb_build_object('speed',coalesce(
+                nullif(a.service_type #>> '{coursebyCourse,firstDegree,speed}',''),a.service_type #>> '{coursebyCourse,speed}')),
+              'professionalExperience',jsonb_build_object('speed',coalesce(
+                nullif(a.service_type #>> '{professionalExperience,firstDegree,speed}',''),a.service_type #>> '{professionalExperience,speed}')),
+              'positionEvaluation',jsonb_build_object('speed',coalesce(
+                nullif(a.service_type #>> '{positionEvaluation,firstDegree,speed}',''),a.service_type #>> '{positionEvaluation,speed}'))
+            ))
+          END
+        END) END as timing
   FROM applications a`;

@@ -213,7 +213,7 @@ describe.skipIf(!bin)('CRM application editing on disposable PostgreSQL', () => 
       'P2/P3 preserves the exact time and reference across %s and refund',
       async (method) => {
         await admin`update public.fce_applications set payment_status='expired',status='processing',
-        paid_at=${original}::text::timestamptz,payment_id='receipt-46'`;
+        service_type='{"positionEvaluation":{"speed":"2day"}}', paid_at=${original}::text::timestamptz,payment_id='receipt-46'`;
         const paid = await (
           await payment(method, { status: 'processing', payment_status: 'expired', paid_at: original })
         ).json();
@@ -221,9 +221,10 @@ describe.skipIf(!bin)('CRM application editing on disposable PostgreSQL', () => 
           amount: 15550,
           payment_status: 'paid',
           paid_at: expect.stringContaining('.123456'),
+          completion: { dueDate: expect.any(String) },
         });
         const refunded = await (await payment('refund', { status: 'processing', ...snapshot(paid) })).json();
-        expect(refunded).toMatchObject({ amount: null, payment_status: 'refunded', paid_at: paid.paid_at });
+        expect(refunded).toMatchObject({ amount: null, payment_status: 'refunded', paid_at: paid.paid_at, completion: null });
         expect((await payment('refund', { status: 'processing', ...snapshot(refunded) })).status).toBe(409);
         const [row] =
           await admin`select *,paid_at=${original}::text::timestamptz as exact from public.fce_applications`;
@@ -353,13 +354,13 @@ describe.skipIf(!bin)('CRM application editing on disposable PostgreSQL', () => 
       await admin`update public.fce_applications set payment_status='pending',
         service_type='{"coursebyCourse":{"firstDegree":{"speed":"3day"}}}'::jsonb`;
     });
-    it('T1 persists the exact instant once, updates timing and leaves amount, status and notifications alone', async () => {
+    it('T1 saves a pending preset once without starting a countdown or sending notifications', async () => {
       const writes = await Promise.all([write(instant), write(instant)]);
       expect(writes.map((r) => r.status).sort()).toEqual([200, 409]);
       const saved = await writes.find((r) => r.ok)!.json();
       expect(Object.keys(saved).sort()).toEqual(['completion', 'paid_at', 'updated_at']);
       expect(new Date(saved.paid_at).toISOString()).toBe(instant);
-      expect(saved.completion.dueDate).toBe('2026-12-23');
+      expect(saved.completion).toBeNull();
       const [row] = await admin`select * from public.fce_applications`;
       expect(row).toMatchObject({
         paid_at: new Date(instant),
@@ -439,7 +440,9 @@ describe.skipIf(!bin)('CRM application editing on disposable PostgreSQL', () => 
     it('T4 locks a preselected time when a subsequent payment preserves it', async () => {
       const saved = await (await write(instant)).json();
       const result = await payment('zelle', { paid_at: saved.paid_at, updated_at: saved.updated_at });
-      expect(await result.json()).toMatchObject({ payment_status: 'paid', paid_at: saved.paid_at });
+      expect(await result.json()).toMatchObject({
+        payment_status: 'paid', paid_at: saved.paid_at, completion: { dueDate: '2026-12-23' },
+      });
       expect((await write(null, { previous: saved.paid_at, updated_at: saved.updated_at })).status).toBe(409);
       expect((await admin`select paid_at from public.fce_applications`)[0].paid_at.toISOString()).toBe(instant);
     });

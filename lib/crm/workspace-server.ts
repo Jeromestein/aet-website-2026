@@ -1,5 +1,5 @@
 import { projectWorkspaceBatch } from './workspace-feed';
-import { completionFor } from './completion';
+import { workspaceListRow, type WorkspaceListRecord } from './workspace-timing';
 import { paymentScope } from '../application-core/converged-payment-state';
 import { formalCore, formalRows, formalFiles, formalPayments } from '../application-core/formal-store';
 import 'server-only';
@@ -57,10 +57,11 @@ export function formalRecords(sql: Sql | TransactionSql) {
       coalesce(a.data->'delivery'->>'shipping','') not in ('','no_delivery_needed') as "mailDelivery",a.data->'educations' educations,
       coalesce((select jsonb_agg(jsonb_build_object('id',f.id,'kind',f.kind,'name',f.name,'bytes',f.bytes) order by f.created_at) from (${formalFiles(sql)}) f where f.application_id=a.id and f.state='ready'),'[]'::jsonb) files,
       coalesce((select jsonb_agg(jsonb_build_object('id',p.id,'session_id',p.session_id,'amount_cents',p.amount_cents,'status',p.status,'created_at',p.created_at) order by p.created_at desc) from (${formalPayments(sql)}) p where p.application_id=a.id),'[]'::jsonb) payments,
-      case when a.payment_status='paid' then jsonb_build_object(
-        'service_type',jsonb_build_object('websiteQuote',jsonb_build_object('version',1) || a.quote),
+      case when a.payment_status in ('paid','refunded','partially_refunded') then jsonb_build_object(
+        'service_type',case when a.payment_status='paid' and a.status not in ('completed','cancelled')
+          then jsonb_build_object('websiteQuote',jsonb_build_object('version',1) || a.quote) end,
         'paid_at',(select max(p.paid_at) from (${formalPayments(sql)}) p
-          where p.application_id=a.id and p.status='paid' and ${paymentScope(sql)})) end as timing
+          where p.application_id=a.id and p.status=a.payment_status and ${paymentScope(sql)})) end as timing
     from (${formalRows(sql)}) a`;
   return sql`
       select 'formal'::text kind,a.id,coalesce(nullif(trim(concat_ws(' ',
@@ -84,10 +85,11 @@ export function formalRecords(sql: Sql | TransactionSql) {
         case when l.id is null then coalesce(a.data->'educations','[]'::jsonb) else coalesce((select jsonb_agg(jsonb_build_object('degree',e.degree_obtained,'school',e.school_name,'country',e.country_of_study,'start',concat(e.study_start_date->>'year','-',e.study_start_date->>'month'),'end',concat(e.study_end_date->>'year','-',e.study_end_date->>'month')) order by e.id) from ${table('public.fce_educations')} e where e.application_id=a.id),'[]'::jsonb) end educations,
         coalesce((select jsonb_agg(jsonb_build_object('id',f.id,'kind',f.kind,'name',f.name,'bytes',f.bytes) order by f.created_at) from ${table('evaluation.files')} f where f.application_id=a.id and f.state='ready'),'[]'::jsonb) files,
         coalesce((select jsonb_agg(jsonb_build_object('id',p.id,'session_id',p.session_id,'amount_cents',p.amount_cents,'status',p.status,'created_at',p.created_at) order by p.created_at desc) from ${table('evaluation.payments')} p where p.application_id=a.id),'[]'::jsonb) payments,
-      case when a.payment_status='paid' then jsonb_build_object(
-        'service_type',jsonb_build_object('websiteQuote',jsonb_build_object('version',1) || a.quote),
+      case when a.payment_status in ('paid','refunded','partially_refunded') then jsonb_build_object(
+        'service_type',case when a.payment_status='paid' and a.status not in ('completed','cancelled')
+          then jsonb_build_object('websiteQuote',jsonb_build_object('version',1) || a.quote) end,
         'paid_at',(select max(p.paid_at) from ${table('evaluation.payments')} p
-          where p.application_id=a.id and p.status='paid')) end as timing
+          where p.application_id=a.id and p.status=a.payment_status)) end as timing
       from ${table('evaluation.applications')} a left join ${table('public.fce_applications')} l on l.id=a.id
 `;
 }
@@ -135,10 +137,6 @@ export async function projectWorkspaceRecords(sql: Sql | TransactionSql, records
         'documents',coalesce(sum(jsonb_array_length(files)),0)) from scoped) stats`;
   if (query.export && result.total > pageSize) throw new AppError('export_too_large',413);
   const now = new Date();
-  const rows = result.rows.map(({ timing, ...row }: Row) => {
-    const office = row.historical ? undefined : row.office;
-    const completion = timing ? completionFor(row.kind, { ...timing, status: row.status }, now, office) : null;
-    return { ...row, completion, ...(row.kind === 'formal' && !timing?.unavailable ? {paid_at:timing?.paid_at ?? null} : {}) };
-  });
+  const rows = result.rows.map((row: WorkspaceListRecord) => workspaceListRow(row, now));
   return { ...result, rows, pageSize, staff: { email: staff.email, offices: allowedOffices, includeUnassigned }, cloudPreview } as WorkspaceSnapshot;
 }
