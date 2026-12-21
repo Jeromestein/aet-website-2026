@@ -213,6 +213,10 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
   m.intent.mockResolvedValue({id:session.payment_intent,livemode:false,status:'succeeded',currency:'usd',amount:r.checkoutTotal,latest_charge:charge});
   await checkout(a.id);await Promise.all([applyCheckout(session,'evt_a','checkout.session.completed'),applyCheckout(session,'evt_a','checkout.session.completed')]);
   expect((await application(a.id,true)).payments).toHaveLength(1);expect((await application(a.id,true)).payment_status).toBe('paid');
+  const [settled]=await sql()`select paid_at from aet_preview_shared.aet_payments where application_id=${a.id}`;
+  expect(settled.paid_at).toBeInstanceOf(Date);
+  expect((await application(a.id,true)).payments?.[0].paid_at).toEqual(settled.paid_at);
+  expect((await application(a.id,false)).payments).toBeUndefined();
   const n=(await readFormal(a.id)).notification_state.payment;expect(n.state).toBe('queued');
   await applyCheckout({...session,payment_status:'unpaid',status:'expired'},'evt_late','checkout.session.expired');expect((await readFormal(a.id)).payment_status).toBe('paid');expect((await readFormal(a.id)).notification_state.payment.id).toBe(n.id);
   await expect(applyCheckout({...session,amount_total:1},'evt_wrong','checkout.session.completed')).rejects.toMatchObject({code:'invalid_payment'});

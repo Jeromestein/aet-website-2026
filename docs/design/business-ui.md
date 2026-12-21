@@ -255,6 +255,10 @@ mail remain English. Staff sign-in is separate.
   from Cancel and Save. Use a GlassDialog to compare the two values and describe
   the email effect before confirmation. Distinguish $0.00 from a cleared legacy
   amount (N/A). Replace Edit with a lock explanation after payment.
+- Show Paid At below Due Amount. Use one GlassDateReel for the local date and
+  24-hour time. Label the time zone and compare the saved and proposed times
+  in a GlassDialog. Keep Clear separate and state which payment status remains.
+  Show a lock and Stripe attribution for provider-managed timestamps.
 - A small blue truck in Service indicates recorded mailing, using legacy or saved
   test delivery selection; absent/no delivery gets no icon. Narrow desktop tables
   scroll locally rather than dropping columns.

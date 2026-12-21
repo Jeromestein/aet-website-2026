@@ -29,6 +29,10 @@ Payment. Legacy formal submissions lock after payment. Zero and Clear are
 distinct and silent. Positive fees use the saved applicant and office.
 Current evaluations retain their existing quote and checkout rules. Legacy
 writes and email delivery await owner rollout and hosted acceptance.
+The local [Paid At editor](crm-parity-checklist.md#3-paid-at) supports setting,
+changing and clearing dates for Pending and Expired legacy formal payments.
+Current Stripe timestamps are read-only. Hosted legacy editing awaits the
+scoped function and owner deployment.
 The compact detail header, sliding section tabs and borderless client fields
 were checked on desktop and phone layouts with local sample data.
 Applications and Pre-Evaluation use 20-case scroll batches and render around

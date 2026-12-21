@@ -1,9 +1,10 @@
 # CRM parity checklist
 
-**December 21, 2026 · Status and Due Amount verified locally.** See
-[Status verification](archive/crm-parity-2026-12-21.md#status-verification) and
-[Due Amount verification](archive/crm-parity-2026-12-21.md#due-amount-verification).
-Paid At is next. Track release readiness in the
+**December 21, 2026 · Three controls verified locally.** See the results for
+[Status](archive/crm-parity-2026-12-21.md#status-verification),
+[Due Amount](archive/crm-parity-2026-12-21.md#due-amount-verification) and
+[Paid At](archive/crm-parity-2026-12-21.md#paid-at-verification).
+Payment Status is next. Track release readiness in the
 [migration checklist](migration-checklist.md#crm-application-status-editing).
 
 ## Application status editing
@@ -34,7 +35,7 @@ not determine whether staff can edit its status.
 
 | Record source | Legacy behavior or current constraint | Implementation |
 | --- | --- | --- |
-| Formal applications in `public.fce_applications` | The legacy table supports all four controls. The local live reader is read-only. | Separate scoped functions handle Status and Due Amount. Each requires owner rollout. |
+| Formal applications in `public.fce_applications` | The legacy table supports all four controls. The local live reader is read-only. | Separate scoped functions handle Status, Due Amount and Paid At. Each requires owner rollout. |
 | Imported orders in `public.fce_external_orders` | The status handler also updates imports. The other three handlers write only to `fce_applications`. The legacy list hardcodes Paid for imports. | Use the stored payment state. Treat the importer’s default `completed` as paid for Status eligibility only. Write only to the import. |
 | Pre-evaluations in `public.aet_core_applications` | The separate Degree Equivalency table checks payment records and attempts to email results on completion. | Keep this workflow separate. No shortcut is enabled. |
 | Current applications in `aet.aet_core_applications` | Formal evaluations already have quote, payment, document and report-release checks. Pre-evaluations have their own fulfillment process. | Only current formal applications use the shortcut. Existing checkout, document and report checks still apply. |
@@ -90,7 +91,23 @@ Imported orders, pre-evaluations and standalone payments have no fee editor.
 - [x] **A5** Roll back on audit failure without emailing. Retain a committed amount after email failure and prevent duplicate writes or notices.
 - [ ] **A6 · Hosted acceptance.** After owner rollout, verify permissions, CRM reload, customer Status, the audit and delivery to controlled test mailboxes including office copies. Confirm no delivery or payment link for zero or Clear.
 
-### 3. Payment Status
+### 3. Paid At
+
+Open **Payment → Set date** or **Edit date** on a legacy formal application.
+Only Pending and Expired payments allow manual changes. The legacy handler
+does not add an application-status condition. Use the browser's local time,
+confirm the old and new values with time zones, then save the instant or
+clear it to null. Keep the payment status, amount and application status
+unchanged. Recalculate eligible legacy deadlines using the Eastern cutoff.
+Current Stripe payment times are read-only, including pending checkouts.
+
+- [x] **T1** Save a Pending case near local midnight. Verify the stored instant, timezone conversion, drawer readback and deadline.
+- [x] **T2** Replace and clear an Expired time. Verify N/A, unchanged payment state and an empty deadline.
+- [x] **T3** Lock all other payment states. Check cancellation in the picker and confirmation dialog, stale writes, the preview guard and Stripe read-only display.
+- [ ] **T4** Repeat with the new Payment Status action once available. A simulated settlement preserved the selected time and locked editing locally.
+- [ ] **T5 · Hosted acceptance.** After owner rollout, compare both CRMs, staff access, the audit and deadline after reload on designated test cases.
+
+### 4. Payment Status
 
 Use **Payment Options** and **Confirm Payment Status Change**. The action
 records a manual payment or refund in the CRM. The payment provider handles
@@ -108,18 +125,6 @@ the actual transfer or refund separately.
 - [ ] **P3** Mark a Paid, Processing case as Refunded. Verify a null amount, unchanged timestamp, unchanged application status and no provider refund call. Check payment-reference handling against the decision below.
 - [ ] **P4** Reject a refund on Completed or Cancelled cases, a second refund, a second manual payment and unsupported payment methods. Validate the refund rule on the server as well as in the menu.
 
-### 4. Paid At
-
-Only Pending and Expired payments permit a manual edit. The legacy picker
-uses a calendar and local time input. Confirm the date change before storing
-the instant as an ISO timestamp, or null when cleared. Changing Paid At alone
-leaves the payment status unchanged.
-
-- [ ] **T1** Set a Pending case to a known local date and time. Reload and compare the displayed date and time with the stored instant, including a case near midnight.
-- [ ] **T2** Replace an Expired case's timestamp, then clear it. Confirm N/A after reload and verify that the case remains Expired.
-- [ ] **T3** Reject manual edits for Paid, Refunded, Failed and other payment states. Cancel from the picker and from the confirmation dialog without changing the saved timestamp.
-- [ ] **T4** Set Paid At first, then mark the payment Paid. Verify that the timestamp survives, manual date editing locks and any eligible deadline uses that timestamp.
-
 ### Decisions
 
 Open items apply to the remaining payment controls.
@@ -129,6 +134,7 @@ Open items apply to the remaining payment controls.
 - [x] **D3 · Fee notifications.** The owner chose no email for zero and Clear. Omit the legacy helper's payment-link attempt in both cases.
 - [ ] **D4 · Payment references.** The old refund path passes an empty method, which falls through to a PayPal note in `payment_id`. Preserve the real payment reference and record the refund separately. Show the timestamp that will actually be retained or set, including the time zone.
 - [x] **D5 · Interaction.** The owner approved the delivery order and interaction plan above.
+- [x] **D6 · Payment date ownership.** The owner approved legacy manual dates only. Report the recorded Stripe settlement time on current orders. Never override it or substitute an attempt's creation time.
 
 ### Shared acceptance checks
 

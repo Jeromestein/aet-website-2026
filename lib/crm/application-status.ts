@@ -4,7 +4,13 @@ export type StatusSource = 'legacy' | 'current';
 export type StatusChange = 'processing' | 'completed' | 'cancelled';
 export type StatusAction = StatusChange | 'documents' | 'report';
 export type StatusResult = { status: string; updated_at: string; payment_status: string };
-export type StatusAccess = { legacy: 'enabled' | 'preview' | 'off'; current: boolean; legacyAmount?: import('./due-amount').DueAmountAccess };
+export type LegacyAccess = 'enabled' | 'preview' | 'off';
+export type StatusAccess = {
+  legacy: LegacyAccess;
+  current: boolean;
+  legacyAmount?: LegacyAccess;
+  legacyPaidAt?: LegacyAccess;
+};
 
 type State = { kind: CaseKind; status: string; payment_status: string };
 const changes: StatusChange[] = ['processing', 'completed', 'cancelled'];

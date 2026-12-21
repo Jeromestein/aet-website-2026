@@ -138,7 +138,7 @@ export async function projectWorkspaceRecords(sql: Sql | TransactionSql, records
   const rows = result.rows.map(({ timing, ...row }: Row) => {
     const office = row.historical ? undefined : row.office;
     const completion = timing ? completionFor(row.kind, { ...timing, status: row.status }, now, office) : null;
-    return { ...row, completion };
+    return { ...row, completion, ...(row.kind === 'formal' && !timing?.unavailable ? {paid_at:timing?.paid_at ?? null} : {}) };
   });
   return { ...result, rows, pageSize, staff: { email: staff.email, offices: allowedOffices, includeUnassigned }, cloudPreview } as WorkspaceSnapshot;
 }

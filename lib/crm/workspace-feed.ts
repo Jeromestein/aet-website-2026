@@ -186,6 +186,7 @@ export async function projectWorkspaceBatch(
   const now = new Date();
   const rows = selected.map(({ sort_name, timing, ...row }) => ({
     ...row,
+    ...(row.kind === 'formal' && !timing?.unavailable ? { paid_at: timing?.paid_at ?? null } : {}),
     completion: timing
       ? completionFor(
           row.kind,

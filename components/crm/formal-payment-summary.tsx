@@ -8,8 +8,10 @@ import {
   dueLabel,
   parseAmount,
   type AmountResult,
-  type DueAmountAccess,
 } from '@/lib/crm/due-amount';
+import type { StatusAccess } from '@/lib/crm/application-status';
+import { settlementTime, type PaidAtResult } from '@/lib/crm/paid-at';
+import { PaidAt } from './paid-at';
 import type { ApplicationRecord } from '@/lib/evaluation-application/workflow';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import { GlassInput } from '@/components/liquid-glass/glass-input';
@@ -25,9 +27,9 @@ import { Badge, errorMessage, request, WorkspaceError } from './ui';
 import dialog from './application-status.module.css';
 import s from './due-amount.module.css';
 
-export const AmountContext = createContext<{
-  legacyAccess?: DueAmountAccess;
-  patch: (target: CaseReference, result: AmountResult) => void;
+export const PaymentContext = createContext<{
+  access?: StatusAccess;
+  patch: (target: CaseReference, result: AmountResult | PaidAtResult) => void;
 } | null>(null);
 
 type Props = { legacy: WorkspaceRow } | { record: ApplicationRecord; reload: () => Promise<ApplicationRecord> };
@@ -40,13 +42,13 @@ const messages = {
 };
 
 export function FormalPaymentSummary(props: Props) {
-  const context = useContext(AmountContext);
+  const context = useContext(PaymentContext);
   const legacy = 'legacy' in props ? props.legacy : undefined;
   const current = 'record' in props ? props.record : undefined;
   const record = legacy ?? current!;
   const amount = legacy ? legacy.amount : current!.total;
   const name = legacy ? legacy.name : evalueeName(current!.data.evaluee);
-  const access = context?.legacyAccess ?? 'off';
+  const access = context?.access?.legacyAmount ?? 'off';
   const readOnly = !!legacy && access === 'preview';
   const editable = legacy
     ? access !== 'off' && canEditLegacyAmount(legacy)
@@ -54,6 +56,7 @@ export function FormalPaymentSummary(props: Props) {
   const version = legacy ? legacy.updated_at : current!.version;
   const [editVersion, setEditVersion] = useState<typeof version | null>(null);
   const editing = editVersion !== null;
+  const [editingTime, setEditingTime] = useState(false);
   const [draft, setDraft] = useState('');
   const [reason, setReason] = useState('');
   const [intent, setIntent] = useState<Intent | null>(null);
@@ -152,7 +155,7 @@ export function FormalPaymentSummary(props: Props) {
       </div>
       <div className={s.total}>
         <strong>{display(amount)}</strong>
-        {editable && !editing && !blocked && (
+        {editable && !editing && !editingTime && !blocked && (
           <GlassButton
             ref={editButton}
             size="md"
@@ -275,6 +278,19 @@ export function FormalPaymentSummary(props: Props) {
         <p role="alert" className={s.error}>
           {error}
         </p>
+      )}
+      {!editing && (
+        <PaidAt
+          legacy={legacy}
+          value={legacy ? legacy.paid_at : settlementTime(current?.payments)}
+          access={context?.access?.legacyPaidAt ?? 'off'}
+          editing={editingTime}
+          onEdit={open => {
+            setEditingTime(open);
+            if (open) setNotice('');
+          }}
+          onSaved={result => { if (legacy) context?.patch(legacy, result); }}
+        />
       )}
       {intent && (
         <GlassDialog

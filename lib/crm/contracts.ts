@@ -27,6 +27,8 @@ export type WorkspaceRow = CaseReference & {
   name: string; email: string; office: string | null; service: string; purpose: string;
   country: string; educations: Education[]; status: string; payment_status: string;
   amount: number | null; created_at: string; updated_at: string;
+  /** Undefined when an older history projection has no timing data. */
+  paid_at?: string | null;
   files: WorkspaceFile[]; payments: WorkspacePayment[]; attention: boolean;
   completion?: Completion | null;
 };

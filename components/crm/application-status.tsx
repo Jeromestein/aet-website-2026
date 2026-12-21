@@ -72,7 +72,7 @@ export function useLegacyCaption() {
   const context = useContext(Context);
   return (kind: WorkspaceRow['kind']) =>
     (context?.access?.legacy === 'enabled' && (kind === 'formal' || kind === 'external')) ||
-    (context?.access?.legacyAmount === 'enabled' && kind === 'formal')
+    (kind === 'formal' && (context?.access?.legacyAmount === 'enabled' || context?.access?.legacyPaidAt === 'enabled'))
       ? 'Legacy record'
       : 'Legacy · Read only';
 }

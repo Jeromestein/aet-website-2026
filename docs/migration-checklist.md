@@ -28,7 +28,9 @@ preserves migration history and acceptance evidence.
 - [ ] Owner rollout for Status. Verify the audit schema and staff roles, review and install the [scoped function](../scripts/database/crm-application-status.sql), deploy the CRM and check S5 with designated test cases. Keep the live reader read-only.
 - [x] Verify Due Amount on desktop and mobile with synthetic records, disposable PostgreSQL and intercepted email. See [Due Amount verification](archive/crm-parity-2026-12-21.md#due-amount-verification).
 - [ ] Owner rollout for Due Amount. Review and install the [scoped functions](../scripts/database/crm-due-amount.sql), deploy the CRM and run [A6](crm-parity-checklist.md#2-due-amount) with controlled recipients.
-- [ ] Verify Paid At, resolve the payment reference decision and verify Payment Status. Keep actual refunds in Stripe Dashboard.
+- [x] Verify legacy Paid At editing and current Stripe read-only dates with synthetic records and disposable PostgreSQL. See [Paid At verification](archive/crm-parity-2026-12-21.md#paid-at-verification).
+- [ ] Owner rollout for Paid At. Verify timing support in the history reader, review and install the [scoped function](../scripts/database/crm-paid-at.sql), deploy the CRM and check [T5](crm-parity-checklist.md#3-paid-at).
+- [ ] Resolve the payment reference decision and verify Payment Status, including the preselected timestamp in T4. Keep actual refunds in Stripe Dashboard.
 
 ## CRM application history
 

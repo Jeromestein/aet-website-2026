@@ -110,7 +110,7 @@ async function readWorkspace<T>(sql: Sql, raw: Record<string,string>, actor: Ext
       select h.*, true as historical from (${batch ? tx`select * from aet.crm_history_batch(${historyStaffId}::uuid,
           ${tx.json({...batch.query,...batch.cursor})})` : historyVersion.timed
         ? tx`select * from aet.crm_history_with_timing(${historyStaffId}::uuid)`
-        : tx`select old.*, null::jsonb as timing from aet.crm_history(${historyStaffId}::uuid) old`}) h
+        : tx`select old.*, '{"unavailable":true}'::jsonb as timing from aet.crm_history(${historyStaffId}::uuid) old`}) h
       where not exists (
         select 1 from ${coreTable(tx,'aet_core_applications')} a where a.id=h.id
         and ((h.kind='formal' and a.primary_service='evaluation') or

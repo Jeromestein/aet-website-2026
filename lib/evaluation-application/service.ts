@@ -54,7 +54,7 @@ export async function application(id: string, admin: boolean): Promise<Applicati
   if (admin) {
     const [privateFields] = await db()`select staff_notes from ${table("evaluation.applications")} where id=${id}`;
     row.staff_notes = privateFields.staff_notes;
-    row.payments = await db()`select id,session_id,amount_cents,status,created_at from ${table("evaluation.payments")} where application_id=${id} order by created_at desc`;
+    row.payments = await db()`select id,session_id,amount_cents,status,created_at,paid_at from ${table("evaluation.payments")} where application_id=${id} order by created_at desc`;
     row.audit = await db()`select id,actor,action,created_at from ${table("evaluation.audit")} where application_id=${id} order by created_at desc limit 100`;
   }
   return row as ApplicationRecord;

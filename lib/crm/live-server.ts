@@ -19,6 +19,7 @@ export function liveRow(kind:LiveKind,r:Row,educations:Row[]=[],payments:Row[]=[
  const p=kind==='preeval'?preferredPayment(payments):r;
  const payment=p?.payment_status||'unknown';
  return {mailDelivery:kind==='formal'&&Boolean(r.delivery_method&&r.delivery_method!=='no_delivery_needed'),completion:completionFor(kind,r),kind,id:r.id,name:kind==='payment'?(r.source||'Standalone payment'):evalueeName({pronouns:r.pronouns,first:r.first_name,middle:r.middle_name,last:r.last_name}),email:r.email||'',office:r.office||null,
+ ...(kind==='formal'?{paid_at:timestamp(r.paid_at)||null}:{}),
  service:kind==='formal'?services(r.service_type):kind==='preeval'?'Pre-Evaluation':kind==='external'?'Imported order':'Standalone payment',purpose:r.purpose||'',country:r.country||'',status:kind==='payment'?'payment_record':r.status,payment_status:payment,amount:cents(p?.due_amount),created_at:timestamp(r.created_at||r.paid_at),updated_at:timestamp(r.updated_at||r.paid_at),
  educations:educations.map(e=>({degree:e.degree_obtained,school:e.school_name,country:e.country_of_study,start:[e.study_start_date?.year,e.study_start_date?.month].filter(Boolean).join('-'),end:[e.study_end_date?.year,e.study_end_date?.month].filter(Boolean).join('-')})),
  files:[],payments:payments.map(p=>({id:p.id,session_id:p.payment_id,amount_cents:cents(p.due_amount)!,status:p.payment_status,created_at:timestamp(p.paid_at)})),attention:kind!=='payment'&&r.status!=='completed'&&r.status!=='cancelled'&&(r.status==='submitted'||payment!=='paid')};

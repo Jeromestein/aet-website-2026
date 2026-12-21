@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import postgres from 'postgres';
 import { POST } from '../app/api/staff-workspace/due-amount/route';
+import { POST as savePaidAt } from '../app/api/staff-workspace/paid-at/route';
 
 const test = vi.hoisted(() => ({ runtime: undefined as postgres.Sql | undefined, send: vi.fn() }));
 vi.mock('server-only', () => ({}));
@@ -28,7 +29,7 @@ const employee = '8f751dbe-d799-4467-a43a-f57250fe594c';
 const id = '3da06424-6636-48dd-854b-f89783ea109b';
 const updated = '2026-12-21T12:00:00.123Z';
 
-describe.skipIf(!bin)('CRM status and due amount on disposable PostgreSQL', () => {
+describe.skipIf(!bin)('CRM application editing on disposable PostgreSQL', () => {
   let directory: string, admin: postgres.Sql, runtime: postgres.Sql;
   let started = false;
   function run(command: string, args: string[]) {
@@ -48,12 +49,13 @@ describe.skipIf(!bin)('CRM status and due amount on disposable PostgreSQL', () =
       create table aet.aet_core_applications(id uuid primary key, primary_service text);
       create table public.fce_applications(id uuid primary key,status text,payment_status text,office text,updated_at timestamptz,due_amount numeric);
       create table public.fce_external_orders(like public.fce_applications including all);
-      alter table public.fce_applications add column email text default 'applicant@example.invalid',
+      alter table public.fce_applications add column paid_at timestamptz, add column email text default 'applicant@example.invalid',
         add column first_name text default 'Test', add column last_name text default 'Applicant', add column service_type jsonb default '{}';
       create table aet_crm.audit(id uuid primary key default gen_random_uuid(),kind text,record_id text,actor text not null,action text,before_version text,after_version text,changes jsonb);
     `);
     await admin.unsafe(readFileSync('scripts/database/crm-application-status.sql', 'utf8'));
     await admin.unsafe(readFileSync('scripts/database/crm-due-amount.sql', 'utf8'));
+    await admin.unsafe(readFileSync('scripts/database/crm-paid-at.sql', 'utf8'));
     runtime = postgres({ ...connection, username: 'aet_runtime' });
     test.runtime = runtime;
   }, 40000);
@@ -148,6 +150,117 @@ describe.skipIf(!bin)('CRM status and due amount on disposable PostgreSQL', () =
     await admin`update aet_private.staff_accounts set email=null`;
     await expect(change('processing')).rejects.toMatchObject({ code: '23502' });
     expect((await admin`select status from public.fce_applications`)[0].status).toBe('submitted');
+  });
+
+  describe('Paid At', () => {
+    const instant = '2026-12-19T07:58:00.000Z';
+    const previous = '2026-12-18T22:35:17.123456Z';
+    const write = (next: string | null, overrides: object = {}) =>
+      savePaidAt(
+        new Request('http://localhost:3021/api/staff-workspace/paid-at', {
+          method: 'POST',
+          body: JSON.stringify({
+            source: 'legacy',
+            kind: 'formal',
+            id,
+            office: 'Boston',
+            status: 'submitted',
+            payment_status: 'pending',
+            updated_at: updated,
+            previous: null,
+            ...(next ? { action: 'set', paid_at: next } : { action: 'clear' }),
+            ...overrides,
+          }),
+        }),
+      );
+    beforeEach(async () => {
+      await admin`update public.fce_applications set payment_status='pending',
+        service_type='{"coursebyCourse":{"firstDegree":{"speed":"3day"}}}'::jsonb`;
+    });
+    it('T1 persists the exact instant once, updates timing and leaves amount, status and notifications alone', async () => {
+      const writes = await Promise.all([write(instant), write(instant)]);
+      expect(writes.map((r) => r.status).sort()).toEqual([200, 409]);
+      const saved = await writes.find((r) => r.ok)!.json();
+      expect(Object.keys(saved).sort()).toEqual(['completion', 'paid_at', 'updated_at']);
+      expect(new Date(saved.paid_at).toISOString()).toBe(instant);
+      expect(saved.completion.dueDate).toBe('2026-12-23');
+      const [row] = await admin`select * from public.fce_applications`;
+      expect(row).toMatchObject({
+        paid_at: new Date(instant),
+        status: 'submitted',
+        payment_status: 'pending',
+        due_amount: '155.50',
+      });
+      const events = await admin`select * from aet_crm.audit`;
+      expect(events).toHaveLength(1);
+      expect(events[0]).toMatchObject({
+        action: 'paid_at',
+        actor: 'test@example.invalid',
+        changes: { from: null, to: saved.paid_at },
+      });
+      expect(test.send).not.toHaveBeenCalled();
+    });
+    it('T2 replaces and clears Expired without losing precision on the prior timestamp', async () => {
+      await admin`update public.fce_applications set payment_status='expired',paid_at=${previous}::text::timestamptz`;
+      const base = { payment_status: 'expired', previous };
+      expect((await write(instant, { ...base, previous: '2026-12-18T22:35:17.123000Z' })).status).toBe(409);
+      const saved = await (await write(instant, base)).json();
+      expect(new Date(saved.paid_at).toISOString()).toBe(instant);
+      const clear = await write(null, { ...base, updated_at: saved.updated_at, previous: saved.paid_at });
+      expect(await clear.json()).toMatchObject({ paid_at: null, completion: null });
+      expect((await admin`select * from public.fce_applications`)[0]).toMatchObject({
+        paid_at: null,
+        payment_status: 'expired',
+        due_amount: '155.50',
+      });
+      expect(await admin`select * from aet_crm.audit`).toHaveLength(2);
+      expect(test.send).not.toHaveBeenCalled();
+    });
+    it.each(['paid', 'refunded', 'failed', 'unpaid', null])(
+      'T3 locks %s after the drawer opened',
+      async (payment) => {
+        await admin`update public.fce_applications set payment_status=${payment},paid_at=${previous}::text::timestamptz`;
+        for (const next of [instant, null]) expect((await write(next, { previous })).status).toBe(409);
+        expect(await admin`select * from aet_crm.audit`).toHaveLength(0);
+      },
+    );
+    it('denies stale snapshots, unassigned records, other offices, shadowed applications and inactive staff', async () => {
+      for (const stale of [
+        { status: 'processing' },
+        { office: 'Miami' },
+        { payment_status: 'expired' },
+        { updated_at: instant },
+        { previous: instant },
+      ])
+        expect((await write(instant, stale)).status).toBe(409);
+      await admin`update public.fce_applications set office=null`;
+      expect((await write(instant, { office: null })).status).toBe(403);
+      await admin`update public.fce_applications set office='Miami'`;
+      expect((await write(instant, { office: 'Miami' })).status).toBe(403);
+      await admin`update public.fce_applications set office='Boston'`;
+      await admin`insert into aet.aet_core_applications values (${id},'evaluation')`;
+      expect((await write(instant)).status).toBe(403);
+      await admin`truncate aet.aet_core_applications`;
+      await admin`update aet_private.staff_accounts set active=false`;
+      expect((await write(instant)).status).toBe(403);
+      expect(await admin`select * from aet_crm.audit`).toHaveLength(0);
+    });
+    it('rejects a no-op, denies reader execution and rolls back a failed audit', async () => {
+      const [permission] = await admin`select has_function_privilege('aet_crm_runtime',
+        'aet_crm.change_paid_at(uuid,uuid,text,text,text,timestamptz,timestamptz,timestamptz)','EXECUTE') as allowed`;
+      expect(permission.allowed).toBe(false);
+      expect((await write(null)).status).toBe(409);
+      await admin`update aet_private.staff_accounts set email=null`;
+      expect((await write(instant)).status).toBe(503);
+      expect((await admin`select paid_at from public.fce_applications`)[0].paid_at).toBeNull();
+    });
+    it('T4 locks a preselected time when a subsequent payment preserves it', async () => {
+      const saved = await (await write(instant)).json();
+      // Simulate the separate legacy settlement, which preserves a preselected date.
+      await admin`update public.fce_applications set payment_status='paid',paid_at=coalesce(paid_at,now())`;
+      expect((await write(null, { previous: saved.paid_at, updated_at: saved.updated_at })).status).toBe(409);
+      expect((await admin`select paid_at from public.fce_applications`)[0].paid_at.toISOString()).toBe(instant);
+    });
   });
 
   describe('Due Amount', () => {

@@ -268,6 +268,10 @@ describe.skipIf(!pg)('Production runtime rehearsal on an owned local PostgreSQL 
     await admin`update public.fce_applications set payment_status='paid',paid_at='2026-11-16T15:00:00Z' where id=${oldFormal.id}`;
     const [timed] = (await lookup({q:oldFormal.id})).rows;
     expect(timed.completion?.dueDate).toBe('2026-11-25');
+    expect(Date.parse(timed.paid_at!)).toBe(Date.parse('2026-11-16T15:00:00Z'));
+    const [batched] = (await workspaceBatch({q:oldFormal.id},miami,true)).rows;
+    expect(batched.paid_at).toEqual(timed.paid_at);
+    expect(batched).not.toHaveProperty('timing');
     expect(timed).not.toHaveProperty('timing');
     expect((await lookup({q:oldFormal.id},unassigned)).total).toBe(0);
     expect((await lookup({q:'Unique College'})).total).toBe(0);

@@ -5,7 +5,7 @@ import { db, type Row } from '../preeval/db';
 import { coreTable } from './connection';
 import { sixTableMode } from './convergence-mode';
 import { checkoutTotal } from '../application/checkout-pricing';
-import { convergedPaymentState, recordedCheckoutTotal } from './converged-payment-state';
+import { convergedPaymentState, paymentScope, recordedCheckoutTotal } from './converged-payment-state';
 import { AppError } from '../preeval/domain';
 import { canDownloadReport, payableTotal } from '../evaluation-application/workflow';
 import { toLegacyFormal, toLegacyEducation } from '../legacy-application/mapping';
@@ -85,7 +85,9 @@ export async function formalApplication(id:string,admin:boolean) {
   row.files=files.filter(f=>admin||f.kind==='document'||canDownloadReport(row as never,f.id));
   row.total=payableTotal(row as never);
   row.checkoutTotal=row.checkout_cents ?? (row.total === null ? null : checkoutTotal(row.total));
-  if(admin){row.payments=await db()`select id,session_id,amount_cents,status,created_at from (${formalPayments(db())}) p where application_id=${id} order by created_at desc`;
+  if(admin){row.payments=await db()`select id,session_id,amount_cents,status,created_at,
+      case when ${paymentScope(db())} then paid_at end as paid_at
+      from (${formalPayments(db())}) p where application_id=${id} order by created_at desc`;
     row.canEditAmount=canEditFormalAmount(row.status,row.payment_status,row.payments.length>0);
     row.audit=[];
   }

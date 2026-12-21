@@ -66,7 +66,7 @@ export default function LiveCaseDrawer({ target, initial, initialTab = 'overview
         {tab === 'payment' && <section>
           {row.kind === 'formal' ? <FormalPaymentSummary legacy={row} /> :
             <><h3>Recorded Payment</h3><p>{recordedAmount} · {label(row.payment_status)}</p></>}
-          {detail?.row.payment_id && <p>{detail.row.payment_id} · {date(detail.row.paid_at || '')}</p>}
+          {detail?.row.payment_id && <p>{detail.row.payment_id}{row.kind !== 'formal' && ' · ' + date(detail.row.paid_at || '')}</p>}
           {row.payments.map(p => <div className={s.detailPayment} key={p.id}><span>{label(p.status)} · {date(p.created_at)}</span><strong>{money(p.amount_cents)}</strong></div>)}
         </section>}
         {tab === 'documents' && detail && <CaseDocuments kind={target.kind} id={target.id}/>}

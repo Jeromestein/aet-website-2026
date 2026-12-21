@@ -447,6 +447,12 @@
   .stats { gap: 9px; }
   .focusStrip { margin-bottom: 18px; }
 }
+@media (max-width: 384px) {
+  .detailTabs .crmTabTrack [role=radio] { padding-inline: 7px; font-size: 12px; }
+}
+@media (max-width: 350px) {
+  .detailTabs .crmTabTrack [role=radio] { padding-inline: 4px; }
+}
 @media (max-width: 380px) {
   .headingActions { flex-direction: column; }
   .statTop { font-size: 12px; }
@@ -561,6 +567,8 @@
 }
 @keyframes crmDrawerEnter { from { transform: translateX(var(--drawer-start, 100%)); } to { transform: translateX(0); } }
 @media (max-width: 760px) {
+  /* Avoid refracting the bottom search button into controls on the full-screen drawer. */
+  .workspace:has(.drawer[open]) .dockViewport { display: none; }
   .drawer[data-side] { width: 100%; max-width: 100%; border: 0; }
   .drawer[data-side] .dialogInner { --drawer-header-height: calc(56px + env(safe-area-inset-top, 0px)); padding-top: 0; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
   .drawer[data-side] .dialogHeader { position: sticky; top: 0; z-index: 4; flex: none; height: var(--drawer-header-height); padding-top: env(safe-area-inset-top); background: white; }

@@ -210,3 +210,32 @@ server on port 3021. This section records follow-up work after the comparison.
   changes, payment links, external messages or deployments were involved.
 - [A6](../crm-parity-checklist.md#2-due-amount) remains open for controlled
   hosted verification after the owner applies the database functions.
+
+## Paid At verification
+
+- Local shared checkout based on `610d71e`, port 3021. The in-app browser
+  and supplemental Playwright checks exercised the CRM with synthetic
+  applications and simulated network responses. Desktop (1440 × 900) and
+  mobile (390 × 844) showed the saved time, date and time wheels, confirmation
+  and readback. Widths of 320, 375 and 430 px also exercised the mobile layout.
+  The full-screen drawer hides the list dock to keep the glass search control
+  from overlapping Save. Closing the drawer restored the dock.
+- A Pending edit retained the status and fee. An Expired case accepted a date,
+  then returned to N/A after Clear. Cancel and Escape retained the original
+  date. The preview disabled saving. A simulated 503 allowed retry and a stale
+  save required refresh. Stripe displayed the settlement time separately from
+  creation time, with no edit action. The temporary test page was removed.
+- The Los Angeles spring gap rejected 02:30 on March 8. For 01:30 on November 1
+  the picker offered both offsets. Selecting UTC−08:00 showed PST in the
+  confirmation. Unit tests also covered Eastern time and local midnight.
+- `pnpm typecheck` passed. With `APPLICATION_CORE_TEST_PG_BIN` set to the local
+  PostgreSQL 15 binary directory, `pnpm exec vitest run tests/crm-*.test.ts
+  tests/evaluation-workflow.test.ts tests/application-core-formal.test.ts
+  tests/formal-email.test.ts tests/preeval-production.test.ts` passed 205 tests
+  in 19 files. Disposable databases covered both history readers, concurrent
+  submissions, previous timestamps with microseconds, staff scope, shadowed
+  records, audit rollback, deadlines and locking after simulated settlement.
+  Provider callbacks used test doubles. No real orders, Stripe transactions,
+  customer messages, hosted database changes or deployments were involved.
+- [T4 and T5](../crm-parity-checklist.md#3-paid-at) remain open for integration
+  with the upcoming Payment Status editor and controlled hosted acceptance.

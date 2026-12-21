@@ -1,7 +1,7 @@
 'use client';
 
 import { useWorkspaceResults } from './use-workspace-results';
-import { AmountContext } from './formal-payment-summary';
+import { PaymentContext } from './formal-payment-summary';
 import { ApplicationStatusProvider } from './application-status';
 import { ApplicationRecords } from './application-records';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -62,7 +62,7 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
     ...(preview ? {source:'preview'} : {}), view, filter, office, q:search, sort,
     ...(!isList ? {page:String(page)} : {}),
   }).toString();
-  const { snapshot, patchAmount, patchStatus, loading, error, loadMore, appending, moreError } = useWorkspaceResults(query,revision,isList);
+  const { snapshot, patchPayment, patchStatus, loading, error, loadMore, appending, moreError } = useWorkspaceResults(query,revision,isList);
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(''), 5000); return () => clearTimeout(timer); }, [toast]);
   const refresh = () => setRevision(value => value + 1);
   const changeView = (value: WorkspaceView) => { setView(value); setSearchOpen(false); setFilter('all'); setSearch(''); setPage(1); setMenuOpen(false); };
@@ -132,7 +132,7 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
       </div>
   </>;
   const access = snapshot && 'nextCursor' in snapshot ? snapshot.statusAccess : undefined;
-  return <AmountContext.Provider value={{legacyAccess:access?.legacyAmount,patch:patchAmount}}>
+  return <PaymentContext.Provider value={{access,patch:patchPayment}}>
     <ApplicationStatusProvider live={!!snapshot?.liveData} preview={preview}
     access={access}
     documents={row => open(row, 'documents')}
@@ -272,5 +272,5 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
       {modal === 'payment' && <><h2>Payment Request</h2><p className={s.modalIntro}>Open an application’s Payment section to review its recorded amount and payment history. Create new payment links in the previous workspace.</p><button className={s.primaryButton} onClick={() => { setModal(null); changeView('payments'); }}>Choose an application<ArrowRight size={16} /></button></>}
     </WorkspaceDialog>
     {toast && <div className={s.toast} role="status">{toast}<button className={s.iconButton} aria-label="Dismiss notification" onClick={() => setToast('')}><X size={15} /></button></div>}
-  </div></ApplicationStatusProvider></AmountContext.Provider>;
+  </div></ApplicationStatusProvider></PaymentContext.Provider>;
 }

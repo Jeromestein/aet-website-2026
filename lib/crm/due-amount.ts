@@ -1,6 +1,5 @@
 import { money, type WorkspaceRow } from './contracts';
 
-export type DueAmountAccess = 'enabled' | 'preview' | 'off';
 export type FeeNotice = 'sent' | 'skipped' | 'failed' | 'queued';
 export type AmountResult = { amount: number | null; updated_at: string; notice: FeeNotice };
 
