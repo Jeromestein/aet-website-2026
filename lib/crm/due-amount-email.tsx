@@ -15,6 +15,7 @@ import type { EmailTransport } from '../email/delivery';
 import { configuration, required } from '../preeval/config';
 import { applicationRecipient } from '../preeval/recipients';
 import { services } from './live-domain';
+import { paymentPreview } from './payment-preview';
 
 export type SavedFee = {
   id: string;
@@ -31,7 +32,7 @@ export type SavedFee = {
 export async function notifyDueAmount(saved: SavedFee, transport: EmailTransport) {
   if (saved.amount === null || saved.amount === 0) return;
   const config = configuration();
-  const recipient = applicationRecipient(saved.email);
+  const recipient = paymentPreview() ? 'delivered@resend.dev' : applicationRecipient(saved.email);
   const cc = config.production ? officeCc(saved.office ?? '', recipient) : [];
   const statusUrl =
     'https://app.americantranslationservice.com/status?applicationId=' + encodeURIComponent(saved.id);

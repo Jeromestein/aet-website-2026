@@ -26,6 +26,7 @@ not additional active task lists.
 | [Formal evaluation pilot](evaluation-application.md) | Earlier separate local workflow; not proof of v2 intake fulfillment |
 | [Staff authentication and CRM](staff-auth.md) | Password login, office grants, live records and migration switches |
 | [CRM parity checklist](crm-parity-checklist.md) | Application status editing rules, acceptance scenarios and decisions for the remaining CRM workflows |
+| [CRM Payment access](crm-payment-access.md) | Supabase view permissions, staged activation and rollback for historical formal payments |
 | [Dropbox](dropbox.md) | Current access rules and the planned file-only `aet_documents` index, File ID lookup and staff-confirmed directory scans |
 | [Email templates](email-templates.md) | Email visual design, planned English-only delivery, recipient rules and metadata-only delivery history |
 | [Payment configuration](../content/payment/README.md) | Standalone Payment, merchant routing and test/live boundaries |

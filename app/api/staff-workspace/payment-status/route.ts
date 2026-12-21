@@ -2,11 +2,10 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { workspaceTiming } from '@/lib/crm/workspace-timing';
 import { legacyPaymentActions, paymentActions, type PaymentResult } from '@/lib/crm/payment-status';
-import { statusAccess } from '@/lib/crm/status-server';
+import { editLegacyPayment, paymentHistory } from '@/lib/crm/payment-store';
+import { requirePaymentAccess } from '@/lib/crm/payment-access';
 import { sameOrigin } from '@/lib/preeval/auth';
-import { db } from '@/lib/preeval/db';
 import { AppError } from '@/lib/preeval/domain';
-import { productionMode } from '@/lib/preeval/production';
 import { canAccessOffice, requireStaff } from '@/lib/staff/session';
 
 const headers = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' };
@@ -26,23 +25,12 @@ const change = z.strictObject({
 
 async function authorizedStaff() {
   const staff = await requireStaff();
-  if (!productionMode() || (await statusAccess(true, false, false)).legacyPayment !== 'enabled')
-    throw new AppError('legacy_read_only', 403);
+  await requirePaymentAccess('legacyPayment');
   return staff;
 }
 
 function failure(error: unknown) {
-  const code = (error as { code?: string })?.code;
-  const failure =
-    error instanceof AppError
-      ? error
-      : code === '42501'
-        ? new AppError('access_denied', 403)
-        : code === '40001'
-          ? new AppError('stale_version', 409)
-          : code === '23514'
-            ? new AppError('payment_locked', 409)
-            : new AppError('service_unavailable', 503);
+  const failure = error instanceof AppError ? error : new AppError('service_unavailable', 503);
   return NextResponse.json({ error: failure.code }, { status: failure.status, headers });
 }
 
@@ -51,8 +39,7 @@ export async function GET(request: Request) {
     const staff = await authorizedStaff();
     const id = z.uuid().safeParse(new URL(request.url).searchParams.get('id'));
     if (!id.success) throw new AppError('invalid_request');
-    const [{ history }] = await db()`select aet_crm.payment_history(${staff.id},${id.data}) as history`;
-    if (history === null) throw new AppError('access_denied', 403);
+    const history = await paymentHistory(staff, id.data);
     return NextResponse.json(history, { headers });
   } catch (error) {
     return failure(error);
@@ -69,12 +56,14 @@ export async function POST(request: Request) {
     if (!canAccessOffice(staff, input.office)) throw new AppError('access_denied', 403);
     if (!legacyPaymentActions(input).includes(input.action)) throw new AppError('payment_locked', 409);
     // paid_at and amount describe the confirmation snapshot, never a proposed replacement.
-    const [{ saved }] = await db()`select aet_crm.change_payment_status(
-      ${staff.id},${input.id},${input.office},${input.status},${input.payment_status},
-      ${input.updated_at}::text::timestamptz,${input.paid_at}::text::timestamptz,
-      ${input.amount},${input.action}) as saved`;
+    const saved = await editLegacyPayment(staff, input, {
+      action: 'payment_status',
+      method: input.action,
+      amount: input.amount,
+      paidAt: input.paid_at,
+    });
     const result: PaymentResult = {
-      payment_status: saved.payment_status,
+      payment_status: input.action === 'refund' ? 'refunded' : 'paid',
       amount: saved.amount,
       paid_at: saved.paid_at,
       updated_at: saved.updated_at,

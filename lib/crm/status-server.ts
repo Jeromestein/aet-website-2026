@@ -6,6 +6,7 @@ import { canAccessOffice, type StaffSession } from '../staff/session';
 import { db, type Row } from '../preeval/db';
 import { AppError } from '../preeval/domain';
 import { statusActions, type StatusAccess, type StatusResult } from './application-status';
+import { paymentPreview } from './payment-preview';
 
 export const statusRequest = z
   .object({
@@ -29,22 +30,39 @@ export async function statusAccess(production: boolean, live: boolean, preview: 
     return { legacy: access, legacyAmount: access, legacyPaidAt: access, legacyPayment: access, current: false };
   }
   const current = applicationsEnabled() && formalCore();
-  if (!production || preview) return { legacy: 'off', current };
+  const fixtures = !production && preview && paymentPreview();
+  if (!(production && !preview) && !fixtures) return { legacy: 'off', current };
   // Check once per feed, never per row. A pending migration must not block the list.
-  const [capability] = await db()`select
-    bool_or(p.proname='change_application_status') as enabled,
-    bool_or(p.proname='change_paid_at') as paid_at,
-    bool_or(p.proname='change_payment_status') and bool_or(p.proname='payment_history') as payment,
-    bool_or(p.proname='change_due_amount') and bool_or(p.proname='finish_due_amount_notice') as amount
-    from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid=p.pronamespace
-    where n.nspname='aet_crm' and p.proname in ('change_application_status','change_due_amount','finish_due_amount_notice','change_paid_at',
-      'change_payment_status','payment_history')
-      and has_schema_privilege(n.oid, 'USAGE') and has_function_privilege(p.oid, 'EXECUTE')`.catch(() => []);
+  const [capability] = await db()`
+    with permissions as (
+      select c.relname, c.oid from pg_catalog.pg_class c
+      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = ${fixtures ? 'aet_preview_payment' : 'aet_payment'} and c.relkind = 'v'
+        and has_schema_privilege(n.oid, 'USAGE')
+    ), access as (
+      select (select oid from permissions where relname = 'cases') as cases,
+        (select oid from permissions where relname = 'member') as member,
+        (select oid from permissions where relname = 'entries') as entries,
+        (select oid from permissions where relname = 'events') as events,
+        (select oid from permissions where relname = 'notices') as notices
+    )
+    select exists (
+      select from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid=p.pronamespace
+      where n.nspname='aet_crm' and p.proname='change_application_status'
+        and has_schema_privilege(n.oid, 'USAGE') and has_function_privilege(p.oid, 'EXECUTE')
+    ) as enabled,
+    has_column_privilege(member, 'email', 'SELECT') and has_table_privilege(cases, 'SELECT')
+      and has_table_privilege(entries, 'INSERT') and has_column_privilege(cases, 'updated_at','UPDATE') as writable,
+    has_column_privilege(cases, 'due_amount', 'UPDATE') as amount,
+    has_table_privilege(notices, 'SELECT') and has_column_privilege(notices, 'changes', 'UPDATE') as notice,
+    has_column_privilege(cases, 'paid_at', 'UPDATE') as paid_at,
+    has_column_privilege(cases, 'payment_status', 'UPDATE') and has_table_privilege(events,'SELECT') as payment
+    from access`.catch(() => []);
   return {
-    legacy: capability?.enabled ? 'enabled' : 'off',
-    legacyAmount: capability?.amount ? 'enabled' : 'off',
-    legacyPaidAt: capability?.paid_at ? 'enabled' : 'off',
-    legacyPayment: capability?.payment ? 'enabled' : 'off',
+    legacy: production && capability?.enabled ? 'enabled' : 'off',
+    legacyAmount: capability?.writable && capability.amount && capability.notice ? 'enabled' : 'off',
+    legacyPaidAt: capability?.writable && capability.paid_at ? 'enabled' : 'off',
+    legacyPayment: capability?.writable && capability.amount && capability.paid_at && capability.payment ? 'enabled' : 'off',
     current,
   };
 }

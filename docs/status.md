@@ -27,17 +27,17 @@ preview. Pre-evaluations keep their separate process.
 The local [Due Amount editor](crm-parity-checklist.md#2-due-amount) opens in
 Payment. Legacy formal submissions lock after payment. Zero and Clear are
 distinct and silent. Positive fees use the saved applicant and office.
-Current evaluations retain their existing quote and checkout rules. Legacy
-writes and email delivery await owner rollout and hosted acceptance.
+Current evaluations retain their existing quote and checkout rules.
 The local [Paid At editor](crm-parity-checklist.md#3-paid-at) supports setting,
 changing and clearing dates for Pending and Expired legacy formal payments.
-Current Stripe timestamps are read-only. Hosted legacy editing awaits the
-scoped function and owner deployment.
+Current Stripe timestamps are read-only.
 The local [Payment Status editor](crm-parity-checklist.md#4-payment-status)
 records Zelle, PayPal and refunds for eligible legacy formal applications.
 The Payment drawer shows separate manual events and preserves the original
-payment reference. Stripe status remains read-only. Hosted activation and
-acceptance are pending.
+payment reference. Stripe status remains read-only. Legacy formal Payment
+edits and audit writes now share a TypeScript transaction. Local PostgreSQL
+checks passed with a restricted role. Hosted deployment, [Supabase view
+grants](crm-payment-access.md) and acceptance with controlled recipients are pending.
 Application status, payment status, due amount and payment date share a
 [CRM confirmation dialog](../components/ui/README.md#confirm-a-crm-change).
 Desktop and phone checks with mock records preserved the layouts, keyboard

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { historySections } from '@/lib/crm/history-section';
+import { paymentPreview } from '@/lib/crm/payment-preview';
 import { serviceDetails } from '@/lib/crm/detail-presentation';
 import { db } from '@/lib/preeval/db';
 import { AppError } from '@/lib/preeval/domain';
@@ -27,13 +28,32 @@ const query = z
 
 export async function GET(request: Request) {
   try {
-    if (!productionMode()) throw new AppError('not_found', 404);
+    const production = productionMode();
+    if (!production && !paymentPreview()) throw new AppError('not_found', 404);
     const staff = await requireStaff();
     const parsed = query.safeParse(Object.fromEntries(new URL(request.url).searchParams));
     if (!parsed.success) throw new AppError('invalid_request', 400);
     const { kind, id, section, office, updated_at } = parsed.data;
     if (kind === 'external' && section === 'education') throw new AppError('invalid_request', 400);
     if (!canAccessOffice(staff, office || null)) throw new AppError('access_denied', 403);
+    if (!production) {
+      if (kind !== 'formal') throw new AppError('not_found', 404);
+      const row = await db().begin(async (tx) => {
+        await tx`select set_config('aet.payment_offices', ${JSON.stringify(staff.offices)}, true)`;
+        const [fixture] = await tx`select email, payment_id, timing, updated_at from aet_preview_payment.feed
+          where id=${id} and office=${office}`;
+        return fixture;
+      });
+      if (!row) throw new AppError('access_denied', 403);
+      if (row.updated_at.getTime() !== Date.parse(updated_at)) throw new AppError('stale_version', 409);
+      const details = {
+        payment: { payment_id: row.payment_id, paid_at: row.timing.paid_at },
+        overview: { email: row.email },
+        service: { details: serviceDetails(row.timing.service_type) },
+        education: { educations: [] },
+      };
+      return NextResponse.json(details[section], { headers });
+    }
 
     // Membership, the actual office, current-record precedence and the
     // row version are verified again inside this single read-only statement.

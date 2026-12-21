@@ -1,11 +1,10 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { canEditLegacyPaidAt, type PaidAtResult } from '@/lib/crm/paid-at';
-import { statusAccess } from '@/lib/crm/status-server';
+import { editLegacyPayment } from '@/lib/crm/payment-store';
+import { requirePaymentAccess } from '@/lib/crm/payment-access';
 import { sameOrigin } from '@/lib/preeval/auth';
-import { db } from '@/lib/preeval/db';
 import { AppError } from '@/lib/preeval/domain';
-import { productionMode } from '@/lib/preeval/production';
 import { canAccessOffice, requireStaff } from '@/lib/staff/session';
 
 const headers = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' };
@@ -33,14 +32,14 @@ export async function POST(request: Request) {
     if (!parsed.success) throw new AppError('invalid_request');
     const input = parsed.data;
     if (!canAccessOffice(staff, input.office)) throw new AppError('access_denied', 403);
-    if (!productionMode() || (await statusAccess(true, false, false)).legacyPaidAt !== 'enabled')
-      throw new AppError('legacy_read_only', 403);
+    await requirePaymentAccess('legacyPaidAt');
     if (!canEditLegacyPaidAt(input)) throw new AppError('paid_at_locked', 409);
     const next = input.action === 'clear' ? null : input.paid_at;
-    // Bind ISO text first so the driver preserves PostgreSQL microseconds on legacy timestamps.
-    const [{ saved }] = await db()`select aet_crm.change_paid_at(
-      ${staff.id},${input.id},${input.office},${input.status},${input.payment_status},
-      ${input.updated_at}::text::timestamptz,${input.previous}::text::timestamptz,${next}::text::timestamptz) as saved`;
+    const saved = await editLegacyPayment(staff, input, {
+      action: 'paid_at',
+      previous: input.previous,
+      paidAt: next,
+    });
     const result: PaidAtResult = {
       paid_at: saved.paid_at,
       updated_at: saved.updated_at,
@@ -49,17 +48,7 @@ export async function POST(request: Request) {
     };
     return NextResponse.json(result, { headers });
   } catch (error) {
-    const code = (error as { code?: string })?.code;
-    const failure =
-      error instanceof AppError
-        ? error
-        : code === '42501'
-          ? new AppError('access_denied', 403)
-          : code === '40001'
-            ? new AppError('stale_version', 409)
-            : code === '23514'
-              ? new AppError('paid_at_locked', 409)
-              : new AppError('service_unavailable', 503);
+    const failure = error instanceof AppError ? error : new AppError('service_unavailable', 503);
     return NextResponse.json({ error: failure.code }, { status: failure.status, headers });
   }
 }

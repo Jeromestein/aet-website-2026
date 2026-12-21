@@ -3,9 +3,15 @@ import { GET, POST } from '../app/api/staff-workspace/payment-status/route';
 import { legacyPaymentActions } from '../lib/crm/payment-status';
 import { AppError } from '../lib/preeval/domain';
 
-const mock = vi.hoisted(() => ({ staff: vi.fn(), production: vi.fn(), access: vi.fn(), db: vi.fn() }));
+const mock = vi.hoisted(() => ({
+  staff: vi.fn(),
+  production: vi.fn(),
+  access: vi.fn(),
+  edit: vi.fn(),
+  history: vi.fn(),
+}));
 vi.mock('server-only', () => ({}));
-vi.mock('../lib/preeval/db', () => ({ db: () => mock.db }));
+vi.mock('../lib/crm/payment-store', () => ({ editLegacyPayment: mock.edit, paymentHistory: mock.history }));
 vi.mock('../lib/preeval/production', () => ({ productionMode: mock.production }));
 vi.mock('../lib/crm/status-server', () => ({ statusAccess: mock.access }));
 vi.mock('../lib/staff/session', () => ({
@@ -76,20 +82,17 @@ describe('Payment Status eligibility and authorization', () => {
       expect((await change()).status).toBe(403);
       expect((await events()).status).toBe(403);
     }
-    expect(mock.db).not.toHaveBeenCalled();
+    expect(mock.edit).not.toHaveBeenCalled();
+    expect(mock.history).not.toHaveBeenCalled();
   });
   it('keeps the projected deadline and filters private fields out of the response', async () => {
-    mock.db.mockResolvedValue([
-      {
-        saved: {
-          ...row,
-          payment_status: 'paid',
-          paid_at: row.updated_at,
-          service_type: { coursebyCourse: { firstDegree: { speed: '3day' } } },
-          payment_id: 'test-only',
-        },
-      },
-    ]);
+    mock.edit.mockResolvedValue({
+      ...row,
+      payment_status: 'paid',
+      paid_at: row.updated_at,
+      service_type: { coursebyCourse: { firstDegree: { speed: '3day' } } },
+      payment_id: 'test-only',
+    });
     const result = await change();
     expect(result.status).toBe(200);
     expect(result.headers.get('cache-control')).toContain('no-store');

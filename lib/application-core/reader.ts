@@ -1,4 +1,5 @@
 import { productionMode } from '../preeval/production';
+import { paymentPreview } from '../crm/payment-preview';
 import { convergedPaymentState, testPaymentExemption, recordedCheckoutTotal } from './converged-payment-state';
 import { converged,statusConverged } from "./converged-store";
 import { table } from '../preeval/db';
@@ -104,6 +105,21 @@ async function readWorkspace<T>(sql: Sql, raw: Record<string,string>, actor: Ext
         to_regprocedure('aet.crm_history_batch(uuid,jsonb)') is not null as batched` : [];
     const batch = historyStaffId && historyVersion.batched && project === projectWorkspaceBatch
       ? feedOptions(raw, {email:actor.email, offices:actor.offices, include_unassigned:actor.includeUnassigned}) : null;
+    // Only the explicitly opted-in test deployment can merge synthetic historical payments.
+    if (!historyStaffId && paymentPreview()) {
+      const [fixture] = await tx`select exists(select from pg_class c join pg_namespace n on c.relnamespace=n.oid
+        where n.nspname='aet_preview_payment' and c.relname='feed' and c.relkind='v'
+          and has_schema_privilege(n.oid,'USAGE') and has_table_privilege(c.oid,'SELECT')) as available`;
+      if (fixture.available) {
+        await tx`select set_config('aet.payment_offices', ${JSON.stringify(actor.offices)}, true)`;
+        const testRows = tx`select r.*,false as historical from (${combined}) r union all
+          select kind,id,name,email,office,"intakeVersion",status,payment_status,created_at,updated_at,
+          purpose,country,amount,service,"mailDelivery",educations,files,payments,timing,true as historical
+          from aet_preview_payment.feed`;
+        return project(tx, testRows, raw, { email: actor.email, offices: actor.offices,
+          include_unassigned: actor.includeUnassigned }, true, true);
+      }
+    }
     const workspace = historyStaffId ? tx`
       select current_rows.*, false as historical from (${combined}) current_rows
       union all
