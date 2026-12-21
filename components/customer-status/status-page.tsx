@@ -31,17 +31,17 @@ type StatusPageProps = {
  locale: Locale;
  initialId: string;
  preview?: boolean;
- showFooterActions: boolean;
+ showPreEvaluationCancel: boolean;
 };
-export function StatusPage({locale, initialId, preview=false, showFooterActions}: StatusPageProps) {
- const documents = useTranslations('documents');
+export function StatusPage({locale, initialId, preview=false, showPreEvaluationCancel}: StatusPageProps) {
+ const pricing = useTranslations('pricing');
+ const navigation = useTranslations('navigation');
  const t = statusCopy[locale]; const [id,setId] = useState(initialId); const [record,setRecord] = useState<CustomerStatus|null>(null);
  const [preEvaluationId,setPreEvaluationId] = useState('');
- const [uploading,setUploading] = useState(false);
  const [busy,setBusy] = useState(Boolean(initialId)); const [error,setError] = useState(''); const [now,setNow] = useState(0);
  const active = useRef<AbortController|null>(null); const prefix = locale === 'en' ? '' : '/' + locale;
  async function check(value: string, updateUrl = false) {
-  active.current?.abort(); setUploading(false); setPreEvaluationId(''); setRecord(null); setError('');
+  active.current?.abort(); setPreEvaluationId(''); setRecord(null); setError('');
   const parsed = statusLookup.safeParse({applicationId:value});
   if(!parsed.success) {setBusy(false);setError(t.invalid);return;}
   const controller = new AbortController(); active.current = controller; setBusy(true);
@@ -70,6 +70,13 @@ export function StatusPage({locale, initialId, preview=false, showFooterActions}
  }, [uploadId]);
  const date=(value:string)=>{const d=new Date(value);return value&&Number.isFinite(d.getTime())?new Intl.DateTimeFormat(locale==='zh'?'zh-CN':locale,{dateStyle:'medium',timeStyle:'short'}).format(d):t.unknown;};
  const remaining=record?.deadline?Math.max(0,Math.floor((new Date(record.deadline).getTime()-now)/1000)):0;
+ const serviceLabel = record?.services.split(', ').map(name => {
+  if (name === 'Translation') return navigation('translation');
+  if (name === 'Customized Evaluation') return {en:name, zh:'定制评估', es:'Evaluación personalizada'}[locale];
+  const key = ({'Course by Course':'course', 'Document by Document':'document', 'Expert Opinion Letter':'expert',
+    'Position Evaluation':'position'} as Record<string,string>)[name];
+  return key ? pricing('services.' + key) : name;
+ }).join(locale === 'zh' ? '、' : ', ');
  const windowState=record?paymentWindow(record,now):'none';
  const timer=[Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60].map(n=>String(n).padStart(2,'0')).join(' : ');
  const label=(map:Record<string,string>,key:string)=>map[key]||t.unknown;
@@ -87,7 +94,7 @@ export function StatusPage({locale, initialId, preview=false, showFooterActions}
  function submit(e:FormEvent){e.preventDefault();void check(id,true);}
  if (preEvaluationId) return <div className={`${preeval.page} ${preeval.statusResult}`}>
   <main id="main-content" className={`${preeval.main} ${preeval.publicMain} ${preeval.narrow}`}>
-   <PreEvaluationResult key={preEvaluationId} locale={locale} id={preEvaluationId} showFooterActions={showFooterActions}/>
+   <PreEvaluationResult key={preEvaluationId} locale={locale} id={preEvaluationId} showCancel={showPreEvaluationCancel}/>
   </main>
  </div>;
  return <main className={[s.main, record ? s.resultPage : s.lookupPage].join(' ')} id="main-content">
@@ -113,17 +120,13 @@ export function StatusPage({locale, initialId, preview=false, showFooterActions}
     {!record && busy && <div className={s.lookupSkeleton} role="status" aria-label={t.loading}><i /><i /><i /></div>}
     {record&&<>
      <StatusSection aria-labelledby="status-summary-heading" aria-live="polite">
-      {record.source==='preview'&&!record.workflow?.production&&<p className={s.sectionNotice}>{intakeCopy[locale].test}</p>}<div className={s.sectionHeading}><h1 id="status-summary-heading">{t.heading}</h1><span className={s.badge} data-status={record.status}>{label(t.status,record.status)}</span></div>
+      {record.source==='preview'&&!record.workflow?.production&&<p className={s.sectionNotice}>{intakeCopy[locale].test}{record.workflow?.readOnly && ' · ' + ({en:'Read only', zh:'仅供查看', es:'Solo lectura'}[locale])}</p>}<div className={s.sectionHeading}><h1 id="status-summary-heading">{t.heading}</h1><span className={s.badge} data-status={record.status}>{label(t.status,record.status)}</span></div>
       {windowState!=='none'&&<div className={s.warning}><strong><Clock3 size={18}/>{windowState==='expired'?t.payments.expired:t.paymentRequired}</strong><p>{windowState==='pending'?t.remaining:t.expired}</p>{windowState==='pending'&&<div role="timer" aria-live="off" className={s.timer} aria-label={t.remaining}>{timer}</div>}</div>}
       <FormalWorkflow record={record} locale={locale} part="message" />
-      <dl className={s.facts}><div><dt>{t.payment}</dt><dd className={record.payment==='paid'?s.paid:s.pending}>{label(t.payments,record.payment)}</dd></div><div><dt>{t.submitted}</dt><dd>{date(record.submitted)}</dd></div><div><dt>{t.office}</dt><dd>{record.office||t.unknown}</dd></div>{(record.paid || record.payment === 'paid') && <div><dt>{t.paid}</dt><dd>{record.paid ? date(record.paid) : t.unknown}</dd></div>}<div><dt>{t.service}</dt><dd>{record.services}</dd></div>{record.amount!==null&&record.payment!=='paid'&&<div><dt>{t.amount}</dt><dd>{new Intl.NumberFormat(locale,{style:'currency',currency:'USD'}).format(record.amount/100)}</dd></div>}</dl>
+      <dl className={s.facts}><div><dt>{t.payment}</dt><dd className={record.payment==='paid'?s.paid:s.pending}>{label(t.payments,record.payment)}</dd></div><div><dt>{t.submitted}</dt><dd>{date(record.submitted)}</dd></div><div><dt>{t.office}</dt><dd>{record.office||t.unknown}</dd></div>{(record.paid || record.payment === 'paid') && <div><dt>{t.paid}</dt><dd>{record.paid ? date(record.paid) : t.unknown}</dd></div>}<div><dt>{t.service}</dt><dd>{serviceLabel}</dd></div>{record.amount!==null&&record.payment!=='paid'&&<div><dt>{t.amount}</dt><dd>{new Intl.NumberFormat(locale,{style:'currency',currency:'USD'}).format(record.amount/100)}</dd></div>}</dl>
       {record.completion&&<div className={s.estimate}><strong>{t.due}: {record.completion.dueDate}</strong><p>{t.estimate}</p></div>}
      </StatusSection>
-     <StatusSections key={record.source+record.id} record={record} locale={locale} onBusyChange={setUploading} onRefreshPayment={refreshPayment}/>
-     {showFooterActions && <div className={s.statusActions} data-status-glass="">
-      <GlassButton type="button" size="sm" disabled={uploading||busy} onClick={()=>void check(record.id)}>{documents('refresh')}</GlassButton>
-      <GlassButton type="button" size="sm" disabled={uploading} onClick={()=>location.assign(prefix+'/status')}>{documents('otherApplication')}</GlassButton>
-     </div>}
+     <StatusSections serviceLabel={serviceLabel} expired={windowState==='expired'} key={record.source+record.id} record={record} locale={locale} onRefreshPayment={refreshPayment}/>
     </>}
    </div>
    {record && <StatusGuide locale={locale} />}

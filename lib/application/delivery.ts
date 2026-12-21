@@ -8,6 +8,11 @@ export const deliverySchema = z.object({
   address: z.object({ name: text, country: text, street: text, street2: text, city: text, region: text, postal: text }),
 });
 export type ReportDelivery = z.infer<typeof deliverySchema>;
+// A historical application may record only shipping or an extra copy.
+export type DeliverySummary = Pick<ReportDelivery, 'address' | 'shipping'> & {
+  report: ReportDelivery['report'] | 'extraCopy' | null;
+  extraCopies: number | null;
+};
 export type DeliveryError = 'required' | 'country' | 'shipping' | 'postal' | 'copies';
 export const emptyDelivery = (): ReportDelivery => ({
   report: 'pdf', extraCopies: 0, shipping: '',

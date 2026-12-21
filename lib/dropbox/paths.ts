@@ -3,7 +3,7 @@ import { accountForOffice, safeSegment, type Office, type ApplicationKind, Docum
 
 export type DocumentIdentity = {
   id: string; kind: ApplicationKind; office: Office; fullName: string;
-  folderKey: string; submittedAt: string; legacyFolderKey?: string; canUpload?: boolean;
+  folderKey: string; submittedAt: string; legacyFolderKey?: string; legacyFormal?: true; canUpload?: boolean;
 };
 export type Location = { office: Office; path: string };
 export type DocumentStorage = { write: Location; reads: Location[]; archivePath: string | null };
@@ -26,7 +26,11 @@ const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 export function applicationFolder(context: DocumentIdentity) {
   safeSegment(context.id);
   if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(context.id)) throw new DocumentError('invalid');
-  return `${officeFolder(context.office)}/${safeSegment(`${context.fullName} - ${context.id}`)}`;
+  // Historical formal applications keep the original portal's office roots in every environment.
+  const root = context.kind === 'evaluation' && context.legacyFormal
+    ? (accountForOffice(context.office) === 'AET_App_East' ? '/WebsitesDev/' : '/Team Files/WebsitesDev/') + context.office
+    : officeFolder(context.office);
+  return `${root}/${safeSegment(`${context.fullName} - ${context.id}`)}`;
 }
 export function initialStorage(context: DocumentIdentity): DocumentStorage {
   const write = { office: context.office, path: applicationFolder(context) };

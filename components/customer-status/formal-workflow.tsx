@@ -55,16 +55,16 @@ export function FormalWorkflow({record,locale,part,onRefreshPayment}:WorkflowPro
    </GlassButton>}
   </div>;
  }
- if(part==='report')return <StatusSection><div className={s.sectionHeading}><FileDown size={24}/><h2>{t.report}</h2></div>{w.report?<><p>{w.report.name}</p><a className={s.portal} href={`/api/evaluation/applications/${record.id}/files/${w.report.id}`}>{t.download}</a></>:<p>{t.waiting}</p>}</StatusSection>;
+ if(part==='report')return <StatusSection><div className={s.sectionHeading}><FileDown size={24}/><h2>{t.report}</h2></div>{w.report?<><p>{w.report.name}</p>{!w.readOnly && <a className={s.portal} href={`/api/evaluation/applications/${record.id}/files/${w.report.id}`}>{t.download}</a>}</>:<p>{t.waiting}</p>}</StatusSection>;
  const paid=record.payment==='paid';
  const canPay=!paid&&w.canPay;
- const canRefresh=record.payment==='pending';
+ const canRefresh=!w.readOnly && record.payment==='pending';
  return <StatusSection><div className={s.sectionHeading}><CreditCard size={24}/><h2>{t.payment}</h2></div>
   {record.amount!==null&&<PaymentTotals locale={locale} base={record.amount} total={w.checkoutTotal ?? undefined} />}
   {w.confirmedQuote&&<p style={{whiteSpace:'pre-wrap'}}>{w.confirmedQuote.explanation}</p>}
   {paid&&<p className={s.paid}>{t.paid}</p>}
   {canPay&&!w.production&&<p>{t.test}</p>}
-  {!paid&&!canPay&&<p>{record.amount===null?t.pending:t.closed}</p>}
+  {!paid&&!canPay&&!w.readOnly&&<p>{record.amount===null?t.pending:t.closed}</p>}
   {(canPay||canRefresh)&&
    <div className={s.paymentActions}>
     {canPay&&<button type="button" className={s.portal} disabled={busy!==null} onClick={()=>void action('checkout')}>{t.pay}</button>}

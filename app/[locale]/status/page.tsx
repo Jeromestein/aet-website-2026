@@ -20,7 +20,7 @@ export default async function Page({params,searchParams}: Props) {
       locale={locale}
       initialId={typeof query.applicationId === 'string' ? query.applicationId : ''}
       preview={query.source === 'preview'}
-      showFooterActions={process.env.VERCEL_ENV !== 'production'}
+      showPreEvaluationCancel={process.env.VERCEL_ENV !== 'production'}
     />
     <SiteFooter />
   </>;

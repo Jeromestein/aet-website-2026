@@ -12,7 +12,6 @@
 .savedDetails .feeExplanation { white-space: pre-line; margin-bottom: 8px; color: var(--ink); }
 .portal:disabled{opacity:.6;cursor:not-allowed}.paymentMethods:disabled label{cursor:not-allowed;opacity:.65}.card p{overflow-wrap:anywhere}@media(max-width:700px){.feeLines > div { gap: 10px; } .feeLines dd { max-width: 36vw; }.amountRow{flex-wrap:wrap}}
 
-.statusActions { display: flex; flex-wrap: wrap; gap: 12px; }
 .paymentActions {
   display: flex;
   align-items: stretch;
