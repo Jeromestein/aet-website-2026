@@ -235,8 +235,9 @@ tests preserve the saved price and do not trigger analysis or release a result.
 [Local testing](development.md#local-status-testing) preserves the original
 files and payment state. Authorized staff can use current and historical
 Production IDs when Live is enabled. Explicit Preview never uses Live.
-For historical pre-evaluations, local Status requires the CRM Unassigned
-grant. It shows saved education details and the stored outcome for completed,
+With the CRM Unassigned grant, staff can open a historical pre-evaluation
+from the local Live drawer's Status button in a new tab. Drafts have no link.
+Status shows saved education details and the stored outcome for completed,
 paid cases. Older records may lack a separate explanation. Historical
 attachments are unavailable in this view.
 Local request limits run in the dev process because the old Preview

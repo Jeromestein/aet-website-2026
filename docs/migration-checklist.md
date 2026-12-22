@@ -352,8 +352,9 @@ These checks do not activate hosted Production.
 
 ### Legacy pre-evaluation email links
 
-- [x] Open an unmigrated, paid and completed pre-evaluation by its original ID
-  in the signed-in local Status page on desktop and mobile. Confirm the stored
+- [x] Open an unmigrated, paid and completed pre-evaluation from the local CRM
+  Status button on desktop and mobile. Check that the new tab retains the
+  original ID and the CRM drawer stays open. Confirm the stored
   conclusion appears without an empty reasoning heading. Test scope, draft,
   refund and unpaid guards separately. This check excludes hosted cutover and files.
 - [x] On November 20, verify one historical Production application at `/status` with

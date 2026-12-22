@@ -129,6 +129,18 @@ function PaymentDetails({ row, payment }: { row: WorkspaceRow; payment?: History
 
 type Props = HistorySource & { initialTab: string; onClose: () => void; onRefresh: () => void };
 
+function historyStatusHref(row: WorkspaceRow) {
+  if (row.kind !== 'formal' && row.kind !== 'preeval') return;
+  // Local Live marks both current (true) and legacy (false) records.
+  // Only its staff lookup supports unmigrated pre-evaluations.
+  if (row.localCurrent !== undefined) {
+    if (row.kind === 'preeval' && row.status === 'draft') return;
+    return resultPath('en', row.id);
+  }
+  if (row.kind === 'formal')
+    return 'https://app.americantranslationservice.com/status?applicationId=' + encodeURIComponent(row.id);
+}
+
 export default function HistoryDrawer(props: Props) {
   const { initialTab, onClose, onRefresh, live } = props;
   const { kind } = live ?? props.row;
@@ -163,10 +175,7 @@ export default function HistoryDrawer(props: Props) {
             paymentStatus={row.payment_status}
             statusRow={row.localCurrent ? undefined : row}
             caption={row.localCurrent ? 'Production application · Read only' : legacyCaption(row.kind)}
-            statusHref={row.localCurrent || (row.localCurrent === false && row.kind === 'formal')
-              ? resultPath('en', row.id)
-              : row.kind === 'formal' ? 'https://app.americantranslationservice.com/status?applicationId=' +
-                encodeURIComponent(row.id) : undefined}
+            statusHref={historyStatusHref(row)}
             tabs={tabs}
             tab={tab}
             onTab={(next) => setTab(next as DrawerSection)}
