@@ -1,9 +1,8 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-
-import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useRef } from "react";
+import { RailControls } from "./rail-controls";
 import reviews from "./testimonials.json";
 import styles from "./testimonial-carousel.module.css";
 
@@ -11,40 +10,6 @@ export function TestimonialCarousel() {
   const t = useTranslations();
   const locale = useLocale();
   const rail = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState({ first: 0, last: 1 });
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    const element = rail.current;
-    if (!element) return;
-    const sync = () => {
-      const cards = Array.from(element.children) as HTMLElement[];
-      const left = element.getBoundingClientRect().left;
-      const visible = cards.map((card, index) => ({ rect: card.getBoundingClientRect(), index }))
-        .filter(({ rect }) => rect.left >= left - 2 && rect.right <= left + element.clientWidth + 2);
-      if (visible.length) {
-        setPosition({ first: visible[0].index, last: visible[visible.length - 1].index });
-      }
-    };
-    sync();
-    setReady(true);
-    const observer = new ResizeObserver(sync);
-    observer.observe(element);
-    Array.from(element.children).forEach((card) => observer.observe(card));
-    element.addEventListener("scroll", sync, { passive: true });
-    return () => { observer.disconnect(); element.removeEventListener("scroll", sync); };
-  }, []);
-
-  const move = (direction: number) => {
-    const element = rail.current;
-    if (!element) return;
-    const max = element.scrollWidth - element.clientWidth;
-    const atStart = element.scrollLeft < 2;
-    const atEnd = element.scrollLeft >= max - 2;
-    const step = (element.children[1] as HTMLElement).offsetLeft - (element.children[0] as HTMLElement).offsetLeft;
-    const left = direction > 0 && atEnd ? 0 : direction < 0 && atStart ? max : Math.round(element.scrollLeft / step) * step + direction * step;
-    element.scrollTo({ left, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-  };
 
   return (
     <section className={`${styles.section} section wrap`} id="stories" aria-labelledby="testimonials-title" aria-roledescription={t("controls.carousel")}>
@@ -63,16 +28,17 @@ export function TestimonialCarousel() {
           </a>
         </div>
       </div>
-      {ready && <div className={styles.controls}>
-        <span aria-live="polite" aria-atomic="true">
-          {position.first + 1}{position.last > position.first ? `–${position.last + 1}` : ""} / {reviews.length}
-        </span>
-        <button type="button" aria-label={t("home.testimonials.previous")} aria-controls="testimonial-rail" onClick={() => move(-1)}><ArrowLeft size={20} aria-hidden="true" /></button>
-        <button type="button" aria-label={t("home.testimonials.next")} aria-controls="testimonial-rail" onClick={() => move(1)}><ArrowRight size={20} aria-hidden="true" /></button>
-      </div>}
+      <RailControls
+        variant="testimonials"
+        rail={rail}
+        railId="testimonial-rail"
+        className={styles.controls}
+        previousLabel={t("home.testimonials.previous")}
+        nextLabel={t("home.testimonials.next")}
+      />
       <div ref={rail} className={styles.rail} id="testimonial-rail" role="region" aria-label={t("home.testimonials.label")} tabIndex={0}>
         {reviews.map((review, index) => (
-          <article className={styles.card} key={review.name} aria-label={t("home.testimonials.position", { index: index + 1, total: reviews.length, name: review.name })}>
+          <article data-rail-card className={styles.card} key={review.name} aria-label={t("home.testimonials.position", { index: index + 1, total: reviews.length, name: review.name })}>
             <div className={styles.person}>
               <img src={review.image} width={48} height={48} alt="" loading="lazy" />
               <div>
