@@ -10,9 +10,10 @@ import { contactPath } from '@/lib/contact';
 import { ServicePage, ServiceCopy as Copy } from '@/components/service/service-page';
 import { CardRail } from '@/components/card-rail';
 import { BenefitCard } from '@/components/benefit-card';
+import { ShippingOptions } from '@/components/pricing/shipping-options';
 import { PricingTable } from '@/components/pricing/pricing-table';
 import { certifiedTranslationContent } from '@/lib/certified-translation';
-import { certifiedTranslation, shipping } from '@/lib/pricing';
+import { certifiedTranslation } from '@/lib/pricing';
 import styles from '@/components/service/service-page.module.css';
 
 type Props = { params: Promise<{ locale: string }> };
@@ -57,12 +58,7 @@ export default async function CertifiedTranslationPage({ params }: Props) {
         return <BenefitCard data-rail-card key={card.title} title={card.title} visual={<Icon aria-hidden="true" />}><Copy html={card.html} /></BenefitCard>;
       })}</CardRail>
     </section>
-    <details id="shipping-options" className={`${styles.section} ${styles.disclosure}`}>
-      <summary>{c.shipping.title}</summary><div id="shipping">
-        {c.shipping.groups.map((title, i) => <div className={styles.rateGroup} key={title}><h3>{title}</h3><PricingTable rates={shipping.filter(rate => rate.id.startsWith(i === 0 ? 'domestic' : 'international'))} caption={title} showTracking /></div>)}
-        <Copy html={c.shipping.html} />
-      </div>
-    </details>
+    <ShippingOptions><Copy html={c.shipping.html} /></ShippingOptions>
     {(['areas', 'langs'] as const).map(id => <section key={id} id={id} className={styles.section} aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>{c[id].title}</h2><Copy html={c[id].html} className={id === 'areas' ? styles.coverage : ''} />
     </section>)}

@@ -234,18 +234,17 @@
       "shipping": "配送时间与服务处理时间分开计算。",
       "visa": "签证服务费、领馆及申请费用和照片服务。"
     },
+    "shippingToggle": "点击查看邮寄选项",
     "shippingGroups": {
-      "domestic": "美国境内",
-      "international": "国际"
-    },
-    "shippingGroups": {
-      "domestic": "美国境内",
-      "international": "国际"
+      "domestic": "美国境内邮寄",
+      "international": "国际邮寄"
     },
     "columns": {
       "service": "文件／服务",
       "price": "参考价格",
       "time": "处理时间",
+      "shippingMethod": "邮寄方式",
+      "shippingFee": "邮费",
       "shippingTime": "配送时间",
       "notes": "说明",
       "tracking": "物流追踪"

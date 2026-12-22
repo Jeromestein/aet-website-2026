@@ -92,11 +92,6 @@
     ]
   },
   "shipping": {
-    "title": "CLICK TO SEE SHIPPING OPTIONS",
-    "groups": [
-      "Domestic",
-      "International"
-    ],
     "html": "<p> <strong>NOTES: </strong>For Domestic shipping, if your chosen shipping option has tracking number provided by USPS, AET will send a second copy of the translation document with NO charges if the package was lost. For International shipping, AET will charge shipping fee again if the package was lost. Thanks for your understanding. </p>"
   },
   "faq": {

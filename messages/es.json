@@ -234,10 +234,7 @@
       "shipping": "El plazo de envío es independiente del tiempo de procesamiento del servicio.",
       "visa": "Tarifas del servicio de visado, tasas consulares y de solicitud, y fotografías."
     },
-    "shippingGroups": {
-      "domestic": "Nacional",
-      "international": "Internacional"
-    },
+    "shippingToggle": "Haga clic para ver las opciones de envío",
     "shippingGroups": {
       "domestic": "Nacional",
       "international": "Internacional"
@@ -246,6 +243,8 @@
       "service": "Documento / Servicio",
       "price": "Precio estimado",
       "time": "Plazo de procesamiento",
+      "shippingMethod": "Método de envío",
+      "shippingFee": "Gastos de envío",
       "shippingTime": "Plazo de envío",
       "notes": "Detalles",
       "tracking": "Seguimiento"

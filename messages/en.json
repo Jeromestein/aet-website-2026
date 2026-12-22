@@ -234,10 +234,7 @@
       "shipping": "Delivery time is separate from service processing time.",
       "visa": "Visa service fees, consular/application charges, and photo services."
     },
-    "shippingGroups": {
-      "domestic": "Domestic",
-      "international": "International"
-    },
+    "shippingToggle": "Click to See Shipping Options",
     "shippingGroups": {
       "domestic": "Domestic",
       "international": "International"
@@ -246,6 +243,8 @@
       "service": "Document / Service",
       "price": "Estimated Price",
       "time": "Processing Time",
+      "shippingMethod": "Shipping Method",
+      "shippingFee": "Shipping Fee",
       "shippingTime": "Shipping Time",
       "notes": "Details",
       "tracking": "Tracking"

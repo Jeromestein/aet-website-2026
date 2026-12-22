@@ -50,7 +50,7 @@
 .rateGroup h3 { margin: 0 0 14px; font-size: 19px; line-height: 1.5; font-weight: 500; }
 .rateGroup h3 a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
 .disclosure { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 24px 0; scroll-margin-top: 110px; }
-.disclosure > summary { cursor: pointer; font-size: 23px; margin: 0; padding: 6px 0; }
+.disclosure > summary { cursor: pointer; font-size: 23px; margin: 0; padding: 6px 0; min-height: 44px; }
 .disclosure[open] > summary { margin-bottom: 28px; }
 .sampleLinks p:first-child a { display: inline-flex; align-items: center; min-height: 54px; padding: 12px 18px; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 @media (max-width: 1000px) {

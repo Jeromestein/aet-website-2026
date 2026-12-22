@@ -161,16 +161,8 @@
     "note": "All payments are processed securely. For large amounts over $500, we recommend using bank transfer or Zelle for faster processing. Contact us for any payment questions."
   },
   "shipping": {
-    "domestic": "Domestic",
-    "international": "International",
-    "toggle": "Click to See Shipping Options",
     "noteLabel": "NOTE:",
     "note": "For Domestic shipping, if your chosen shipping option has tracking number provided by USPS, AET will send a second copy of the translation document with NO charges if the package was lost. For International shipping, AET will charge shipping fee again if the package was lost. Thanks for your understanding.",
-    "columns": [
-      "Shipping time",
-      "Shipping fee",
-      "Tracking No."
-    ],
     "methods": {
       "domesticFirst": "USPS First-Class Mail",
       "domesticPriority": "USPS Priority Mail",

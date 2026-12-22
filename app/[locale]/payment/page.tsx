@@ -7,8 +7,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { paymentBankDetails, paymentContent, paymentOffices } from '@/lib/payment';
-import { shipping } from '@/lib/pricing';
-import { formatTurnaround } from '@/lib/pricing-format';
+import { ShippingOptions } from '@/components/pricing/shipping-options';
 import { PaymentForm } from '@/components/payment/payment-form';
 import { stripeAvailable, stripePaymentMode } from '@/lib/stripe';
 import { ZelleOffices } from '@/components/payment/zelle-offices';
@@ -30,7 +29,6 @@ export default async function PaymentPage({ params }: Props) {
   setRequestLocale(locale);
   await connection();
   const t = await getTranslations();
-  const pricing = await getTranslations('pricing');
   const c = paymentContent[locale];
   const a = c.alternatives;
   const bankDetails = (rows: { label: string; value: string }[]) => <dl className={styles.bankDetails}>
@@ -77,24 +75,8 @@ export default async function PaymentPage({ params }: Props) {
       </table>
       <p className={styles.note}><strong>{c.security.noteLabel}</strong> {c.security.note}</p>
     </section>
-    <section id="shipping" className={styles.section} aria-labelledby="shipping-title">
-      <h2 id="shipping-title">{c.sections.shipping}</h2>
-      <details className={styles.shippingDetails}><summary>{c.shipping.toggle}</summary>
-      {(['domestic', 'international'] as const).map(group => <div className={styles.shippingGroup} key={group}>
-        <h3>{c.shipping[group]}</h3>
-        <div className={styles.shippingTableWrap}><table className={styles.shippingTable}>
-          <caption className={styles.srOnly}>{c.shipping[group]}</caption>
-          <thead><tr>{[c.shipping[group], ...c.shipping.columns].map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
-          <tbody>{shipping.filter(rate => rate.id.startsWith(group)).map(rate => <tr key={rate.id}>
-            <th scope="row">{c.shipping.methods[rate.id]}</th>
-            <td>{rate.turnaround && formatTurnaround(rate.turnaround, pricing)}</td>
-            <td>{'amount' in rate.price && `$${rate.price.amount}`}</td>
-            <td>{pricing(rate.tracking ? 'format.yes' : 'format.no')}</td>
-          </tr>)}</tbody>
-        </table></div>
-      </div>)}
+    <ShippingOptions heading={c.sections.shipping} methodNames={c.shipping.methods}>
       <p className={styles.note}><strong>{c.shipping.noteLabel}</strong> {c.shipping.note}</p>
-      </details>
-    </section>
+    </ShippingOptions>
   </ServicePage>;
 }

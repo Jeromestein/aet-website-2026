@@ -161,16 +161,8 @@
     "note": "Todos los pagos se procesan de forma segura. Para importes superiores a $500, recomendamos utilizar transferencia bancaria o Zelle para un procesamiento más rápido. Contáctenos si tiene preguntas sobre el pago."
   },
   "shipping": {
-    "domestic": "Nacional",
-    "international": "Internacional",
-    "toggle": "Haga clic para ver las opciones de envío",
     "noteLabel": "NOTA:",
     "note": "Para envíos nacionales, si la opción elegida incluye un número de seguimiento de USPS, AET enviará una segunda copia del documento traducido SIN cargo si el paquete se pierde. Para envíos internacionales, AET cobrará nuevamente los gastos de envío si el paquete se pierde. Gracias por su comprensión.",
-    "columns": [
-      "Tiempo de envío",
-      "Gastos de envío",
-      "Número de seguimiento"
-    ],
     "methods": {
       "domesticFirst": "USPS First-Class Mail",
       "domesticPriority": "USPS Priority Mail",

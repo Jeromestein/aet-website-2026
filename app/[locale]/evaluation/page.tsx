@@ -14,9 +14,10 @@ import { ProcessStory } from '@/components/scroll-stories';
 import { InstitutionCarousel } from '@/components/institution-carousel';
 import { CardRail } from '@/components/card-rail';
 import { BenefitCard } from '@/components/benefit-card';
+import { ShippingOptions } from '@/components/pricing/shipping-options';
 import { PricingTable } from '@/components/pricing/pricing-table';
 import { evaluationContent } from '@/lib/evaluation';
-import { evaluationGroups, evaluationAddOns, preEvaluation, shipping, documentEvaluationStandard, evaluationExtraCopy, pricingPolicy } from '@/lib/pricing';
+import { evaluationGroups, evaluationAddOns, preEvaluation, documentEvaluationStandard, evaluationExtraCopy, pricingPolicy } from '@/lib/pricing';
 import { cslbBlogPath, cslbEntry } from '@/lib/cslb';
 import { formatMoney, formatPrice } from '@/lib/pricing-format';
 import styles from '@/components/service/service-page.module.css';
@@ -104,12 +105,7 @@ export default async function EvaluationPage({ params }: Props) {
             <PricingTable rates={evaluationAddOns} caption={t('evaluationApplication.deliveryHeading')} showTime={false} />
             <a className="button" href={getPathname({ locale, href: '/pricing' })}>{pricing('title')}</a>
           </section>
-          <details id="shipping-options" className={`${styles.section} ${styles.disclosure}`}>
-            <summary>{c.shipping.title}</summary><div id="shipping">
-              {c.shipping.groups.map((title, i) => <div className={styles.rateGroup} key={title}><h3>{title}</h3><PricingTable rates={shipping.filter(rate => rate.id.startsWith(i === 0 ? 'domestic' : 'international'))} caption={title} showTracking /></div>)}
-              <Copy html={c.shipping.noteHtml} />
-            </div>
-          </details>
+          <ShippingOptions><Copy html={c.shipping.noteHtml} /></ShippingOptions>
           <section id="blog-list" aria-labelledby="blog-title" className={styles.section}>
             <h2 id="blog-title">{c.blog.title}</h2><div id="blog"><Copy html={c.blog.html} /></div>
           </section>

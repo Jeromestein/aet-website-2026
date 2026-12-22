@@ -42,8 +42,7 @@ export type PaymentContent = {
     noteLabel: string; note: string;
   };
   shipping: {
-    domestic: string; international: string; toggle: string;
-    noteLabel: string; note: string; columns: string[]; methods: Record<string, string>;
+    noteLabel: string; note: string; methods: Record<string, string>;
   };
 };
 

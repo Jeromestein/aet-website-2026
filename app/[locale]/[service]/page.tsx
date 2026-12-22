@@ -12,8 +12,9 @@ import { routing } from '@/i18n/routing';
 import { getPathname } from '@/i18n/navigation';
 import { contactPath } from '@/lib/contact';
 import { getOtherServiceContent, serviceSlugs, type ServiceSlug, type ServiceSection } from '@/lib/other-services';
-import { interpretation, expertOpinion, generalTranslation, shipping, visaFees } from '@/lib/pricing';
+import { interpretation, expertOpinion, generalTranslation, visaFees } from '@/lib/pricing';
 import { ServicePage, ServiceCopy } from '@/components/service/service-page';
+import { ShippingOptions } from '@/components/pricing/shipping-options';
 import { PricingTable } from '@/components/pricing/pricing-table';
 import { InstitutionCarousel } from '@/components/institution-carousel';
 import { CardRail } from '@/components/card-rail';
@@ -51,15 +52,6 @@ function SectionContent({ service, section }: { service: ServiceSlug; section: S
     <div className={styles.copy} dangerouslySetInnerHTML={{ __html: renderVisaPrices(section.html) }} />
   </>;
   if (section.id === 'partners') return null;
-  if (service === 'expert-opinion-letters' && section.id === 'shipping-options') return <>
-    <div id="shipping">
-      {(['domestic', 'international'] as const).map(prefix => <div className={styles.rateGroup} key={prefix}>
-        <h3>{pricing(`shippingGroups.${prefix}`)}</h3>
-        <PricingTable rates={shipping.filter(rate => rate.id.startsWith(prefix))} caption={prefix} showTracking />
-      </div>)}
-      <ServiceCopy html={section.html} />
-    </div>
-  </>;
   if (section.id === 'price' && service === 'interpretation') return <>
     <PricingTable rates={interpretation} caption={section.title} showTime={false} showNotes />
     <ServiceCopy html={section.html} />
@@ -101,9 +93,9 @@ export default async function OtherServicePage({ params }: Props) {
     actions={[action, { label: t('home.contact'), href: contactPath(locale) }]}>
     <ServiceStructuredData service={service} locale={locale} />
     {!hasLocaleContent && <p className={styles.languageNotice} lang="es">El contenido de este servicio está disponible en inglés; la traducción al español aún no está disponible.</p>}
-    <div lang={hasLocaleContent ? undefined : 'en'}>{sections.map(section => section.id === 'shipping-options' ? <details key={section.id} id={section.id} className={`${styles.section} ${styles.disclosure}`}>
-      <summary>{section.title}</summary><SectionContent service={service} section={section} />
-    </details> : section.id === 'blog-list' ? <details key={section.id} id={section.id} className={`${styles.section} ${styles.disclosure}`}>
+    <div lang={hasLocaleContent ? undefined : 'en'}>{sections.map(section => section.id === 'shipping-options' ? <ShippingOptions key={section.id}>
+      <ServiceCopy html={section.html} />
+    </ShippingOptions> : section.id === 'blog-list' ? <details key={section.id} id={section.id} className={`${styles.section} ${styles.disclosure}`}>
       <summary>{section.title}</summary><ServiceCopy html={section.html} />
     </details> : section.id === 'partners'
       ? <InstitutionCarousel key={section.id} id={section.id} variant="embedded" title={section.title} contactLabel={t('home.contact')} />

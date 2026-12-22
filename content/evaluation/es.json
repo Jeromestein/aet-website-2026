@@ -117,11 +117,6 @@
     "noteHtml": "<p>* Para las evaluaciones de 24 horas y del mismo día, el pago y los documentos completos deben recibirse antes de las {{cutoff}}, hora local de la oficina que tramita su solicitud.</p>"
   },
   "shipping": {
-    "title": "OPCIONES DE ENVIO:",
-    "groups": [
-      "Doméstico",
-      "Internacional"
-    ],
     "noteHtml": "<p> <strong>NOTA: </strong>Para el correo del servicio, si usted elige la opción que tiene No. de Rastreo asignado por USPS/FedEx, en caso de Pérdida eventual AET le enviará una segunda copia de la traducción del documento sin costo adicional. Sin embargo, usted deberá pagar el costo del nuevo envío. Le agradecemos su comprensión. </p>"
   },
   "blog": {

@@ -92,11 +92,6 @@
     ]
   },
   "shipping": {
-    "title": "OPCIONES DE ENVIO:",
-    "groups": [
-      "Doméstico",
-      "Internacional"
-    ],
     "html": "<p> <strong>NOTA: </strong>Para el correo del servicio, si usted elige la opción que tiene No. de Rastreo asignado por USPS/FedEx, en caso de Pérdida eventual AET le enviará una segunda copia de la traducción del documento sin costo adicional. Sin embargo, usted deberá pagar el costo del nuevo envío. Le agradecemos su comprensión. </p>"
   },
   "faq": {

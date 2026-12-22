@@ -112,6 +112,9 @@ preserves migration history and acceptance evidence.
 
 ## Guarded integration into main
 
+- [x] Share the shipping disclosure across the three service pages and Payment.
+  Verify both groups, six rates, localized labels, native keyboard controls and
+  existing fragment links locally on desktop and mobile in English, Chinese and Spanish.
 - [x] Remove diagonal outbound-link arrows sitewide per the design guide; verify
   local CRM sidebar, Calendar details and homepage service cards on desktop/mobile.
 - [x] Retire the old dev/eval working directories after verified local backups;

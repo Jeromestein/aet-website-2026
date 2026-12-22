@@ -161,16 +161,8 @@
     "note": "所有付款均经过安全处理。对于超过 $500 的大额付款，我们建议使用银行转账或 Zelle，以便更快处理。如有任何付款问题，请联系我们。"
   },
   "shipping": {
-    "domestic": "美国境内",
-    "international": "国际邮寄",
-    "toggle": "点击查看邮寄选项",
     "noteLabel": "注意：",
     "note": "美国境内邮寄：如果您选择的邮寄方式提供 USPS 追踪号码，包裹丢失时，AET 将免费补寄一份翻译文件。国际邮寄：如果包裹丢失，AET 将再次收取邮费。感谢您的理解。",
-    "columns": [
-      "邮寄时间",
-      "邮费",
-      "追踪号码"
-    ],
     "methods": {
       "domesticFirst": "USPS First-Class Mail",
       "domesticPriority": "USPS Priority Mail",
