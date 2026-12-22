@@ -10,6 +10,7 @@ import { AppError } from '../preeval/domain';
 import { canDownloadReport, payableTotal } from '../evaluation-application/workflow';
 import { toLegacyFormal, toLegacyEducation } from '../legacy-application/mapping';
 import { applicationRecipient } from '../preeval/recipients';
+import { currentZelleSummary } from '../customer-status/zelle';
 export type FormalDB = Sql | TransactionSql;
 export const formalCore = () => sixTableMode(db());
 export const formalPayments = (sql: FormalDB) => sql`select p.*,checkout_session_id as session_id,payment_intent_id as payment_intent,payment_status as status from ${coreTable(sql,'aet_payments')} p where ${formalPaymentScope(sql)}`;
@@ -90,8 +91,11 @@ export async function formalApplication(id:string,admin:boolean) {
   const files=await db()`select id,kind,name,bytes,input_version,created_at from (${formalFiles(db())}) f where application_id=${id} and state='ready' order by created_at`;
   row.files=files.filter(f=>admin||f.kind==='document'||canDownloadReport(row as never,f.id));
   row.total=payableTotal(row as never);
+  const [transfer]=await db()`select payment_status,payment_id from (${formalPayments(db())}) p
+    where application_id=${id} and provider='zelle' order by paid_at desc nulls last limit 1`;
+  row.zelle=currentZelleSummary(row,transfer);
   row.checkoutTotal=row.checkout_cents ?? (row.total === null ? null : checkoutTotal(row.total));
-  if(admin){row.payments=await db()`select id,session_id,amount_cents,status,created_at,paid_at
+  if(admin){row.payments=await db()`select id,session_id,amount_cents,status,created_at,paid_at,provider
       from (${formalPayments(db())}) p where application_id=${id} order by created_at desc`;
     row.canEditAmount=canEditFormalAmount(row.status,row.payment_status,row.payments.length>0 || await hasFormalPaymentAttempt(db(),id));
     row.audit=[];

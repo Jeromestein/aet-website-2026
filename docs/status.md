@@ -22,8 +22,9 @@ Eligible historical formal payments can be edited in Production. New submissions
 Local CRM Live includes current Production evaluations and pre-evaluations
 alongside history. Local `/status` checks isolated Preview first. Production
 records require active staff access to the assigned office on both pages.
-The [local readers](../scripts/database/crm-local-current.sql) expose a read-only
-view with indexed supporting file metadata and no checkout or upload actions.
+The [local readers](../scripts/database/crm-local-current.sql) expose indexed
+supporting file metadata. Local Status tests keep uploads and payments separate
+from the original application.
 
 The local [Status shortcut](crm-parity-checklist.md#1-status) passed desktop
 and phone checks in the list and Overview. It routes current formal cases
@@ -194,11 +195,21 @@ evaluee, education, services, delivery, fees and documents. The Production
 reader checks the current application first. Only a missing ID outside explicit
 Preview can use the historical lookup. Saved quotes take precedence over the
 historical tariff. An estimate never becomes a balance due. Historical files
-use their original office folders and eligible payments use the original portal.
+use their original office folders. [Order payments](legacy-status-payment.md)
+share the payment selector and office-specific Zelle instructions with the
+standalone Payment page. Status fixes the amount and handling office to the
+application. Current Stripe settlement stays in place. Historical Stripe and
+Zelle and current Zelle require Production opt-in. Historical orders retain
+their existing portal until cutover. Reported transfers block new checkout
+until the office confirms or dismisses the report in CRM. Desktop and mobile
+checks used synthetic cases. Signed Stripe simulations and transfer review
+passed against disposable PostgreSQL. Production activation is pending.
 
-On port 3021, the local cloud reader shows current Preview records read-only.
-When Live is enabled, authorized staff can also resolve current Production
-and historical formal IDs. Explicit Preview never uses Live.
+On port 3021, local Status supports temporary uploads, Stripe sandbox checkout
+and a resettable Zelle simulation for eligible formal applications.
+[Local testing](development.md#local-status-testing) preserves the original
+files and payment state. Authorized staff can use current and historical
+Production IDs when Live is enabled. Explicit Preview never uses Live.
 Local request limits run in the dev process because the old Preview
 rate table was retired. Desktop and mobile checks covered a historical ID
 and two existing synthetic Preview records, including a released report.

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '@/app/api/customer-status/route';
+import { POST as localAction } from '@/app/api/customer-status/local/route';
 import LegacyStatusPage from '@/app/[locale]/status-check/page';
 import { AppError } from '@/lib/preeval/domain';
 import { unseal } from '@/lib/dropbox/server';
@@ -116,6 +117,89 @@ describe('historical formal Status', () => {
       expect(mocks.fetch).not.toHaveBeenCalled();
     });
 
+    describe('localhost test controls', () => {
+      beforeEach(() => {
+        vi.stubEnv('NODE_ENV', 'development');
+        vi.stubEnv('APP_ORIGIN','http://localhost:3021');
+        vi.stubEnv('STRIPE_PAYMENT_MODE','test');
+        vi.stubEnv('STRIPE_TEST_SECRET_KEY','sk_test_example');
+      });
+      const action = (name:string, file?:File, override:Record<string,string>={}) => {
+        const form = new FormData();
+        for (const [key,value] of Object.entries({applicationId:id,source:'live',action:name,locale:'zh',
+          office:'Miami',amount:'12550',...override})) form.set(key,value);
+        if (file) form.set('file',file);
+        return localAction(new Request('http://localhost:3021/api/customer-status/local', {
+          method:'POST', headers:{origin:'http://localhost:3021'},body:form,
+        }));
+      };
+
+      it('stores temporary files separately and checks access on each operation', async () => {
+        const file = new File(['test'], 'example.pdf', {type:'application/pdf'});
+        expect((await action('upload',file,{source:'preview'})).status).toBe(404);
+        expect((await action('upload',new File(['bad'],'bad.txt'))).status).toBe(415);
+        expect((await action('upload',file)).status).toBe(200);
+        const body = await (await check(id)).json();
+        expect(body.localTest.files).toMatchObject([{name:'example.pdf',size:4}]);
+        expect(body.documents).toBeUndefined();
+        expect(body.workflow).toMatchObject({readOnly:true,canPay:false});
+        mocks.staff.mockRejectedValueOnce(new AppError('access_denied',401));
+        expect((await action('clear')).status).toBe(401);
+        expect((await (await check(id)).json()).localTest.files).toHaveLength(1);
+        expect((await action('clear')).status).toBe(200);
+        expect((await (await check(id)).json()).localTest.files).toHaveLength(0);
+        expect(mocks.fetch).not.toHaveBeenCalled();
+      });
+
+      it('isolates current Preview files, removes temporary data after an hour and never consults Live', async () => {
+        const intake = {...initialDraft('evaluation'), office:'miami', email:'preview@example.invalid'};
+        intake.evaluationRequest = selectEvaluationService(intake.evaluationRequest,'document',1);
+        mocks.query.mockResolvedValue([{id,primary_service:'evaluation',submission_version:2,
+          submitted:{intake},quote:intakeQuote(intake),created_at:'2026-10-12T12:00:00Z',
+          status:'submitted',payment:'unpaid',amount_cents:11000,locale:'en'}]);
+        vi.useFakeTimers({toFake:['setTimeout','clearTimeout']});
+        try {
+          const file = new File(['sample'], 'sample.pdf', {type:'application/pdf'});
+          expect((await action('upload',file,{source:'preview'})).status).toBe(200);
+          const read = async () => (await (await check(id,'?source=preview')).json()).localTest;
+          expect(await read()).toMatchObject({files:[{name:'sample.pdf'}],payment:{stripe:true}});
+          vi.advanceTimersByTime(3_600_001);
+          expect((await read()).files).toHaveLength(0);
+          expect(mocks.staff).not.toHaveBeenCalled();
+          expect(mocks.loadOld).not.toHaveBeenCalled();
+        } finally { vi.useRealTimers(); }
+      });
+
+      it('keeps Stripe test-only, checks the server balance and strips customer identifiers',async () => {
+        const payment = (await (await check(id)).json()).localTest.payment;
+        expect(payment).toMatchObject({stripe:true,recipient:{test:true,email:'transfer@example.invalid'}});
+        expect((await action('stripe',undefined,{amount:'1'})).status).toBe(409);
+        expect((await action('stripe',undefined,{office:'Boston'})).status).toBe(409);
+        expect(mocks.fetch).not.toHaveBeenCalled();
+        const url = 'https://checkout.stripe.com/c/pay/cs_test_demo';
+        mocks.fetch.mockResolvedValueOnce(Response.json({url,id:'cs_test_demo',livemode:false}));
+        expect(await (await action('stripe')).json()).toEqual({url});
+        const fields = mocks.fetch.mock.calls[0][1].body as URLSearchParams;
+        expect(fields.get('line_items[0][price_data][unit_amount]')).toEqual('12956');
+        expect(fields.get('metadata[service_details]')).toContain(payment.recipient.memo);
+        for (const value of [id,row.name,row.email]) expect(decodeURIComponent(fields.toString().replaceAll('+',' '))).not.toContain(value);
+        vi.stubEnv('STRIPE_PAYMENT_MODE','live');
+        expect((await action('stripe')).status).toBe(409);
+        expect(mocks.fetch).toHaveBeenCalledOnce();
+      });
+
+      it('keeps paid and closed applications out of test checkout and disallows hosted calls',async () => {
+        mocks.loadOld.mockResolvedValueOnce({row:{...row,payment_status:'paid'},educations:[]});
+        expect((await (await check(id)).json()).localTest.payment).toBeUndefined();
+        mocks.loadOld.mockResolvedValueOnce({row:{...row,status:'completed'},educations:[]});
+        expect((await (await check(id)).json()).localTest).toBeUndefined();
+        vi.stubEnv('VERCEL','1');
+        expect((await action('stripe')).status).toBe(404);
+        expect((await action('upload')).status).toBe(404);
+        expect(mocks.fetch).not.toHaveBeenCalled();
+      });
+    });
+
     it('requires a staff session and never falls back on a denial or a superseded ID', async () => {
       mocks.staff.mockRejectedValueOnce(new AppError('access_denied',401));
       expect((await check(id)).status).toBe(401);
@@ -128,7 +212,9 @@ describe('historical formal Status', () => {
       expect(mocks.fetch).not.toHaveBeenCalled();
     });
 
-    it('shows the current formal balance and indexed files without write capabilities', async () => {
+    it('adds test controls to a reviewing application while protecting its indexed files', async () => {
+      vi.stubEnv('NODE_ENV', 'development');
+      vi.stubEnv('APP_ORIGIN','http://localhost:3021');
       const intake = {...initialDraft('evaluation'),office:'miami',email:'client@example.invalid',
         educations:[{degree:'BA',school:'Example University',country:'US',start:'2012-09',end:'2016-05'}]};
       intake.evaluationRequest = selectEvaluationService(intake.evaluationRequest,'document',1);
@@ -142,6 +228,7 @@ describe('historical formal Status', () => {
       expect(body).toMatchObject({id,office:'Miami',source:'live',amount:10500,payment:'unpaid',
         documents:{state:'indexed',files:[{name:'example.pdf',size:512}]},
         workflow:{production:true,readOnly:true,canPay:false,report:null}});
+      expect(body.localTest).toMatchObject({files:[],payment:{recipient:{test:true}}});
       expect(body.documents).not.toHaveProperty('token');
       expect(body).not.toHaveProperty('email');
       expect(JSON.stringify(body)).not.toContain('private');

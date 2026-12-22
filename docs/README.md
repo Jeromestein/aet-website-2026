@@ -30,6 +30,7 @@ not additional active task lists.
 | [Dropbox](dropbox.md) | Current access rules and the planned file-only `aet_documents` index, File ID lookup and staff-confirmed directory scans |
 | [Email templates](email-templates.md) | Email visual design, planned English-only delivery, recipient rules and metadata-only delivery history |
 | [Payment configuration](../content/payment/README.md) | Standalone Payment, merchant routing and test/live boundaries |
+| [Formal Status payments](legacy-status-payment.md) | Order-bound Stripe checkout, Zelle confirmation and release checks |
 | [Payment expiry](payment-expiry.md) | Separate formal 48-hour expiry worker and recorded activation |
 | [Refund ordering](payment-refund-ordering.md) | Payment-event ordering and regression procedure |
 | [Email recovery implementation](preeval-email-recovery.md) | Existing F5 code; further work and scheduling are deferred |

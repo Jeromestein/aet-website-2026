@@ -1,4 +1,6 @@
 import { applicationUnavailableResponse } from '@/lib/application-release';
+import { formalZelle, reviewFormalZelle } from '@/lib/application-core/formal-payments';
+import { requireStaffApplication } from '@/lib/staff/session';
 import {formalCore,formalRows,formalFiles} from '@/lib/application-core/formal-store';
 import {downloadIndexedBytes} from '@/lib/application-core/documents';
 import { staffPreviewResponse } from '@/lib/crm/document-preview';
@@ -85,6 +87,16 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
         return await staffPreviewResponse(request, file, core);
       }
       if (path[2] === 'admin' && path.length === 3 && !post) return response(await application(id, true));
+      if (path[2] === 'admin' && path[3] === 'zelle' && path.length === 4 && post) {
+        const staff=await requireStaffApplication('formal',id);
+        const result=await reviewFormalZelle(id,body,staff);
+        after(()=>flushFormalEmails(undefined,id));
+        return response(result);
+      }
+      if (path[2] === 'zelle' && path.length === 3 && post) {
+        await limit('formal-zelle:'+id,15,600);
+        return response(await formalZelle(id,body));
+      }
       if (path[2] === 'staff' && path.length === 3 && post) { await staffAction(id, body, current.actor); after(()=>flushFormalEmails(undefined,id)); return response({ ok: true }); }
       if (path[2] === 'access-link' && path.length === 3 && post) { await limit('formal-link:' + id, 10, 600); return response({ url: await makeAccessLink(id, current.actor) }); }
       if (path[2] === 'checkout' && path.length === 3 && post) { await limit('formal-checkout:' + id, 10, 600); return response({ url: await checkout(id) }); }

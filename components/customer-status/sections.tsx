@@ -3,11 +3,11 @@ import {useTranslations} from 'next-intl';
 import {UploadedFileRow, UploadedFilesPanel} from '@/components/documents/upload-panel';
 import fileStyles from '@/components/documents/documents.module.css';
 import {FileManager} from '@/components/documents/file-manager';
-import {Upload,Files,CreditCard,ArrowRight,CheckCircle2} from 'lucide-react';
+import {Upload,Files,ArrowRight} from 'lucide-react';
 import type {Locale} from '@/i18n/routing';
 import type {CustomerStatus} from '@/lib/customer-status/model';
 import {sectionsCopy} from '@/lib/customer-status/sections-copy';
-import {statusCopy} from '@/lib/customer-status/copy';
+import { OrderPayment } from './order-payment';
 import { GlassNotices } from '@/components/liquid-glass/glass-notices';
 import { StatusSection } from './status-section';
 import s from './status.module.css';
@@ -18,20 +18,16 @@ import { FeeTotal } from '@/components/application/review-fees';
 import { DeliveryReview } from '@/components/application/report-delivery';
 import { applicationCopy } from '@/lib/application/copy';
 import { countryLabel } from '@/lib/legacy-application/countries';
-export function StatusSections({record,locale,serviceLabel,expired,onRefreshPayment}:{record:CustomerStatus;locale:Locale;serviceLabel?:string;expired:boolean;onRefreshPayment:()=>Promise<void>}) {
+export function StatusSections({record,locale,serviceLabel,expired,now=Date.now(),returnCheck,onRefreshPayment}:{record:CustomerStatus;locale:Locale;serviceLabel?:string;expired:boolean;now?:number;returnCheck?:'idle'|'checking'|'error';onRefreshPayment:()=>Promise<void>}) {
  const t=sectionsCopy[locale];
  const documents=useTranslations('documents');
  const portal = record.portalUrl;
- const readOnlyLive = record.source === 'live' && record.workflow?.readOnly;
+ const readOnlyLive = record.source === 'live' && record.workflow?.readOnly && !record.localTest;
  const DocumentsIcon = readOnlyLive ? Files : Upload;
  const documentsTitle = readOnlyLive
    ? {en:'Supporting documents',zh:'申请材料',es:'Documentos de respaldo'}[locale] : t.upload;
- const copy = statusCopy[locale];
- const canContinue = !expired && ['submitted', 'processing'].includes(record.status) &&
-   ['pending', 'unpaid', 'failed'].includes(record.payment);
  const currency = new Intl.NumberFormat(locale, {style: 'currency', currency: 'USD'});
  const money = record.amount === null ? t.unknown : currency.format(record.amount / 100);
- const paymentLabel = copy.payments[record.payment as keyof typeof copy.payments] || copy.unknown;
  const c = applicationCopy[locale];
  const missing = {en:'Not provided',zh:'未提供',es:'No proporcionado'}[locale];
  const emptyEducation = {en:'No education information provided.',zh:'未提供教育信息。',es:'No se proporcionó información académica.'}[locale];
@@ -51,7 +47,9 @@ export function StatusSections({record,locale,serviceLabel,expired,onRefreshPaym
    <div data-status-glass="" className={s.requirementsDisclosure}>
     <GlassNotices items={[{ value: 'official-records', label: t.requirementsLabel, title: t.licensure, body: t.licensureNote, closeLabel: t.closeRequirements }]} />
    </div>
-   {record.documents?.state==='ready'
+   {record.localTest
+    ? <FileManager embedded uploadPanelId="status-upload" local={record}/>
+    : record.documents?.state==='ready'
     ? <FileManager embedded uploadPanelId="status-upload" key={record.documents.token} token={record.documents.token} canUpload={record.documents.canUpload}/>
     : record.documents?.state === 'indexed'
     ? <UploadedFilesPanel disabled={false} onRefresh={() => location.reload()}>
@@ -63,22 +61,23 @@ export function StatusSections({record,locale,serviceLabel,expired,onRefreshPaym
        {portal && <a className={s.portal} href={portal} target="_blank" rel="noreferrer">{t.refresh}<ArrowRight size={17}/></a>}</>}
 
   </StatusSection>
-  {record.workflow ? <FormalWorkflow record={record} locale={locale} part="payment" onRefreshPayment={onRefreshPayment}/> :
-   <StatusSection aria-labelledby="payment-heading">
-    <div className={s.sectionHeading}><CreditCard size={24}/><h2 id="payment-heading">{t.payment}</h2></div>
-    {record.payment === 'paid'
-      ? <div className={s.paidState}><CheckCircle2 size={26}/><div><strong>{t.paid}</strong><p>{t.paidNote}</p></div></div>
-      : <>
-        <div className={s.amountRow}><span>{copy.payment}</span><strong>{expired ? copy.payments.expired : paymentLabel}</strong></div>
-        {record.amount !== null && <div className={s.amountRow}><span>{t.total}</span><strong>{money}</strong></div>}
-        {expired && <p>{copy.expired}</p>}
-        {canContinue && !portal && <p>{t.soon}</p>}
-        {canContinue && portal && <>
-          {record.amount === null && <p>{t.pendingQuote}</p>}
-          <a className={s.portal} href={portal} target="_blank" rel="noreferrer">{t.portal}<ArrowRight size={17}/></a>
-        </>}
-      </>}
-   </StatusSection>}
+  {returnCheck && returnCheck !== 'idle' ? <StatusSection id="status-payment">
+   <h2>{t.payment}</h2>
+   {returnCheck === 'checking'
+    ? <p role="status">{{en:'Checking payment…',zh:'正在核对付款…',es:'Verificando el pago…'}[locale]}</p>
+    : <>
+     <p className={s.error} role="alert">
+      {{en:'Payment could not be confirmed. Refresh the payment status before paying again.',
+        zh:'暂时无法确认到账，请先刷新付款状态，避免重复付款。',
+        es:'No se pudo confirmar el pago. Actualice el estado antes de volver a pagar.'}[locale]}
+     </p>
+     <button className={s.portal} type="button" onClick={()=>void onRefreshPayment()}>
+      {{en:'Refresh payment status',zh:'刷新付款状态',es:'Actualizar estado del pago'}[locale]}
+     </button>
+    </>}
+  </StatusSection> :
+   <OrderPayment record={record} locale={locale} expired={expired} now={now} onRefreshPayment={onRefreshPayment}
+     key={[record.id,record.amount,record.office,record.legacyPayment,record.payment,record.status,record.localTest?.payment?.stripe,record.zelle?.state,record.zelle?.memo].join(':')}/>}
   {!record.workflow?.report && <FormalWorkflow record={record} locale={locale} part="report"/>}
   {record.email&&<ConfirmationEmail readOnly={record.workflow?.readOnly} key={record.id+record.email.state} id={record.id} email={record.email} locale={locale}/>}
   <ApplicationReviewTemplate locale={locale}
@@ -97,7 +96,7 @@ export function StatusSections({record,locale,serviceLabel,expired,onRefreshPaym
     fees={<>
       {record.details?.quote ? <SavedServiceDetails record={record} locale={locale} />
         : <FeeTotal label={t.total} amount={money} />}
-      {!record.workflow?.confirmedQuote && record.payment !== 'paid' && (!portal || record.amount === null) && <p>{t.quote}</p>}
+      {!record.workflow?.confirmedQuote && !record.zelle && record.payment !== 'paid' && (!portal || record.amount === null) && <p>{t.quote}</p>}
     </>}
   />
  </>;

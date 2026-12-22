@@ -1,7 +1,7 @@
 -- Local Live uses the restricted CRM connection. The server supplies the
 -- verified Auth ID, never an office or an actor from the request body.
 -- Rollback: DROP FUNCTION aet_crm.current_applications(uuid,uuid), aet_crm.superseded_applications();
-CREATE FUNCTION aet_crm.current_applications(actor uuid, target uuid)
+CREATE OR REPLACE FUNCTION aet_crm.current_applications(actor uuid, target uuid)
 RETURNS TABLE (
   kind text, id uuid, name text, email text, office text, "intakeVersion" int,
   status text, payment_status text, created_at timestamptz, updated_at timestamptz,
@@ -61,7 +61,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $function$
       'locale',a.submitted_snapshot->>'locale','quote',s.details->'quote',
       'confirmed_quote',s.details->'confirmed_quote','customer_message',s.customer_message,
       'customer_notes',s.details->>'customer_notes','base_cents',s.amount_cents,
-      'checkout_total',p.amount_cents,'paid',p.paid_at,
+      'checkout_total',p.amount_cents,'paid',p.paid_at,'zelle_memo',p.zelle_memo,
       'ai_status',j.state,'uploads_pending',j.uploads_pending,
       'result',CASE WHEN a.primary_service='pre-evaluation' AND p.payment_status='paid'
         AND a.status='completed' AND s.status='completed' AND j.state='completed' AND NOT j.uploads_pending
@@ -72,9 +72,12 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $function$
   LEFT JOIN aet.aet_ai_runs j ON j.application_id=a.id AND j.current AND j.input_version=s.input_version
   LEFT JOIN LATERAL (
     SELECT t.payment_status,t.paid_at,t.amount_cents,
+      CASE WHEN t.provider='zelle' THEN t.payment_id END AS zelle_memo,
       jsonb_agg(jsonb_build_object('id',t.id,'session_id',null,'amount_cents',t.amount_cents,
         'status',t.payment_status,'created_at',t.created_at)) OVER () AS attempts
-    FROM aet.aet_payments t WHERE t.application_id=a.id AND t.provider='stripe' AND t.provider_mode='live'
+    FROM aet.aet_payments t WHERE t.application_id=a.id AND t.provider_mode='live'
+      AND (t.provider='stripe' OR (a.primary_service='evaluation' AND t.provider='zelle'
+        AND t.currency='USD' AND t.payment_id IS NOT NULL AND t.payment_status IN ('pending','paid')))
       AND (t.source IS NOT DISTINCT FROM 'formal-evaluation') = (a.primary_service='evaluation')
       AND t.payment_status IN ('refunded','partially_refunded','paid','creating','open','pending','expired')
     ORDER BY array_position(ARRAY['refunded','partially_refunded','paid','creating','open','pending','expired'],t.payment_status),
@@ -86,7 +89,7 @@ GRANT EXECUTE ON FUNCTION aet_crm.current_applications(uuid,uuid) TO aet_crm_run
 
 -- A migrated row must not fall back to its old (possibly unassigned) office.
 -- Expose only matching keys already readable in the legacy CRM tables.
-CREATE FUNCTION aet_crm.superseded_applications()
+CREATE OR REPLACE FUNCTION aet_crm.superseded_applications()
 RETURNS TABLE(kind text,id uuid)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $function$
   SELECT 'formal'::text,l.id FROM public.fce_applications l

@@ -2,15 +2,10 @@
 .section h2 { font-size: clamp(27px, 3vw, 38px); line-height: 1.25; letter-spacing: -.025em; margin: 0 0 24px; }
 .form { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 30px; }
 .formIntro, .sectionIntro { max-width: 780px; font-size: 17px; line-height: 1.7; color: var(--muted); margin: 0 0 28px; }
-.providers { min-width: 0; border: 0; padding: 0; margin: 0 0 24px; }
-.providers legend { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
-.providerOptions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.providerOption { display: flex; align-items: flex-start; gap: 12px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
-.providerOption:has(input:checked) { border-color: var(--action-blue); background: var(--blue); box-shadow: inset 0 0 0 1px var(--action-blue); }
-.providerOption input { width: 18px; height: 18px; flex: none; margin: 3px 0 0; accent-color: var(--action-blue); }
-.providerOption input:focus-visible { outline: 3px solid var(--action-blue); outline-offset: 3px; }
-.providerOption strong { display: block; font-size: 16px; line-height: 1.5; }
-.providerOption small { display: block; color: var(--muted); font-size: 13px; line-height: 1.6; margin-top: 5px; }
+.providers { min-width: 0; border: 0; padding: 0; margin: 24px 0 16px; }
+.providers legend { padding: 0; font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+.providers > div > label { display: grid; margin: 0; font-weight: 400; }
+.providers:disabled label { cursor: wait; opacity: .7; }
 .paymentNotice { padding: 16px 20px; margin: 0 0 24px; background: var(--blue); border-radius: 12px; font-size: 14px; line-height: 1.7; }
 .fieldsThree, .fieldsTwo { display: grid; gap: 18px; margin-bottom: 20px; }
 .fieldsThree { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -42,7 +37,7 @@
 @media (max-width: 760px) {
   .section { margin-bottom: 48px; }
   .form { padding: 20px; }
-  .fieldsThree, .fieldsTwo, .providerOptions { grid-template-columns: 1fr; gap: 16px; }
+  .fieldsThree, .fieldsTwo { grid-template-columns: 1fr; gap: 16px; }
   .submitRow button { width: 100%; justify-content: center; }
 }
 
@@ -83,3 +78,18 @@
 }
 
 .officeField { margin-bottom: 1.5rem; }
+
+.zelle { font-size: 15px; line-height: 1.65; overflow-wrap: anywhere; }
+.zelle .bankDetails > div { align-items: center; }
+.copyValue { display: flex; gap: 4px 12px; align-items: center; flex-wrap: wrap; }
+.copyValue strong { user-select: all; }
+.copyValue button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; border: 0; background: none; color: var(--action-blue); font: inherit; font-size: 14px; cursor: pointer; }
+.copyValue button:focus-visible { outline: 2px solid var(--action-blue); outline-offset: 2px; }
+.memoNote { background: var(--blue); border-radius: 12px; padding: 12px 16px; margin: 12px 0 0; }
+.zelleQr { display: flex; gap: 24px; align-items: center; border-top: 1px solid var(--line); padding-top: 20px; margin-top: 16px; }
+.zelleQr img { max-width: 100%; height: auto; }
+.zelleQr h4 { margin: 0 0 12px; }
+@media (max-width: 760px) {
+  .zelleQr { flex-direction: column; gap: 12px; }
+  .zelle .instructionCard { padding: 16px; }
+}

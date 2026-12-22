@@ -13,6 +13,7 @@ const Editor = lazy(() => import('./paid-at-editor'));
 
 export function PaidAt({
   legacy,
+  method,
   value,
   access,
   editing,
@@ -20,6 +21,7 @@ export function PaidAt({
   onSaved,
 }: {
   legacy?: WorkspaceRow;
+  method?: string;
   value: string | null | undefined;
   access: LegacyAccess;
   editing: boolean;
@@ -69,7 +71,7 @@ export function PaidAt({
         {!editable && (
           <span className={s.lock}>
             <LockKeyhole aria-hidden size={14} />
-            {legacy ? 'Read only' : 'Stripe'}
+            {legacy ? 'Read only' : method}
           </span>
         )}
       </div>

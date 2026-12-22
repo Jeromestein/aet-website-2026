@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { CreditCard } from 'lucide-react';
 import type { Locale } from '@/i18n/routing';
 import { paymentOffices, paymentServices, type PaymentContent, type PaymentOffice } from '@/lib/payment';
+import { usePaymentOffice } from './office-selection';
+import { PaymentMethods } from './payment-methods';
 import styles from '@/app/[locale]/payment/payment.module.css';
 
 const serviceValues = ['翻译公证', '学位评估', '美国口译', '其他服务'] as const;
@@ -22,39 +24,26 @@ export function PaymentForm({ c, locale, stripeMode, stripeOffices, checkoutToke
   c: PaymentContent; locale: Locale; stripeMode: 'test' | 'live' | 'disabled';
   stripeOffices: PaymentOffice[]; checkoutToken: string;
 }) {
-  const [provider, setProvider] = useState('paypal');
-  const [office, setOffice] = useState('');
-  const stripe = provider === 'stripe';
+  const [preferredProvider, setProvider] = useState('paypal');
+  const { office, setOffice } = usePaymentOffice();
   const stripeAvailable = stripeMode !== 'disabled' && (office
     ? stripeOffices.some(entry => entry === office)
     : stripeOffices.length > 0);
+  const provider = stripeAvailable ? preferredProvider : 'paypal';
+  const stripe = provider === 'stripe';
   const f = stripeMode === 'live' ? { ...c.form, ...c.stripeLive } : c.form;
   return <form className={styles.form} method="post" action="/api/payment/prepare" target="_blank" rel="noopener noreferrer">
     <p className={styles.formIntro}>{f.intro}</p>
       <div className={`${styles.field} ${styles.officeField}`}><label htmlFor="pay-office">{f.office}<span className={styles.asterisk} aria-hidden="true"> *</span></label>
-        <select id="pay-office" name="office" value={office} onChange={event => {
-          const nextOffice = event.target.value;
-          setOffice(nextOffice);
-          if (nextOffice && !stripeOffices.some(entry => entry === nextOffice)) {
-            setProvider('paypal');
-          }
-        }} required><option value=""></option>
+        <select id="pay-office" name="office" value={office} onChange={event => setOffice(event.target.value as PaymentOffice | '')} required><option value=""></option>
           {paymentOffices.map(office => <option key={office} value={office}>{c.offices[office]}</option>)}
         </select>
       </div>
-    <fieldset className={styles.providers}>
-      <legend>{f.provider}</legend>
-      <div className={styles.providerOptions}>
-        <label className={styles.providerOption}>
-          <input type="radio" name="provider" value="paypal" checked={!stripe} onChange={() => setProvider('paypal')} />
-          <span><strong>PayPal</strong><small>{f.paypalDescription}</small></span>
-        </label>
-        {stripeAvailable && <label className={styles.providerOption}>
-          <input type="radio" name="provider" value="stripe" checked={stripe} onChange={() => setProvider('stripe')} aria-describedby="stripe-payment-notice" />
-          <span><strong>{f.stripe}</strong><small>{f.stripeDescription}</small></span>
-        </label>}
-      </div>
-    </fieldset>
+    <PaymentMethods legend={f.provider} name="provider" selected={provider} onChange={setProvider}
+      options={[
+        { value: 'paypal', title: 'PayPal', description: f.paypalDescription },
+        ...(stripeAvailable ? [{ value: 'stripe', title: f.stripe, description: f.stripeDescription, describedBy: 'stripe-payment-notice' }] : []),
+      ]} />
     {office && !stripeAvailable && stripeMode !== 'disabled' && <p className={styles.formIntro} role="status">{f.stripeOfficeUnavailable}</p>}
     {stripe && <p id="stripe-payment-notice" className={styles.paymentNotice} role="status">{f.stripeNotice}</p>}
     <div className={styles.fieldsThree}>

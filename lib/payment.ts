@@ -1,7 +1,5 @@
 import type { Locale } from '@/i18n/routing';
-import en from '@/content/payment/en.json';
-import zh from '@/content/payment/zh.json';
-import es from '@/content/payment/es.json';
+import { paymentCopy } from './payment-copy';
 import bankDetails from '@/content/payment/bank-details.json';
 import { getOffice, type OfficeId } from '@/lib/contact';
 const mailingRows = (rows: { label: string; value?: string; officeAddress?: string }[]) => rows.map(row => ({
@@ -46,4 +44,4 @@ export type PaymentContent = {
   };
 };
 
-export const paymentContent: Record<Locale, PaymentContent> = { en, zh, es };
+export const paymentContent: Record<Locale, PaymentContent> = paymentCopy;

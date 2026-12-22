@@ -1,11 +1,10 @@
 import { compact } from '@/lib/application-core/compact-files';
 import { coreTable } from '@/lib/application-core/connection';
-import { environmentValue } from '@/lib/application-environment.mjs';
 import { applicationUnavailableResponse } from '@/lib/application-release';
 import { productionMode } from '@/lib/preeval/production';
 import {formalCore,formalLegacy,formalApplication,formalPayments} from '@/lib/application-core/formal-store';
 import { withDocuments } from '@/lib/customer-status/documents';
-import { readLocalPreviewStatus } from '@/lib/customer-status/local-preview';
+import { localCloudReader, readLocalStatus } from '@/lib/customer-status/local-testing';
 import { readLegacyFormalStatus } from '@/lib/customer-status/legacy-formal';
 import { readIntake } from '@/lib/application/intake-server';
 import { NextResponse } from 'next/server';
@@ -40,8 +39,7 @@ export async function POST(request: Request) {
   try {
     sameOrigin(request);
     const preview = new URL(request.url).searchParams.get('source') === 'preview';
-    const localCloud = environmentValue('APP_ENV') === 'local' &&
-      environmentValue('APPLICATION_DATABASE_MODE') === 'cloud-preview' && !compact();
+    const localCloud = localCloudReader();
     const checkLimit = localCloud ? limitLocalStatus : limit;
     await checkLimit('formal-status:global', 200, 600);
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
@@ -60,13 +58,7 @@ export async function POST(request: Request) {
     const parsed = statusLookup.safeParse(raw);
     if (!parsed.success) throw new AppError('invalid_application_id');
     const id = parsed.data.applicationId;
-    if (localCloud) {
-      const current = await readLocalPreviewStatus(id);
-      if (current) return reply(current);
-      if (preview || !liveEnabled()) throw new AppError('not_found', 404);
-      const { readLocalLiveStatus } = await import('@/lib/customer-status/local-live');
-      return reply(await readLocalLiveStatus(id));
-    }
+    if (localCloud) return reply(await readLocalStatus(id,preview));
     const production = productionMode();
     let formalVersion: number | undefined;
     if (compact()) {
@@ -90,7 +82,9 @@ export async function POST(request: Request) {
         const [payment]=await db()`select max(paid_at) paid from (${formalPayments(db())}) p where application_id=${id} and status='paid'`;
         record.status=a.status;record.payment=a.payment_status;record.amount=a.total;record.paid=payment.paid?new Date(payment.paid).toISOString():'';
         const report=a.files.find((f:{kind:string})=>f.kind==='report');
-        record.workflow={checkoutTotal:a.checkoutTotal,production,canPay:!['cancelled','completed'].includes(a.status)&&['unpaid','pending'].includes(a.payment_status)&&a.total>0,message:a.customer_message,confirmedQuote:a.confirmed_quote,report:report?{id:report.id,name:report.name}:null};
+        record.zelle=a.zelle;
+        record.office=a.office;
+        record.workflow={checkoutTotal:a.checkoutTotal,production,canPay:a.zelle?.state!=='reported'&&!['cancelled','completed'].includes(a.status)&&['unpaid','pending'].includes(a.payment_status)&&a.total>0,message:a.customer_message,confirmedQuote:a.confirmed_quote,report:report?{id:report.id,name:report.name}:null};
       }
       return reply(withDocuments(record));
     }

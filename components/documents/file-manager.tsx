@@ -2,13 +2,15 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { CHUNK_SIZE, ACCEPTED_FILES, DocumentError, validateFile, type ErrorCode, type FileEntry, type FilePage } from '@/lib/dropbox/shared';
+import { CHUNK_SIZE, ACCEPTED_FILES, DocumentError, validateFile, type ErrorCode as DocumentErrorCode, type FileEntry, type FilePage } from '@/lib/dropbox/shared';
 import styles from './documents.module.css';
+import type { CustomerStatus } from '@/lib/customer-status/model';
 import type { UploadRecovery as Recovery } from '@/lib/preeval/upload-recovery';
 import { UploadedFileRow, UploadedFilesPanel, UploadPanel, UploadQueueRow } from './upload-panel';
 import { UploadRecovery } from './upload-recovery';
 import { contentHash, base64 } from '@/lib/dropbox/upload-client';
 
+type ErrorCode = DocumentErrorCode | 'localFull';
 type Status = 'pending' | 'hashing' | 'uploading' | 'saving' | 'success' | 'failed' | 'cancelled';
 type QueueFile = { id: string; file: File; status: Status; percent: number; error?: ErrorCode; archiveFailed?: boolean };
 class RequestError extends Error {
@@ -20,7 +22,12 @@ async function request<T>(url: string, init: RequestInit, token?: string): Promi
     headers: { ...init.headers, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new RequestError(data.error ?? 'upstream', response.status, Math.min(300, Number(response.headers.get('Retry-After')) || 1));
+  if (!response.ok) {
+    const code = url.startsWith('/api/customer-status') && !['invalid','fileType','tooLarge','localFull'].includes(data.error)
+      ? [401,403,404].includes(response.status) ? 'access' : 'upstream'
+      : data.error ?? 'upstream';
+    throw new RequestError(code, response.status, Math.min(300, Number(response.headers.get('Retry-After')) || 1));
+  }
   return data;
 }
 function errorCode(error: unknown): ErrorCode {
@@ -35,10 +42,33 @@ function delay(ms: number, signal: AbortSignal) {
   });
 }
 
+type LocalStatus = Pick<CustomerStatus, 'id' | 'source' | 'documents' | 'localTest'>;
+type ManagerProps = {
+  embedded?: boolean; uploadPanelId?: string; canUpload?: boolean;
+  showPreviewLink?: boolean; onBusyChange?: (busy: boolean) => void;
+} & ({ token: string; local?: never } | { local: LocalStatus; token?: never });
+
+function localFiles(record: LocalStatus) {
+  const existing = record.documents?.state === 'indexed' ? record.documents.files : [];
+  return [
+    ...existing.map(file => ({ ...file, pathDisplay: '' })),
+    ...(record.localTest?.files ?? []).map(file => ({ ...file, pathDisplay: '', test: true })),
+  ];
+}
+
+function changeLocalFiles(record: LocalStatus, file?: File, signal?: AbortSignal) {
+  const form = new FormData();
+  form.set('applicationId', record.id);
+  form.set('source', record.source);
+  form.set('action', file ? 'upload' : 'clear');
+  if (file) form.set('file', file);
+  return request('/api/customer-status/local', {method:'POST', body:form, signal});
+}
+
 /** showPreviewLink is for a trusted staff host, not a customer-controlled URL flag. */
-export function FileManager({ token, canUpload = true, showPreviewLink = false, onBusyChange, embedded = false, uploadPanelId }: { embedded?: boolean; uploadPanelId?: string; token: string; canUpload?: boolean; showPreviewLink?: boolean; onBusyChange?: (busy: boolean) => void }) {
+export function FileManager({ token, local, canUpload = true, showPreviewLink = false, onBusyChange, embedded = false, uploadPanelId }: ManagerProps) {
   const t = useTranslations('documents');
-  const [files, setFiles] = useState<FileEntry[]>([]);
+  const [files, setFiles] = useState<(FileEntry & {test?:boolean})[]>(() => local ? localFiles(local) : []);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [listBusy, setListBusy] = useState(false);
   const [listError, setListError] = useState<ErrorCode | null>(null);
@@ -48,7 +78,7 @@ export function FileManager({ token, canUpload = true, showPreviewLink = false, 
   const [batchError, setBatchError] = useState<ErrorCode | null>(null);
   const [recoveryRevision, setRecoveryRevision] = useState(0);
   const [recoveryBusy, setRecoveryBusy] = useState(false);
-  const [recoveryPending, setRecoveryPending] = useState(true);
+  const [recoveryPending, setRecoveryPending] = useState(!local);
   const recovery = useRef<Recovery | null>(null);
   const cancelled = useRef(new Set<string>());
   const active = useRef<AbortController | null>(null);
@@ -62,6 +92,14 @@ export function FileManager({ token, canUpload = true, showPreviewLink = false, 
     listController.current = controller;
     setListBusy(true); setListError(null);
     try {
+      if (local) {
+        const record = await request<CustomerStatus>('/api/customer-status' + (local.source === 'preview' ? '?source=preview' : ''), {
+          method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({applicationId:local.id}), signal:controller.signal,
+        });
+        if (record.source !== local.source || !record.localTest) throw new DocumentError('access');
+        if (!controller.signal.aborted) setFiles(localFiles(record));
+        return;
+      }
       const page = await request<FilePage>(`/api/dropbox/viewFilesListFolder${cursor ? `?cursor=${encodeURIComponent(cursor)}` : sync ? '?sync=1' : ''}`, { signal: controller.signal }, token);
       if (controller.signal.aborted) return;
       setFiles(previous => cursor ? Array.from(new Map([...previous, ...page.files].map(file => [file.id, file])).values()) : page.files);
@@ -71,11 +109,22 @@ export function FileManager({ token, canUpload = true, showPreviewLink = false, 
   }
   useEffect(() => {
     mounted.current = true;
-    void refresh();
+    if (!local) void refresh();
     return () => { mounted.current = false; listController.current?.abort(); active.current?.abort(); void completionAudio.current?.close().catch(() => {}); };
     // A token change remounts this manager through its parent's key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
+
+  async function clearTests() {
+    if (!local || busy || listBusy || recoveryBusy) return;
+    setRecoveryBusy(true);
+    try {
+      await changeLocalFiles(local);
+      setQueue(previous => previous.filter(row => row.status !== 'success'));
+      await refresh();
+    } catch (error) { setListError(errorCode(error)); }
+    finally { setRecoveryBusy(false); }
+  }
 
   function select(selected: FileList | null) {
     if (busy || recoveryBusy || !selected) return;
@@ -102,7 +151,7 @@ export function FileManager({ token, canUpload = true, showPreviewLink = false, 
     setBatchError(null);
     recovery.current = null;
     setBusy(true); onBusyChange?.(true);
-    const batch = (action: string) => request('/api/dropbox/upload-batch', {
+    const batch = (action: string) => local ? Promise.resolve() : request('/api/dropbox/upload-batch', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action }),
     }, token);
     try { if (pending.length) await batch('start'); }
@@ -125,7 +174,11 @@ export function FileManager({ token, canUpload = true, showPreviewLink = false, 
       update(row.id, { status: 'hashing', percent: 0, error: undefined, archiveFailed: false });
       try {
         let result: { archive: string };
-        if (row.file.size <= CHUNK_SIZE) {
+        if (local) {
+          update(row.id, { status: 'uploading' });
+          await changeLocalFiles(local, row.file, controller.signal);
+          result = { archive: 'skipped' };
+        } else if (row.file.size <= CHUNK_SIZE) {
           controller.signal.throwIfAborted();
           update(row.id, { status: 'saving' });
           committing = true;
@@ -212,7 +265,7 @@ export function FileManager({ token, canUpload = true, showPreviewLink = false, 
     if (busy || recoveryBusy) return;
     setRecoveryBusy(true); onBusyChange?.(true);
     try {
-      if (['failed', 'cancelled'].includes(row.status)) {
+      if (!local && ['failed', 'cancelled'].includes(row.status)) {
         // Use the rendered attempt snapshot, never a newly discovered retry.
         if (!recovery.current) throw new Error('recovery_unavailable');
         const matches = recovery.current.uploads.filter(upload => upload.source === 'document' && upload.name === row.file.name);
@@ -235,22 +288,24 @@ export function FileManager({ token, canUpload = true, showPreviewLink = false, 
   }
   const allSaved = !busy && !recoveryBusy && !recoveryPending && !batchError && queue.length > 0 && queue.every(row => row.status === 'success');
   return <div className={embedded ? `${styles.manager} ${styles.embedded}` : styles.manager} aria-busy={busy}>
-    <UploadedFilesPanel disabled={listBusy} onRefresh={() => { void refresh(undefined, true); setRecoveryRevision(value => value + 1); }}>
+    <UploadedFilesPanel disabled={listBusy || !!local && (busy || recoveryBusy)} onRefresh={() => { void refresh(undefined, true); setRecoveryRevision(value => value + 1); }}>
       {listBusy && <p role="status">{t('loading')}</p>}
       {listError && <p className={styles.error} role="alert">{t(`errors.${listError}`)}</p>}
       {!listBusy && !listError && !files.length && <p>{t('empty')}</p>}
-      {!!files.length && <ul className={styles.files}>{files.map(file => <UploadedFileRow key={file.id} size={file.size} uploadedAt={file.uploadedAt}
+      {!!files.length && <ul className={styles.files}>{files.map(file => <UploadedFileRow key={file.id} state={file.test ? t('localTest') : undefined} size={file.size} uploadedAt={file.uploadedAt}
         name={showPreviewLink && file.pathDisplay
           ? <a href={`https://www.dropbox.com/preview${file.pathDisplay.split('/').map(encodeURIComponent).join('/')}`} target="_blank" rel="noopener noreferrer">{file.name}</a>
           : file.name} />)}</ul>}
+      {local && files.some(file => file.test) &&
+        <button type="button" disabled={busy || recoveryBusy || listBusy} onClick={clearTests}>{t('clearLocal')}</button>}
       {nextCursor && <button type="button" disabled={listBusy} onClick={() => void refresh(nextCursor)}>{t('more')}</button>}
     </UploadedFilesPanel>
-    {canUpload && <UploadRecovery endpoint="/api/dropbox/upload-recovery" completeEndpoint="/api/dropbox/upload-batch" token={token}
+    {canUpload && !local && <UploadRecovery endpoint="/api/dropbox/upload-recovery" completeEndpoint="/api/dropbox/upload-batch" token={token}
       revision={recoveryRevision} disabled={busy || recoveryBusy} onList={value => { recovery.current = value; setRecoveryPending(value.pending); }} onBusyChange={value => { setRecoveryBusy(value); onBusyChange?.(value); }}
       onAbandon={name => setQueue(previous => previous.filter(row => row.file.name !== name || !['failed', 'cancelled'].includes(row.status)))}
       onChange={() => { setBatchError(null); void refresh(); }} />}
-    {canUpload ? <UploadPanel id={uploadPanelId} accept={ACCEPTED_FILES} disabled={busy || recoveryBusy} onSelect={select}
-      rules={<><span>PDF · JPG · PNG · DOC(X)</span><span>{t('limits')}</span><span>{t('chunks')}</span></>}
+    {canUpload ? <UploadPanel id={uploadPanelId} localTest={!!local} accept={ACCEPTED_FILES} disabled={busy || recoveryBusy} onSelect={select}
+      rules={<><span>PDF · JPG · PNG · DOC(X)</span><span>{t('limits')}</span><span>{local ? t('localFiles') : t('chunks')}</span></>}
       uploading={busy} completed={allSaved ? queue.length : 0} canSubmit={!!batchError || queue.some(row => row.status !== 'success')} onUpload={upload}>
       {batchError && <p className={styles.error} role="alert">{t(`errors.${batchError}`)}</p>}
       {selectionError && <p className={styles.error} role="alert">{t(`errors.${selectionError}`)}</p>}

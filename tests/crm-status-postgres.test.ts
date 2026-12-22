@@ -189,6 +189,69 @@ describe.skipIf(!bin)('CRM application editing on disposable PostgreSQL', () => 
       }),
     );
 
+  it('locks Stripe receipts and confirms or dismisses matching Status Zelle reports', async () => {
+    vi.stubEnv('STATUS_LEGACY_PAYMENTS', 'true');
+    try {
+      await admin.unsafe(`
+          create table aet.aet_payments(id text, source text, application_id uuid, payer_snapshot jsonb, payment_status text, checkout_session_id text,
+            provider text default 'stripe',provider_mode text default 'live',currency text default 'USD',amount_cents int,payment_id text,paid_at timestamptz,updated_at timestamptz,refunded_cents int);
+          grant usage on schema aet to aet_runtime;
+          grant select,update on aet.aet_payments to aet_runtime;
+        `);
+      await admin`insert into aet.aet_payments values('receipt','legacy-formal-status',null,
+          jsonb_build_object('legacyId',${id}::text),'open')`;
+      await admin`update public.fce_applications set payment_status='pending'`;
+      expect((await payment('zelle')).status).toBe(409);
+      await admin`update public.fce_applications set payment_status='paid'`;
+      await admin`update aet.aet_payments set payment_status='paid'`;
+      expect((await payment('refund')).status).toBe(409);
+      await admin`delete from aet.aet_payments`;
+      await admin`update public.fce_applications set payment_status='pending'`;
+      const summary = async () =>
+        (await (await paymentHistory(new Request('https://example.invalid/?id=' + id + '&zelle=1'))).json())
+          .zelle;
+      const { memo } = await summary();
+      await admin`insert into aet.aet_payments(id,source,provider,amount_cents,payer_snapshot,payment_status,payment_id)
+          values ('report','legacy-formal-status','zelle',15551,jsonb_build_object('legacyId',${id}::text,'office','Boston'),'pending',${memo})`;
+      expect(await summary()).toMatchObject({ state: 'reported', memo });
+      expect((await payment('zelle')).status).toBe(409);
+      await admin`update aet.aet_payments set amount_cents=15550,provider_mode='test'`;
+      expect((await payment('zelle')).status).toBe(409);
+      await admin`update aet.aet_payments set provider_mode='live'`;
+      expect((await payment('paypal')).status).toBe(409);
+      const dismiss = (receiptId: string) =>
+        savePayment(
+          new Request('https://example.invalid/', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'dismiss', id, receiptId, memo }),
+          }),
+        );
+      expect((await dismiss('wrong')).status).toBe(409);
+      expect((await dismiss('report')).status).toBe(200);
+      expect((await summary()).state).toBe('ready');
+      expect((await admin`select payment_status from public.fce_applications`)[0].payment_status).toBe(
+        'pending',
+      );
+      await admin`update aet.aet_payments set id='resubmitted',payment_status='pending'`;
+      expect((await dismiss('report')).status).toBe(409);
+      vi.stubEnv('STATUS_LEGACY_PAYMENTS', 'false');
+      expect((await payment('paypal')).status).toBe(409);
+      const confirmed = await payment('zelle');
+      expect(confirmed.status).toBe(200);
+      const { paid_at, updated_at } = await confirmed.json();
+      expect(await summary()).toMatchObject({ state: 'paid', memo });
+      expect((await payment('refund', { paid_at, updated_at })).status).toBe(200);
+      expect((await admin`select * from aet.aet_payments`)[0]).toMatchObject({
+        payment_status: 'refunded',
+        refunded_cents: 15550,
+      });
+      expect(test.send).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+      await admin`drop table if exists aet.aet_payments`;
+    }
+  });
+
   it('enables only the installed column grants and keeps preview and live reader writes off', async () => {
     const flags = rollout.map(({ legacyAmount, legacyPaidAt, legacyPayment }) => [
       legacyAmount,

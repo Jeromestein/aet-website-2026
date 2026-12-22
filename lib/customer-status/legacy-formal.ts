@@ -4,6 +4,8 @@ import { CLOUD_PROJECT } from '@/lib/preeval/config';
 import { AppError } from '@/lib/preeval/domain';
 import { withDocuments } from './documents';
 import { projectStatus, type CustomerStatus } from './model';
+import { legacyPaymentState } from './legacy-checkout';
+import { zelleMemo } from './zelle';
 
 // Select only customer-facing fields and linked education. Raw service JSON
 // stays server-side and is projected into the same review as a current intake.
@@ -51,5 +53,10 @@ export async function readLegacyFormalStatus(id: string): Promise<CustomerStatus
   const [row] = z.array(result).max(1).parse(await response.json());
   if (!row) throw new AppError('not_found', 404);
   if (row.id !== id) throw new AppError('service_unavailable', 503);
-  return withDocuments(projectStatus(row, row.educations), row.submitted_at || row.created_at || '');
+  const record = projectStatus(row, row.educations);
+  record.legacyPayment = row.payment_status ? await legacyPaymentState(id,record) : 'unavailable';
+  if (record.legacyPayment === 'reported' && record.office && record.amount)
+    record.zelle = {state:'reported',memo:zelleMemo(id,record.office,record.amount,true)};
+  if (record.legacyPayment === 'partial' && record.payment === 'paid') record.payment = 'partially_refunded';
+  return withDocuments(record, row.submitted_at || row.created_at || '');
 }

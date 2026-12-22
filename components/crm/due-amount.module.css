@@ -200,3 +200,16 @@
     gap: 6px;
   }
 }
+
+.transfer {
+  margin: 12px 0 20px;
+  padding: 16px;
+  border-radius: 14px;
+  background: #f3f7fb;
+  font: 14px/1.55 Poppins, Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+.transfer[data-reported="true"] { background: #fff6e6; }
+.transfer p { margin: 6px 0; }
+.transfer .actions { flex-wrap: wrap; justify-content: flex-start; margin-top: 12px; }
+.transfer .actions:empty { display: none; }

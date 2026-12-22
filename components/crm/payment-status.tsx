@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Banknote, CircleCheck, LockKeyhole, Undo2, Wallet } from 'lucide-react';
 import { GlassMenuItem } from '@/components/liquid-glass/glass-menu';
+import { ZelleReview } from './zelle-review';
+import type { ZelleSummary } from '@/lib/customer-status/payment';
 import { ConfirmationDialog } from './confirmation-dialog';
 import type { LegacyAccess } from '@/lib/crm/application-status';
 import { label, type WorkspaceRow } from '@/lib/crm/contracts';
@@ -30,12 +32,13 @@ const actions = {
 type Props = {
   legacy?: WorkspaceRow;
   status: string;
+  method?: string;
   access: LegacyAccess;
   editing: boolean;
   onSaved: (result: PaymentResult) => void;
 };
 
-export function PaymentStatus({ legacy, status, access, editing, onSaved }: Props) {
+export function PaymentStatus({ legacy, status, method, access, editing, onSaved }: Props) {
   const [container, setContainer] = useState<HTMLDialogElement | null>(null);
   const [intent, setIntent] = useState<{ row: WorkspaceRow; action: PaymentAction } | null>(null);
   const [notice, setNotice] = useState('');
@@ -45,7 +48,44 @@ export function PaymentStatus({ legacy, status, access, editing, onSaved }: Prop
   const lock = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const options = legacy && access !== 'off' && !editing && !blocked ? legacyPaymentActions(legacy) : [];
+  type Transfer = ZelleSummary & { receiptId?: string };
+  const id = legacy?.id,
+    version = legacy?.updated_at;
+  const [transfer, setTransfer] = useState<Transfer | null>(null);
+  const [checked, setChecked] = useState<string>();
+  const snapshot = id + ':' + version + ':' + status;
+  const [revision, setRevision] = useState(0);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!id || access !== 'enabled') return;
+    const controller = new AbortController();
+    request<{ zelle: Transfer | null }>(
+      endpoint + '?id=' + encodeURIComponent(id) + '&zelle=1',
+      undefined,
+      controller.signal,
+    )
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          setTransfer(result.zelle);
+          setFailed(false);
+          setChecked(snapshot);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      });
+    return () => controller.abort();
+  }, [access, id, snapshot, revision]);
+  const options =
+    legacy &&
+    access !== 'off' &&
+    (access !== 'enabled' || checked === snapshot) &&
+    !editing &&
+    !blocked &&
+    !failed &&
+    transfer?.state !== 'stripe'
+      ? legacyPaymentActions(legacy).filter((action) => transfer?.state !== 'reported' || action === 'zelle')
+      : [];
   const refund = intent?.action === 'refund';
   const preview = access !== 'enabled';
   const changed = intent && (legacy !== intent.row || !options.includes(intent.action));
@@ -140,13 +180,27 @@ export function PaymentStatus({ legacy, status, access, editing, onSaved }: Prop
             {!legacy && (
               <>
                 <LockKeyhole size={14} aria-hidden />
-                Stripe
+                {method}
               </>
             )}
             <StatusPill status={status} />
           </div>
         )}
       </div>
+      {failed && <p className={payment.error} role="alert">Payment details unavailable.{' '}
+        <button type="button" className={s.retry} onClick={()=>setRevision(n=>n+1)}>Try again</button></p>}
+      {legacy && transfer && checked===snapshot && !failed && <ZelleReview legacy key={transfer.receiptId??transfer.memo}
+        transfer={transfer} office={legacy.office} name={legacy.name} amount={legacy.amount}
+        disabled={editing||blocked||busy||preview}
+        onConfirmLegacy={options.includes('zelle')?()=>{setNotice('');setError('');setIntent({action:'zelle',row:legacy});}:undefined}
+        onReview={async()=>{
+
+          await request(endpoint,{action:'dismiss',id:legacy.id,memo:transfer.memo,receiptId:transfer.receiptId});
+          setTransfer(null);
+          setRevision(n=>n+1);
+          setNotice('Zelle report dismissed. No payment recorded.');
+        }}
+      />}
       {notice && (
         <p className={payment.success} role="status">
           <CircleCheck size={16} aria-hidden />
@@ -173,6 +227,7 @@ export function PaymentStatus({ legacy, status, access, editing, onSaved }: Prop
         >
           <StatusComparison from={intent.row.payment_status} to={refund ? 'refunded' : 'paid'} />
           <dl className={s.details}>
+            {transfer?.memo && intent.action==='zelle' && <div><dt>Zelle memo</dt><dd>{transfer.memo}</dd></div>}
             <div>
               <dt>Due Amount</dt>
               <dd>

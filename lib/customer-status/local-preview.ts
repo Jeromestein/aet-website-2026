@@ -22,11 +22,13 @@ export async function readLocalPreviewStatus(id: string): Promise<CustomerStatus
       (select jsonb_build_object('id',d.id,'name',d.original_filename) from aet_preview_shared.aet_documents d
        where d.application_id=a.id and d.access_scope='staff_only' and d.upload_state='ready'
          and d.id::text=s.result->'documents'->0->>'document_id') as report,
-      p.payment_status as payment, p.paid_at as paid, p.amount_cents as checkout_total
+      p.payment_status as payment, p.paid_at as paid, p.amount_cents as checkout_total, p.zelle_memo
     from aet_preview_shared.aet_core_applications a
     left join aet_preview_shared.aet_service_detail s on s.application_id=a.id and s.service_type='evaluation'
     left join lateral (
-      select payment_status, paid_at, amount_cents from aet_preview_shared.aet_payments
+      select payment_status, paid_at, amount_cents,
+        case when provider='zelle' and provider_mode='test' and source='formal-evaluation' then payment_id end as zelle_memo
+      from aet_preview_shared.aet_payments
       where application_id=a.id and payment_status in ('refunded','partially_refunded','paid','creating','open','pending')
       order by array_position(array['refunded','partially_refunded','paid','creating','open','pending'],payment_status),
         created_at desc nulls last, id limit 1
@@ -58,6 +60,7 @@ export function projectLocalFormal(id: string, row: Record<string,any>): Custome
   } else throw new AppError('not_found', 404);
   return {
     ...record, payment, paid, amount: row.amount_cents,
+    ...(row.zelle_memo && {zelle:{state:payment==='paid'?'paid':'reported',memo:row.zelle_memo}}),
     documents: { state: 'indexed', files: row.files || [] },
     workflow: { readOnly: true, canPay: false, checkoutTotal: row.checkout_total, report, message: row.customer_message || '',
       confirmedQuote: row.confirmed_quote },

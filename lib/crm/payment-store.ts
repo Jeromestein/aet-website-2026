@@ -2,6 +2,8 @@ import 'server-only';
 import { randomUUID } from 'node:crypto';
 import type { TransactionSql } from 'postgres';
 import { canAccessOffice, type StaffSession } from '../staff/session';
+import { zelleMemo } from '../customer-status/zelle';
+import { paymentOffice, type ZelleSummary } from '../customer-status/payment';
 import { paymentSchema } from './payment-preview';
 import { db } from '../preeval/db';
 import { AppError } from '../preeval/domain';
@@ -54,6 +56,76 @@ async function bindCase(tx: TransactionSql, staff: StaffSession, id: string) {
   return schema;
 }
 
+async function statusReceipt(tx: TransactionSql, schema: string, id: string) {
+  if (schema !== 'aet_payment') return;
+  // Protect existing reservations even when new checkouts have been turned off.
+  if (process.env.STATUS_LEGACY_PAYMENTS !== 'true') {
+    const [installed] = await tx`select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace
+      where n.nspname='aet' and c.relname='aet_payments'`;
+    if (!installed) return;
+  }
+  const [receipt] = await tx`
+    select id,provider,provider_mode,currency,payment_status,payment_id,amount_cents,payer_snapshot from aet.aet_payments
+    where source = 'legacy-formal-status' and application_id is null and payer_snapshot->>'legacyId' = ${id}
+      and payment_status in ('creating','open','pending','paid','partially_refunded','refunded')
+      and (payment_status <> 'creating' or checkout_session_id is not null
+        or (payer_snapshot->>'expires')::bigint >= extract(epoch from now()))`;
+  return receipt;
+}
+
+export async function legacyTransfer(
+  staff: StaffSession,
+  id: string,
+  dismiss?: { memo: string; receiptId: string },
+) {
+  return db()
+    .begin(async (tx): Promise<(ZelleSummary & { receiptId?: string }) | null> => {
+      const schema = await bindCase(tx, staff, id);
+      if (schema !== 'aet_payment') {
+        if (!dismiss) return null;
+        throw new AppError('access_denied', 403);
+      }
+      const [row] = await tx`select office, due_amount*100 as cents, payment_status from ${tx(schema)}.cases
+      where id=${id} ${dismiss ? tx`for update` : tx``}`;
+      if (!row || !canAccessOffice(staff, row.office)) throw new AppError('access_denied', 403);
+      const receipt = await statusReceipt(tx, schema, id);
+      if (dismiss) {
+        const [member] = await tx`select email from ${tx(schema)}.member`;
+        if (
+          !member ||
+          receipt?.provider !== 'zelle' ||
+          receipt.payment_status !== 'pending' ||
+          receipt.id !== dismiss.receiptId ||
+          receipt.payment_id !== dismiss.memo ||
+          receipt.payer_snapshot.office !== row.office ||
+          !['pending', 'expired'].includes(row.payment_status)
+        )
+          throw new AppError('payment_locked', 409);
+        await tx`update aet.aet_payments set payment_status='failed',updated_at=now(),
+        payer_snapshot=payer_snapshot||${tx.json({ reviewedBy: member.email, decision: 'dismiss' })}::jsonb
+        where id=${receipt.id}`;
+        return null;
+      }
+      if (receipt?.provider === 'zelle' && receipt.payment_status === 'refunded') return null;
+      if (receipt?.provider === 'zelle')
+        return {
+          state: receipt.payment_status === 'paid' ? 'paid' : 'reported',
+          memo: receipt.payment_id,
+          receiptId: receipt.id,
+        };
+      if (receipt) return { state: 'stripe', memo: '' };
+      if (
+        process.env.STATUS_LEGACY_PAYMENTS === 'true' &&
+        Number(row.cents) > 0 &&
+        paymentOffice(row.office) &&
+        ['pending', 'expired'].includes(row.payment_status)
+      )
+        return { state: 'ready', memo: zelleMemo(id, row.office, Number(row.cents), true) };
+      return null;
+    })
+    .catch((error) => paymentFailure(error));
+}
+
 async function lockPayment(tx: TransactionSql, staff: StaffSession, input: Snapshot, edit: Edit) {
   const schema = await bindCase(tx, staff, input.id);
   const [member] = await tx<{ email: string }[]>`select email from ${tx(schema)}.member`;
@@ -82,6 +154,39 @@ async function lockPayment(tx: TransactionSql, staff: StaffSession, input: Snaps
     (edit.action !== 'due_amount' && !row.timeMatches)
   )
     throw new AppError('stale_version', 409);
+  // Status reserves a payment under the same case lock. Keep the receipt,
+  // legacy case and staff audit entry in a single transaction.
+  const receipt = await statusReceipt(tx, schema, row.id);
+  if (receipt) {
+    const confirmed =
+      edit.action === 'payment_status' && edit.method === 'zelle' && receipt.payment_status === 'pending';
+    const refund =
+      edit.action === 'payment_status' && edit.method === 'refund' && receipt.payment_status === 'paid';
+    if (
+      (!confirmed && !refund) ||
+      receipt.provider !== 'zelle' ||
+      !row.office ||
+      !amount ||
+      receipt.provider_mode !== 'live' ||
+      receipt.currency !== 'USD' ||
+      receipt.payment_id !== zelleMemo(row.id, row.office, amount, true) ||
+      receipt.amount_cents !== amount ||
+      receipt.payer_snapshot.office !== row.office ||
+      ['cancelled', 'completed'].includes(row.status)
+    ) {
+      const locked = {
+        due_amount: 'quote_locked',
+        paid_at: 'paid_at_locked',
+        payment_status: 'payment_locked',
+      };
+      throw new AppError(locked[edit.action], 409);
+    }
+    await tx`update aet.aet_payments set payment_status=${refund ? 'refunded' : 'paid'},
+        paid_at=coalesce(paid_at,${row.paid_at}::text::timestamptz,now()),
+        refunded_cents=case when ${refund} then amount_cents else 0 end, updated_at=now(),
+        payer_snapshot=payer_snapshot||${tx.json(refund ? { refundedBy: member.email } : { reviewedBy: member.email })}::jsonb
+        where id=${receipt.id}`;
+  }
   return { ...row, actor: member.email, schema };
 }
 

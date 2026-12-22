@@ -113,7 +113,7 @@ export async function refundConverged(event:Stripe.Event) {
   if(!intent)throw new AppError('unresolved_refund',409);
   let [p]=await db()`select * from ${coreTable(db(),'aet_payments')} where payment_intent_id=${intent} and provider='stripe' and provider_account=${account()} and provider_mode=${mode()}`;
   // The shared main webhook also dispatches this event to the formal handler.
-  if (p?.source === 'formal-evaluation') return;
+  if (p?.source === 'formal-evaluation' || p?.source === 'legacy-formal-status') return;
   if(!p){
     const sessions=await (await client()).checkout.sessions.list({payment_intent:intent,limit:2});
     if(sessions.has_more||sessions.data.length!==1)throw new AppError('unresolved_refund',409);

@@ -30,9 +30,12 @@
   masked account numbers, routing/SWIFT details, addresses, Zelle steps and
   office selector. `bank-details.json` copies only the public legacy page's
   values; it does not contain PayPal environment configuration or unmasked
-  account numbers. Keep source inconsistencies intact until the owner changes
-  them: the Zelle panel initially shows Chase but all office clicks show Bank
-  of America; the card introduction mentions $250 and the processing note $500.
+  account numbers. Use the selected Payment office as the authority for Zelle,
+  including the initial Miami panel. All four offices currently display Bank
+  of America. The form and Zelle tabs share an office selection. Status locks
+  that selection to the saved application and displays a transfer memo.
+  See [application payments](../../docs/legacy-status-payment.md). The card
+  introduction still mentions $250 and the processing note $500.
 - Restore all nine payment-processing rows and both lost-package policies.
   Shipping keeps all six source methods, times, fees and tracking indicators;
   numeric rates still come from the shared Pricing catalog. Shipping expands

@@ -67,31 +67,31 @@ export function FileDropzone({ accept, disabled, onSelect, rules }: {
 }
 
 type UploadPanelProps = {
-  id?: string;
+  id?: string; localTest?: boolean;
   accept: string; disabled: boolean; rules: ReactNode; onSelect: (files: FileList) => void;
   children: ReactNode; canSubmit: boolean; uploading: boolean; onUpload: () => void; completed: number;
 };
 
-export function UploadPanel({ id, accept, disabled, rules, onSelect, children, canSubmit, uploading, onUpload, completed }: UploadPanelProps) {
+export function UploadPanel({ id, localTest, accept, disabled, rules, onSelect, children, canSubmit, uploading, onUpload, completed }: UploadPanelProps) {
   const t = useTranslations('documents');
   const titleId = useId();
   return <section id={id} tabIndex={id ? -1 : undefined} className={styles.panel} aria-labelledby={titleId}>
     <h2 id={titleId}>{t('uploadTitle')}</h2>
     <FileDropzone {...{accept, disabled, rules, onSelect}} />
     {completed > 0 && <div className={styles.successBanner} role="status"><CircleCheck size={26} aria-hidden="true"/>
-      <div><strong>{t('complete')}</strong><p>{t('completeDetail', {count:completed})}</p></div></div>}
+      <div><strong>{t('complete')}</strong><p>{t(localTest ? 'localComplete' : 'completeDetail', {count:completed})}</p></div></div>}
     {children}
     <button type="button" className={`${styles.primary} ${completed ? styles.completeButton : ''}`} disabled={disabled || !canSubmit} onClick={onUpload}>
       {completed > 0 && <Check size={19} aria-hidden="true"/>}{uploading ? t('uploading') : completed ? t('complete') : t('upload')}
     </button>
     {!completed && <p className={styles.note}>{t('keepOpen')}</p>}
-    <aside className={styles.uploadHelp}>
+    {!localTest && <aside className={styles.uploadHelp}>
       <Info size={17} aria-hidden="true"/>
       <div><p>{t('retryHelp')}</p><div className={styles.contacts}>
         <span><b>{t('westOffices')}</b><a href="mailto:ca2@aet21.com">ca2@aet21.com</a></span>
         <span><b>{t('otherOffices')}</b><a href="mailto:info@americantranslationservice.com">info@americantranslationservice.com</a></span>
       </div></div>
-    </aside>
+    </aside>}
   </section>;
 }
 

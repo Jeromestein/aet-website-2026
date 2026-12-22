@@ -13,7 +13,10 @@ import {
 import { paymentModeMatches, preEvaluationPaymentMode as mode } from '../preeval/payment-mode';
 import { applicationRecipient } from '../preeval/recipients';
 import { formalPaymentScope } from './converged-payment-state';
-import { readFormal, touchFormal, queueFormalNotification } from './formal-store';
+import { readFormal, touchFormal, queueFormalNotification, formalCore } from './formal-store';
+import { currentZelleEnabled, instructions, zelleRequest, zelleConfirmation } from '../customer-status/zelle';
+import { paymentOffice } from '../customer-status/payment';
+import { canAccessOffice, type StaffSession } from '../staff/session';
 import { checkoutTotal, applicationLineItems } from '../application/checkout-pricing';
 const intentId=(value:string|{id:string}|null)=>typeof value==='string'?value:value?.id;
 const formalTag = () => mode() === 'live' ? 'aet-formal-2026-production' : 'aet-formal-2026-local';
@@ -36,6 +39,10 @@ function validateCharge(c:Stripe.Charge,intent:string,p:Row) {
 // Lock the application first. Search all merchants so that a pre-cutover
 // Checkout cannot remain payable in parallel with a new Boston session.
 async function outstandingPayment(tx: TransactionSql, id: string) {
+  const [manual] = await tx`select id from ${coreTable(tx,'aet_payments')}
+    where application_id=${id} and provider='zelle' and provider_mode=${mode()}
+      and source='formal-evaluation' and payment_status in ('pending','paid')`;
+  if (manual) throw new AppError('payment_locked',409);
   const rows = await tx`select * from ${coreTable(tx,'aet_payments')}
     where application_id=${id} and provider='stripe' and provider_mode=${mode()}
       and source='formal-evaluation' and payment_status in
@@ -173,7 +180,7 @@ export async function refundFormalCore(event:Stripe.Event, merchant: Merchant = 
 export async function reconcileFormalCore(id: string) {
   const sql = db();
   const rows = await sql`select checkout_session_id, provider_account from ${coreTable(sql,'aet_payments')} p
-    where application_id=${id} and ${formalPaymentScope(sql)}
+    where application_id=${id} and p.provider='stripe' and ${formalPaymentScope(sql)}
       and payment_status in ('open','pending','paid','partially_refunded') order by created_at desc limit 3`;
   for (const p of rows) {
     const merchant = savedMerchant(p.provider_account);
@@ -202,4 +209,102 @@ export async function cancelFormalCore(id: string, actor: string, check?: (row: 
     await applyFormalCheckout(paid.session, `cancel-check:${paid.session.id}`, 'checkout.reconciled', paid.merchant, paid.stripe);
     throw new AppError('contact_for_cancellation',409);
   }
+}
+
+function validateTransferOrder(a: Row, request: { expectedAmount: number; expectedOffice: string }) {
+  if (
+    ['completed', 'cancelled'].includes(a.status) ||
+    !['unpaid', 'pending'].includes(a.payment_status) ||
+    !paymentOffice(a.office) ||
+    a.office !== request.expectedOffice ||
+    a.amount_cents !== request.expectedAmount
+  )
+    throw new AppError('payment_changed', 409);
+  return instructions(a.id, a.office, a.amount_cents, false);
+}
+
+async function transferReceipt(tx: TransactionSql, id: string) {
+  const [row] = await tx`select * from ${coreTable(tx, 'aet_payments')}
+    where application_id=${id} and provider='zelle' and provider_mode=${mode()}
+      and source='formal-evaluation' and payment_status in ('paid','pending') for update`;
+  return row;
+}
+
+async function reserveTransfer(tx: TransactionSql, a: Row, memo: string, reported: boolean) {
+  const [p] = await tx`insert into ${coreTable(tx, 'aet_payments')}
+    (application_id,amount_cents,payment_status,provider,provider_mode,source,payment_id,payer_snapshot)
+    values(${a.id},${a.amount_cents},'pending','zelle',${mode()},'formal-evaluation',${memo},
+      ${tx.json({ office: a.office, reported })}) returning *`;
+  return p;
+}
+
+// A customer can report a transfer. Only the staff route can record money received.
+export async function formalZelle(id: string, raw: unknown) {
+  if (!formalCore() || !currentZelleEnabled()) throw new AppError('payment_unavailable', 403);
+  const input = zelleRequest.parse(raw);
+  const result = await db().begin(async (tx) => {
+    const a = await readFormal(id, tx, true);
+    const details = validateTransferOrder(a, input);
+    const prior = await transferReceipt(tx, id);
+    if (prior) {
+      if (
+        input.action === 'reportZelle' &&
+        input.memo === prior.payment_id &&
+        prior.payment_status === 'pending'
+      )
+        return { reported: true };
+      throw new AppError('payment_locked', 409);
+    }
+    const existing = await outstandingPayment(tx, id);
+    if (existing) {
+      if (input.action !== 'switchToZelle') throw new AppError('payment_locked', 409);
+      if (existing.session.payment_status === 'paid') return { paid: existing };
+      await closeSession(tx, existing);
+    }
+    if (input.action !== 'reportZelle') return { details };
+    if (details.memo !== input.memo) throw new AppError('payment_changed', 409);
+    await reserveTransfer(tx, a, details.memo, true);
+    await touchFormal(tx, id);
+    return { reported: true };
+  });
+  if (result.paid) {
+    const { session, merchant, stripe } = result.paid;
+    await applyFormalCheckout(session, 'reconcile:' + session.id, 'checkout.reconciled', merchant, stripe);
+    throw new AppError('already_paid', 409);
+  }
+  return result.details ?? { reported: true };
+}
+
+export async function reviewFormalZelle(id: string, raw: unknown, staff: StaffSession) {
+  if (!formalCore()) throw new AppError('access_denied', 403);
+  const input = zelleConfirmation.parse(raw);
+  return db().begin(async (tx) => {
+    const a = await readFormal(id, tx, true);
+    if (!canAccessOffice(staff, a.office)) throw new AppError('access_denied', 403);
+    if (a.version !== input.version) throw new AppError('stale_version', 409);
+    const { memo } = validateTransferOrder(a, input);
+    if (memo !== input.memo) throw new AppError('payment_changed', 409);
+    let p = await transferReceipt(tx, id);
+    if (!p) {
+      if (!currentZelleEnabled() || input.action !== 'confirm' || (await outstandingPayment(tx, id)))
+        throw new AppError('payment_locked', 409);
+      p = await reserveTransfer(tx, a, memo, false);
+    }
+    if (
+      p.payment_status !== 'pending' ||
+      p.currency !== 'USD' ||
+      p.payment_id !== memo ||
+      p.amount_cents !== a.amount_cents ||
+      p.payer_snapshot.office !== a.office
+    )
+      throw new AppError('payment_changed', 409);
+    const received = input.action === 'confirm';
+    await tx`update ${coreTable(tx, 'aet_payments')} set payment_status=${received ? 'paid' : 'failed'},
+      paid_at=case when ${received} then now() else null end,updated_at=now(),
+      payer_snapshot=payer_snapshot||${tx.json({ reviewedBy: staff.email, decision: input.action })}::jsonb
+      where id=${p.id}`;
+    await touchFormal(tx, id);
+    if (received) await queueFormalNotification(tx, id, 'payment', 'payment:' + p.id, { payment_id: p.id });
+    return { ok: true };
+  });
 }

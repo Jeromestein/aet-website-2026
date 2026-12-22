@@ -4,6 +4,7 @@ import { applicationUnavailableResponse } from '@/lib/application-release';
 import { readRequestBody } from '@/lib/application-core/request-body';
 import { bosWebhookSecret, merchantAccount } from '@/lib/application-core/stripe-accounts';
 import { handleStripeEvent } from '@/lib/evaluation-application/payments';
+import { handleLegacyPaymentEvent } from '@/lib/customer-status/legacy-checkout';
 import { flushFormalEmails } from '@/lib/evaluation-application/email';
 import { AppError } from '@/lib/preeval/domain';
 
@@ -29,6 +30,7 @@ export async function POST(request: Request) {
     }
     // Own-account events generally omit account. The signed endpoint binds the merchant.
     if (event.account && event.account !== account) throw new AppError('invalid_payment');
+    if (await handleLegacyPaymentEvent(event, 'bos')) return reply({ received: true }, 200);
     const id = await handleStripeEvent(event, 'bos');
     if (id) after(() => flushFormalEmails(undefined, id));
     return reply({ received: true }, 200);

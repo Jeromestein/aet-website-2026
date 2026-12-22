@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { memoSchema } from '@/lib/customer-status/zelle';
 import { workspaceTiming } from '@/lib/crm/workspace-timing';
 import { legacyPaymentActions, paymentActions, type PaymentResult } from '@/lib/crm/payment-status';
-import { editLegacyPayment, paymentHistory } from '@/lib/crm/payment-store';
+import { editLegacyPayment, legacyTransfer, paymentHistory } from '@/lib/crm/payment-store';
 import { requirePaymentAccess } from '@/lib/crm/payment-access';
 import { sameOrigin } from '@/lib/preeval/auth';
 import { AppError } from '@/lib/preeval/domain';
@@ -39,6 +40,8 @@ export async function GET(request: Request) {
     const staff = await authorizedStaff();
     const id = z.uuid().safeParse(new URL(request.url).searchParams.get('id'));
     if (!id.success) throw new AppError('invalid_request');
+    if (new URL(request.url).searchParams.get('zelle') === '1')
+      return NextResponse.json({zelle:await legacyTransfer(staff,id.data)}, {headers});
     const history = await paymentHistory(staff, id.data);
     return NextResponse.json(history, { headers });
   } catch (error) {
@@ -50,7 +53,15 @@ export async function POST(request: Request) {
   try {
     sameOrigin(request);
     const staff = await authorizedStaff();
-    const parsed = change.safeParse(await request.json().catch(() => null));
+    const body = await request.json().catch(() => null);
+    if (body?.action === 'dismiss') {
+      const input = z.strictObject({action:z.literal('dismiss'), id:z.uuid(),memo:memoSchema,
+        receiptId:z.string().min(1).max(128)}).safeParse(body);
+      if (!input.success) throw new AppError('invalid_request');
+      await legacyTransfer(staff,input.data.id,input.data);
+      return NextResponse.json({ok:true},{headers});
+    }
+    const parsed = change.safeParse(body);
     if (!parsed.success) throw new AppError('invalid_request');
     const input = parsed.data;
     if (!canAccessOffice(staff, input.office)) throw new AppError('access_denied', 403);

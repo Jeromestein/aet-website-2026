@@ -9,6 +9,7 @@ import { paymentWindow } from '@/lib/customer-status/payment-window';
 import { statusCopy } from '@/lib/customer-status/copy';
 import { statusLookup, type CustomerStatus } from '@/lib/customer-status/model';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
+import { PaymentContact, waitingForOffice } from './order-payment';
 import { StatusGuide } from './status-guide';
 import { StatusSection } from './status-section';
 import { FormInput } from '@/components/ui/form-input';
@@ -40,8 +41,12 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
  const t = statusCopy[locale]; const [id,setId] = useState(initialId); const [record,setRecord] = useState<CustomerStatus|null>(null);
  const [preEvaluation,setPreEvaluation] = useState<PreEvaluationLookup|null>(null);
  const [busy,setBusy] = useState(Boolean(initialId)); const [error,setError] = useState(''); const [now,setNow] = useState(0);
+ const checkedReturn = useRef<'new'|'checking'|'done'>('new');
+ const [returnCheck,setReturnCheck] = useState<'idle'|'checking'|'error'>('idle');
  const active = useRef<AbortController|null>(null); const prefix = locale === 'en' ? '' : '/' + locale;
  async function check(value: string, updateUrl = false) {
+  checkedReturn.current = 'new';
+  setReturnCheck('idle');
   active.current?.abort(); setPreEvaluation(null); setRecord(null); setError('');
   const parsed = statusLookup.safeParse({applicationId:value});
   if(!parsed.success) {setBusy(false);setError(t.invalid);return;}
@@ -65,7 +70,7 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
  }
  useEffect(()=>{setId(initialId); if(initialId) void check(initialId); return ()=>active.current?.abort();},[initialId,locale,preview]);
  useEffect(()=>{if(!record?.deadline || record.payment !== 'pending')return;const end=Date.parse(record.deadline);if(end<=Date.now())return;const timer=setInterval(()=>{const time=Date.now();setNow(time);if(time>=end)clearInterval(timer);},1000);return ()=>clearInterval(timer);},[record?.deadline,record?.payment]);
- const uploadId = record?.documents?.state === 'ready' && record.documents.canUpload ? record.id : undefined;
+ const uploadId = record?.localTest || (record?.documents?.state === 'ready' && record.documents.canUpload) ? record.id : undefined;
  const lastUploadAnchor = useRef('');
  useEffect(() => {
   if (!uploadId || location.hash !== '#status-upload' || lastUploadAnchor.current === uploadId) return;
@@ -85,20 +90,62 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
     'Position Evaluation':'position'} as Record<string,string>)[name];
   return key ? pricing('services.' + key) : name;
  }).join(locale === 'zh' ? '、' : ', ');
- const windowState=record?paymentWindow(record,now):'none';
+ const hideCountdown=record?.zelle?.state==='reported' || record?.legacyPayment && record.payment==='pending' &&
+   (record.amount===0 || record.amount===null || record.legacyPayment==='review' ||
+    !['submitted','processing'].includes(record.status));
+ const windowState=record && !hideCountdown ? paymentWindow(record,now) : 'none';
  const timer=[Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60].map(n=>String(n).padStart(2,'0')).join(' : ');
  const label=(map:Record<string,string>,key:string)=>map[key]||t.unknown;
  async function refreshPayment() {
   if(!record) return;
-  const latest = await readStatus(record.id,preview,active.current?.signal);
-  if ('kind' in latest) return;
+  const signal = active.current?.signal;
+  const legacy = record.legacyPayment === 'active' && !preview;
+  if (legacy || (record.workflow && !record.workflow.readOnly && record.zelle?.state!=='reported' && record.payment === 'pending')) {
+   const response = await fetch(legacy ? '/api/customer-status/payment' : '/api/evaluation/applications/'+record.id+'/reconcile', {
+    method:'POST', headers:{'Content-Type':'application/json'}, signal,
+    body:legacy ? JSON.stringify({action:'reconcile',applicationId:record.id}) : '{}',
+   });
+   if (!response.ok) throw new Error();
+  }
+  const latest = await readStatus(record.id,preview,signal);
+  if ('kind' in latest) throw new Error();
   // Update payment fields in place so an active document upload keeps its session.
   setRecord(current => current !== record ? current : {
    ...current, payment:latest.payment, paid:latest.paid, amount:latest.amount, deadline:latest.deadline,
-   status:latest.status, completion:latest.completion, workflow:latest.workflow,
+   status:latest.status, completion:latest.completion, workflow:latest.workflow, localTest:latest.localTest,
+   legacyPayment:latest.legacyPayment, zelle:latest.zelle, office:latest.office,
   });
   setNow(Date.now());
+  setReturnCheck('idle');
  }
+ async function verifyReturn() {
+  const signal = active.current?.signal;
+  checkedReturn.current = 'checking';
+  setReturnCheck('checking');
+  try { await refreshPayment(); }
+  catch { if (!signal?.aborted) setReturnCheck('error'); }
+ }
+ useEffect(() => {
+  if (!record || record.id !== initialId) return;
+  const panel = document.getElementById('status-payment');
+  if (checkedReturn.current === 'checking') {
+   // Confirmation removes the countdown above the payment section.
+   if (returnCheck !== 'checking') {
+    panel?.scrollIntoView({block:'start',behavior:'instant'});
+    checkedReturn.current = 'done';
+   }
+   return;
+  }
+  if (checkedReturn.current === 'done') return;
+  const result = new URLSearchParams(location.search).get('checkout');
+  if (result !== 'success' && result !== 'cancelled') return;
+  checkedReturn.current = 'done';
+  panel?.scrollIntoView({block:'start',behavior:'instant'});
+  // Only the server can confirm a payment. The return parameter is a prompt to recheck.
+  if (result !== 'success' || !(record.legacyPayment === 'active' ||
+      (record.workflow && !record.workflow.readOnly && record.zelle?.state!=='reported' && record.payment === 'pending'))) return;
+  void verifyReturn();
+ },[record,initialId,returnCheck]);
  function submit(e:FormEvent){e.preventDefault();void check(id,true);}
  if (preEvaluation) return <div className={`${preeval.page} ${preeval.statusResult}`}>
   <main id="main-content" className={`${preeval.main} ${preeval.publicMain} ${preeval.narrow}`}>
@@ -127,14 +174,21 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
     {!record && busy && <div className={s.lookupSkeleton} role="status" aria-label={t.loading}><i /><i /><i /></div>}
     {record&&<>
      <StatusSection aria-labelledby="status-summary-heading" aria-live="polite">
-      {record.source==='live' && record.workflow?.readOnly && <p className={s.sectionNotice}>{({en:'Production application · Read only',zh:'生产环境申请 · 仅供查看',es:'Solicitud de producción · Solo lectura'})[locale]}</p>}
-      {record.source==='preview'&&!record.workflow?.production&&<p className={s.sectionNotice}>{intakeCopy[locale].test}{record.workflow?.readOnly && ' · ' + ({en:'Read only', zh:'仅供查看', es:'Solo lectura'}[locale])}</p>}<div className={s.sectionHeading}><h1 id="status-summary-heading">{t.heading}</h1><span className={s.badge} data-status={record.status}>{label(t.status,record.status)}</span></div>
-      {windowState!=='none'&&<div className={s.warning}><strong><Clock3 size={18}/>{windowState==='expired'?t.payments.expired:t.paymentRequired}</strong><p>{windowState==='pending'?t.remaining:t.expired}</p>{windowState==='pending'&&<div role="timer" aria-live="off" className={s.timer} aria-label={t.remaining}>{timer}</div>}</div>}
+      {record.localTest && <p className={s.sectionNotice}>
+       {record.source === 'live' ? {en:'Production application',zh:'生产申请',es:'Solicitud de producción'}[locale] : 'Preview'}
+       {' · '}{({
+       en:'Local testing · Uploads and payments do not change this application.',
+       zh:'本地测试 · 上传文件和测试付款均不会更改原申请。',
+       es:'Prueba local · Las cargas y los pagos de prueba no modifican la solicitud.',
+      })[locale]}</p>}
+      {!record.localTest && record.source==='live' && record.workflow?.readOnly && <p className={s.sectionNotice}>{({en:'Production application · Read only',zh:'生产环境申请 · 仅供查看',es:'Solicitud de producción · Solo lectura'})[locale]}</p>}
+      {!record.localTest && record.source==='preview'&&!record.workflow?.production&&<p className={s.sectionNotice}>{intakeCopy[locale].test}{record.workflow?.readOnly && ' · ' + ({en:'Read only', zh:'仅供查看', es:'Solo lectura'}[locale])}</p>}<div className={s.sectionHeading}><h1 id="status-summary-heading">{t.heading}</h1><span className={s.badge} data-status={record.status}>{label(t.status,record.status)}</span></div>
+      {windowState!=='none'&&<div className={s.warning}><strong><Clock3 size={18}/>{windowState==='expired'?t.payments.expired:t.paymentRequired}</strong><p>{windowState==='pending'?t.remaining:t.expired}{windowState==='expired' && <> <PaymentContact locale={locale} office={record.office}/></>}</p>{windowState==='pending'&&<div role="timer" aria-live="off" className={s.timer} aria-label={t.remaining}>{timer}</div>}</div>}
       <FormalWorkflow record={record} locale={locale} part="message" />
-      <dl className={s.facts}><div><dt>{t.payment}</dt><dd className={record.payment==='paid'?s.paid:s.pending}>{label(t.payments,record.payment)}</dd></div><div><dt>{t.submitted}</dt><dd>{date(record.submitted)}</dd></div><div><dt>{t.office}</dt><dd>{record.office||t.unknown}</dd></div>{(record.paid || record.payment === 'paid') && <div><dt>{t.paid}</dt><dd>{record.paid ? date(record.paid) : t.unknown}</dd></div>}<div><dt>{t.service}</dt><dd>{serviceLabel}</dd></div>{record.amount!==null&&record.payment!=='paid'&&<div><dt>{t.amount}</dt><dd>{new Intl.NumberFormat(locale,{style:'currency',currency:'USD'}).format(record.amount/100)}</dd></div>}</dl>
+      <dl className={s.facts}><div><dt>{t.payment}</dt><dd className={record.payment==='paid'?s.paid:s.pending}>{record.zelle?.state==='reported'?waitingForOffice(locale):label(t.payments,record.payment)}</dd></div><div><dt>{t.submitted}</dt><dd>{date(record.submitted)}</dd></div><div><dt>{t.office}</dt><dd>{record.office||t.unknown}</dd></div>{(record.payment === 'paid' || (record.paid && ['refunded','partially_refunded'].includes(record.payment))) && <div><dt>{t.paid}</dt><dd>{record.paid ? date(record.paid) : t.unknown}</dd></div>}<div><dt>{t.service}</dt><dd>{serviceLabel}</dd></div>{record.amount!==null&&record.payment!=='paid'&&<div><dt>{t.amount}</dt><dd>{new Intl.NumberFormat(locale,{style:'currency',currency:'USD'}).format(record.amount/100)}</dd></div>}</dl>
       {record.completion&&<div className={s.estimate}><strong>{t.due}: {record.completion.dueDate}</strong><p>{t.estimate}</p></div>}
      </StatusSection>
-     <StatusSections serviceLabel={serviceLabel} expired={windowState==='expired'} key={record.source+record.id} record={record} locale={locale} onRefreshPayment={refreshPayment}/>
+     <StatusSections now={now} returnCheck={returnCheck} serviceLabel={serviceLabel} expired={windowState==='expired'} key={record.source+record.id} record={record} locale={locale} onRefreshPayment={returnCheck==='error' ? verifyReturn : refreshPayment}/>
     </>}
    </div>
    {record && <StatusGuide locale={locale} />}

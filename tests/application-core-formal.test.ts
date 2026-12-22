@@ -7,7 +7,7 @@ import {randomUUID,createHash} from 'node:crypto';
 import postgres from 'postgres';
 import type Stripe from 'stripe';
 vi.mock('server-only',()=>({}));
-const m=vi.hoisted(()=>({sql:undefined as ReturnType<typeof postgres>|undefined,create:vi.fn(),retrieve:vi.fn(),intent:vi.fn(),list:vi.fn(),upload:vi.fn(),metadata:vi.fn(),folder:vi.fn(),more:vi.fn(),download:vi.fn()}));
+const m=vi.hoisted(()=>({sql:undefined as ReturnType<typeof postgres>|undefined,create:vi.fn(),retrieve:vi.fn(),expire:vi.fn(),intent:vi.fn(),list:vi.fn(),upload:vi.fn(),metadata:vi.fn(),folder:vi.fn(),more:vi.fn(),download:vi.fn()}));
 vi.mock('../lib/preeval/db',async()=>{const {convergedTableName}=await import('../lib/application-core/convergence-mode');const {businessTableName}=await import('../lib/preeval/config');return{db:()=>m.sql!,table:(name:string)=>m.sql!(convergedTableName(m.sql!,name)||businessTableName(name)),audit:async()=>{}};});
 vi.mock('next/headers',()=>({cookies:async()=>({get:()=>undefined,getAll:()=>[]})}));
 vi.mock('../lib/staff/session',()=>({staffSession:async()=>null,requireStaffApplication:vi.fn(),
@@ -24,6 +24,7 @@ vi.mock('stripe',async(importOriginal)=>{
       this.accounts.retrieve=vi.fn().mockResolvedValue({id:args[0]==='rk_test_synthetic_bos'?'acct_test_bos':'acct_synthetic'});
       this.checkout.sessions.create=m.create;
       this.checkout.sessions.retrieve=m.retrieve;
+      this.checkout.sessions.expire=m.expire;
       this.paymentIntents.retrieve=m.intent;
       this.checkout.sessions.list=m.list;
     }
@@ -33,6 +34,7 @@ import {activateSixTablePreview} from '../lib/application-core/convergence-mode'
 import {canEditFormalAmount,formalRows,readFormal,formalApplication,formalLegacy,indexFormalDocument,commitFormalDocument} from '../lib/application-core/formal-store';
 import {saveApplication} from '../lib/evaluation-application/server';
 import {initialData,quote} from '../lib/evaluation-application/domain';
+import {formalZelle,reviewFormalZelle} from '../lib/application-core/formal-payments';
 import {staffAction,application,addFile} from '../lib/evaluation-application/service';
 import {checkout,applyCheckout,handleStripeEvent,cancel} from '../lib/evaluation-application/payments';
 import {flushFormalEmails} from '../lib/evaluation-application/email';
@@ -102,6 +104,101 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
   }
   expect((await admin`select tablename from pg_tables where schemaname like 'aet_preview_%'`).length).toBe(6);
  });
+ it('keeps a reported transfer unpaid until a matching office verifies it, without a card fee', async () => {
+   const { id } = await saveApplication(input());
+   const staff = {
+     id: randomUUID(),
+     role: 'admin' as const,
+     staffRole: 'staff' as const,
+     email: 'staff@example.invalid',
+     offices: ['Miami'],
+     include_unassigned: false,
+   };
+   const app = await formalApplication(id, true);
+   const order = { expectedAmount: app.total, expectedOffice: 'Miami' };
+   const memo = app.zelle.memo;
+   expect(memo).toMatch(/^AET-[0-9A-F]{12}$/);
+   expect(await formalZelle(id, { ...order, action: 'zelle' })).toMatchObject({
+     memo,
+     test: true,
+     email: 'transfer@example.invalid',
+   });
+   expect((await readFormal(id)).payment_status).toBe('unpaid');
+   const report = { ...order, action: 'reportZelle', memo };
+   await expect(formalZelle(id, { ...report, expectedAmount: 1 })).rejects.toMatchObject({
+     code: 'payment_changed',
+   });
+   await expect(formalZelle(id, { ...report, expectedOffice: 'Boston' })).rejects.toMatchObject({
+     code: 'payment_changed',
+   });
+   await Promise.all([formalZelle(id, report), formalZelle(id, report)]);
+   const pending = await formalApplication(id, true);
+   expect(pending).toMatchObject({
+     payment_status: 'pending',
+     checkoutTotal: app.total,
+     zelle: { state: 'reported', memo },
+   });
+   expect(pending.payments).toHaveLength(1);
+   expect(await readLocalPreviewStatus(id)).toMatchObject({
+     zelle: { state: 'reported', memo },
+     workflow: { readOnly: true, canPay: false },
+   });
+   await expect(checkout(id)).rejects.toMatchObject({ code: 'payment_locked' });
+   await expect(cancel(id, 'customer')).rejects.toMatchObject({ code: 'payment_locked' });
+   const confirm = { ...report, action: 'confirm', version: pending.version };
+   await expect(reviewFormalZelle(id, confirm, { ...staff, offices: ['Boston'] })).rejects.toMatchObject({
+     code: 'access_denied',
+   });
+   await expect(reviewFormalZelle(id, { ...confirm, version: app.version }, staff)).rejects.toMatchObject({
+     code: 'stale_version',
+   });
+   await reviewFormalZelle(id, confirm, staff);
+   expect(await formalApplication(id, true)).toMatchObject({
+     payment_status: 'paid',
+     zelle: { state: 'paid', memo },
+     payments: [{ status: 'paid', provider: 'zelle', amount_cents: app.total }],
+   });
+   await expect(reviewFormalZelle(id, confirm, staff)).rejects.toMatchObject({ code: 'stale_version' });
+   await expect(checkout(id)).rejects.toMatchObject({ code: 'already_paid' });
+   const send = vi.fn().mockResolvedValue('synthetic');
+   await flushFormalEmails(send, id);
+   await flushFormalEmails(send, id);
+   expect(send).toHaveBeenCalledTimes(1);
+ });
+ it('allows a reviewed unmatched report to be dismissed and an actual receipt to be recorded later', async () => {
+   const { id } = await saveApplication(input());
+   const staff = {
+     id: randomUUID(),
+     role: 'admin' as const,
+     staffRole: 'staff' as const,
+     email: 'staff@example.invalid',
+     offices: ['Miami'],
+     include_unassigned: false,
+   };
+   const app = await formalApplication(id, true);
+   const order = { expectedAmount: app.total, expectedOffice: 'Miami', memo: app.zelle.memo };
+   await formalZelle(id, { ...order, action: 'reportZelle' });
+   await reviewFormalZelle(
+     id,
+     { ...order, action: 'dismiss', version: (await readFormal(id)).version },
+     staff,
+   );
+   expect(await formalApplication(id, true)).toMatchObject({
+     payment_status: 'unpaid',
+     zelle: { state: 'ready' },
+   });
+   await reviewFormalZelle(
+     id,
+     { ...order, action: 'confirm', version: (await readFormal(id)).version },
+     staff,
+   );
+   expect((await readFormal(id)).payment_status).toBe('paid');
+   const send = vi.fn().mockResolvedValue('synthetic');
+   await flushFormalEmails(send, id);
+   await flushFormalEmails(send, id);
+   expect(send).toHaveBeenCalledTimes(1);
+ });
+
  it('deduplicates both entry points and keeps education, prices and CRM in sync without old tables',async()=>{
   const raw=input(),a=await saveApplication(raw);expect((await saveApplication(raw)).id).toBe(a.id);
   await expect(saveApplication({...raw,data:{...raw.data,notes:'changed'}})).rejects.toMatchObject({code:'idempotency_conflict'});
@@ -226,6 +323,46 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
   expect((await application(id,true)).canEditAmount).toBe(false);
   await expect(staffAction(id,attempt,'staff')).rejects.toMatchObject({code:'quote_locked'});
  });
+ it('requires verified Stripe expiry before switching a current application to Zelle', async () => {
+   const { id } = await saveApplication(input());
+   const app = await formalApplication(id, true);
+   const order = { expectedAmount: app.total, expectedOffice: app.office };
+   const session = {
+     id: 'cs_switch_' + id,
+     livemode: false,
+     mode: 'payment',
+     client_reference_id: id,
+     currency: 'usd',
+     amount_total: app.checkoutTotal,
+     status: 'open',
+     payment_status: 'unpaid',
+     url: 'https://checkout.stripe.com/synthetic',
+     metadata: { pilot: 'aet-formal-2026-local', applicationId: id },
+   };
+   m.create.mockResolvedValueOnce(session);
+   await checkout(id);
+   expect((await formalApplication(id, true)).zelle.state).toBe('stripe');
+   m.retrieve.mockResolvedValue(session);
+   await expect(formalZelle(id, { ...order, action: 'zelle' })).rejects.toMatchObject({
+     code: 'payment_locked',
+   });
+   await expect(
+     formalZelle(id, { ...order, action: 'reportZelle', memo: app.zelle.memo }),
+   ).rejects.toMatchObject({ code: 'payment_locked' });
+   m.expire.mockResolvedValueOnce(session);
+   await expect(formalZelle(id, { ...order, action: 'switchToZelle' })).rejects.toMatchObject({
+     code: 'payment_reconciliation_required',
+   });
+   expect((await readFormal(id)).payment_status).toBe('pending');
+   m.expire.mockResolvedValueOnce({ ...session, status: 'expired' });
+   expect(await formalZelle(id, { ...order, action: 'switchToZelle' })).toMatchObject({
+     memo: app.zelle.memo,
+     test: true,
+   });
+   expect((await readFormal(id)).payment_status).toBe('unpaid');
+   m.retrieve.mockReset();
+ });
+
  it('honors a formal checkout opened before processing fees were added',async()=>{
   const {id}=await saveApplication(input()),order=await application(id,false);
   await sql()`insert into aet_preview_shared.aet_payments(application_id,amount_cents,payment_status,provider,provider_account,provider_mode,source,checkout_session_id)

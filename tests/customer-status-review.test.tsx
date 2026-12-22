@@ -1,12 +1,14 @@
 import { NextIntlClientProvider } from 'next-intl';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
+import { ZelleInstructions } from '@/components/payment/zelle-offices';
 import { StatusSections } from '@/components/customer-status/sections';
 import { projectStatus, projectIntakeStatus, type CustomerStatus } from '@/lib/customer-status/model';
 import { initialDraft } from '@/lib/application/model';
 import { selectEvaluationService } from '@/lib/application/evaluation';
 import { intakeQuote } from '@/lib/application/intake';
 import messages from '@/messages/en.json';
+import { checkoutTotal } from '@/lib/application/checkout-pricing';
 
 function render(record: CustomerStatus) {
   return renderToStaticMarkup(
@@ -41,4 +43,109 @@ it('renders the same full review for historical and unified applications', () =>
   expect(original).not.toContain('Continue to secure payment');
   expect(unified).toContain('$110.00');
   expect(unified).toContain('Continue to secure payment');
+});
+
+it('offers historical checkout only for a confirmed balance and a valid payment window', () => {
+  const record = projectStatus({id:'old',office:'Boston',status:'submitted',payment_status:'pending',
+    due_amount:125.50, submitted_at:new Date(Date.now()-3600000).toISOString()});
+  record.documents = {state:'indexed',files:[]};
+  expect(render(record)).toContain('Open existing application portal');
+  record.legacyPayment = 'ready';
+  const html = render(record);
+  for (const text of ['Stripe', 'Zelle', '$125.50', '$'+(checkoutTotal(12550)/100).toFixed(2), 'Continue to online payment'])
+    expect(html).toContain(text);
+  expect(html).not.toContain('Open existing application portal');
+  expect(render({...record,legacyPayment:'active'})).toContain('Close Stripe checkout and use Zelle');
+  expect(render({...record,legacyPayment:'review'})).toContain('Please do not pay again');
+  for (const change of [{amount:null},{amount:0},{source:'preview'},{payment:'paid'},{payment:'expired'},
+    {payment:'partially_refunded'},{payment:'refunded'},{status:'cancelled'},{legacyPayment:'review'}] as const) {
+    expect(render({...record,...change})).not.toContain('name="payment-method"');
+  }
+  expect(render({...record,payment:'expired'})).toContain('/contact#boston');
+});
+
+it('uses the same order payment controls and blocks both methods during office review', () => {
+  const record = projectStatus({
+    id: 'test',
+    office: 'Boston',
+    status: 'submitted',
+    payment_status: 'pending',
+    due_amount: 125.5,
+    submitted_at: new Date(Date.now() - 600000).toISOString(),
+  });
+  const memo = 'AET-0123456789AB';
+  for (const app of [
+    { ...record, legacyPayment: 'ready' as const },
+    {
+      ...record,
+      source: 'preview' as const,
+      payment: 'unpaid',
+      portalUrl: null,
+      workflow: { canPay: true, message: '', confirmedQuote: null, report: null, production: true },
+      zelle: { state: 'ready' as const, memo },
+    },
+  ]) {
+    const ready = render(app);
+    expect(ready).toContain('value="stripe"');
+    expect(ready).toContain('value="zelle"');
+    const reported = render({ ...app, payment: 'pending', zelle: { state: 'reported', memo } });
+    expect(reported).toContain('Awaiting office confirmation');
+    expect(reported).toContain(memo);
+    expect(reported).not.toContain('name="payment-method"');
+    expect(reported).not.toContain('$129.56');
+    expect(reported).not.toContain('Open existing application portal');
+  }
+});
+
+it('shares the localized six steps and limits the QR code to the matching recipient', () => {
+  const officeGuide = (office: 'miami' | 'california' | 'boston' | 'nyc') =>
+    renderToStaticMarkup(<ZelleInstructions office={office} locale="zh" onOffice={() => {}} />);
+  for (const office of ['miami', 'california', 'boston', 'nyc'] as const) {
+    const html = officeGuide(office);
+    const qr = office === 'miami' || office === 'california';
+    expect(html.includes('zelle-info.png')).toBe(qr);
+    expect(html).toContain(qr ? 'info@aet21.com' : 'boston@aet21.com');
+    expect(html).toContain('Bank of America');
+    expect(html).not.toContain('Chase');
+    expect(html.match(/<li>/g)).toHaveLength(qr ? 9 : 6);
+    expect(html).toContain('https://www.zellepay.com/get-started');
+  }
+  for (const locale of ['en', 'zh', 'es'] as const) {
+    const test = renderToStaticMarkup(
+      <ZelleInstructions
+        locale={locale}
+        office="miami"
+        order={{
+          memo: 'AET-0123456789AB',
+          email: 'transfer@example.invalid',
+          businessName: 'AET Test',
+          test: true,
+        }}
+      />,
+    );
+    expect(test).toContain('AET-0123456789AB');
+    expect(test).not.toContain('zelle-info.png');
+    expect(test).not.toContain('@aet21.com');
+    expect(test).not.toContain('aria-pressed');
+    expect(test.match(/<li>/g)).toHaveLength(6);
+  }
+});
+
+it('renders local uploads and test payments without enabling the real checkout workflow', () => {
+  const local: CustomerStatus = {
+    ...projectStatus({id:'test',office:'Boston',status:'reviewing',payment_status:'unpaid',due_amount:110}),
+    workflow:{readOnly:true,production:true,canPay:false,message:'',confirmedQuote:null,report:null},
+    documents:{state:'indexed',files:[{id:'old',name:'original.pdf',size:5,uploadedAt:''}]},
+    portalUrl:null,localTest:{
+      files:[{id:'new',name:'sample.png',size:6,uploadedAt:''}],
+      payment:{stripe:true,recipient:{test:true,email:'transfer@example.invalid',businessName:'AET Test',memo:'AET-0123456789AB'}},
+    },
+  };
+  const html=render(local);
+  for (const term of ['original.pdf','sample.png','Clear test files','status-upload','Stripe test checkout','Zelle','$113.59']) {
+    expect(html).toContain(term);
+  }
+  expect(html).not.toContain('app.americantranslationservice.com');
+  expect(render({...local,localTest:undefined})).not.toContain('status-upload');
+  expect(render({...local,payment:'paid'})).not.toContain('Stripe test checkout');
 });

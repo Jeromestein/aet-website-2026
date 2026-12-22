@@ -629,6 +629,7 @@
       "access": "申请号与邮箱不匹配，或访问权限已过期。请重新打开申请。",
       "expired": "访问权限已过期，请重新打开申请后继续。",
       "unavailable": "资料服务暂时不可用，请联系您的 AET 办公室。",
+      "localFull": "本地测试空间已满，请清除测试文件后重试。",
       "tooLarge": "每个文件不能超过 50 MB。",
       "fileType": "请选择有效的 PDF、JPG、PNG、DOC 或 DOCX 文件。",
       "sequence": "无法继续本次上传，请重试此文件。",
@@ -638,11 +639,15 @@
       "readOnly": "仅“已提交”或“处理中”的申请可以补传资料。您仍可查看文件列表；如需补交，请联系办公室。"
     },
     "limits": "每份 ≤ 50 MB · 每批最多 20 份",
+    "localTest": "本地测试",
+    "clearLocal": "清除测试文件",
+    "localFiles": "仅保存在本机，最多保留 1 小时",
     "chunks": "超过 3 MB 自动分片",
     "retryHelp": "上传失败时可稍后重试。多次尝试仍未成功，请联系：",
     "westOffices": "洛杉矶／旧金山",
     "otherOffices": "其他办公室",
     "complete": "上传完成",
+    "localComplete": "已在本机临时保存 {count} 份测试文件，未发送给办公室。",
     "completeDetail": "{count} 份文件已保存，办公室可查看，无需重复上传。"
   },
   "applicationStatus": {

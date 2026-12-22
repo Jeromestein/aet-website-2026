@@ -285,10 +285,21 @@ These checks do not activate hosted Production.
 - [x] Verify desktop and mobile Status footers for historical, current and
   synthetic pre-evaluation results. Keep file refresh and eligible cancellation
   available after removing the page-level refresh and lookup buttons.
+- [x] Check the shared Payment and Status controls on desktop and mobile.
+  Verify office selection, localized Zelle instructions, transfer reporting,
+  CRM confirmation and dismissal, Stripe switching, retries, refund ordering
+  and duplicate-payment guards with synthetic data and disposable PostgreSQL.
+- [x] Verify local Status on desktop and mobile with a temporary upload,
+  reload and cleanup, Stripe sandbox checkout, Zelle instructions and reset,
+  and an expired historical payment. Keep hosted files and payments unchanged.
+- [ ] Complete the [Status payment rollout](legacy-status-payment.md).
+  Verify both signed merchant endpoints, historical portal cutover, CRM
+  permissions, customer return, settlement, refund and Zelle confirmation
+  on designated current and historical orders after owner activation.
 - [ ] After owner deployment, verify a signed-out lookup on `www` for a
   historical ID, a current ID and an unknown ID. Compare the original portal's
   contact, education, service, delivery, fees and files. Verify a permitted
-  upload with a designated test application and the original payment handoff.
+  upload with a designated test application and the configured payment path.
 
 ### Legacy pre-evaluation email links
 

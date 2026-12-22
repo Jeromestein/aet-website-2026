@@ -629,6 +629,7 @@
       "access": "The application ID and email do not match, or access has expired. Open your application again.",
       "expired": "Access has expired. Open your application again to continue.",
       "unavailable": "Document access is temporarily unavailable. Please contact your AET office.",
+      "localFull": "Local test storage is full. Clear test files and try again.",
       "tooLarge": "Each file must be no larger than 50 MB.",
       "fileType": "Choose a valid PDF, JPG, PNG, DOC or DOCX file.",
       "sequence": "The upload could not continue. Please retry this file.",
@@ -638,11 +639,15 @@
       "readOnly": "Documents can be added only while the application is submitted or processing. You can still view the file list. Contact your office if more documents are needed."
     },
     "limits": "Up to 50 MB each · 20 files per batch",
+    "localTest": "Local test",
+    "clearLocal": "Clear test files",
+    "localFiles": "Stored locally for up to 1 hour",
     "chunks": "Files over 3 MB upload in chunks",
     "retryHelp": "If an upload fails, please try again. If it still fails after a few attempts, contact:",
     "westOffices": "LA / SF",
     "otherOffices": "Other offices",
     "complete": "Upload complete",
+    "localComplete": "Saved {count} test file(s) locally. The office did not receive them.",
     "completeDetail": "{count} file(s) saved and available to your office. No need to upload again."
   },
   "applicationStatus": {

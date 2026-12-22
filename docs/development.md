@@ -184,10 +184,27 @@ the restricted `CRM_DATABASE_URL` reads history and current Production applicati
 through the [local Live readers](../scripts/database/crm-local-current.sql).
 Sign in to the local CRM before opening a Production ID in local `/status`.
 Both views enforce office access and keep Production applications read-only.
-Supporting files show indexed metadata only. Local status lookup first checks
+Existing supporting files show indexed metadata. Local status lookup first checks
 the isolated `APPLICATION_DATABASE_URL` Preview database. An explicit
 `source=preview` lookup never falls back to Production.
 No Docker is needed. See [live CRM scope](staff-auth.md#shared-live-business-records).
+
+### Local Status testing
+
+Open the regular Status link on localhost:3021 in development. Open formal
+applications from either source use the same upload queue. The local endpoint
+accepts one multipart request per file. Test files stay in server memory for
+up to one hour or until restart, with a shared limit of 200 MB and 200 files.
+Clear test files removes only the temporary copies for this application,
+office and source. The local route does not exercise Dropbox chunking or archiving.
+
+An open application with a positive balance and supported office can show
+test payment options. Stripe requires test mode and a test key for the office.
+Checkout opens in a new tab with a test identity and returns to the test
+payment result. Zelle uses a simulated recipient and a local reference.
+Reset the transfer or reload to try again. Neither action updates CRM, sends
+a customer email or settles the source application. Hosted verification
+remains separate.
 
 ## Validation and deployment
 

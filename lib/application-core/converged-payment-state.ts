@@ -30,8 +30,9 @@ export function formalPaymentScope(sql: DB) {
   const bos = process.env.APPLICATION_CORE_PROVIDER_ACCOUNT_BOS;
   const accounts = [main, bos].filter((account): account is string =>
     Boolean(account && /^acct_[a-zA-Z0-9_]+$/.test(account)));
-  return sql`p.source='formal-evaluation' and p.provider='stripe'
-    and p.provider_mode=${productionMode() ? 'live' : 'test'} and p.provider_account=any(${accounts}::text[])`;
+  return sql`p.source='formal-evaluation' and p.provider_mode=${productionMode() ? 'live' : 'test'}
+    and ((p.provider='stripe' and p.provider_account=any(${accounts}::text[]))
+      or (p.provider='zelle' and p.currency='USD' and p.payment_id is not null and p.payment_status in ('pending','paid')))`;
 }
 // Completed charges take priority over an abandoned attempt for the same order.
 export const recordedCheckoutTotal = (sql: DB, scope = paymentScope(sql)) => sql`(select p.amount_cents from ${coreTable(sql,'aet_payments')} p

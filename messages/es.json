@@ -629,6 +629,7 @@
       "access": "El ID y el correo no coinciden o el acceso ha caducado. Abra su solicitud de nuevo.",
       "expired": "El acceso ha caducado. Abra su solicitud de nuevo para continuar.",
       "unavailable": "El acceso a documentos no está disponible temporalmente. Contacte con su oficina AET.",
+      "localFull": "El espacio de prueba está lleno. Borre los archivos de prueba e inténtelo de nuevo.",
       "tooLarge": "Cada archivo debe tener un tamaño máximo de 50 MB.",
       "fileType": "Seleccione un archivo PDF, JPG, PNG, DOC o DOCX válido.",
       "sequence": "No se pudo continuar la carga. Intente subir este archivo de nuevo.",
@@ -638,11 +639,15 @@
       "readOnly": "Solo se pueden añadir documentos a las solicitudes enviadas o en proceso. Puede consultar la lista de archivos. Contacte a su oficina si necesita añadir más documentos."
     },
     "limits": "Hasta 50 MB por archivo · 20 por lote",
+    "localTest": "Prueba local",
+    "clearLocal": "Borrar archivos de prueba",
+    "localFiles": "Guardados en este equipo hasta 1 hora",
     "chunks": "Más de 3 MB: carga por partes",
     "retryHelp": "Si la carga falla, inténtelo de nuevo. Si sigue fallando tras varios intentos, contacte con:",
     "westOffices": "Los Ángeles / San Francisco",
     "otherOffices": "Otras oficinas",
     "complete": "Carga completada",
+    "localComplete": "Se guardaron {count} archivo(s) de prueba en este equipo. No se enviaron a la oficina.",
     "completeDetail": "Se guardaron {count} archivo(s) para su oficina. No es necesario volver a cargarlos."
   },
   "applicationStatus": {

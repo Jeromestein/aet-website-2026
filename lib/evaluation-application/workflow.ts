@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ZelleSummary } from '../customer-status/payment';
 import type { ApplicationData, Quote } from './domain';
 import { AppError } from '../preeval/domain';
 export const statuses = ['submitted', 'reviewing', 'needs_information', 'processing', 'completed', 'cancelled'] as const;
@@ -10,7 +11,7 @@ export type ConfirmedQuote = { total: number; explanation: string } & (
   | { kind: 'adjusted'; base?: never; additional?: never }
 );
 export type ApplicationFile = { id: string; kind: 'document' | 'report'; name: string; bytes: number; input_version: number; created_at: string };
-export type ApplicationRecord = { id: string; locale: string; created_at: string; updated_at: string; version: number; input_version: number; status: typeof statuses[number]; payment_status: string; data: ApplicationData; quote: Quote; confirmed_quote: ConfirmedQuote | null; customer_message: string; files: ApplicationFile[]; checkoutTotal?: number | null; total: number | null; released_file_id: string | null; staff_notes?: string; informationEmail?: 'applicant' | 'test'; canEditAmount?: boolean; payments?: { id: string; session_id: string | null; amount_cents: number; status: string; created_at: string; paid_at?: string | null }[]; audit?: { id: number; actor: string; action: string; created_at: string }[] };
+export type ApplicationRecord = { zelle?: ZelleSummary; id: string; locale: string; created_at: string; updated_at: string; version: number; input_version: number; status: typeof statuses[number]; payment_status: string; data: ApplicationData; quote: Quote; confirmed_quote: ConfirmedQuote | null; customer_message: string; files: ApplicationFile[]; checkoutTotal?: number | null; total: number | null; released_file_id: string | null; staff_notes?: string; informationEmail?: 'applicant' | 'test'; canEditAmount?: boolean; payments?: { provider?:string; id: string; session_id: string | null; amount_cents: number; status: string; created_at: string; paid_at?: string | null }[]; audit?: { id: number; actor: string; action: string; created_at: string }[] };
 const maxQuoteCents = 999999;
 const cents = z.number().int().min(0).max(maxQuoteCents);
 export const quoteActionSchema = z.object({

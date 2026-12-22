@@ -1,5 +1,13 @@
 # Asset and content provenance
 
+## Zelle recipient QR code
+
+`public/payment/zelle-info.png` is an unchanged copy of
+`aet-app/public/info-aet21-com-zelle-qr-code.png` from the previous AET
+Status page. The decoded recipient matches the public Miami and California
+Zelle email. Only display it for that matching recipient. Omit it in tests
+using simulated recipients and for Boston and New York.
+
 ## CSLB institution logo — October 10, 2026
 
 `public/images/institutions/directory/CSLB.png` is an unchanged copy of the

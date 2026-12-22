@@ -8,6 +8,7 @@ import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { paymentBankDetails, paymentContent, paymentOffices } from '@/lib/payment';
 import { ShippingOptions } from '@/components/pricing/shipping-options';
+import { PaymentOfficeSelection } from '@/components/payment/office-selection';
 import { PaymentForm } from '@/components/payment/payment-form';
 import { stripeAvailable, stripePaymentMode } from '@/lib/stripe';
 import { ZelleOffices } from '@/components/payment/zelle-offices';
@@ -38,29 +39,25 @@ export default async function PaymentPage({ params }: Props) {
     nav={[{ id: 'card-payment', label: c.sections.card }, { id: 'other-methods', label: a.navLabel },
       { id: 'payment-security', label: c.sections.security }, { id: 'shipping', label: c.sections.shipping }]}
     actions={[{ label: c.form.submit, href: '#card-payment' }]}>
-    <section id="card-payment" className={styles.section} aria-labelledby="card-payment-title">
-      <h2 id="card-payment-title">{c.sections.card}</h2>
-      <p className={styles.cardRestriction}>{c.card.restriction}</p>
-      <p className={styles.sectionIntro}>{c.card.description}</p>
-      <PaymentForm c={c} locale={locale} stripeMode={stripePaymentMode()} stripeOffices={paymentOffices.filter(office => stripeAvailable(office))} checkoutToken={randomUUID()} />
-    </section>
-    <section id="other-methods" className={styles.section} aria-labelledby="other-methods-title">
-      <h2 id="other-methods-title">{c.sections.alternatives}</h2>
-      <h3 className={styles.subheading}>{a.instructions}</h3>
-      <div className={styles.instructionCard}><h3><span aria-hidden="true">📋 </span>{a.stepsTitle}</h3>
-        <ol className={styles.steps}>{a.steps.map(step => <li key={step}>{step}</li>)}</ol>
-      </div>
-      <ZelleOffices copy={a} />
-      <p className={styles.note}><strong>{a.noteLabel}</strong> {a.note}{' '}
-        <a href="https://www.zellepay.com/get-started" target="_blank" rel="noopener noreferrer">https://www.zellepay.com/get-started</a>
-      </p>
-      <h3 className={styles.subheading}>{a.depositCheckTitle}</h3>
-      <div className={styles.instructionCard}><h3>{a.miami}</h3>{bankDetails(paymentBankDetails.miami)}</div>
-      <div className={styles.instructionCard}><h3>{a.boston}</h3>
-        <h4>{a.deposit}</h4>{bankDetails(paymentBankDetails.boston)}
-        <h4>{a.check}</h4>{bankDetails(paymentBankDetails.check)}
-      </div>
-    </section>
+    <PaymentOfficeSelection>
+      <section id="card-payment" className={styles.section} aria-labelledby="card-payment-title">
+        <h2 id="card-payment-title">{c.sections.card}</h2>
+        <p className={styles.cardRestriction}>{c.card.restriction}</p>
+        <p className={styles.sectionIntro}>{c.card.description}</p>
+        <PaymentForm c={c} locale={locale} stripeMode={stripePaymentMode()} stripeOffices={paymentOffices.filter(office => stripeAvailable(office))} checkoutToken={randomUUID()} />
+      </section>
+      <section id="other-methods" className={styles.section} aria-labelledby="other-methods-title">
+        <h2 id="other-methods-title">{c.sections.alternatives}</h2>
+        <h3 className={styles.subheading}>{a.instructions}</h3>
+        <ZelleOffices locale={locale} />
+        <h3 className={styles.subheading}>{a.depositCheckTitle}</h3>
+        <div className={styles.instructionCard}><h3>{a.miami}</h3>{bankDetails(paymentBankDetails.miami)}</div>
+        <div className={styles.instructionCard}><h3>{a.boston}</h3>
+          <h4>{a.deposit}</h4>{bankDetails(paymentBankDetails.boston)}
+          <h4>{a.check}</h4>{bankDetails(paymentBankDetails.check)}
+        </div>
+      </section>
+    </PaymentOfficeSelection>
     <section id="payment-security" className={styles.section} aria-labelledby="payment-security-title">
       <h2 id="payment-security-title">{c.sections.security}</h2>
       <table className={styles.processingTable}>

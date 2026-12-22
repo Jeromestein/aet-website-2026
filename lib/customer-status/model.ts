@@ -2,6 +2,7 @@ import type { ConfirmedQuote } from '@/lib/evaluation-application/workflow';
 import { z } from 'zod';
 import { legacyDetails } from './legacy-details';
 import { paymentDeadline } from './payment-window';
+import type { LegacyPaymentState, ZelleInstructions, ZelleSummary } from './payment';
 import { officeNames, type IntakeReceipt } from '@/lib/application/intake';
 import { completionFor, type Completion } from '@/lib/crm/completion';
 import { cents, services, timestamp } from '@/lib/crm/live-domain';
@@ -13,9 +14,15 @@ type IntakeDetails = {
 };
 export type CustomerStatus = {
  source: 'live' | 'preview';
+ localTest?: {
+   files: {id:string;name:string;size:number;uploadedAt:string}[];
+   payment?: {recipient: ZelleInstructions; stripe: boolean};
+ };
  documents?: {state: 'ready'; token: string; canUpload: boolean} | {state: 'unavailable'}
    | {state: 'indexed'; files: {id:string;name:string;size:number;uploadedAt:string}[]};
  portalUrl: string | null;
+ legacyPayment?: LegacyPaymentState;
+ zelle?: ZelleSummary;
  details?: IntakeDetails | ReturnType<typeof legacyDetails>;
  email?: IntakeReceipt['email'];
  workflow?: {readOnly?:boolean;checkoutTotal?:number|null;production?:boolean;canPay:boolean;message:string;confirmedQuote:ConfirmedQuote|null;report:{id:string;name:string}|null};
