@@ -6,7 +6,8 @@ import dayGridPlugin from '@fullcalendar/react/daygrid';
 import timeGridPlugin from '@fullcalendar/react/timegrid';
 import listPlugin from '@fullcalendar/react/list';
 import themePlugin from '@fullcalendar/react/themes/monarch';
-import { ArrowLeft, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Globe2, Info, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Globe2, Info, SlidersHorizontal, X } from 'lucide-react';
+import { SearchField } from '@/components/ui/search';
 import { calendarSpan, dateInZone, dateLabel, eventDateLabel, eventTime, isInPeriod, organizerColors, organizerGroup, organizerLabels, type CalendarEvent, type OrganizerGroup } from '@/lib/calendar/events';
 import '@fullcalendar/react/skeleton.css';
 import '@fullcalendar/react/themes/monarch/theme.css';
@@ -121,7 +122,9 @@ export default function CalendarWorkspace({ initialNow, events: sourceEvents, sa
         <h2 aria-live="polite">{period.title}</h2>
       </div>
       <div className={s.tools}>
-        <label className={s.search} data-focus-ring><Search size={19} /><input aria-label="Search events" placeholder="Search" value={query} onChange={e => setQuery(e.target.value)} />{query && <button aria-label="Clear search" onClick={() => setQuery('')}><X size={16} /></button>}</label>
+        <SearchField compact className={s.search} controls="calendar-main"
+          label="Search events" placeholder="Search" clearLabel="Clear search"
+          value={query} onChange={setQuery} />
         <label className={s.selectWrap} data-focus-ring><select aria-label="Calendar view" value={view} onChange={e => changeView(e.target.value as View)}><option value="dayGridMonth">Month</option><option value="timeGridWeek">Week</option><option value="listMonth">Schedule</option></select></label>
       </div>
     </header>

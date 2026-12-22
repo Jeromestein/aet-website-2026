@@ -22,7 +22,7 @@ export const blogCopy = {
   featured: 'Featured guide', featuredDescription: 'Explore why credential evaluation matters and the differences between document-by-document, course-by-course, and professional experience evaluations.',
   other: 'Other topics', returnEvaluation: 'Back to credential evaluation',
   heading: 'Credential Evaluation Articles', all: 'All Topics', search: 'Search articles',
-  placeholder: 'Search by title or city', read: 'Read article',
+  placeholder: 'Search by title or city', clearSearch: 'Clear search', read: 'Read article',
   empty: 'No articles found', emptyHint: 'Try another title, city, or topic.', reset: 'Clear filters',
   general: 'General guide',
   topics: { translation: 'Translation', evaluation: 'Credential evaluation', interpretation: 'Interpretation', expert: 'Expert Opinion Letters' },

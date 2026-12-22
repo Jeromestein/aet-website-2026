@@ -1,26 +1,30 @@
 'use client';
 
-import { useState } from 'react';
-import { Search } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { SearchEmptyState, SearchField } from '@/components/ui/search';
 import { articleUrl, topics, type BlogArticle, type BlogCopy, type BlogTopic } from '@/lib/blog';
+import { createKeywordMatcher } from '@/lib/search';
 import styles from './blog.module.css';
 
 export function BlogList({ articles, copy }: { articles: BlogArticle[]; copy: BlogCopy }) {
+  const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [topic, setTopic] = useState<BlogTopic | 'all'>('evaluation');
-  const words = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const matches = createKeywordMatcher(query);
   const visible = articles.filter(article => (topic === 'all' || article.topic === topic) &&
-    words.every(word => `${article.title} ${article.slug.replaceAll('-', ' ')} ${article.city ?? ''} ${copy.topics[article.topic]}`.toLocaleLowerCase().includes(word)));
-  const reset = () => { setQuery(''); setTopic('evaluation'); };
+    matches(article.title, article.slug.replaceAll('-', ' '), article.city, copy.topics[article.topic]));
+  const reset = () => {
+    setQuery('');
+    setTopic('evaluation');
+    search.current?.focus();
+  };
 
   return <section className={`wrap ${styles.library}`} aria-labelledby="articles-heading">
     <div className={styles.toolbar}>
       <h2 id="articles-heading">{topic === 'evaluation' ? copy.heading : topic === 'all' ? copy.all : copy.topics[topic]}</h2>
-      <label className={styles.search} data-focus-ring>
-        <span className={styles.srOnly}>{copy.search}</span>
-        <Search size={20} aria-hidden="true" />
-        <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={copy.placeholder} aria-controls="blog-results" />
-      </label>
+      <SearchField className={styles.search} inputRef={search} controls="blog-results"
+        label={copy.search} placeholder={copy.placeholder} clearLabel={copy.clearSearch}
+        value={query} onChange={setQuery} />
     </div>
     <div className={styles.filters} role="group" aria-label={copy.all}>
       <button type="button" aria-pressed={topic === 'evaluation'} aria-controls="blog-results" onClick={() => setTopic('evaluation')}>{copy.topics.evaluation}</button>
@@ -42,7 +46,7 @@ export function BlogList({ articles, copy }: { articles: BlogArticle[]; copy: Bl
           <h3><a href={articleUrl(article)}>{article.title}</a></h3>
           <span className={styles.read} aria-hidden="true">{copy.read}</span>
         </article>
-      </li>)}</ul> : <div className={styles.empty}><Search size={32} aria-hidden="true" /><h3>{copy.empty}</h3><p>{copy.emptyHint}</p><button type="button" className="button" onClick={reset}>{copy.reset}</button></div>}
+      </li>)}</ul> : <SearchEmptyState heading="h3" copy={copy} onReset={reset} />}
     </div>
   </section>;
 }

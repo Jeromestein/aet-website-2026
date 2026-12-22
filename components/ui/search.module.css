@@ -1,0 +1,81 @@
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+}
+.icon { position: absolute; left: 16px; pointer-events: none; }
+.field input {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 12px 0 46px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+.field input::placeholder { color: var(--muted); opacity: 1; }
+.field input::-webkit-search-cancel-button { display: none; }
+.field .clear {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+}
+.field .clear:hover { background: var(--blue); color: var(--ink); }
+.field .clear:focus-visible { outline: 2px solid var(--action-blue); outline-offset: -4px; }
+.field[data-compact] {
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  color: inherit;
+}
+.field[data-compact]:focus-within { background: var(--blue); }
+.field[data-compact] .icon { left: 12px; }
+.field[data-compact] input { min-height: 44px; padding-left: 40px; color: inherit; }
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(40px, 6vw, 64px) 16px;
+  text-align: center;
+  color: var(--muted);
+}
+.empty :is(h2, h3) {
+  margin: 16px 0 8px;
+  font-size: clamp(1.375rem, 3vw, 1.625rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -.025em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.empty p { max-width: 46ch; text-wrap: balance; }
+.reset {
+  appearance: none;
+  margin-top: 24px;
+  min-height: 46px;
+  padding: 11px 22px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--action-blue);
+  color: var(--surface);
+  font-size: .9375rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.reset:hover, .reset:focus-visible { background: var(--ink); }
+.reset:active { background: var(--footer); }
+@media (prefers-reduced-motion: no-preference) {
+  .reset { transition: background-color .18s; }
+}

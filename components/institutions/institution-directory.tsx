@@ -1,41 +1,48 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { ArrowUp, Search, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUp, X } from 'lucide-react';
+import { SearchEmptyState, SearchField } from '@/components/ui/search';
 import { Link } from '@/i18n/navigation';
 import type { DirectoryCopy, DirectorySection } from '@/lib/institution-directory';
+import { createKeywordMatcher } from '@/lib/search';
 import styles from './institutions.module.css';
 
 export function InstitutionDirectory({ sections, copy }: { sections: DirectorySection[]; copy: DirectoryCopy }) {
+  const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const [ready, setReady] = useState(false);
-  const reset = () => { setQuery(''); setCategory('all'); };
+  const [anchor, setAnchor] = useState<string>();
+  const reset = () => {
+    setQuery('');
+    setCategory('all');
+    search.current?.focus();
+  };
 
   useEffect(() => {
     setReady(true);
-    // Legacy section links must remain reachable after filtering as well.
     const onHashChange = () => {
-      if (sections.some(section => `#${section.id}` === window.location.hash)) {
-        setQuery('');
-        setCategory('all');
-      }
+      const target = sections.find(section => `#${section.id}` === window.location.hash);
+      setAnchor(target?.id);
+      if (!target) return;
+      setQuery('');
+      setCategory('all');
     };
+    onHashChange();
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, [sections]);
 
   useEffect(() => {
-    if (category === 'all' && !query && window.location.hash) {
-      const target = sections.find(section => `#${section.id}` === window.location.hash);
-      if (target) document.getElementById(target.id)?.scrollIntoView();
-    }
-  }, [category, query, sections]);
+    // Wait for hidden sections to render. Clearing a search must not replay an old link.
+    if (anchor) document.getElementById(anchor)?.scrollIntoView();
+  }, [anchor]);
 
-  const words = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const matches = createKeywordMatcher(query);
   const filtered = sections.map(section => ({ ...section, entries: section.entries.filter(entry =>
-    (category === 'all' || category === section.id) && words.every(word =>
-      `${entry.name} ${entry.description} ${entry.note} ${entry.initials ?? ''} ${section.title}`.toLocaleLowerCase().includes(word))) }));
+    (category === 'all' || category === section.id) &&
+    matches(entry.name, entry.description, entry.note, entry.initials, section.title)) }));
   const total = sections.reduce((sum, section) => sum + section.entries.length, 0);
   const count = filtered.reduce((sum, section) => sum + section.entries.length, 0);
 
@@ -44,10 +51,9 @@ export function InstitutionDirectory({ sections, copy }: { sections: DirectorySe
       <p>{String(total).padStart(2, '0')} <span>{copy.entries}</span></p>
     </div>
     <div className={styles.tools} hidden={!ready}>
-      <label className={styles.search} data-focus-ring>
-        <Search size={23} aria-hidden="true" /><span className={styles.srOnly}>{copy.search}</span>
-        <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={copy.placeholder} aria-controls="institution-results" />
-      </label>
+      <SearchField inputRef={search} controls="institution-results"
+        label={copy.search} placeholder={copy.placeholder} clearLabel={copy.clearSearch}
+        value={query} onChange={setQuery} />
       <div className={styles.filters} role="group" aria-label={copy.categories}>
         {[{ id: 'all', title: copy.all, entries: sections.flatMap(section => section.entries) }, ...sections].map(section =>
           <button type="button" key={section.id} aria-pressed={category === section.id} aria-controls="institution-results" onClick={() => setCategory(section.id)}>
@@ -56,7 +62,7 @@ export function InstitutionDirectory({ sections, copy }: { sections: DirectorySe
       </div>
       <div className={styles.resultBar}>
         <p role="status" aria-live="polite" aria-atomic="true">{copy.count.replace('{count}', String(count)).replace('{total}', String(total))}</p>
-        {(query || category !== 'all') && <button type="button" onClick={reset}><X size={16} aria-hidden="true" />{copy.reset}</button>}
+        {count > 0 && (query || category !== 'all') && <button type="button" onClick={reset}><X size={16} aria-hidden="true" />{copy.reset}</button>}
       </div>
     </div>
     <noscript><nav className={styles.filters} aria-label={copy.categories}>{sections.map(section => <a key={section.id} href={`#${section.id}`}>{section.title}</a>)}</nav></noscript>
@@ -79,7 +85,7 @@ export function InstitutionDirectory({ sections, copy }: { sections: DirectorySe
           </li>)}
         </ul>
       </section>)}
-      {!count && <div className={styles.empty}><Search size={36} aria-hidden="true" /><h2>{copy.empty}</h2><p>{copy.emptyHint}</p><button className="button" type="button" onClick={reset}>{copy.reset}</button></div>}
+      {!count && <SearchEmptyState heading="h2" copy={copy} onReset={reset} />}
     </div>
     <a className={styles.back} href="#directory">{copy.back}<ArrowUp size={18} aria-hidden="true" /></a>
   </div>;
