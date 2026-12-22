@@ -310,6 +310,9 @@
 .quoteAmountRow > strong, .paymentSummary > strong { font-size: 38px; font-weight: 600; margin: 8px 0 12px; letter-spacing: -1px; }
 .detailPayment { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #e9eff4; color: #61819a; font-size: 13px; }
 .detailPayment small { display: block; font-size: 13px; color: #95a5b2; margin-top: 4px; }
+.indexedDocument { gap: 12px; }
+.indexedDocument > span { min-width: 0; overflow-wrap: anywhere; }
+.indexedDocument > small { flex: none; }
 .activity { border-left: 1px solid #dfe8ef; margin-left: 7px; }
 .activity > div { position: relative; padding: 0 0 28px 22px; }
 .activityDot { position: absolute; left: -5px; top: 5px; border: 2px solid white; width: 9px; height: 9px; background: #83a4bd; border-radius: 50%; outline: 1px solid #dce8f0; }

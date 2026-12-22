@@ -340,14 +340,16 @@ export function ApplicationResult({
   locale,
   id,
   showCancel,
+  readOnlyApplication,
 }: {
   locale: string;
   id: string;
   showCancel: boolean;
+  readOnlyApplication?: Record<string, unknown>;
 }) {
   const openedDocuments = useRef(false);
   const t = copy(locale),
-    [app, setApp] = useState<any>(null),
+    [app, setApp] = useState<any>(readOnlyApplication ?? null),
     [loadError, setLoadError] = useState(""),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(""),
@@ -363,6 +365,7 @@ export function ApplicationResult({
     }
   }
   useEffect(() => {
+    if (readOnlyApplication) return;
     let active = true;
     let timer: ReturnType<typeof setInterval> | undefined;
     void load().then(async loaded => {
@@ -377,7 +380,7 @@ export function ApplicationResult({
       new URLSearchParams(location.search).get("checkout") === "cancelled",
     );
     return () => { active = false; clearInterval(timer); };
-  }, [id, locale]);
+  }, [id, locale, readOnlyApplication]);
   useEffect(() => {
     if (app && !openedDocuments.current && window.location.hash === '#documents') {
       openedDocuments.current = true;
@@ -385,6 +388,7 @@ export function ApplicationResult({
     }
   }, [app]);
   async function action(name: string, body: Record<string, unknown> = {}) {
+    if (readOnlyApplication) return;
     setBusy(name);
     setError("");
     try {
@@ -433,7 +437,9 @@ export function ApplicationResult({
       <p className={s.id}>
         {t.id}: {app.id}
       </p>
-      <p className={s.helper}>{t.savedHint}</p>
+      <p className={s.helper}>{readOnlyApplication
+        ? ({en:'Production application · Read only',zh:'生产环境申请 · 仅供查看',es:'Solicitud de producción · Solo lectura'})[reviewLocale]
+        : t.savedHint}</p>
       <div className={s.statusbar}>
         <span className={s.badge} data-state={app.status}>
           {label(app.status)}
@@ -449,8 +455,8 @@ export function ApplicationResult({
         <h2>{t.analysisTitle}</h2>
         <p>{app.uploads_pending ? t.analysisUploads : app.ai_status === 'failed' ? (app.document_issue ? t.analysisDocuments : t.analysisFailed) :
           app.ai_status === 'running' ? t.analysisRunning : app.ai_status === 'completed' ? (app.result ? t.analysisResultReady : t.analysisComplete) : t.analysisQueued}</p>
-        {app.uploads_pending && <button className={s.secondary} disabled={!!busy} onClick={() => action('uploads-complete')}>{t.finishUploads}</button>}
-        {!app.uploads_pending && app.ai_status === 'failed' && <button className={s.secondary} disabled={!!busy} onClick={() => action('retry-ai')}>{t.retryAnalysis}</button>}
+        {!readOnlyApplication && app.uploads_pending && <button className={s.secondary} disabled={!!busy} onClick={() => action('uploads-complete')}>{t.finishUploads}</button>}
+        {!readOnlyApplication && !app.uploads_pending && app.ai_status === 'failed' && <button className={s.secondary} disabled={!!busy} onClick={() => action('retry-ai')}>{t.retryAnalysis}</button>}
       </section>}
       {cancelled && <p className={s.notice}>{t.cancelledCheckout}</p>}
       {(error || loadError) && (
@@ -506,7 +512,7 @@ export function ApplicationResult({
               app.status !== "cancelled" && (
                 <>
                   <Prices locale={locale} base={app.base_cents} total={app.checkout_cents} />
-                  <div className={s.buttons}>
+                  {!readOnlyApplication && <div className={s.buttons}>
                     <button
                       className={s.button + " " + s.primary}
                       onClick={() => action("checkout")}
@@ -514,7 +520,7 @@ export function ApplicationResult({
                     >
                       {busy === "checkout" ? t.loading : t.pay}
                     </button>
-                  </div>
+                  </div>}
                 </>
               )}
           </>
@@ -522,6 +528,8 @@ export function ApplicationResult({
       </section>
       <section id="documents" className={s.card} style={{scrollMarginTop: 110}}>
         <h2>{locale === "en" ? "Supporting Documents" : t.documents}</h2>
+        {readOnlyApplication ? <ul>{app.files.map((file:{id:string;name:string}) =>
+          <li key={file.id} style={{overflowWrap:'anywhere'}}>{file.name}</li>)}</ul> : <>
         <p className={s.helper}>{t.uploadHint}</p>
         <PreevalDocumentUploader key={id} id={id} locale={locale} files={app.files} canUpload={app.status !== 'cancelled'}
           busy={busy} setBusy={setBusy} reload={load} api={api}>
@@ -529,9 +537,9 @@ export function ApplicationResult({
           <UploadRecovery endpoint={`/api/pre-evaluation/applications/${id}/upload-recovery`}
             completeEndpoint={`/api/pre-evaluation/applications/${id}/uploads-complete`} revision={app} disabled={!!busy}
             onBusyChange={value => setBusy(value ? 'recovery' : '')} onChange={() => { setError(''); void load(); }} />
-        </PreevalDocumentUploader>
+        </PreevalDocumentUploader></>}
       </section>
-      {showCancel && !["paid", "partially_refunded"].includes(app.payment_status) &&
+      {!readOnlyApplication && showCancel && !["paid", "partially_refunded"].includes(app.payment_status) &&
         app.status !== "cancelled" && (
         <div className={s.buttons}>
           <button

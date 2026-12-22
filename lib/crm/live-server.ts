@@ -1,4 +1,5 @@
 import 'server-only';
+import {localLive,localFeed} from './local-current';
 import {workspaceTiming} from './workspace-timing';
 import type postgres from 'postgres';
 import {createHash} from 'node:crypto';
@@ -6,7 +7,7 @@ import {liveDb} from './live-db';
 import {cents,services,timestamp,preferredPayment,liveReference,type LiveKind} from './live-domain';
 import {historyProjection} from './history-projection';
 import {projectWorkspaceBatch} from './workspace-feed';
-import {workspaceQuery} from './workspace-server';
+import {workspaceQuery,projectWorkspaceRecords} from './workspace-server';
 import {canAccessOffice,type StaffSession} from '../staff/session';
 import {AppError} from '../preeval/domain';
 import {WORKSPACE_PAGE_SIZE,evalueeName,type WorkspaceSnapshot,type WorkspaceRow} from './contracts';
@@ -26,11 +27,16 @@ export function liveRow(kind:LiveKind,r:Row,educations:Row[]=[],payments:Row[]=[
 }
 export async function liveBatch(raw:Record<string,string>,staff:StaffSession) {
  return liveDb().begin('isolation level repeatable read read only', tx =>
+   localLive() ? projectWorkspaceBatch(tx,localFeed(tx,staff),raw,staff,false,true,true) :
    projectWorkspaceBatch(tx,tx.unsafe(historyProjection),raw,staff,false,false,true));
 }
 export async function liveSnapshot(raw:Record<string,string>,staff:StaffSession):Promise<WorkspaceSnapshot>{
  const query=workspaceQuery.parse(raw);if(query.office!=='all')scoped(staff,query.office==='unassigned'?null:query.office);
  return liveDb().begin('isolation level repeatable read read only',async tx=>{
+ if(localLive()) {
+   const combined=localFeed(tx,staff,query.view==='payments');
+   return {...await projectWorkspaceRecords(tx,combined,raw,staff,false),liveData:true};
+ }
  const formal=await tx`select a.*,coalesce((select jsonb_agg(e order by e.id) from public.fce_educations e where e.application_id=a.id),'[]') educations from public.fce_applications a where (office=any(${staff.offices}) or office is null and ${staff.include_unassigned})`;
  const external=await tx`select * from public.fce_external_orders where (office=any(${staff.offices}) or office is null and ${staff.include_unassigned})`;
  // The legacy core tables have no office column: access requires the explicit Unassigned grant.
@@ -55,7 +61,11 @@ export async function liveSnapshot(raw:Record<string,string>,staff:StaffSession)
 }
 export async function loadLiveRecord(tx:Tx,kind:LiveKind,id:string,staff:StaffSession){
  liveReference.parse({kind,id});
- const [row]=await tx`select * from ${tx(tables[kind])} where id::text=${id}`;
+ // Direct legacy document requests must also respect a migrated case's current office.
+ const guard=localLive() && (kind==='formal'||kind==='preeval')
+   ? tx`and not exists(select from aet_crm.superseded_applications() x where x.kind=${kind} and x.id=r.id)`
+   : tx``;
+ const [row]=await tx`select * from ${tx(tables[kind])} r where r.id::text=${id} ${guard}`;
  if(!row)throw new AppError('not_found',404);scoped(staff,row.office||null);
  const educations=(kind==='formal'||kind==='preeval')?await tx`select * from ${tx(kind==='formal'?'public.fce_educations':'public.aet_core_educations')} where application_id::text=${id} order by id`:[];
  const payments=kind==='preeval'?await tx`select * from public.aet_core_payments where application_id::text=${id} order by id`:[];
@@ -63,5 +73,7 @@ export async function loadLiveRecord(tx:Tx,kind:LiveKind,id:string,staff:StaffSe
 }
 export async function liveDetail(kind:LiveKind,id:string,staff:StaffSession){return liveDb().begin('isolation level repeatable read read only',async tx=>{
  const record=await loadLiveRecord(tx,kind,id,staff);const audit=await tx`select actor,action,created_at from aet_crm.audit where kind=${kind} and record_id=${id} order by created_at desc limit 50`;
- return {...record,summary:liveRow(kind,record.row,record.educations,record.payments),version:recordVersion(record),audit,offices:staff.offices,includeUnassigned:staff.include_unassigned};
+ const summary=liveRow(kind,record.row,record.educations,record.payments);
+ if(localLive())summary.localCurrent=false;
+ return {...record,summary,version:recordVersion(record),audit,offices:staff.offices,includeUnassigned:staff.include_unassigned};
 });}

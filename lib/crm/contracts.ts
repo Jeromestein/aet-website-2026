@@ -22,6 +22,7 @@ export type Education = { degree: string; school: string; country: string; start
 export type WorkspaceFile = { created_at?: string; id: string; kind: string; name: string; bytes: number };
 export type WorkspacePayment = { id: string; session_id: string | null; amount_cents: number; status: string; created_at: string };
 export type WorkspaceRow = CaseReference & {
+  localCurrent?: boolean;
   intakeVersion?:number;
   mailDelivery?:boolean;
   name: string; email: string; office: string | null; service: string; purpose: string;

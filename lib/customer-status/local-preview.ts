@@ -32,7 +32,10 @@ export async function readLocalPreviewStatus(id: string): Promise<CustomerStatus
         created_at desc nulls last, id limit 1
     ) p on true
     where a.id=${id} limit 1`;
-  if (!row) return null;
+  return row ? projectLocalFormal(id,row) : null;
+}
+
+export function projectLocalFormal(id: string, row: Record<string,any>): CustomerStatus {
   if (row.primary_service !== 'evaluation' || !row.submitted || !row.quote) throw new AppError('not_found', 404);
   const submitted = new Date(row.submitted_at || row.created_at).toISOString();
   const payment = ['creating','open'].includes(row.payment) ? 'pending' : row.payment || 'unpaid';

@@ -64,7 +64,8 @@ export async function POST(request: Request) {
       const current = await readLocalPreviewStatus(id);
       if (current) return reply(current);
       if (preview || !liveEnabled()) throw new AppError('not_found', 404);
-      return reply(await readLegacyFormalStatus(id));
+      const { readLocalLiveStatus } = await import('@/lib/customer-status/local-live');
+      return reply(await readLocalLiveStatus(id));
     }
     const production = productionMode();
     let formalVersion: number | undefined;

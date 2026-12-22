@@ -4,7 +4,7 @@ import type { HistoryContact, HistoryDetails } from './history-section';
 
 export type LiveRecord = {
   summary: WorkspaceRow;
-  row: HistoryContact & { purpose_other?: string; payment_id?: string | null; paid_at?: string | null };
+  row: HistoryContact & { service_type?: unknown; purpose_other?: string; payment_id?: string | null; paid_at?: string | null };
   educations: (HistoryDetails['education']['educations'][number] & { ai_output?: unknown })[];
   audit: { action: string; actor: string; created_at: string }[];
 };

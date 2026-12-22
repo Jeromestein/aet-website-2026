@@ -4,8 +4,12 @@ import LegacyStatusPage from '@/app/[locale]/status-check/page';
 import { AppError } from '@/lib/preeval/domain';
 import { unseal } from '@/lib/dropbox/server';
 import { CLOUD_PROJECT } from '@/lib/preeval/config';
+import { initialDraft } from '@/lib/application/model';
+import { selectEvaluationService } from '@/lib/application/evaluation';
+import { intakeQuote } from '@/lib/application/intake';
 
 const mocks = vi.hoisted(() => ({
+  staff: vi.fn(), liveQuery: vi.fn(), loadOld: vi.fn(),
   query: vi.fn(), readLegacy: vi.fn(), checkOrigin: vi.fn(), limit: vi.fn(),
   production: vi.fn(), readIntake: vi.fn(), fetch: vi.fn(),
   compact: vi.fn(() => true), liveEnabled: vi.fn(() => false),
@@ -18,7 +22,18 @@ vi.mock('@/lib/application-core/compact-files', () => ({ compact: mocks.compact 
 vi.mock('@/lib/preeval/db', () => ({db: () => mocks.query}));
 vi.mock('@/lib/application-core/connection', () => ({coreTable: () => 'applications'}));
 vi.mock('@/lib/application-core/formal-store', () => ({formalCore: () => true, formalLegacy: mocks.readLegacy}));
-vi.mock('@/lib/crm/live-db', () => ({liveEnabled: mocks.liveEnabled}));
+vi.mock('@/lib/crm/live-db', () => ({
+  liveEnabled: mocks.liveEnabled,
+  liveDb: () => ({begin: (mode: string, run: (tx: unknown) => unknown) => {
+    expect(mode).toContain('read only');
+    return run(mocks.liveQuery);
+  }}),
+}));
+vi.mock('@/lib/crm/live-server', () => ({loadLiveRecord: mocks.loadOld}));
+vi.mock('@/lib/staff/session', () => ({
+  requireStaff: mocks.staff,
+  canAccessOffice: (staff: {offices: string[]}, office: string) => staff.offices.includes(office),
+}));
 vi.mock('@/lib/preeval/production', () => ({productionMode: mocks.production}));
 vi.mock('@/lib/application/intake-server', () => ({readIntake: mocks.readIntake}));
 
@@ -78,21 +93,69 @@ describe('historical formal Status', () => {
       mocks.production.mockReturnValue(false);
       mocks.compact.mockReturnValue(false);
       mocks.liveEnabled.mockReturnValue(true);
+      mocks.staff.mockResolvedValue({id:'actor',offices:['Miami']});
+      mocks.liveQuery.mockResolvedValue([]);
+      mocks.loadOld.mockResolvedValue({row,educations:row.educations});
       mocks.limit.mockRejectedValue(new Error('Missing Preview rate table'));
     });
 
-    it('serves the original ID without the retired table and isolates explicit Preview', async () => {
-      mocks.fetch.mockResolvedValue(Response.json([row]));
+    it('serves scoped legacy IDs without upload or payment capabilities and isolates explicit Preview', async () => {
       const result = await check(id);
       expect(result.status).toBe(200);
-      expect(await result.json()).toMatchObject({id, source: 'live', documents: {state: 'ready', canUpload: true}});
+      const body = await result.json();
+      expect(body).toMatchObject({id, source:'live', workflow:{readOnly:true,canPay:false}});
+      expect(body.documents).toBeUndefined();
       expect(mocks.checkOrigin).toHaveBeenCalledOnce();
       expect(mocks.limit).not.toHaveBeenCalled();
       expect(mocks.query).toHaveBeenCalledOnce();
       expect((await check(id, '?source=preview')).status).toBe(404);
       mocks.liveEnabled.mockReturnValue(false);
       expect((await check(id)).status).toBe(404);
-      expect(mocks.fetch).toHaveBeenCalledOnce();
+      expect(mocks.staff).toHaveBeenCalledOnce();
+      expect(mocks.loadOld).toHaveBeenCalledOnce();
+      expect(mocks.fetch).not.toHaveBeenCalled();
+    });
+
+    it('requires a staff session and never falls back on a denial or a superseded ID', async () => {
+      mocks.staff.mockRejectedValueOnce(new AppError('access_denied',401));
+      expect((await check(id)).status).toBe(401);
+      expect(mocks.liveQuery).not.toHaveBeenCalled();
+      mocks.liveQuery.mockResolvedValueOnce([{summary:{id,office:'Boston',kind:'formal'}}]);
+      expect((await check(id)).status).toBe(404);
+      mocks.liveQuery.mockResolvedValueOnce([]).mockResolvedValueOnce([{exists:true}]);
+      expect((await check(id)).status).toBe(404);
+      expect(mocks.loadOld).not.toHaveBeenCalled();
+      expect(mocks.fetch).not.toHaveBeenCalled();
+    });
+
+    it('shows the current formal balance and indexed files without write capabilities', async () => {
+      const intake = {...initialDraft('evaluation'),office:'miami',email:'client@example.invalid',
+        educations:[{degree:'BA',school:'Example University',country:'US',start:'2012-09',end:'2016-05'}]};
+      intake.evaluationRequest = selectEvaluationService(intake.evaluationRequest,'document',1);
+      mocks.liveQuery.mockResolvedValueOnce([{
+        summary:{id,office:'Miami',kind:'formal',intakeVersion:2,status:'reviewing',
+          created_at:'2026-10-12T12:00:00Z',payment_status:'unpaid',amount:10500,
+          files:[{id,name:'example.pdf',bytes:512,created_at:'2026-10-12T12:00:00Z',path:'private'}]},
+        detail:{submitted:{intake},locale:'en',quote:intakeQuote(intake),staff_notes:'private'},
+      }]);
+      const body = await (await check(id)).json();
+      expect(body).toMatchObject({id,office:'Miami',source:'live',amount:10500,payment:'unpaid',
+        documents:{state:'indexed',files:[{name:'example.pdf',size:512}]},
+        workflow:{production:true,readOnly:true,canPay:false,report:null}});
+      expect(body.documents).not.toHaveProperty('token');
+      expect(body).not.toHaveProperty('email');
+      expect(JSON.stringify(body)).not.toContain('private');
+      expect(mocks.loadOld).not.toHaveBeenCalled();
+    });
+
+    it('projects local pre-evaluations without draft notes or storage information', async () => {
+      mocks.liveQuery.mockResolvedValueOnce([{summary:{id,office:'Miami',kind:'preeval',
+        status:'processing',payment_status:'unpaid',educations:[],files:[{id,name:'test.pdf',path:'private'}]},
+        detail:{staff_notes:'private',result:null}}]);
+      const body = await (await check(id)).json();
+      expect(body).toMatchObject({kind:'pre-evaluation',readOnlyApplication:{id,result:null,files:[{id,name:'test.pdf'}]}});
+      expect(JSON.stringify(body)).not.toContain('private');
+      expect(mocks.loadOld).not.toHaveBeenCalled();
     });
 
     it('keeps failed local Preview reads and non-formal IDs away from Live', async () => {
@@ -110,7 +173,6 @@ describe('historical formal Status', () => {
         expect((await check(id)).status).toBe(429);
         expect(mocks.fetch).not.toHaveBeenCalled();
         vi.advanceTimersByTime(600_000);
-        mocks.fetch.mockResolvedValue(Response.json([row]));
         expect((await check(id)).status).toBe(200);
       } finally {
         vi.useRealTimers();

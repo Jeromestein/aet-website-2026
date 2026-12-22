@@ -178,11 +178,15 @@ without creating a legacy employee or sending an invitation. See
 
 See [the dependency inventory and rollout plan](staff-auth.md) for the
 approved roster, server-only configuration, test results and remaining production
-work. Authentication uses `STAFF_AUTH_DATABASE_URL`. The original 3022 CRM now
-reads and edits the shared production business tables through a separate restricted
-`CRM_DATABASE_URL` with `CRM_DATA_SOURCE=live`. Changes appear in the old workspace
-after refresh; employee authentication remains unchanged. Customer intake and its
-auxiliary workflows still use the isolated `APPLICATION_DATABASE_URL` cloud preview.
+work. Authentication uses `STAFF_AUTH_DATABASE_URL`. On localhost:3021 with
+`APP_ENV=local`, `APPLICATION_DATABASE_MODE=cloud-preview` and `CRM_DATA_SOURCE=live`,
+the restricted `CRM_DATABASE_URL` reads history and current Production applications
+through the [local Live readers](../scripts/database/crm-local-current.sql).
+Sign in to the local CRM before opening a Production ID in local `/status`.
+Both views enforce office access and keep Production applications read-only.
+Supporting files show indexed metadata only. Local status lookup first checks
+the isolated `APPLICATION_DATABASE_URL` Preview database. An explicit
+`source=preview` lookup never falls back to Production.
 No Docker is needed. See [live CRM scope](staff-auth.md#shared-live-business-records).
 
 ## Validation and deployment
@@ -248,10 +252,10 @@ forwarded headers cannot supply trust. Both staff migration/cutover switches
 remain `false`. These settings never enable Production applications.
 
 Authentication, live CRM and isolated intake retain separate database connections.
-`CRM_DATA_SOURCE=live` accesses the same business records as the old workspace:
-Preview does **not** isolate CRM Live edits. Use Test view for synthetic work.
-The six application tables remain in `aet_preview_shared`; no table or grant was
-changed. Existing native staff accounts are reused without migration.
+`CRM_DATA_SOURCE=live` accesses shared business records. Use Test view for
+synthetic work. The local read-only lookup of current Production applications
+does not run on Vercel. The six Preview application tables remain in
+`aet_preview_shared`. Existing native staff accounts are reused without migration.
 
 Stripe remains in test mode. `PAYMENT_SITE_URL` and `STRIPE_TEST_SITE_URL` use the
 new testing origin. Existing test endpoint `we_1UTTP2JMcR2XIhynZXyFcdYa` now points

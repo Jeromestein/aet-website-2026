@@ -128,7 +128,7 @@ function PaymentTrigger({
       <span className={s.cellTitle}>
         {!compact && <PanelRight size={14} aria-hidden="true" />}
         <span className={s.amount}>
-          {row.kind === 'formal' ? dueLabel(row.amount, !!(liveData || row.historical))
+          {row.kind === 'formal' ? dueLabel(row.amount, !!((liveData && !row.localCurrent) || row.historical))
             : (liveData || row.historical) && row.amount === null ? 'Not recorded' : money(row.amount)}
         </span>
       </span>
@@ -297,7 +297,7 @@ export function ApplicationRecords({
               </dl>
               <footer className={s.recordFooter}>
                 <PaymentTrigger compact row={row} liveData={liveData} onOpen={() => open(row, 'payment')} />
-                {!liveData && <small>{hint(row)}</small>}
+                {(!liveData || row.localCurrent) && <small>{hint(row)}</small>}
               </footer>
               <CompletionProgress value={row.completion} />
             </article>
@@ -372,7 +372,7 @@ export function ApplicationRecords({
                 <td>
                   <ApplicationStatus row={row} />
                   <CompletionProgress value={row.completion} />
-                  {!liveData && <small className={s.cellHint}>{hint(row)}</small>}
+                  {(!liveData || row.localCurrent) && <small className={s.cellHint}>{hint(row)}</small>}
                 </td>
               </tr>
             );

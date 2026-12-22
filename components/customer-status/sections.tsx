@@ -3,7 +3,7 @@ import {useTranslations} from 'next-intl';
 import {UploadedFileRow, UploadedFilesPanel} from '@/components/documents/upload-panel';
 import fileStyles from '@/components/documents/documents.module.css';
 import {FileManager} from '@/components/documents/file-manager';
-import {Upload,CreditCard,ArrowRight,CheckCircle2} from 'lucide-react';
+import {Upload,Files,CreditCard,ArrowRight,CheckCircle2} from 'lucide-react';
 import type {Locale} from '@/i18n/routing';
 import type {CustomerStatus} from '@/lib/customer-status/model';
 import {sectionsCopy} from '@/lib/customer-status/sections-copy';
@@ -22,6 +22,10 @@ export function StatusSections({record,locale,serviceLabel,expired,onRefreshPaym
  const t=sectionsCopy[locale];
  const documents=useTranslations('documents');
  const portal = record.portalUrl;
+ const readOnlyLive = record.source === 'live' && record.workflow?.readOnly;
+ const DocumentsIcon = readOnlyLive ? Files : Upload;
+ const documentsTitle = readOnlyLive
+   ? {en:'Supporting documents',zh:'申请材料',es:'Documentos de respaldo'}[locale] : t.upload;
  const copy = statusCopy[locale];
  const canContinue = !expired && ['submitted', 'processing'].includes(record.status) &&
    ['pending', 'unpaid', 'failed'].includes(record.payment);
@@ -41,8 +45,9 @@ export function StatusSections({record,locale,serviceLabel,expired,onRefreshPaym
  return <>
   {record.workflow?.report && <FormalWorkflow record={record} locale={locale} part="report"/>}
   <StatusSection aria-labelledby="documents-heading">
-   <div className={s.sectionHeading}><Upload size={24}/><h2 id="documents-heading">{t.upload}{record.office&&<> · {record.office}</>}</h2></div>
-   <p>{t.intro}</p><div className={s.requirements}><strong>{t.requirements}</strong><ul><li>{t.degrees}</li><li>{t.translations}</li></ul></div>
+   <div className={s.sectionHeading}><DocumentsIcon size={24}/><h2 id="documents-heading">{documentsTitle}{record.office&&<> · {record.office}</>}</h2></div>
+   {!readOnlyLive && <p>{t.intro}</p>}
+   <div className={s.requirements}><strong>{t.requirements}</strong><ul><li>{t.degrees}</li><li>{t.translations}</li></ul></div>
    <div data-status-glass="" className={s.requirementsDisclosure}>
     <GlassNotices items={[{ value: 'official-records', label: t.requirementsLabel, title: t.licensure, body: t.licensureNote, closeLabel: t.closeRequirements }]} />
    </div>

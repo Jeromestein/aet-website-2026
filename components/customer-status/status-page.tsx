@@ -18,7 +18,8 @@ import s from './status.module.css';
 import { intakeCopy } from '@/lib/application/intake-copy';
 import { StatusSections } from './sections';
 const PreEvaluationResult = dynamic(() => import('../preeval/customer').then(module => module.ApplicationResult));
-type LookupResult = CustomerStatus | { kind: 'pre-evaluation'; id: string };
+type PreEvaluationLookup = { kind: 'pre-evaluation'; id: string; readOnlyApplication?: Record<string,unknown> };
+type LookupResult = CustomerStatus | PreEvaluationLookup;
 async function readStatus(applicationId: string, preview: boolean, signal?: AbortSignal): Promise<LookupResult> {
  const response = await fetch('/api/customer-status'+(preview?'?source=preview':''), {
   method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({applicationId}), cache:'no-store', signal,
@@ -37,11 +38,11 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
  const pricing = useTranslations('pricing');
  const navigation = useTranslations('navigation');
  const t = statusCopy[locale]; const [id,setId] = useState(initialId); const [record,setRecord] = useState<CustomerStatus|null>(null);
- const [preEvaluationId,setPreEvaluationId] = useState('');
+ const [preEvaluation,setPreEvaluation] = useState<PreEvaluationLookup|null>(null);
  const [busy,setBusy] = useState(Boolean(initialId)); const [error,setError] = useState(''); const [now,setNow] = useState(0);
  const active = useRef<AbortController|null>(null); const prefix = locale === 'en' ? '' : '/' + locale;
  async function check(value: string, updateUrl = false) {
-  active.current?.abort(); setPreEvaluationId(''); setRecord(null); setError('');
+  active.current?.abort(); setPreEvaluation(null); setRecord(null); setError('');
   const parsed = statusLookup.safeParse({applicationId:value});
   if(!parsed.success) {setBusy(false);setError(t.invalid);return;}
   const controller = new AbortController(); active.current = controller; setBusy(true);
@@ -49,10 +50,17 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
   try {
    const data = await readStatus(parsed.data.applicationId,preview,controller.signal);
    if(!controller.signal.aborted) {
-    if ('kind' in data) setPreEvaluationId(data.id);
+    if ('kind' in data) setPreEvaluation(data);
     else {setRecord(data);setNow(Date.now());}
    }
-  } catch(e) {if(!controller.signal.aborted) {const code=(e as Error).message;setError(code==='not_found'?t.missing:code==='too_many_requests'?t.limited:t.failed);}}
+  } catch(e) {
+   if (!controller.signal.aborted) {
+    const code = (e as Error).message;
+    const staffRequired = {en:'Sign in with a staff account that has access to this office.',
+     zh:'请先登录有该办公室权限的员工账号。',es:'Inicie sesión con una cuenta de personal con acceso a esta oficina.'}[locale];
+    setError(code==='access_denied'?staffRequired:code==='not_found'?t.missing:code==='too_many_requests'?t.limited:t.failed);
+   }
+  }
   finally {if(!controller.signal.aborted) setBusy(false);}
  }
  useEffect(()=>{setId(initialId); if(initialId) void check(initialId); return ()=>active.current?.abort();},[initialId,locale,preview]);
@@ -92,9 +100,9 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
   setNow(Date.now());
  }
  function submit(e:FormEvent){e.preventDefault();void check(id,true);}
- if (preEvaluationId) return <div className={`${preeval.page} ${preeval.statusResult}`}>
+ if (preEvaluation) return <div className={`${preeval.page} ${preeval.statusResult}`}>
   <main id="main-content" className={`${preeval.main} ${preeval.publicMain} ${preeval.narrow}`}>
-   <PreEvaluationResult key={preEvaluationId} locale={locale} id={preEvaluationId} showCancel={showPreEvaluationCancel}/>
+   <PreEvaluationResult key={preEvaluation.id} locale={locale} id={preEvaluation.id} readOnlyApplication={preEvaluation.readOnlyApplication} showCancel={showPreEvaluationCancel}/>
   </main>
  </div>;
  return <main className={[s.main, record ? s.resultPage : s.lookupPage].join(' ')} id="main-content">
@@ -119,6 +127,7 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
     {!record && busy && <div className={s.lookupSkeleton} role="status" aria-label={t.loading}><i /><i /><i /></div>}
     {record&&<>
      <StatusSection aria-labelledby="status-summary-heading" aria-live="polite">
+      {record.source==='live' && record.workflow?.readOnly && <p className={s.sectionNotice}>{({en:'Production application · Read only',zh:'生产环境申请 · 仅供查看',es:'Solicitud de producción · Solo lectura'})[locale]}</p>}
       {record.source==='preview'&&!record.workflow?.production&&<p className={s.sectionNotice}>{intakeCopy[locale].test}{record.workflow?.readOnly && ' · ' + ({en:'Read only', zh:'仅供查看', es:'Solo lectura'}[locale])}</p>}<div className={s.sectionHeading}><h1 id="status-summary-heading">{t.heading}</h1><span className={s.badge} data-status={record.status}>{label(t.status,record.status)}</span></div>
       {windowState!=='none'&&<div className={s.warning}><strong><Clock3 size={18}/>{windowState==='expired'?t.payments.expired:t.paymentRequired}</strong><p>{windowState==='pending'?t.remaining:t.expired}</p>{windowState==='pending'&&<div role="timer" aria-live="off" className={s.timer} aria-label={t.remaining}>{timer}</div>}</div>}
       <FormalWorkflow record={record} locale={locale} part="message" />

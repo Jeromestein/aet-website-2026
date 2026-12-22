@@ -2,7 +2,8 @@ import {NextResponse} from 'next/server';
 import {ZodError} from 'zod';
 import {requireStaff} from '@/lib/staff/session';
 import {AppError} from '@/lib/preeval/domain';
-import {liveEnabled} from '@/lib/crm/live-db';
+import {localCurrent,localDrawer,localLive} from '@/lib/crm/local-current';
+import {liveDb,liveEnabled} from '@/lib/crm/live-db';
 import {liveReference} from '@/lib/crm/live-domain';
 import {liveDetail} from '@/lib/crm/live-server';
 export const runtime='nodejs';
@@ -13,6 +14,10 @@ export async function GET(_request:Request,context:Context){
  try{
   if(!liveEnabled())throw new AppError('not_found',404);
   const staff=await requireStaff();const {kind,id}=liveReference.parse(await context.params);
+  if(localLive()){
+   const current=await liveDb().begin('isolation level repeatable read read only',tx=>localCurrent(tx,staff,id,kind));
+   if(current)return NextResponse.json(localDrawer(current),{headers});
+  }
   return NextResponse.json(await liveDetail(kind,id,staff),{headers});
  }catch(e){
   const code=(e as {code?:string}).code;

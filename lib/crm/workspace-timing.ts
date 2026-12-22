@@ -39,5 +39,6 @@ export function workspaceListRow(
   now: Date,
   liveData = false,
 ): WorkspaceRow {
-  return { ...row, ...workspaceTiming(liveData ? { ...row, historical: true } : row, timing, now) };
+  const legacy = row.localCurrent === false || (liveData && !row.localCurrent);
+  return { ...row, ...workspaceTiming(legacy ? { ...row, historical: true } : row, timing, now) };
 }

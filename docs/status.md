@@ -19,6 +19,12 @@ applications, imported orders and pre-evaluations. Employees can search, sort,
 page and export the records visible to their offices. Historical pre-evaluations
 require unassigned access because the original records have no office field.
 Eligible historical formal payments can be edited in Production. New submissions use the six-table schema.
+Local CRM Live includes current Production evaluations and pre-evaluations
+alongside history. Local `/status` checks isolated Preview first. Production
+records require active staff access to the assigned office on both pages.
+The [local readers](../scripts/database/crm-local-current.sql) expose a read-only
+view with indexed supporting file metadata and no checkout or upload actions.
+
 The local [Status shortcut](crm-parity-checklist.md#1-status) passed desktop
 and phone checks in the list and Overview. It routes current formal cases
 through the existing workflow. Legacy formal and import writes require the
@@ -176,9 +182,10 @@ Preview can use the historical lookup. Saved quotes take precedence over the
 historical tariff. An estimate never becomes a balance due. Historical files
 use their original office folders and eligible payments use the original portal.
 
-On port 3021, the local cloud reader shows current Preview records read-only
-and can resolve historical IDs when Live is enabled. Explicit Preview never
-uses Live. Local request limits run in the dev process because the old Preview
+On port 3021, the local cloud reader shows current Preview records read-only.
+When Live is enabled, authorized staff can also resolve current Production
+and historical formal IDs. Explicit Preview never uses Live.
+Local request limits run in the dev process because the old Preview
 rate table was retired. Desktop and mobile checks covered a historical ID
 and two existing synthetic Preview records, including a released report.
 [Hosted verification](migration-checklist.md#legacy-formal-status-links) is pending.

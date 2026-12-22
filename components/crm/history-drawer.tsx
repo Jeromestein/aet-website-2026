@@ -8,6 +8,7 @@ import { historySections, type HistoryContact, type HistoryDetails } from '@/lib
 import { countryName } from '@/lib/crm/detail-presentation';
 import { formatPaymentTime } from '@/lib/crm/paid-at';
 import { serviceBadgeLabel } from '@/lib/crm/service-badge';
+import { resultPath } from '@/lib/preeval/domain';
 import { useLegacyCaption } from './application-status';
 import { CaseDocuments } from './documents';
 import { CaseDetailHeader } from './case-detail-header';
@@ -79,7 +80,7 @@ function HistoryOverview({ row, contact }: { row: WorkspaceRow; contact?: Histor
 }
 
 function PaymentDetails({ row, payment }: { row: WorkspaceRow; payment?: HistoryDetails['payment'] }) {
-  if (row.kind === 'formal')
+  if (row.kind === 'formal' && !row.localCurrent)
     return (
       <>
         <FormalPaymentSummary
@@ -176,14 +177,12 @@ export default function HistoryDrawer(props: Props) {
             service={kind === 'external' || kind === 'payment' ? row.service : serviceBadgeLabel(row.service)}
             status={row.status}
             paymentStatus={row.payment_status}
-            statusRow={row}
-            caption={legacyCaption(row.kind)}
-            statusHref={
-              row.kind === 'formal'
-                ? 'https://app.americantranslationservice.com/status?applicationId=' +
-                  encodeURIComponent(row.id)
-                : undefined
-            }
+            statusRow={row.localCurrent ? undefined : row}
+            caption={row.localCurrent ? 'Production application · Read only' : legacyCaption(row.kind)}
+            statusHref={row.localCurrent || (row.localCurrent === false && row.kind === 'formal')
+              ? resultPath('en', row.id)
+              : row.kind === 'formal' ? 'https://app.americantranslationservice.com/status?applicationId=' +
+                encodeURIComponent(row.id) : undefined}
             tabs={tabs}
             tab={tab}
             onTab={(next) => setTab(next as DrawerSection)}
@@ -201,7 +200,14 @@ export default function HistoryDrawer(props: Props) {
                 </CompactAction>
               </div>
             )}
-            {(kind === 'formal' || (live && kind === 'preeval' && tab === 'documents')) && (
+            {row.localCurrent && tab === 'documents' && <section>
+              <h3>Supporting documents <span className={s.sectionCount}>{row.files.length}</span></h3>
+              {row.files.map(file => <div className={`${s.detailPayment} ${s.indexedDocument}`} key={file.id}>
+                <span>{file.name}</span><small>{file.created_at && date(file.created_at)}</small>
+              </div>)}
+              {!row.files.length && <p>No supporting documents.</p>}
+            </section>}
+            {!row.localCurrent && (kind === 'formal' || (live && kind === 'preeval' && tab === 'documents')) && (
               <CaseDocuments
                 key={JSON.stringify([row.id, row.office, row.updated_at])}
                 kind={kind}

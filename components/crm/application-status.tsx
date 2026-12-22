@@ -36,7 +36,7 @@ const actions = {
 };
 type Target = Pick<
   WorkspaceRow,
-  'kind' | 'id' | 'name' | 'status' | 'payment_status' | 'office' | 'updated_at' | 'historical' | 'files'
+  'kind' | 'id' | 'name' | 'status' | 'payment_status' | 'office' | 'updated_at' | 'historical' | 'files' | 'localCurrent'
 >;
 type Choice = {
   row: Target;
@@ -156,7 +156,7 @@ export function ApplicationStatus({
   const [container, setContainer] = useState<HTMLDialogElement | null>(null);
   const source = row.historical || context?.live ? 'legacy' : 'current';
   const access = context?.access;
-  const enabled = access && (source === 'legacy' ? access.legacy !== 'off' : access.current);
+  const enabled = !row.localCurrent && access && (source === 'legacy' ? access.legacy !== 'off' : access.current);
   const options = enabled
     ? statusActions(
         row,
