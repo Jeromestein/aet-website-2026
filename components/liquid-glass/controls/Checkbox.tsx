@@ -10,6 +10,7 @@ import styles from './checkbox.module.css'
 type ChoiceProps = Omit<ComponentPropsWithoutRef<'input'>, 'type' | 'checked' | 'onChange' | 'defaultChecked'> & {
   checked: boolean
   onChange: (checked: boolean) => void
+  shape?: 'rounded' | 'circle'
 }
 
 // A 100-unit glass cap over a recessed box.
@@ -98,29 +99,24 @@ export function Checkbox(props: ChoiceProps) {
   return <GlassChoice {...props} type="checkbox" />
 }
 
-export function Radio(props: ChoiceProps & { checkmark?: boolean }) {
+export function Radio(props: ChoiceProps) {
   return <GlassChoice {...props} type="radio" />
 }
 
-function GlassChoice({ type, checked, onChange, checkmark = type === 'checkbox', color = '#284f75', ...inputProps }: ChoiceProps & { type: 'checkbox' | 'radio'; checkmark?: boolean }) {
+function GlassChoice({
+  type, checked, onChange, shape = type === 'radio' ? 'circle' : 'rounded', color = '#284f75', ...inputProps
+}: ChoiceProps & { type: 'checkbox' | 'radio' }) {
   const box = 22
   const pressedRef = useRef(false)
   const canvas = useGlassCap({
     box,
-    radius: checkmark ? 30 : BOX / 2,
+    radius: shape === 'circle' ? BOX / 2 : 30,
     on: checked,
     pressed: () => pressedRef.current,
     swell: 1.18,
     color,
     drawMark(ctx, progress, cx, cy, b) {
       if (progress <= 0.02) return
-      if (!checkmark) {
-        ctx.beginPath()
-        ctx.arc(cx, cy, b * 0.2 * progress, 0, Math.PI * 2)
-        ctx.fillStyle = '#fff'
-        ctx.fill()
-        return
-      }
       // The check stroke draws itself in as the fill arrives.
       const pts = [
         [-0.27, 0.02],
@@ -146,7 +142,7 @@ function GlassChoice({ type, checked, onChange, checkmark = type === 'checkbox',
   })
 
   return (
-    <span className={styles.control} data-mark={checkmark ? 'check' : 'dot'}>
+    <span className={styles.control} data-shape={shape}>
       <input {...inputProps} type={type} checked={checked} onChange={event => onChange(event.currentTarget.checked)}
         onPointerDown={() => { pressedRef.current = true }}
         onPointerUp={() => { pressedRef.current = false }}

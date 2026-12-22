@@ -46,7 +46,7 @@ export function ReportDeliveryFields({ locale, value, errors, onChange }: {
     <fieldset className={s.reportChoices} aria-labelledby="report-delivery-title">
       {reportFormats.map(rate => (
         <label key={rate.id}>
-          <Radio checkmark required name={deliveryPath('report')} value={rate.id} checked={value.report === rate.id}
+          <Radio shape="rounded" required name={deliveryPath('report')} value={rate.id} checked={value.report === rate.id}
             onChange={() => onChange(selectReport(value, rate.id as ReportDelivery['report']))} />
           <span>{p('services.' + rate.label)} · {formatPrice(rate.price, locale, p)}</span>
         </label>

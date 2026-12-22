@@ -135,6 +135,8 @@ preserves migration history and acceptance evidence.
 - [x] Reuse Application controls on Payment and the same radio options on Status.
   Check desktop and mobile layouts, native form values, required fields, amount
   limits, office synchronization and consent reset when the office or provider changes.
+  Verify matching checkmarks and exclusive radio selection on Application and
+  Payment, plus independent education and translation checkboxes on Application.
 - [x] Share the shipping disclosure across the three service pages and Payment.
   Verify both groups, six rates, localized labels, native keyboard controls and
   existing fragment links locally on desktop and mobile in English, Chinese and Spanish.

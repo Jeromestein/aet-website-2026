@@ -16,7 +16,7 @@ Start here when adding a control or updating Liquid Glass. See the
 | Small actions and links | [CompactAction](compact-action.tsx) | A small button with an optional leading icon and no drag. Pass `asChild` with one link for phone numbers, PDFs and CRM shortcuts. |
 | Other buttons and icon actions | [GlassButton and GlassIconButton](../liquid-glass/glass-button.tsx) | Choose the size and interaction. Give icon-only actions an accessible name. |
 | Mobile summary or guide | [DockedPopover](docked-popover.tsx) | Supply localized labels, content and CSS classes. The shared component handles safe-area placement, header, close button and scrolling. Keep visibility, width and height in the feature. |
-| Checkboxes and radio buttons | [Checkbox and Radio](../liquid-glass/controls/Checkbox.tsx) | Native input type, group name and checked state |
+| Checkboxes and radio buttons | [Checkbox and Radio](../liquid-glass/controls/Checkbox.tsx) | Use Radio for one choice and Checkbox for independent choices. Both draw a white check. `shape` changes only the outline. |
 | Dates | [ApplicationDatePicker](../application/application-date-picker.tsx) for customer dates, [GlassDateReel](../liquid-glass/glass-date-reel.tsx) for custom editors | Date limits, time zones and confirmation rules |
 | Application review and Status | [ApplicationReviewTemplate](../application/review-template.tsx) | Pass `onEdit` only in the application form. Status stays read-only. |
 | CRM detail tabs and status menus | [CaseDetailTabs](../crm/case-navigation.tsx) and [StatusMenu](../crm/application-status.tsx) | Tab contents, permissions and available actions |
