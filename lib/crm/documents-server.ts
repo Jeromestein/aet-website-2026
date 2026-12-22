@@ -1,6 +1,7 @@
 import 'server-only';
 import { canAccessOffice, requireStaff, requireStaffApplication } from '@/lib/staff/session';
 import { liveEnabled } from './live-db';
+import { requireCrmTestAccess } from './test-access';
 import { liveDetail } from './live-server';
 import { readIntake, requireIntakePreview } from '@/lib/application/intake-server';
 import { projectIntakeStatus } from '@/lib/customer-status/model';
@@ -47,6 +48,7 @@ async function staffDocumentContext(kind: Kind, id: string, source: Source) {
   const staff = await requireStaff();
   let context: ApplicationContext;
   if (source === 'preview') {
+    requireCrmTestAccess(staff.email);
     requireIntakePreview();
     if (kind !== 'formal') throw new AppError('not_found', 404);
     await requireStaffApplication('formal', id, staff);

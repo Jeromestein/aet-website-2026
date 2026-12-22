@@ -36,9 +36,18 @@ it.each(['true','false',undefined])('passes the email gallery visibility to CRM 
   expect(page.props.emailPreviewEnabled).toBe(value==='true');
 });
 
+it.each(['production','preview','development'])('keeps Test private on %s', async env => {
+  vi.stubEnv('VERCEL_ENV',env);
+  m.session.mockResolvedValue({role:'admin',staffRole:'admin',email:'other@meiyugroup.org'});
+  const page=await Workspace({searchParams:Promise.resolve({view:'formal'})});
+  expect(page.props).toMatchObject({canAccessTest:false,initialView:'formal',preview:false});
+  await expect(Workspace({searchParams:Promise.resolve({source:'preview'})})).rejects.toThrow('redirect:/admin/CRM');
+  expect(m.redirect).toHaveBeenCalledWith('/admin/CRM');
+});
+
 it('opens Test on the dedicated Preview host from the Production sidebar', async () => {
   vi.stubEnv('VERCEL_ENV', 'production');
-  m.session.mockResolvedValue({role: 'admin'});
+  m.session.mockResolvedValue({role: 'admin', email: 'tech@meiyugroup.org'});
   await expect(Workspace({searchParams: Promise.resolve({source: 'preview'})})).rejects.toThrow('redirect:');
   const destination = new URL(m.redirect.mock.calls[0][0]);
   expect(destination.origin).toBe('https://aet-main-preview-meiyutechs-projects.vercel.app');
@@ -53,7 +62,7 @@ it('keeps Test selected through staff sign-in on Preview', async () => {
   await expect(Workspace(params)).rejects.toThrow('redirect:/admin/login?');
   const login = new URL(m.redirect.mock.calls[0][0], 'https://preview.example');
   const returnTo = login.searchParams.get('redirect')!;
-  m.session.mockResolvedValue({role: 'admin'});
+  m.session.mockResolvedValue({role: 'admin', email: 'Tech@MeiyuGroup.org'});
   await expect(Login({searchParams: Promise.resolve({redirect: returnTo})})).rejects.toThrow('redirect:/admin/CRM?source=preview');
-  expect((await Workspace(params)).props.preview).toBe(true);
+  expect((await Workspace(params)).props).toMatchObject({canAccessTest:true,preview:true});
 });

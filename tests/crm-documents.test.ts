@@ -36,15 +36,24 @@ describe('staff document boundaries', () => {
     await expect(staffDocuments('formal', id, 'live')).rejects.toMatchObject({status: 403});
     expect(listFiles).not.toHaveBeenCalled();
   });
+  it('denies other staff before consulting preview storage', async () => {
+    await expect(staffDocuments('formal', id, 'preview')).rejects.toMatchObject({status: 403});
+    expect(requireStaffApplication).not.toHaveBeenCalled();
+    expect(readIntake).not.toHaveBeenCalled();
+    expect(listFiles).not.toHaveBeenCalled();
+  });
   it('keeps new preview intake on the indexed path without looking up live records', async () => {
+    const tech = {...staff, email: 'tech@meiyugroup.org', offices: ['Miami']};
+    vi.mocked(requireStaff).mockResolvedValueOnce(tech);
     vi.mocked(readIntake).mockResolvedValue({ id, office: 'Miami', submitted: row.submitted_at, evaluee: { first: 'Test', middle: '', last: 'Preview' } } as any);
     await staffDocuments('formal', id, 'preview');
-    expect(requireStaffApplication).toHaveBeenCalledWith('formal', id, staff);
+    expect(requireStaffApplication).toHaveBeenCalledWith('formal', id, tech);
     expect(liveDetail).not.toHaveBeenCalled();
     expect(vi.mocked(listFiles).mock.calls[0][0].legacyFormal).toBeUndefined();
     expect(listFiles).toHaveBeenCalledWith(expect.objectContaining({ folderKey: id, office: 'Miami', fullName: 'Test Preview', canUpload: false }), undefined);
   });
   it('does not fall back to live when preview permission is denied', async () => {
+    vi.mocked(requireStaff).mockResolvedValueOnce({...staff, email: 'tech@meiyugroup.org', offices: [...staff.offices]});
     vi.mocked(requireStaffApplication).mockRejectedValueOnce(new AppError('access_denied', 403));
     await expect(staffDocuments('formal', id, 'preview')).rejects.toMatchObject({status: 403});
     expect(readIntake).not.toHaveBeenCalled(); expect(liveDetail).not.toHaveBeenCalled(); expect(listFiles).not.toHaveBeenCalled();

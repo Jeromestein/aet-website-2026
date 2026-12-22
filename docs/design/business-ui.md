@@ -200,9 +200,14 @@ mail remain English. Staff sign-in is separate.
   cards and right detail drawer. Older list/detail/preview URLs open the matching
   workspace state. Keep persistence through authorized APIs, with real success/error
   feedback. Clearly explain unavailable bulk-import/payment-draft actions.
-- Show Applications, Pre-evaluation and Test navigation. Test selects `source=preview`;
-  the others return to live data. Hide FCE/Payment navigation while preserving
-  direct URLs and each application's Payment shortcut. Hide all four overview cards
+- Order the sidebar and mobile drawer as All Applications, Credential Evaluation
+  and Pre-Evaluation. All Applications combines all authorized cases. Credential
+  Evaluation (`view=formal`) includes formal and imported orders and excludes
+  pre-evaluations. Pre-Evaluation shows only preliminary assessments.
+- Show Test (`source=preview`) only to the active `tech@meiyugroup.org` staff
+  account. Enforce the same rule on the server and retain office restrictions.
+  Keep Payment out of navigation while preserving its direct URL and each
+  application's Payment shortcut. Hide all four overview cards
   and workspace-level Documents entry/strip; Documents belongs in the case drawer.
 - Start content at the heading: no breadcrumb/live-data/date/avatar top bar or empty
   statistics area. Mobile navigation sits by the heading; sidebar retains refresh

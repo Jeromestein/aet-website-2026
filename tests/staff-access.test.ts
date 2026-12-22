@@ -56,4 +56,17 @@ describe("server-side office authorization", () => {
     m.rows = [{ office: "Miami" }];
     expect(await requireStaffApplication("formal", "id", west)).toBe(west);
   });
+  it("restricts Test details and still enforces the tech account's office scope", async () => {
+    vi.stubEnv("APPLICATION_DATABASE_MODE", "cloud-preview");
+    try {
+      const tech = { ...west, email: "tech@meiyugroup.org" };
+      m.rows = [{ office: "Miami" }];
+      await expect(requireStaffApplication("formal", "id", west)).rejects.toMatchObject({status: 403});
+      expect(await requireStaffApplication("formal", "id", tech)).toBe(tech);
+      m.rows = [{ office: "Boston" }];
+      await expect(requireStaffApplication("formal", "id", tech)).rejects.toMatchObject({status: 403});
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });

@@ -10,6 +10,7 @@ import { staffDb } from "./db";
 import { readStaffMembership } from "./read-retry";
 import { table, db } from "../preeval/db";
 import { AppError } from "../preeval/domain";
+import { checkStaffApplicationStore } from "../crm/test-access";
 export interface StaffSession {
   id: string;
   email: string;
@@ -59,6 +60,7 @@ export async function requireStaffApplication(
   staff?: StaffSession,
 ) {
   const current = staff || (await requireStaff());
+  checkStaffApplicationStore(current.email);
   const rows =
     kind === "formal"
       ? formalCore()?await db()`select office from ${coreTable(db(),'aet_core_applications')} where id=${id} and primary_service='evaluation'`:await db()`select case when l.id is null then nullif(a.data->'client'->>'office','') else l.office end as office

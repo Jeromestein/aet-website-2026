@@ -25,7 +25,7 @@ const change = z.strictObject({
 
 async function authorizedStaff() {
   const staff = await requireStaff();
-  await requirePaymentAccess('legacyPayment');
+  await requirePaymentAccess('legacyPayment', staff.email);
   return staff;
 }
 

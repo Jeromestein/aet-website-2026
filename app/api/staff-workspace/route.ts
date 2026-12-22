@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
-import { authorize } from '@/lib/preeval/auth';
+import { requireCrmTestAccess } from '@/lib/crm/test-access';
 import { AppError } from '@/lib/preeval/domain';
 import { workspaceBatch, workspaceSnapshot } from '@/lib/crm/workspace-server';
 import { workspaceCsv } from '@/lib/crm/contracts';
@@ -16,18 +16,21 @@ const headers = { 'Cache-Control':'private, no-store','Referrer-Policy':'no-refe
 export async function GET(request: Request) {
   try {
     const production = productionMode();
-    const staff = production || liveEnabled() ? await requireStaff() : await authorize();
+    const staff = await requireStaff();
     const query = Object.fromEntries(new URL(request.url).searchParams);
-    const preview=query.source==='preview';delete query.source;if(preview)requireIntakePreview();
+    const preview = query.source === 'preview';
+    delete query.source;
     const live = !production && liveEnabled() && !preview;
+    if (preview || (!production && !live)) requireCrmTestAccess(staff.email);
+    if (preview) requireIntakePreview();
     if (query.mode === 'scroll') {
       delete query.mode;
-      const [batch, access] = await Promise.all([live ? liveBatch(query, staff as Awaited<ReturnType<typeof requireStaff>>)
+      const [batch, access] = await Promise.all([live ? liveBatch(query, staff)
         : workspaceBatch(query, staff, production && !preview),
         query.after ? undefined : statusAccess(production, live, preview)]);
       return NextResponse.json({ ...batch, statusAccess: access },{headers});
     }
-    const result = live ? await liveSnapshot(query, staff as Awaited<ReturnType<typeof requireStaff>>) : await workspaceSnapshot(query, staff, production && !preview);
+    const result = live ? await liveSnapshot(query, staff) : await workspaceSnapshot(query, staff, production && !preview);
     if (query.export === 'csv') return new Response(workspaceCsv(result.rows), { headers: { ...headers,'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="aet-applications.csv"','X-Content-Type-Options':'nosniff' } });
     return NextResponse.json(result,{headers});
   } catch(error) {

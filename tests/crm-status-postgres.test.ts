@@ -13,7 +13,7 @@ const test = vi.hoisted(() => ({ runtime: undefined as postgres.Sql | undefined,
 vi.mock('server-only', () => ({}));
 vi.mock('../lib/preeval/db', () => ({ db: () => test.runtime! }));
 vi.mock('../lib/staff/session', () => ({
-  requireStaff: async () => ({ id: employee, offices: ['Boston'] }),
+  requireStaff: async () => ({ id: employee, email: 'tech@meiyugroup.org', offices: ['Boston'] }),
   canAccessOffice: () => true, // Exercise the separate database checks.
 }));
 vi.mock('../lib/preeval/auth', () => ({ sameOrigin: vi.fn() }));

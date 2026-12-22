@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { historySections } from '@/lib/crm/history-section';
 import { paymentPreview } from '@/lib/crm/payment-preview';
+import { requireCrmTestAccess } from '@/lib/crm/test-access';
 import { serviceDetails } from '@/lib/crm/detail-presentation';
 import { db } from '@/lib/preeval/db';
 import { AppError } from '@/lib/preeval/domain';
@@ -31,6 +32,7 @@ export async function GET(request: Request) {
     const production = productionMode();
     if (!production && !paymentPreview()) throw new AppError('not_found', 404);
     const staff = await requireStaff();
+    if (!production) requireCrmTestAccess(staff.email);
     const parsed = query.safeParse(Object.fromEntries(new URL(request.url).searchParams));
     if (!parsed.success) throw new AppError('invalid_request', 400);
     const { kind, id, section, office, updated_at } = parsed.data;

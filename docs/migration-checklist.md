@@ -40,6 +40,10 @@ preserves migration history and acceptance evidence.
 
 ## CRM application history
 
+- [x] Separate All Applications, Credential Evaluation and Pre-Evaluation in both
+  navigation layouts. Restrict CRM Test to the tech account on the page and APIs.
+- [ ] Reconcile local Test reads with the current Preview schema and verify that
+  the authorized account can load the list without falling back to Live.
 - [x] Compare the 78 legacy table fields with the unified staff CRM. See the [field audit](crm-parity-checklist.md#crm-field-audit) and [source evidence](archive/crm-parity-2026-12-21.md#field-audit-evidence).
 - [x] Verify [P0 formal list fields and paid-only deadlines](archive/crm-parity-2026-12-21.md#list-field-verification) locally across original, timed, batch and current readers.
 - [x] Verify [P0 on-demand drawer sections](archive/crm-parity-2026-12-21.md#drawer-field-verification) locally for formal, pre-evaluation and imported records.

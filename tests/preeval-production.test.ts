@@ -267,6 +267,15 @@ describe.skipIf(!pg)('Production runtime rehearsal on an owned local PostgreSQL 
     expect(all.rows.find(row=>row.id===oldFormal.id)).toMatchObject({name:'Ms. MixedFixture Graduate',service:'Course by Course',historical:true});
     expect(all.rows.every(row=>row.office==='Miami')).toBe(true);
     const {workspaceBatch} = await import('../lib/crm/workspace-server');
+    const formalQuery = {view:'formal',q:'MixedFixture'};
+    const expectedFormal = all.rows.filter(row => row.kind !== 'preeval');
+    expect(expectedFormal.length).toBeLessThan(all.rows.length);
+    expect((await lookup({...formalQuery,export:'csv'})).rows).toEqual(expectedFormal);
+    const formalFirst = await workspaceBatch(formalQuery,miami,true);
+    expect(formalFirst.nextCursor).toBeTruthy();
+    const formalNext = await workspaceBatch({...formalQuery,after:formalFirst.nextCursor!},miami,true);
+    expect([...formalFirst.rows,...formalNext.rows].map(row=>row.id)).toEqual(expectedFormal.map(row=>row.id));
+    expect((await workspaceBatch(formalQuery,unassigned,true)).rows).toEqual([]);
     for (const sort of ['newest','oldest','name']) {
       const query = {q:'MixedFixture',sort};
       const expected = await lookup({...query,export:'csv'});

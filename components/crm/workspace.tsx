@@ -37,14 +37,12 @@ const sortOptions = [
   { value: 'name', label: 'Name A–Z' },
 ];
 
-const names: Record<WorkspaceView, string> = { applications: 'Applications', formal: 'FCE', equivalency: 'Pre-Evaluation', payments: 'Payment Links', documents: 'Documents' };
-const descriptions: Partial<Record<WorkspaceView, string>> = { formal: 'Review applications, confirm quotes and release completed reports.', equivalency: 'Review preliminary assessments before the next step in a client’s journey.', payments: 'Keep payments and their linked applications in one place.', documents: 'Find supporting documents and completed reports.' };
-// Temporarily simplify the workspace while keeping these views available by URL.
-const hiddenNavigationViews: WorkspaceView[] = ['formal', 'payments'];
+const names: Record<WorkspaceView, string> = { applications: 'All Applications', formal: 'Credential Evaluation', equivalency: 'Pre-Evaluation', payments: 'Payment Links', documents: 'Documents' };
+const descriptions: Partial<Record<WorkspaceView, string>> = { equivalency: 'Review preliminary assessments before the next step in a client’s journey.', payments: 'Keep payments and their linked applications in one place.', documents: 'Find supporting documents and completed reports.' };
 const showOverviewCards = false;
 type Modal = 'payment' | 'import' | null;
 
-export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false, initialView = 'applications', initialCase = null }: { emailPreviewEnabled?:boolean; preview?:boolean; initialView?: WorkspaceView; initialCase?: CaseReference | null }) {
+export default function CRMWorkspace({ emailPreviewEnabled=false, canAccessTest=false, preview=false, initialView = 'applications', initialCase = null }: { emailPreviewEnabled?:boolean; canAccessTest?:boolean; preview?:boolean; initialView?: WorkspaceView; initialCase?: CaseReference | null }) {
   const [view, setView] = useState(initialView), [filter, setFilter] = useState<WorkspaceFilter>('all');
   const isList = view === 'applications' || view === 'formal' || view === 'equivalency';
   const [search, setSearch] = useState(''), [office, setOffice] = useState('all'), [sort, setSort] = useState('newest'), [page, setPage] = useState(1);
@@ -128,14 +126,14 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
       )}
     </div>
   );
-  const navigation = [{ id: 'applications', icon: LayoutDashboard }, { id: 'formal', icon: FileCheck2 }, { id: 'equivalency', icon: GraduationCap }, { id: 'payments', icon: CreditCard }] as const;
+  const navigation = [{ id: 'applications', icon: LayoutDashboard }, { id: 'formal', icon: FileCheck2 }, { id: 'equivalency', icon: GraduationCap }] as const;
   const brand = <a className={s.brand} href="/" aria-label="AET website"><img src="/brand/aet-emblem.png" width="640" height="428" alt="" /></a>;
   const navigationItems = <>
-      <p className={s.navLabel}>WORKSPACE</p><nav aria-label="CRM navigation" className={s.nav}>{navigation.filter(item => !hiddenNavigationViews.includes(item.id)).map(item => preview ? <a key={item.id} href={'/admin/CRM?view='+item.id} aria-label={names[item.id]} title={names[item.id]}><item.icon size={19} strokeWidth={1.7}/><span>{names[item.id]}</span></a> : <button key={item.id} onClick={() => changeView(item.id)} className={view === item.id ? s.navActive : ''} aria-current={view === item.id ? 'page' : undefined} aria-label={names[item.id]} title={names[item.id]}><item.icon size={19} strokeWidth={1.7} /><span>{names[item.id]}</span></button>)}
-        <a href="/admin/CRM?source=preview" className={preview ? s.navActive : undefined}
+      <p className={s.navLabel}>WORKSPACE</p><nav aria-label="CRM navigation" className={s.nav}>{navigation.map(item => preview ? <a key={item.id} href={'/admin/CRM?view='+item.id} aria-label={names[item.id]} title={names[item.id]}><item.icon size={19} strokeWidth={1.7}/><span>{names[item.id]}</span></a> : <button key={item.id} onClick={() => changeView(item.id)} className={view === item.id ? s.navActive : ''} aria-current={view === item.id ? 'page' : undefined} aria-label={names[item.id]} title={names[item.id]}><item.icon size={19} strokeWidth={1.7} /><span>{names[item.id]}</span></button>)}
+        {canAccessTest && <a href="/admin/CRM?source=preview" className={preview ? s.navActive : undefined}
           aria-current={preview ? 'page' : undefined} aria-label="Test" title="Test">
           <FlaskConical size={19} strokeWidth={1.7} /><span>Test</span>
-        </a>
+        </a>}
       </nav>
       <p className={s.navLabel}>TOOLS</p><nav className={s.nav} aria-label="CRM tools"><a href="/admin/CRM/gpa-calculator" target="_blank" rel="noopener noreferrer" aria-label="GPA calculator (opens in a new tab)" title="GPA calculator (opens in a new tab)"><Calculator size={18} /><span>GPA calculator</span></a>{emailPreviewEnabled && <a href="/admin/email-preview" aria-label="Email Templates" title="Email Templates"><Mail size={18} /><span>Email Templates</span></a>}</nav>
       <div className={s.sidebarBottom}>
@@ -173,7 +171,7 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
         <div className={s.pageHeading}><div><div className={s.headingIntro} data-crm-glass-ui=""><NavigationButton buttonRef={menuRef} open={menuOpen} onOpen={() => setMenuOpen(true)} /><div className={s.eyebrow}>AET CLIENT SERVICES</div></div>
           <h1>
             {preview ? 'Test Applications' : names[view]}
-            {!preview && view !== 'applications' && <span className={s.headingDot}>.</span>}
+            {!preview && view !== 'applications' && view !== 'formal' && <span className={s.headingDot}>.</span>}
           </h1>
           {descriptions[view] && <p>{descriptions[view]}</p>}</div>{isList ? (
             <div className={s.headerMenus} data-crm-glass-ui="">

@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     if (!parsed.success) throw new AppError('invalid_request');
     const input = parsed.data;
     if (!canAccessOffice(staff, input.office)) throw new AppError('access_denied', 403);
-    await requirePaymentAccess('legacyPaidAt');
+    await requirePaymentAccess('legacyPaidAt', staff.email);
     if (!canEditLegacyPaidAt(input)) throw new AppError('paid_at_locked', 409);
     const next = input.action === 'clear' ? null : input.paid_at;
     const saved = await editLegacyPayment(staff, input, {

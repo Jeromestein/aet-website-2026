@@ -63,8 +63,12 @@ still uses the original history function. The database-side batch query and
 supporting indexes remain pending.
 In the local CRM, list search expands beside the filters on desktop and above
 them on phones. Both layouts were checked for typing and focus return on close.
-The restored **Test** sidebar link has been verified locally on desktop and mobile.
-On Production it opens the dedicated Preview CRM with Test selected after login.
+The desktop and mobile CRM share **All Applications**, **Credential Evaluation**
+(formal and imported orders) and **Pre-Evaluation**. All retain office restrictions.
+Only active staff signed in as `tech@meiyugroup.org` can open **Test** or access
+its staff APIs. Production directs Test to the dedicated Preview CRM after login.
+Local Test list loading is blocked by the missing legacy Preview relation
+`aet_preview_evaluation.applications`. The local Live lists load independently.
 The [local list](archive/crm-parity-2026-12-21.md#list-field-verification) shows
 payment dates and additional degrees on desktop and mobile. Only open Paid
 formal cases with a known payment time and turnaround show a countdown.

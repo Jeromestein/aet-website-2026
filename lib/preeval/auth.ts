@@ -8,6 +8,7 @@ import { AppError, resultPath } from "./domain";
 import { configuration } from "./config";
 import { requestMatchesApplicationOrigin } from "../preview-environment";
 import { staffSession, requireStaffApplication } from "../staff/session";
+import { checkStaffApplicationStore } from "../crm/test-access";
 
 export const hash = (value: string) =>
   createHash("sha256").update(value).digest("hex");
@@ -28,6 +29,7 @@ export async function authorize(id?: string) {
       : current.role !== "admin")
   )
     throw new AppError("access_denied", 401);
+  if (!id) checkStaffApplicationStore(current.email);
   if (id && current.role === "admin" && current.offices) await requireStaffApplication("preeval", id);
   return current;
 }

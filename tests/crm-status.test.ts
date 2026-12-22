@@ -54,7 +54,7 @@ const post = (overrides = {}, origin = 'http://localhost:3021') =>
   );
 beforeEach(() => {
   vi.resetAllMocks();
-  mock.staff.mockResolvedValue(member);
+  mock.staff.mockResolvedValue({ ...member, email: 'tech@meiyugroup.org' });
   mock.live.mockReturnValue(false);
   mock.enabled.mockReturnValue(true);
   mock.production.mockReturnValue(false);
@@ -98,6 +98,13 @@ describe('Status menu', () => {
   });
 });
 describe('status-only staff endpoint', () => {
+  it('rejects explicit and default Test writes from other staff', async () => {
+    mock.staff.mockResolvedValue(member);
+    expect((await post({source: 'current', preview: true})).status).toBe(403);
+    expect((await post({source: 'current'})).status).toBe(403);
+    expect(mock.read).not.toHaveBeenCalled();
+    expect(mock.perform).not.toHaveBeenCalled();
+  });
   it('requires a staff session, same origin, office access and a bounded payload', async () => {
     expect((await post({}, 'https://example.invalid')).status).toBe(403);
     mock.staff.mockRejectedValueOnce(new AppError('access_denied', 401));
@@ -142,6 +149,7 @@ describe('status-only staff endpoint', () => {
     expect(mock.cancel).toHaveBeenCalledOnce();
   });
   it('checks installation, uses the server employee ID, and rejects stale changes', async () => {
+    mock.staff.mockResolvedValue(member);
     mock.production.mockReturnValue(true);
     mock.db.mockResolvedValueOnce([{ enabled: false }]);
     expect((await post()).status).toBe(403);
