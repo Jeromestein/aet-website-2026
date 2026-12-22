@@ -125,6 +125,15 @@ pre-evaluations cost USD 18.00 plus USD 0.85. Formal checkout uses the latest
 confirmed service subtotal. Existing checkout amounts are retained. Hosted
 acceptance of this pricing is pending.
 
+The local pre-evaluation flow now requires a valid assessment for the current
+submission before opening or reusing Checkout. Inconclusive assessments enter
+the existing CRM Needs information queue with a staff review flag. Status
+distinguishes review from an explicit request and shows the active message
+to the applicant. A supplemental upload preserves the last paid, released
+result until the replacement is published. Full and partial refunds hide both
+versions. Desktop and mobile checks used synthetic records. Isolated PostgreSQL
+tests used simulated providers. [Hosted checks remain open](migration-checklist.md#pre-evaluation-readiness-and-results).
+
 The staff email gallery and CRM Tools link now require `EMAIL_PREVIEW_ENABLED=true`;
 Production enables the gallery for staff. Preview keeps it closed. See
 [email gallery configuration](email-templates.md#gallery-release-switch).

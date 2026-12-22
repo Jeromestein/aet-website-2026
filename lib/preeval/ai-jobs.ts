@@ -4,11 +4,22 @@ import { isCoreApplication, syncCoreWorkflow, workflowMutation, recordCoreFile, 
 import { randomUUID } from 'node:crypto';
 import { db, table } from './db';
 import { AppError } from './domain';
+import { assessmentReady } from './readiness';
 import type { TransactionSql } from 'postgres';
 export async function pauseForUpload(id: string, tx?: TransactionSql): Promise<void> {
   if (!tx) return workflowMutation(id, inner => pauseForUpload(id,inner));
   if (converged()) return pauseConverged(id,tx);
   const sql = tx;
+  const [prior] = await sql`select * from ${table('preeval.applications')} where id=${id} for update`;
+  if (prior?.payment_status === 'pending') {
+    const { retirePilotCheckout } = await import('./payments');
+    await retirePilotCheckout(tx,id,prior.payment_status);
+  }
+  if (prior?.status==='completed' && prior.payment_status==='paid' && assessmentReady(prior)) {
+    const copy = {status:'released', content:prior.result, input_version:prior.input_version, version:prior.result_version};
+    await sql`insert into ${table('preeval.audit')}(application_id,actor,action,detail)
+      values (${id},'system','upload.previous_release',${sql.json(copy)})`;
+  }
   const rows = await sql`update ${table('preeval.applications')} set uploads_pending=true,input_version=input_version+1,
     ai_pipeline='openai',ai_status='idle',ai_active_run=null,ai_locked_at=null,ai_error=null,ai_attempts=0,
     result=null,status='processing',updated_at=now() where id=${id} and status<>'cancelled' returning id`;
@@ -34,12 +45,18 @@ export async function completeUploads(id: string, withoutDocuments = false) {
 }
 export async function retryAnalysis(id: string, staff = false) {
   if (converged()) return retryConverged(id,staff);
-  const rows = await workflowMutation(id, async tx => tx`update ${table('preeval.applications')} set ai_status='queued',ai_pipeline='openai',ai_active_run=null,
+  await workflowMutation(id, async tx => {
+    const [row] = await tx`update ${table('preeval.applications')} set ai_status='queued',ai_pipeline='openai',ai_active_run=null,
     ai_attempts=0,ai_error=null,ai_locked_at=null,ai_available_at=now(),input_version=input_version+1,result=null,status='processing',updated_at=now()
     where id=${id} and not uploads_pending and status<>'cancelled' and (${staff} or (ai_status='failed' and status<>'needs_information'))
     and not exists(select 1 from ${table('preeval.files')} where application_id=${id} and state<>'ready')
-    and not exists(select 1 from ${table('preeval.document_uploads')} where application_id=${id} and state<>'ready') returning id`);
-  if (!rows.length) throw new AppError('ai_retry_unavailable', 409);
+    and not exists(select 1 from ${table('preeval.document_uploads')} where application_id=${id} and state<>'ready') returning payment_status`;
+    if (!row) throw new AppError('ai_retry_unavailable', 409);
+    if (row.payment_status === 'pending') {
+      const { retirePilotCheckout } = await import('./payments');
+      await retirePilotCheckout(tx,id,row.payment_status);
+    }
+  });
 }
 /** Shared uploader uses attempt IDs to fence concurrent retries. Legacy-only
  * records and FCE continue storing files without entering the preview AI queue. */

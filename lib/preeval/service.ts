@@ -7,6 +7,7 @@ import { coreRuntimeEnabled, isCoreApplication, submitCore, coreProfile, recordC
 import { createCoreShadowReader } from '../application-core/reader';
 import { checkoutTotal } from '../application/checkout-pricing';
 import { pilotBase } from './saved-pricing';
+import { assessmentReady, canCheckout, needsReview, previousResult, REVIEW_REQUIRED } from './readiness';
 import { saveLegacyPreeval } from "../legacy-application/store";
 import { pauseForUpload, retryAnalysis } from "./ai-jobs";
 import { randomUUID } from "node:crypto";
@@ -21,7 +22,7 @@ import {
 } from "./domain";
 import { applicationEmail } from "./email";
 import { uploadFile, filePath } from "./dropbox";
-import { publishIfReady, cancelApplication, canVerifyPreEvaluationPayment } from "./payments";
+import { publishIfReady, cancelApplication, canVerifyPreEvaluationPayment, retirePilotCheckout } from "./payments";
 
 export async function submit(input: unknown) {
   const value = applicationSchema.safeParse(input);
@@ -80,8 +81,19 @@ export async function application(id: string, staff = false) {
     await db()`select id,name,mime_type,bytes,state,created_at from ${table("preeval.files")} where application_id=${id} order by created_at`;
   const visible =
     staff ||
-    (canRelease(app.payment_status, app.status) && app.status === "completed" &&
-      app.ai_status === "completed" && !app.uploads_pending);
+    (canRelease(app.payment_status, app.status) && app.status === "completed" && assessmentReady(app));
+  if (!converged()) {
+    if (app.status==='needs_information' && app.ai_error!==REVIEW_REQUIRED) {
+      const [request] = await db()`select detail->>'message' as message from ${table('preeval.audit')}
+        where application_id=${id} and action='information.requested' order by id desc limit 1`;
+      app.customer_message = request?.message;
+    }
+    if (app.payment_status==='paid' && app.status!=='completed') {
+      const [prior] = await db()`select detail from ${table('preeval.audit')}
+        where application_id=${id} and action='upload.previous_release' order by id desc limit 1`;
+      if (prior?.detail.version===app.result_version) app.previous_release = prior.detail;
+    }
+  }
   const base = app.base_cents ?? PREVIOUS_BASE_CENTS;
   const response: Row = {
     base_cents: base, checkout_cents: app.checkout_cents ?? checkoutTotal(base),
@@ -103,6 +115,10 @@ export async function application(id: string, staff = false) {
     payment_status: app.payment_status,
     ai_status: app.ai_status,
     uploads_pending: app.uploads_pending,
+    can_checkout: canCheckout(app),
+    requires_review: app.ai_error===REVIEW_REQUIRED || needsReview(app.result),
+    previous_result: previousResult(app),
+    customer_message: app.status==='needs_information' ? app.customer_message ?? null : null,
     document_issue: /^(document_|pdf_|image_|invalid_document|unreadable_document|encrypted_document|unsupported_document|uploads_incomplete)/.test(app.ai_error || ""),
     result: visible ? app.result : null,
     result_version: visible ? app.result_version : 0,
@@ -216,10 +232,14 @@ export async function staffAction(id: string, body: Row, actor: string) {
     await audit(id, actor, "notes.updated");
   } else if (body.action === "result") {
     const result = resultSchema.safeParse(body.result);
-    if (!result.success) throw new AppError("invalid_result");
-    const updated =
-      await workflowMutation(id, async tx => tx`update ${table("preeval.applications")} set result=${tx.json(result.data)},result_version=result_version+1,result_source='staff',ai_active_run=null,ai_locked_at=null,ai_status='completed',status='processing',input_version=input_version+1,updated_at=now() where id=${id} and status<>'cancelled' and not uploads_pending returning id`);
-    if (!updated.length) throw new AppError("application_cancelled", 409);
+    if (!result.success || needsReview(result.data)) throw new AppError("invalid_result");
+    await workflowMutation(id, async tx => {
+      const [row] = await tx`update ${table("preeval.applications")} set result=${tx.json(result.data)},result_version=result_version+1,
+        result_source='staff',ai_active_run=null,ai_locked_at=null,ai_error=null,ai_status='completed',status='processing',
+        input_version=input_version+1,updated_at=now() where id=${id} and status<>'cancelled' and not uploads_pending returning payment_status`;
+      if (!row) throw new AppError("application_cancelled", 409);
+      await retirePilotCheckout(tx,id,row.payment_status);
+    });
     await audit(id, actor, "result.corrected");
     await publishIfReady(id);
   } else if (body.action === "retry_ai") {
@@ -239,13 +259,16 @@ export async function staffAction(id: string, body: Row, actor: string) {
       body.message.length > 2000
     )
       throw new AppError("invalid_request");
-    const [app] =
-      await workflowMutation(id, async tx => tx`update ${table("preeval.applications")} set status='needs_information',input_version=input_version+1,result=null,
-        ai_status='idle',ai_active_run=null,ai_locked_at=null,ai_error=null,ai_attempts=0,updated_at=now() where id=${id} and status<>'cancelled' returning *`);
-    if (!app) throw new AppError("application_cancelled", 409);
-    const [request] = await db()`insert into ${table("preeval.audit")}(application_id,actor,action,detail)
-      values (${id},${actor},'information.requested',${db().json({message:body.message})}) returning id`;
-    await applicationEmail(app, "information", request.id);
+    const {app,requestId} = await workflowMutation(id, async tx => {
+      const [app] = await tx`update ${table("preeval.applications")} set status='needs_information',input_version=input_version+1,result=null,
+        ai_status='idle',ai_active_run=null,ai_locked_at=null,ai_error=null,ai_attempts=0,updated_at=now() where id=${id} and status<>'cancelled' returning *`;
+      if (!app) throw new AppError("application_cancelled", 409);
+      await retirePilotCheckout(tx,id,app.payment_status);
+      const [request] = await tx`insert into ${table("preeval.audit")}(application_id,actor,action,detail)
+        values (${id},${actor},'information.requested',${tx.json({message:body.message})}) returning id`;
+      return {app,requestId:request.id};
+    });
+    await applicationEmail(app, "information", requestId);
   } else if (body.action === "cancel") await cancelApplication(id, actor);
   else throw new AppError("invalid_request");
 }

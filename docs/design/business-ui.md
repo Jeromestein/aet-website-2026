@@ -171,6 +171,12 @@ Supporting documents remain optional. Show an explicit continue-without-document
 choice only before any upload begins on a new unified application. Pending or
 failed uploads and staff-requested materials must use the existing recovery flow.
 
+Offer payment only when the current assessment is ready. Distinguish staff
+review from a request for documents. Display the active message to the applicant
+with its original line breaks and link to the upload section. During supplemental
+uploads and reassessment, label the last paid release as a previous result until
+its replacement is published. Hide both results after a full or partial refund.
+
 Use `/application` for intake and `/status` for both services. Route by the
 Application ID and show the relevant documents, payment and result controls.
 On the new website, old pre-evaluation start and lookup paths redirect to these pages.

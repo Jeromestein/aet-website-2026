@@ -55,6 +55,10 @@ describe.skipIf(!pgBin)('phase 3 actual core runtime (owned PostgreSQL; no backf
     m.intent.mockResolvedValue({id:`pi_${id}`,livemode:false,status:'succeeded',currency:'usd',amount:TOTAL_CENTS,latest_charge:c});return c;
   }
   async function paid(id:string){await checkout(id);charge(id);await applyCheckout(session(id),`evt_${id}`,'checkout.session.completed');}
+  async function previouslyPaid(id:string) {
+    await sql()`insert into preeval.payments(application_id,session_id,amount_cents,status) values (${id},${'cs_'+id},${TOTAL_CENTS},'paid')`;
+    await sql()`update preeval.applications set payment_status='paid' where id=${id}`;
+  }
   async function uploaded(){const original=input();const {app}=await submit(original);await addFile(app.id,file(),'customer');await completeUploads(app.id);return app;}
   beforeAll(async()=>{
     directory=mkdtempSync(join(tmpdir(),'aet-core-runtime-'));
@@ -169,7 +173,7 @@ describe.skipIf(!pgBin)('phase 3 actual core runtime (owned PostgreSQL; no backf
     expect(await finishDocumentUpload(app.id,second,false)).toBe(true);expect((await service(app.id)).result).toBeNull();
   });
   it('keeps saved paid analysis when publication fails and recovers without another AI run',async()=>{
-    const app=await uploaded();await paid(app.id);await ai(app.id,async()=>{throw new Error('Publication interrupted');});
+    const app=await uploaded();await previouslyPaid(app.id);await ai(app.id,async()=>{throw new Error('Publication interrupted');});
     expect((await service(app.id)).result).toMatchObject({status:'draft',content:result});
     expect((await application(app.id)).result).toEqual(result);expect(analyze).toHaveBeenCalledTimes(1);
     expect(await sql()`select id from preeval.emails where application_id=${app.id} and kind='result'`).toHaveLength(1);

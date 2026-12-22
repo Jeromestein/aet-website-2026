@@ -70,6 +70,11 @@ describe.skipIf(!pgBin)('pre-evaluation after physical table retirement (owned P
     m.intent.mockResolvedValue({id:`pi_${id}`,livemode:false,status:'succeeded',currency:'usd',amount:TOTAL_CENTS,latest_charge:c});return c;
   }
   async function paid(id:string){await checkout(id);charge(id);await applyCheckout(session(id),`evt_${id}`,'checkout.session.completed');}
+  // Rehearse already-settled orders created before the assessment-first rule.
+  async function previouslyPaid(id:string) {
+    await sql()`insert into aet.aet_payments(application_id,amount_cents,payment_status,provider,provider_account,provider_mode,source,paid_at)
+      values (${id},${TOTAL_CENTS},'paid','stripe','acct_synthetic','test','pre-evaluation',now())`;
+  }
   async function uploaded(){const original=input();const {app}=await submit(original);await addFile(app.id,file(),'customer');await completeUploads(app.id);return app;}
   beforeAll(async()=>{
     directory=mkdtempSync(join(tmpdir(),'aet-convergence-'));
@@ -198,7 +203,7 @@ describe.skipIf(!pgBin)('pre-evaluation after physical table retirement (owned P
     expect(await finishDocumentUpload(app.id,second,false)).toBe(true);expect((await service(app.id)).result).toBeNull();
   });
   it('keeps saved paid analysis when publication fails and recovers without another AI run',async()=>{
-    const app=await uploaded();await paid(app.id);await ai(app.id,async()=>{throw new Error('Publication interrupted');});
+    const app=await uploaded();await previouslyPaid(app.id);await ai(app.id,async()=>{throw new Error('Publication interrupted');});
     expect((await service(app.id)).result).toMatchObject({status:'draft',content:result});
     expect((await application(app.id)).result).toEqual(result);expect(analyze).toHaveBeenCalledTimes(1);
     expect(await sql()`select id from aet.aet_emails where application_id=${app.id} and kind='result'`).toHaveLength(1);
@@ -334,7 +339,7 @@ describe.skipIf(!pgBin)('pre-evaluation after physical table retirement (owned P
   });
 
   it('serializes competing AI workers and recovers a real publication transaction failure',async()=>{
-    const a=await uploaded();await paid(a.id);
+    const a=await uploaded();await previouslyPaid(a.id);
     await sql().unsafe(`create function aet.reject_release() returns trigger language plpgsql as $$ begin
       if new.result->>'status'='released' then raise exception 'synthetic publication failure'; end if; return new; end $$;
       create trigger reject_release before update on aet.aet_service_detail for each row execute function aet.reject_release();`);

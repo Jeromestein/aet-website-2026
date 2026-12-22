@@ -23,7 +23,7 @@ import { AIError } from '../lib/preeval/ai-contract';
 import { activateConvergenceRehearsal,convergedTableName } from '../lib/application-core/convergence-mode';
 import { makeLink,limit } from '../lib/preeval/auth';
 const m=vi.hoisted(()=>({sql:undefined as ReturnType<typeof postgres>|undefined,
-  cookie:'',list:vi.fn(),start:vi.fn(),append:vi.fn(),finish:vi.fn(),upload:vi.fn(),metadata:vi.fn(),download:vi.fn(),create:vi.fn(),retrieve:vi.fn(),intent:vi.fn()}));
+  cookie:'',list:vi.fn(),start:vi.fn(),append:vi.fn(),finish:vi.fn(),upload:vi.fn(),metadata:vi.fn(),download:vi.fn(),create:vi.fn(),retrieve:vi.fn(),expire:vi.fn(),intent:vi.fn()}));
 vi.mock('server-only',()=>({}));
 vi.mock('../lib/preeval/db',()=>({db:()=>m.sql!,table:(name:string)=>m.sql!(convergedTableName(m.sql!,name)||name),
   audit:async(id:string,actor:string,action:string)=>{if(sixTableMode(m.sql!))return;await m.sql!`insert into aet.aet_audit(application_id,actor,action) values (${id},${actor},${action})`;}}));
@@ -36,7 +36,7 @@ vi.mock('stripe',async(importOriginal)=>{
  const actual=await importOriginal<typeof import('stripe')>();
  return {default:class extends actual.default {
   constructor(...args:ConstructorParameters<typeof actual.default>){super(...args);this.paymentIntents.retrieve=m.intent;
-    this.checkout.sessions.retrieve=m.retrieve;this.checkout.sessions.create=m.create;this.checkout.sessions.list=m.list;}
+    this.checkout.sessions.retrieve=m.retrieve;this.checkout.sessions.create=m.create;this.checkout.sessions.list=m.list;this.checkout.sessions.expire=m.expire;}
  }};
 });
 vi.mock('../lib/dropbox/server',()=>({requireEnabled:()=>{},clientForOffice:async()=>({filesUpload:m.upload,filesGetMetadata:m.metadata,filesDownload:m.download,filesUploadSessionStart:m.start,filesUploadSessionAppendV2:m.append,filesUploadSessionFinish:m.finish}),
@@ -79,6 +79,11 @@ describe.skipIf(!pgBin)('six-table pre-evaluation after physical retirement (own
     m.intent.mockResolvedValue({id:`pi_${id}`,livemode:false,status:'succeeded',currency:'usd',amount,latest_charge:c});return c;
   }
   async function paid(id:string){await checkout(id);charge(id);await applyCheckout(session(id),`evt_${id}`,'checkout.session.completed');}
+  // Rehearse already-settled orders created before the assessment-first rule.
+  async function previouslyPaid(id:string) {
+    await sql()`insert into aet.aet_payments(application_id,amount_cents,payment_status,provider,provider_account,provider_mode,source,paid_at)
+      values (${id},${TOTAL_CENTS},'paid','stripe','acct_synthetic','test','pre-evaluation',now())`;
+  }
   async function uploaded(){const original=input();const {app}=await submit(original);await addFile(app.id,file(),'customer');await completeUploads(app.id);return app;}
   beforeAll(async()=>{
     vi.stubEnv('APP_ENV','local');vi.stubEnv('APP_ORIGIN','http://localhost:3022');
@@ -114,7 +119,7 @@ describe.skipIf(!pgBin)('six-table pre-evaluation after physical retirement (own
     if(directory)rmSync(directory,{recursive:true,force:true});
   });
   beforeEach(()=>{
-    analyze.mockReset().mockResolvedValue(generated);m.cookie='';
+    analyze.mockReset().mockResolvedValue(generated);m.cookie='';m.expire.mockReset();
     m.upload.mockReset().mockImplementation(async({path,contents}:{path:string;contents:Buffer})=>{
       const id=`id:${randomUUID()}`;const metadata={'.tag':'file',id,rev:'rev1',name:path.split('/').pop(),path_display:path,size:contents.length,
         content_hash:createHash('sha256').update(contents).digest('hex')};objects.set(id,{metadata,bytes:contents});return{result:metadata};
@@ -128,7 +133,7 @@ describe.skipIf(!pgBin)('six-table pre-evaluation after physical retirement (own
     m.retrieve.mockReset().mockImplementation(async(sessionId:string)=>({id:sessionId,livemode:false,metadata:{applicationId:sessionId.slice(3),pilot:'aet-2026-local'},amount_total:TOTAL_CENTS,status:'open',url:'https://checkout.example.invalid/test'}));
   });
   it.each([[1800,85,1885],[1900,88,1988]])('charges the saved pre-evaluation price of %i cents', async (base,fee,total)=>{
-    const {app}=await submit(input());
+    const app=await uploaded();await ai(app.id);
     if(base===1900)await sql()`update aet.aet_service_detail set amount_cents=1900 where application_id=${app.id}`;
     expect(await application(app.id)).toMatchObject({base_cents:base,checkout_cents:total});
     await checkout(app.id);
@@ -234,11 +239,128 @@ describe.skipIf(!pgBin)('six-table pre-evaluation after physical retirement (own
     expect(deliver).toHaveBeenCalledTimes(2);
     expect(await sql()`select id from aet.aet_core_applications where request_id=${payload.requestId}`).toHaveLength(1);
   });
-  it('permits explicit no-document continuation only for a pristine unified application',async()=>{
+  function unifiedApplication() {
     const data={...initialDraft('pre-evaluation'),contactName:'Synthetic Organization',email:'synthetic@example.invalid',phone:'+1 202 555 0148',office:'miami',
       pronouns:'mx',firstName:'Optional',lastName:'Documents',residenceCountry:'US',preevaluationTerms:true,
       educations:[{school:'University',country:'CN',degree:'Bachelor',start:'2018-09',end:'2022-06'}]};
-    const make=async()=> (await submit(preEvaluationInput({requestId:randomUUID(),locale:'en',data}))).app;
+    return submit(preEvaluationInput({requestId:randomUUID(),locale:'en',data})).then(value=>value.app);
+  }
+  it('blocks new and reused Checkout sessions until a current assessment is ready',async()=>{
+    const {id}=await unifiedApplication();
+    const blocked=async()=>{
+      expect(await application(id)).toMatchObject({can_checkout:false,result:null});
+      await expect(checkout(id)).rejects.toMatchObject({code:'assessment_not_ready'});
+    };
+    await blocked();
+    await completeUploads(id,true);
+    await blocked();
+    analyze.mockRejectedValueOnce(new AIError('unreadable_document'));
+    await ai(id);await blocked();
+    expect(m.create).not.toHaveBeenCalled();
+    await staffAction(id,{action:'retry_ai'},'staff');await ai(id);
+    expect(await application(id)).toMatchObject({can_checkout:true,result:null});
+    await checkout(id);
+    await staffAction(id,{action:'information',message:'Upload the last page.'},'staff');
+    expect(m.expire).toHaveBeenCalledWith('cs_'+id);
+    await blocked();
+    expect(m.create).toHaveBeenCalledOnce();
+  });
+  it('preserves the assessed input when payment settles just before a supplemental upload',async()=>{
+    const {id}=await uploaded();await ai(id);await checkout(id);
+    const before=await service(id);
+    m.retrieve.mockResolvedValueOnce(session(id));
+    await expect(startDocumentUpload(id,'late.pdf')).rejects.toThrow('payment_reconciliation_required');
+    expect(m.expire).not.toHaveBeenCalled();
+    expect(await service(id)).toMatchObject({input_version:before.input_version,result:before.result});
+    charge(id);
+    await applyCheckout(session(id),'evt_race_'+id,'checkout.session.completed');
+    await startDocumentUpload(id,'late.pdf');
+    expect(await application(id)).toMatchObject({payment_status:'paid',previous_result:result,result:null,can_checkout:false});
+    expect(m.create).toHaveBeenCalledOnce();
+  });
+  it('keeps a paid copy through a failed analysis and replaces it only on successful publication',async()=>{
+    const {id}=await unifiedApplication();
+    await completeUploads(id,true);await ai(id);await paid(id);
+    await addFile(id,file(),'customer');await completeUploads(id);
+    analyze.mockRejectedValueOnce(new AIError('unreadable_document'));
+    await ai(id);
+    expect(await application(id)).toMatchObject({ai_status:'failed',previous_result:result,result:null,can_checkout:false});
+    await staffAction(id,{action:'retry_ai'},'staff');
+    const next={...result,result:'Updated equivalency'};
+    analyze.mockResolvedValueOnce({...generated,analysis:{...generated.analysis,...next}});
+    await ai(id,async()=>{});
+    const draft=await service(id);
+    expect(draft.result.status).toBe('draft');
+    expect(draft.details.previous_release.content).toEqual(result);
+    expect(await application(id)).toMatchObject({previous_result:null,result:next,can_checkout:false});
+    expect(m.create).toHaveBeenCalledOnce();
+  });
+  it.each(['insufficient','undetermined','title'])('sends %s output to staff and withholds checkout until corrected',async reason=>{
+    const {id}=await uploaded();
+    analyze.mockResolvedValueOnce({...generated,analysis:{...generated.analysis,
+      ...(reason==='insufficient'?{basis:'insufficient'}:reason==='undetermined'?{usEquivalency:{level:'undetermined'}}:{result:' Unable to determine. '})}});
+    await ai(id);
+    expect(await application(id)).toMatchObject({status:'needs_information',requires_review:true,result:null,can_checkout:false,customer_message:null});
+    expect(await application(id,true)).toMatchObject({requires_review:true,ai_error:'assessment_review'});
+    expect((await service(id)).result).toBeNull();
+    await expect(checkout(id)).rejects.toThrow('assessment_not_ready');
+    await expect(staffAction(id,{action:'result',result:{...result,result:'Unable to determine'}},'staff')).rejects.toThrow('invalid_result');
+    await staffAction(id,{action:'result',result},'staff');
+    expect(await application(id)).toMatchObject({requires_review:false,can_checkout:true,result:null});
+    await paid(id);
+    expect(await application(id)).toMatchObject({payment_status:'paid',result,can_checkout:false});
+  });
+  it('keeps the last paid release across an abandoned upload and inconclusive retry until a correction is published',async()=>{
+    const {id}=await unifiedApplication();
+    await completeUploads(id,true);await ai(id);await paid(id);
+    const before=await application(id);
+    expect(before.result).toEqual(result);
+    const previous=async()=>expect(await application(id)).toMatchObject({
+      payment_status:'paid',previous_result:result,result:null,can_checkout:false,
+    });
+    m.start.mockResolvedValue({result:{session_id:'synthetic'}});
+    const start=await uploadDocument(id,{action:'start',fileName:'supplement.pdf',fileSize:pdf.length,
+      mime:'application/pdf',contentHash:createHash('sha256').update(pdf).digest('hex')},'customer');
+    await previous();
+    await uploadDocument(id,{action:'cancel',uploadKey:start.uploadKey},'customer');
+    await abandonUpload(id,(await unfinishedUploads(id)).uploads[0],'customer');
+    await previous();
+    await addFile(id,file(),'customer');await completeUploads(id);
+    await previous();
+    analyze.mockResolvedValueOnce({...generated,analysis:{...generated.analysis,basis:'insufficient',result:'Unable to determine'}});
+    await ai(id);await previous();
+    expect((await compactNotificationRows(id)).filter(n=>n.kind==='result')).toHaveLength(1);
+    const correction={...result,result:'Reviewed degree'};
+    await staffAction(id,{action:'result',result:correction},'staff');
+    expect(await application(id)).toMatchObject({previous_result:null,result:correction,result_version:before.result_version+1});
+    expect((await service(id)).details).not.toHaveProperty('previous_release');
+    expect(m.create).toHaveBeenCalledOnce();
+  });
+  it.each([500,TOTAL_CENTS])('never shows the prior assessment after a refund of %i cents',async amount=>{
+    const {id}=await uploaded();await ai(id);await paid(id);
+    await startDocumentUpload(id,'new.pdf');
+    expect((await application(id)).previous_result).toEqual(result);
+    await handleStripeEvent({id:'evt_refund_'+id,livemode:false,type:'charge.refunded',data:{object:charge(id,amount)}} as Stripe.Event);
+    expect(await application(id)).toMatchObject({result:null,previous_result:null,can_checkout:false});
+  });
+  it('shows only the active customer request during resubmission and clears it on completion',async()=>{
+    const {id}=await unifiedApplication();
+    await completeUploads(id,true);await ai(id);
+    await staffAction(id,{action:'notes',notes:'Private note'},'staff');
+    await staffAction(id,{action:'information',message:'Old message'},'staff');
+    const message='Please upload page two.\nInclude the seal.';
+    await staffAction(id,{action:'information',message},'staff');
+    const view=await application(id);
+    expect(view).toMatchObject({customer_message:message,can_checkout:false,requires_review:false});
+    expect(JSON.stringify(view)).not.toMatch(/Old message|Private note/);
+    await addFile(id,file(),'customer');
+    expect((await application(id)).customer_message).toBe(message);
+    await completeUploads(id);
+    expect(await application(id)).toMatchObject({customer_message:null,can_checkout:false});
+    await ai(id);expect((await application(id)).can_checkout).toBe(true);
+  });
+  it('permits explicit no-document continuation only for a pristine unified application',async()=>{
+    const make=unifiedApplication;
     const app=await make();await expect(completeUploads(app.id)).rejects.toMatchObject({code:'uploads_incomplete'});
     await completeUploads(app.id,true);expect(await application(app.id)).toMatchObject({uploads_pending:false,ai_status:'queued',can_skip_documents:false});
     await ai(app.id);expect(analyze).toHaveBeenCalledTimes(1);
@@ -270,7 +392,7 @@ describe.skipIf(!pgBin)('six-table pre-evaluation after physical retirement (own
     expect(await finishDocumentUpload(app.id,second,false)).toBe(true);expect((await service(app.id)).result).toBeNull();
   });
   it('keeps saved paid analysis when publication fails and recovers without another AI run',async()=>{
-    const app=await uploaded();await paid(app.id);await ai(app.id,async()=>{throw new Error('Publication interrupted');});
+    const app=await uploaded();await previouslyPaid(app.id);await ai(app.id,async()=>{throw new Error('Publication interrupted');});
     expect((await service(app.id)).result).toMatchObject({status:'draft',content:result});
     expect((await application(app.id)).result).toEqual(result);expect(analyze).toHaveBeenCalledTimes(1);
     expect((await compactNotificationRows(app.id)).filter(n=>n.kind==='result')).toHaveLength(1);
@@ -409,7 +531,7 @@ describe.skipIf(!pgBin)('six-table pre-evaluation after physical retirement (own
   });
 
   it('serializes competing AI workers and recovers a real publication transaction failure',async()=>{
-    const a=await uploaded();await paid(a.id);
+    const a=await uploaded();await previouslyPaid(a.id);
     await sql().unsafe(`create function aet.reject_release() returns trigger language plpgsql as $$ begin
       if new.result->>'status'='released' then raise exception 'synthetic publication failure'; end if; return new; end $$;
       create trigger reject_release before update on aet.aet_service_detail for each row execute function aet.reject_release();`);
@@ -452,7 +574,7 @@ describe.skipIf(!pgBin)('six-table pre-evaluation after physical retirement (own
     expect(send).toHaveBeenCalledTimes(1);expect(after.id).toBe(before.id);expect(after.error).toBe('email_content_changed');expect(after.available_at).toBeNull();
   });
   it('keeps notification state bounded and result versions independent of audit history',async()=>{
-    const app=await uploaded();await paid(app.id);await ai(app.id);
+    const app=await uploaded();await ai(app.id);await paid(app.id);
     const send=vi.fn().mockResolvedValue('receipt');await flushEmails(send,app.id);
     const before=await service(app.id);
     expect((await sql()`select to_regclass('aet.aet_audit') relation`)[0].relation).toBeNull();

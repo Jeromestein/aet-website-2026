@@ -12,6 +12,7 @@ import { applicationRecipient } from '../preeval/recipients';
 import { preEvaluationPaymentMode, preEvaluationPaymentTag, paymentModeMatches } from '../preeval/payment-mode';
 import { readConverged,providerAccount,publishConverged,setStatus } from './converged-store';
 import { checkoutTotal, applicationLineItems } from '../application/checkout-pricing';
+import { canCheckout } from '../preeval/readiness';
 const intentId=(value:string|{id:string}|null)=>typeof value==='string'?value:value?.id;
 const client=verifiedPreEvaluationStripeClient;
 const mode=preEvaluationPaymentMode;
@@ -21,7 +22,7 @@ async function recordRefund(tx:TransactionSql,p:Row,intent:string,amount:number)
   const status=refunded>=p.amount_cents?'refunded':'partially_refunded';
   if(p.refunded_cents===refunded && p.payment_status===status && p.payment_intent_id===intent)return;
   await tx`update ${coreTable(tx,'aet_payments')} set payment_status=${status},payment_intent_id=${intent},refunded_cents=${refunded},updated_at=now() where id=${p.id}`;
-  await tx`update ${coreTable(tx,'aet_service_detail')} set result=case when result is null then null else
+  await tx`update ${coreTable(tx,'aet_service_detail')} set details=details-'previous_release',result=case when result is null then null else
     jsonb_set(jsonb_set(result,'{status}','"draft"'::jsonb),'{released_at}','null'::jsonb) end,updated_at=now()
     where application_id=${p.application_id} and service_type='pre-evaluation'`;
   const a=await readConverged(p.application_id,tx);
@@ -38,6 +39,7 @@ export async function checkoutConverged(id:string, locale?: Language) {
     if(a.payment_status==='waived')throw new AppError('payment_not_required',409);
     if(a.status==='cancelled')throw new AppError('application_cancelled',409);
     if(['paid','partially_refunded','refunded'].includes(a.payment_status))throw new AppError('already_paid',409);
+    if(!canCheckout(a))throw new AppError('assessment_not_ready',409);
     const base = a.base_cents ?? PREVIOUS_BASE_CENTS;
     const total = a.checkout_cents ?? checkoutTotal(base);
     if (base <= 0 || total < base) throw new AppError('quote_required',409);
@@ -140,11 +142,9 @@ export async function reconcileConverged(id:string) {
     and payment_status in ('open','pending','paid','partially_refunded') order by created_at desc limit 3`;
   for(const p of rows){const s=await (await client()).checkout.sessions.retrieve(p.checkout_session_id);await applyConvergedCheckout(s,`reconcile:${s.id}:${s.status}:${s.payment_status}`,'checkout.reconciled');}
 }
-export async function cancelConverged(id:string,actor:string) {
-  const paid=await db().begin(async tx=>{
-    const a=await readConverged(id,tx,true);if(!a)throw new AppError('not_found',404);
-    if(['paid','partially_refunded'].includes(a.payment_status))throw new AppError('contact_for_cancellation',409);
-    if(a.status==='cancelled')return null;
+// The caller holds the application lock. A superseded assessment cannot keep
+// a usable Checkout URL in a second tab.
+export async function expireAssessmentCheckout(tx:TransactionSql,id:string) {
     for(const p of await tx`select * from ${coreTable(tx,'aet_payments')} where application_id=${id}
         and provider='stripe' and provider_account=${account()} and provider_mode=${mode()} and source is distinct from 'formal-evaluation'
         and payment_status in ('open','pending')`){
@@ -155,6 +155,15 @@ export async function cancelConverged(id:string,actor:string) {
       if(requireOpenOrExpired(s)==='open')await (await client()).checkout.sessions.expire(s.id);
       await tx`update ${coreTable(tx,'aet_payments')} set payment_status='expired',updated_at=now() where id=${p.id}`;
     }
+    return null;
+}
+export async function cancelConverged(id:string,actor:string) {
+  const paid=await db().begin(async tx=>{
+    const a=await readConverged(id,tx,true);if(!a)throw new AppError('not_found',404);
+    if(['paid','partially_refunded'].includes(a.payment_status))throw new AppError('contact_for_cancellation',409);
+    if(a.status==='cancelled')return null;
+    const settled=await expireAssessmentCheckout(tx,id);
+    if(settled)return settled;
     await setStatus(tx,id,'cancelled');await tx`update ${coreTable(tx,'aet_ai_runs')} set lease=null,locked_at=null,state='superseded' where application_id=${id} and current`;
     if(!sixTableMode(db())) await tx`insert into ${coreTable(tx,'aet_audit')}(application_id,actor,action) values (${id},${actor},'application.cancelled')`;return null;
   });

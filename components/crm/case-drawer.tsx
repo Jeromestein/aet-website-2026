@@ -247,8 +247,9 @@ export default function CaseDrawer({
                 />
                 {!formal && (
                   <ReviewSection title="Assessment Status">
-                    <Badge>{label(record.ai_status)}</Badge>
-                    {record.ai_error && <p className={s.helperText}>{record.ai_error}</p>}
+                    <Badge>{record.requires_review ? 'Staff review required' : label(record.ai_status)}</Badge>
+                    {record.requires_review ? <p className={s.helperText}>The assessment was inconclusive. Request documents or enter a verified equivalency.</p>
+                      : record.ai_error && <p className={s.helperText}>{record.ai_error}</p>}
                     <button className={s.textButton} onClick={() => navigate('service')}>
                       View assessment
                     </button>
@@ -305,6 +306,10 @@ export default function CaseDrawer({
                       />
                     </ReviewSection>
                     <ApplicantNotes notes={record.customer_notes} />
+                    {record.requires_review && <p className={s.helperText}>Staff review required. Request documents or enter a verified equivalency.</p>}
+                    {record.customer_message && <ReviewSection title="Current request to applicant">
+                      <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{record.customer_message}</p>
+                    </ReviewSection>}
                     <details className={s.disclosure} open={requestInfo}>
                       <summary>
                         Message to Client

@@ -348,6 +348,7 @@ export function ApplicationResult({
   readOnlyApplication?: Record<string, unknown>;
 }) {
   const openedDocuments = useRef(false);
+  const latestRead = useRef(0);
   const t = copy(locale),
     [app, setApp] = useState<any>(readOnlyApplication ?? null),
     [loadError, setLoadError] = useState(""),
@@ -355,11 +356,15 @@ export function ApplicationResult({
     [busy, setBusy] = useState(""),
     [cancelled, setCancelled] = useState(false);
   async function load() {
+    const request = ++latestRead.current;
     try {
-      setApp(await api("applications/" + id));
+      const next = await api("applications/" + id);
+      if (request !== latestRead.current) return false;
+      setApp(next);
       setLoadError("");
       return true;
     } catch (e) {
+      if (request !== latestRead.current) return false;
       setLoadError(errorText(t, (e as Error).message));
       return false;
     }
@@ -379,7 +384,7 @@ export function ApplicationResult({
     setCancelled(
       new URLSearchParams(location.search).get("checkout") === "cancelled",
     );
-    return () => { active = false; clearInterval(timer); };
+    return () => { active = false; ++latestRead.current; clearInterval(timer); };
   }, [id, locale, readOnlyApplication]);
   useEffect(() => {
     if (app && !openedDocuments.current && window.location.hash === '#documents') {
@@ -388,7 +393,7 @@ export function ApplicationResult({
     }
   }, [app]);
   async function action(name: string, body: Record<string, unknown> = {}) {
-    if (readOnlyApplication) return;
+    if (readOnlyApplication || (name === 'checkout' && !app?.can_checkout)) return;
     setBusy(name);
     setError("");
     try {
@@ -400,6 +405,7 @@ export function ApplicationResult({
         await load();
       }
     } catch (e) {
+      if (name === 'checkout') await load();
       setError(errorText(t, (e as Error).message));
     } finally {
       setBusy("");
@@ -427,6 +433,13 @@ export function ApplicationResult({
   const offices: Record<string, string> = {miami: c.miami, la: c.la, sf: c.sf, boston: c.boston};
   const pronouns: Record<string, string> = {mr: c.pronounsMr, ms: c.pronounsMs, mx: c.pronounsMx};
   const label = (value: string) => stateLabel(locale, value);
+  const inactive = app.status === 'cancelled' || ['refunded','partially_refunded'].includes(app.payment_status);
+  const review = !inactive && app.requires_review;
+  const requested = !inactive && !review && app.status === 'needs_information';
+  const showCheckout = !inactive && !requested && !review && app.can_checkout === true;
+  const released = !inactive && !review && app.status === 'completed' && ['paid','waived'].includes(app.payment_status) && app.result;
+  const previous = !inactive && app.payment_status === 'paid' && !released && app.previous_result;
+  const visibleResult = released || previous;
   return (
     <>
       <p className={s.eyebrow}>{t.eyebrow}</p>
@@ -442,21 +455,24 @@ export function ApplicationResult({
         : t.savedHint}</p>
       <div className={s.statusbar}>
         <span className={s.badge} data-state={app.status}>
-          {label(app.status)}
+          {review ? t.reviewLabel : label(app.status)}
         </span>
         <span className={s.badge} data-state={app.payment_status}>
           {t.payment}: {label(app.payment_status)}
         </span>
-        <span className={s.badge} data-state={app.ai_status}>
+        {!review && !requested && <span className={s.badge} data-state={app.ai_status}>
           {t.processing}: {label(app.ai_status)}
-        </span>
+        </span>}
       </div>
-      {app.status !== 'cancelled' && <section className={s.card} aria-live="polite">
-        <h2>{t.analysisTitle}</h2>
-        <p>{app.uploads_pending ? t.analysisUploads : app.ai_status === 'failed' ? (app.document_issue ? t.analysisDocuments : t.analysisFailed) :
-          app.ai_status === 'running' ? t.analysisRunning : app.ai_status === 'completed' ? (app.result ? t.analysisResultReady : t.analysisComplete) : t.analysisQueued}</p>
-        {!readOnlyApplication && app.uploads_pending && <button className={s.secondary} disabled={!!busy} onClick={() => action('uploads-complete')}>{t.finishUploads}</button>}
-        {!readOnlyApplication && !app.uploads_pending && app.ai_status === 'failed' && <button className={s.secondary} disabled={!!busy} onClick={() => action('retry-ai')}>{t.retryAnalysis}</button>}
+      {!inactive && <section className={s.card} aria-live="polite">
+        <h2>{requested ? t.requestHeading : review ? t.reviewLabel : t.analysisTitle}</h2>
+        {requested && app.customer_message && <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',
+          borderInlineStart:'3px solid var(--action-blue)',paddingInlineStart:14,marginBlockEnd:14}}>{app.customer_message}</p>}
+        <p>{review ? t.reviewHint : requested ? t.requestHint :
+          app.can_skip_documents ? t.analysisChoice : app.uploads_pending ? t.analysisUploads : app.ai_status === 'failed' ? (app.document_issue ? t.analysisDocuments : t.analysisFailed) :
+          app.ai_status === 'running' ? t.analysisRunning : app.ai_status === 'completed' ? (released ? t.analysisResultReady : showCheckout ? t.analysisComplete : t.waiting) : t.analysisQueued}</p>
+        {!readOnlyApplication && requested && <a className={s.secondary} style={{marginBlockStart:12}} href="#documents">{t.upload}</a>}
+        {!readOnlyApplication && !review && !requested && !app.uploads_pending && app.ai_status === 'failed' && <button className={s.secondary} disabled={!!busy} onClick={() => action('retry-ai')}>{t.retryAnalysis}</button>}
       </section>}
       {cancelled && <p className={s.notice}>{t.cancelledCheckout}</p>}
       {(error || loadError) && (
@@ -476,13 +492,15 @@ export function ApplicationResult({
         }] : []}
         notes={app.customer_notes}
       />
+      {(visibleResult || inactive || showCheckout || app.payment_status === 'paid' && !review && !requested) &&
       <section className={s.card + " " + s.result}>
-        <h2>{t.result}</h2>
-        {app.result ? (
+        <h2>{previous ? t.previousHeading : t.result}</h2>
+        {visibleResult ? (
           <>
-            <strong>{app.result.result}</strong>
+            {previous && <p>{t.previousHint}</p>}
+            <strong>{visibleResult.result}</strong>
             <h3>{t.reasoning}</h3>
-            <p>{app.result.reasoning}</p>
+            <p>{visibleResult.reasoning}</p>
             <div className={s.resultActions}>
               <a className={s.button} href={pathFor(locale, '/application') + '?service=evaluation'}>
                 {t.formal}
@@ -506,10 +524,7 @@ export function ApplicationResult({
                   ? t.failed
                   : t.waiting}
             </p>
-            {!["paid", "refunded", "partially_refunded"].includes(
-              app.payment_status,
-            ) &&
-              app.status !== "cancelled" && (
+            {showCheckout && (
                 <>
                   <Prices locale={locale} base={app.base_cents} total={app.checkout_cents} />
                   {!readOnlyApplication && <div className={s.buttons}>
@@ -525,7 +540,7 @@ export function ApplicationResult({
               )}
           </>
         )}
-      </section>
+      </section>}
       <section id="documents" className={s.card} style={{scrollMarginTop: 110}}>
         <h2>{locale === "en" ? "Supporting Documents" : t.documents}</h2>
         {readOnlyApplication ? <ul>{app.files.map((file:{id:string;name:string}) =>
@@ -534,9 +549,9 @@ export function ApplicationResult({
         <PreevalDocumentUploader key={id} id={id} locale={locale} files={app.files} canUpload={app.status !== 'cancelled'}
           busy={busy} setBusy={setBusy} reload={load} api={api}>
           {app.can_skip_documents && <button type="button" className={s.secondary} disabled={!!busy} onClick={() => action('uploads-complete', {withoutDocuments:true})}>{t.skipDocuments}</button>}
-          <UploadRecovery endpoint={`/api/pre-evaluation/applications/${id}/upload-recovery`}
+          {!app.can_skip_documents && <UploadRecovery endpoint={`/api/pre-evaluation/applications/${id}/upload-recovery`}
             completeEndpoint={`/api/pre-evaluation/applications/${id}/uploads-complete`} revision={app} disabled={!!busy}
-            onBusyChange={value => setBusy(value ? 'recovery' : '')} onChange={() => { setError(''); void load(); }} />
+            onBusyChange={value => setBusy(value ? 'recovery' : '')} onChange={() => { setError(''); void load(); }} />}
         </PreevalDocumentUploader></>}
       </section>
       {!readOnlyApplication && showCancel && !["paid", "partially_refunded"].includes(app.payment_status) &&

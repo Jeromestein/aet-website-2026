@@ -3,6 +3,7 @@ import { compact } from '../application-core/compact-files';
 import { enqueueCompact,flushCompactNotifications } from '../application-core/compact-notifications';
 import { PREVIOUS_BASE_CENTS } from './domain';
 import { pilotBase } from './saved-pricing';
+import { needsReview } from './readiness';
 import { converged, workflowRows } from "../application-core/converged-store";
 import { isCoreApplication, coreProfile } from "../application-core/runtime";
 import { createCoreShadowReader } from "../application-core/reader";
@@ -49,7 +50,7 @@ export async function renderQueuedEmail(row: Row) {
   if (row.recipient !== applicationRecipient(app.email)) throw new EmailReviewRequired("recipient_changed");
   if (row.kind === "result" && (
     row.result_version !== app.result_version || (app.payment_status !== "paid" && !(converged() && app.payment_status === "waived")) || !app.result ||
-    ["cancelled", "needs_information"].includes(app.status)
+    ["cancelled", "needs_information"].includes(app.status) || needsReview(app.result)
   )) throw new EmailReviewRequired("result_superseded_or_withheld");
   const core = await isCoreApplication(app.id);
   if (core) {

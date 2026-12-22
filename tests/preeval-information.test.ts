@@ -124,6 +124,20 @@ describe.skipIf(!pgBin)('F3 information request/resubmission (isolated PostgreSQ
     await expect(renderQueuedEmail(oldMail)).rejects.toThrow('result_superseded_or_withheld');
   });
 
+  it('keeps the paid assessment when new input is inconclusive until a verified correction is released', async () => {
+    const before = (await application(id)).result;
+    await addFile(id, file(), 'synthetic-customer');
+    expect((await application(id)).previous_result).toEqual(before);
+    await completeUploads(id);
+    analyze.mockResolvedValueOnce({...generated,analysis:{...generated.analysis,basis:'insufficient',result:'Unable to determine'}});
+    await process();
+    expect(await application(id)).toMatchObject({requires_review:true,previous_result:before,result:null,can_checkout:false});
+    expect(await sql()`select result_version from preeval.emails where application_id=${id} and kind='result'`).toEqual([{result_version:1}]);
+    const result = {result:'Reviewed degree',reasoning:'Staff verified the additional materials.'};
+    await staffAction(id, { action:'result',result }, 'synthetic-staff');
+    expect(await application(id)).toMatchObject({requires_review:false,previous_result:null,result});
+  });
+
   it('resumes a shared-uploader batch requested before upload starts', async () => {
     await request();
     const attempt = await startDocumentUpload(id, 'transcript');

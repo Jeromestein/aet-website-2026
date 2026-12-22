@@ -8,6 +8,7 @@ import 'server-only';
 import type { Sql, TransactionSql } from 'postgres';
 import { z } from 'zod';
 import { projectedTotal } from '../preeval/saved-pricing';
+import { needsReview } from '../preeval/readiness';
 import { AppError, PREVIOUS_BASE_CENTS } from '../preeval/domain';
 import { feedOptions, projectWorkspaceBatch, type WorkspaceProjector } from '../crm/workspace-feed';
 import { projectWorkspaceRecords, legacyRecords, formalRecords } from '../crm/workspace-server';
@@ -55,7 +56,7 @@ export async function createCoreShadowReader(sql: Sql) {
           from ${coreTable(tx,'aet_documents')} where application_id=${id} and access_scope='customer_input' order by id`;
         const visible = app.result?.status === 'released' && app.status === 'completed' && app.current_status === 'completed'
           && app.payment_status === 'paid' && app.current_payment_status === 'paid' && app.ai_status === 'completed'
-          && !app.uploads_pending && app.input_version === app.current_input_version
+          && !app.uploads_pending && !needsReview(app.result.content) && app.input_version === app.current_input_version
           && app.result.input_version === app.current_input_version && app.result.version === app.current_result_version;
         // Explicit customer allowlist. Internal notes, AI failures, paths, IDs and
         // provider references never leak through a spread of database rows.

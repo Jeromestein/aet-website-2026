@@ -20,6 +20,20 @@ preserves migration history and acceptance evidence.
 - [x] Verify locally that pre-evaluation and formal evaluation charge one processing fee, including office-adjusted quotes. New pre-evaluations total USD 18.85.
 - [ ] Verify both fee breakdowns and the matching Stripe totals on Preview before rollout.
 
+## Pre-evaluation readiness and results
+
+- [x] Block Checkout creation and reuse until the current assessment is ready.
+  Verify link expiry and a payment settling during a supplemental upload locally.
+- [x] Keep the last paid release visible during supplemental uploads, abandoned
+  attempts and failed analysis. Verify replacement on publication and removal on refunds.
+- [x] Route insufficient or undetermined assessments to staff review without
+  requesting payment, publishing a result or queuing a new result email.
+- [x] Show the active CRM request on Status with its original line breaks and a
+  link to Documents. Verify that internal notes and superseded requests stay private.
+- [ ] Repeat the four cases on Preview with controlled delivery and Stripe test
+  payments. Refresh the [local CRM Live reader](../scripts/database/crm-local-current.sql)
+  during owner rollout to mirror the review flag and previous release.
+
 ## CRM application status editing
 
 - [x] Compare the four controls with the legacy Applications table and its save handlers. Office reassignment is excluded.

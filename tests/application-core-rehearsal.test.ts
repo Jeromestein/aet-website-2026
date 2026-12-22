@@ -140,7 +140,11 @@ describe.skipIf(!pgBin)('shared core phases 1–2 (owned PostgreSQL cluster)', (
       const original = input(); const { app } = await submit(original);
       await sql()`update preeval.applications set office=${office} where id=${app.id}`;
       const metadata = office === 'Boston' ? [await upload(app.id)] : [];
-      if (office === 'Boston') await checkout(app.id);
+      if (office === 'Boston') {
+        await completeUploads(app.id);
+        await runAI(app.id);
+        await checkout(app.id);
+      }
       await project(app.id, original, metadata);
       cohort.push(app.id as string);
     }

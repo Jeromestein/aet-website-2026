@@ -8,6 +8,7 @@ import { publishIfReady } from './payments';
 import { analyzeDocuments, aiConfiguration } from './openai';
 import { documentManifest, loadDocuments, manifestHash } from './ai-documents';
 import { AIError, digest, PROMPT_VERSION, type AcademicInput } from './ai-contract';
+import { needsReview, REVIEW_REQUIRED } from './readiness';
 
 async function educationFor(id: string): Promise<AcademicInput> {
   if (await isCoreApplication(id)) {
@@ -73,15 +74,17 @@ export async function processAI(applicationId?: string, dependencies: Partial<AI
     if (manifestHash(await deps.manifest(app)) !== manifestHash(manifest) || JSON.stringify(await educationFor(app.id)) !== JSON.stringify(academic)) throw new AIError('input_changed', true);
     stage = 'result';
     saved = await db().begin(async tx => {
-      const current = await tx`update ${table('preeval.applications')} set result=${tx.json({ result: generated.analysis.result, reasoning: generated.analysis.reasoning })},
-        result_version=result_version+1,result_source='openai',ai_status='completed',ai_error=null,ai_active_run=null,ai_locked_at=null,updated_at=now()
+      const review = needsReview(generated.analysis);
+      const current = await tx`update ${table('preeval.applications')} set result=${review ? null : tx.json({ result: generated.analysis.result, reasoning: generated.analysis.reasoning })},
+        status=${review ? 'needs_information' : 'processing'},result_version=result_version+${review ? 0 : 1},
+        result_source='openai',ai_status='completed',ai_error=${review ? REVIEW_REQUIRED : null},ai_active_run=null,ai_locked_at=null,updated_at=now()
         where id=${app.id} and input_version=${app.input_version} and ai_active_run=${runId} and not uploads_pending
         and status not in ('cancelled','needs_information') returning id`;
       await tx`update ${table('preeval.ai_runs')} set output=${tx.json(generated.analysis)},model=${generated.model},response_id=${generated.responseId},usage=${tx.json(generated.usage)},
         state=${current.length ? 'completed' : 'superseded'},completed_at=now() where id=${runId}`;
       if (current.length) await tx`insert into ${table('preeval.audit')}(application_id,actor,action,detail) values (${app.id},'ai','result.generated',${tx.json({ runId, model: generated.model, promptVersion: PROMPT_VERSION })})`;
       if (current.length) await syncCoreWorkflow(tx,app.id);
-      return Boolean(current.length);
+      return Boolean(current.length) && !review;
     });
   } catch (error) {
     if (!(error instanceof AIError)) console.error('[preeval-ai] ' + JSON.stringify({ stage,

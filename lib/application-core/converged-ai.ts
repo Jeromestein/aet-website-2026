@@ -6,6 +6,7 @@ import { AIError,digest,PROMPT_VERSION } from '../preeval/ai-contract';
 import { manifestHash } from '../preeval/ai-documents';
 import type { AIDependencies } from '../preeval/ai';
 import { readConverged,dueConverged,saveResult,setStatus } from './converged-store';
+import { needsReview, REVIEW_REQUIRED } from '../preeval/readiness';
 
 export async function processConvergedAI(id:string|undefined,deps:AIDependencies) {
   const {model}=deps.configured();
@@ -49,6 +50,12 @@ export async function processConvergedAI(id:string|undefined,deps:AIDependencies
         model=${generated.model},response_id=${generated.responseId},usage=${tx.json(generated.usage)},completed_at=now(),lease=null,locked_at=null
         where id=${app.job_id} and lease=${lease} returning id`;
       if(!valid || !rows.length)return false;
+      if (needsReview(generated.analysis)) {
+        // Keep the evidence for staff without producing a billable assessment.
+        await tx`update ${coreTable(tx,'aet_ai_runs')} set error=${REVIEW_REQUIRED} where id=${app.job_id}`;
+        await setStatus(tx, app.id, 'needs_information');
+        return false;
+      }
       await saveResult(tx,current,{result:generated.analysis.result,reasoning:generated.analysis.reasoning},'openai');return true;
     });
   } catch(error) {

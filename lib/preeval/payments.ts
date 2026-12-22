@@ -1,11 +1,13 @@
 import { converged,publishConverged } from "../application-core/converged-store";
 import { checkoutConverged,applyConvergedCheckout,reconcileConverged,refundConverged,cancelConverged } from "../application-core/converged-payments";
 import type Stripe from "stripe";
+import type { TransactionSql } from 'postgres';
 import { stripeClient, requireOpenOrExpired } from '../application-core/stripe-accounts';
 export { stripeClient, verifiedPreEvaluationStripeClient } from '../application-core/stripe-accounts';
 import { paymentModeMatches } from './payment-mode';
 import { checkoutTotal, applicationLineItems } from '../application/checkout-pricing';
 import { pilotBase } from './saved-pricing';
+import { assessmentReady, canCheckout } from './readiness';
 import { coreProfile, isCoreApplication, syncCoreWorkflow } from "../application-core/runtime";
 import { applyChargeRefund, syncCheckoutRefund } from "./stripe-refunds";
 import { table, db } from "./db";
@@ -27,7 +29,8 @@ export async function publishIfReady(id: string) {
   const [app] = await db().begin(async (tx) => {
     const ready =
       await tx`select * from ${table("preeval.applications")} where id=${id} and payment_status='paid' and result is not null and ai_status='completed' and not uploads_pending and status not in ('cancelled','needs_information') for update`;
-    if (ready[0] && ready[0].status !== "completed")
+    if (!ready[0] || !assessmentReady(ready[0])) return [];
+    if (ready[0].status !== "completed")
       await tx`update ${table("preeval.applications")} set status='completed',updated_at=now() where id=${id}`;
     if (ready[0]) await syncCoreWorkflow(tx,id);
     return ready;
@@ -37,7 +40,6 @@ export async function publishIfReady(id: string) {
 export async function checkout(id: string, locale?: Language) {
   if (converged()) return checkoutConverged(id, locale);
   const sql = db();
-  const stripe = stripeClient("pre-evaluation");
   return await sql.begin(async (tx) => {
     const [app] =
       await tx`select a.*,${pilotBase(tx)} as base_cents from ${table("preeval.applications")} a where a.id=${id} for update`;
@@ -46,6 +48,8 @@ export async function checkout(id: string, locale?: Language) {
       throw new AppError("application_cancelled", 409);
     if (["paid", "partially_refunded", "refunded"].includes(app.payment_status))
       throw new AppError("already_paid", 409);
+    if (!canCheckout(app)) throw new AppError('assessment_not_ready',409);
+    const stripe = stripeClient("pre-evaluation");
     const [existing] =
       await tx`select * from ${table("preeval.payments")} where application_id=${id} and status in ('creating','open') order by created_at desc limit 1`;
     if (existing?.session_id) {
@@ -171,6 +175,25 @@ export async function handleStripeEvent(event: Stripe.Event) {
     await applyChargeRefund(event, "preeval", "aet-2026-local", () => stripeClient("pre-evaluation"));
   }
 }
+// The application row must be locked before retiring any checkout links.
+export async function retirePilotCheckout(tx: TransactionSql, id: string, paymentStatus: string) {
+  if (paymentStatus === 'pending' && await expirePilotCheckout(tx,id))
+    throw new AppError('payment_reconciliation_required',409);
+}
+async function expirePilotCheckout(tx: TransactionSql, id: string) {
+    const open = await tx`select session_id from ${table("preeval.payments")} where application_id=${id} and status='open'`;
+    for (const payment of open) {
+      const session = await stripeClient("pre-evaluation").checkout.sessions.retrieve(
+        payment.session_id,
+      );
+      if (session.payment_status === "paid") return session;
+      if (requireOpenOrExpired(session) === "open")
+        await stripeClient("pre-evaluation").checkout.sessions.expire(payment.session_id);
+      await tx`update ${table("preeval.payments")} set status='expired',updated_at=now() where session_id=${payment.session_id}`;
+    }
+    if (open.length) await tx`update ${table("preeval.applications")} set payment_status='unpaid' where id=${id} and payment_status='pending'`;
+    return null;
+}
 export async function cancelApplication(id: string, actor: string) {
   if (converged()) return cancelConverged(id,actor);
   const paid = await db().begin(async (tx) => {
@@ -180,15 +203,8 @@ export async function cancelApplication(id: string, actor: string) {
     if (["paid", "partially_refunded"].includes(app.payment_status))
       throw new AppError("contact_for_cancellation", 409);
     if (app.status === "cancelled") return null;
-    for (const payment of await tx`select session_id from ${table("preeval.payments")} where application_id=${id} and status='open'`) {
-      const session = await stripeClient("pre-evaluation").checkout.sessions.retrieve(
-        payment.session_id,
-      );
-      if (session.payment_status === "paid") return session;
-      if (requireOpenOrExpired(session) === "open")
-        await stripeClient("pre-evaluation").checkout.sessions.expire(payment.session_id);
-      await tx`update ${table("preeval.payments")} set status='expired',updated_at=now() where session_id=${payment.session_id}`;
-    }
+    const settled = await expirePilotCheckout(tx,id);
+    if (settled) return settled;
     await tx`update ${table("preeval.applications")} set status='cancelled',payment_status=case when payment_status='pending' then 'unpaid' else payment_status end,updated_at=now() where id=${id}`;
     await tx`insert into ${table("preeval.audit")}(application_id,actor,action) values (${id},${actor},'application.cancelled')`;
     await syncCoreWorkflow(tx,id);

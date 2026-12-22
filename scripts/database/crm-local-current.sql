@@ -63,8 +63,16 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $function$
       'customer_notes',s.details->>'customer_notes','base_cents',s.amount_cents,
       'checkout_total',p.amount_cents,'paid',p.paid_at,'zelle_memo',p.zelle_memo,
       'ai_status',j.state,'uploads_pending',j.uploads_pending,
+      'requires_review',j.error='assessment_review',
+      'previous_result',CASE WHEN a.primary_service='pre-evaluation' AND p.payment_status='paid'
+        AND a.status NOT IN ('completed','cancelled') AND s.status NOT IN ('completed','cancelled')
+        AND s.details #>> '{previous_release,status}'='released'
+        AND (s.details #>> '{previous_release,input_version}')::integer < s.input_version
+        THEN jsonb_build_object('result',s.details #>> '{previous_release,content,result}',
+          'reasoning',s.details #>> '{previous_release,content,reasoning}') END,
       'result',CASE WHEN a.primary_service='pre-evaluation' AND p.payment_status='paid'
         AND a.status='completed' AND s.status='completed' AND j.state='completed' AND NOT j.uploads_pending
+        AND s.result->>'status'='released' AND (s.result->>'input_version')::integer=s.input_version
         THEN jsonb_build_object('result',s.result #>> '{content,result}','reasoning',s.result #>> '{content,reasoning}') END)
     END
   FROM scoped a

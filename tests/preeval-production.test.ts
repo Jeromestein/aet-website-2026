@@ -217,6 +217,7 @@ describe.skipIf(!pg)('Production runtime rehearsal on an owned local PostgreSQL 
       await saveResult(tx,a,{result:'Synthetic degree',reasoning:'Synthetic analysis for offline runtime testing.'},'fixture');
       await tx`update aet.aet_ai_runs set state='completed' where application_id=${a.id} and current`;
     });
+    await runtime`update aet.aet_service_detail set status='processing' where application_id=${a.id}`;
     return a;
   }
   async function paid(id:string) {

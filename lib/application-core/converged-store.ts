@@ -7,6 +7,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import type { Sql, TransactionSql } from 'postgres';
 import { db, table, type Row } from '../preeval/db';
 import { AppError, BASE_CENTS } from '../preeval/domain';
+import { assessmentReady, canCheckout, needsReview, previousResult, REVIEW_REQUIRED } from '../preeval/readiness';
 import { convergenceConfiguration } from './convergence-mode';
 import { coreEducation } from './runtime';
 import { officeNames } from '../application/intake';
@@ -28,6 +29,7 @@ export async function readConverged(id: string, sql: DB = db(), lock = false): P
   const [app] = await sql`select a.*,a.residence_country as country,s.id as service_id,s.staff_notes as notes,s.details->>'customer_notes' as customer_notes,
     s.amount_cents as base_cents,${recordedCheckoutTotal(sql)} as checkout_cents,
     s.status,s.input_version,s.result as saved_result,s.result->'content' as result,
+    s.details->'previous_release' as previous_release,s.customer_message,
     ${compact()?sql`s.result_version`:sql`coalesce((s.result->>'version')::int,0)`} result_version,
     j.state as ai_status,j.error as ai_error,j.uploads_pending,j.attempts as ai_attempts,j.lease as ai_active_run,
     j.id as job_id,j.available_at as ai_available_at,j.locked_at as ai_locked_at,
@@ -47,11 +49,18 @@ export async function setStatus(tx: DB, id: string, status: string) {
   await tx`update ${coreTable(tx,'aet_service_detail')} set status=${status},updated_at=now() where application_id=${id} and service_type='pre-evaluation'`;
   await tx`update ${coreTable(tx,'aet_core_applications')} set status=${status},version=version+1,updated_at=now() where id=${id}`;
 }
-export async function queueInput(tx: DB,id: string,state: string,uploadsPending: boolean,status='processing') {
+export async function queueInput(tx: TransactionSql,id: string,state: string,uploadsPending: boolean,status='processing') {
   await lockApplication(tx,id);
+  const [open] = await tx`select 1 from ${coreTable(tx,'aet_payments')} where application_id=${id}
+    and payment_status in ('open','pending') and provider='stripe' limit 1`;
+  if (open) {
+    const { expireAssessmentCheckout } = await import('./converged-payments');
+    if (await expireAssessmentCheckout(tx,id)) throw new AppError('payment_reconciliation_required',409);
+  }
   await tx`update ${coreTable(tx,'aet_ai_runs')} set current=false,state=case when state in ('idle','queued','running') then 'superseded' else state end,
     lease=null,locked_at=null where application_id=${id} and current`;
-  const [s]=await tx`update ${coreTable(tx,'aet_service_detail')} set input_version=input_version+1,result=null,updated_at=now()
+  const [s]=await tx`update ${coreTable(tx,'aet_service_detail')} set input_version=input_version+1,result=null,updated_at=now(),
+    customer_message=case when ${status==='needs_information'} then customer_message else null end
     where application_id=${id} and service_type='pre-evaluation' returning input_version`;
   await tx`insert into ${coreTable(tx,'aet_ai_runs')}(application_id,input_version,state,uploads_pending) values (${id},${s.input_version},${state},${uploadsPending})`;
   await setStatus(tx,id,status);
@@ -86,7 +95,11 @@ export async function submitConverged(v: Row): Promise<Row> {
 export async function pauseConverged(id:string,tx:TransactionSql) {
   const app=await readConverged(id,tx,true);
   if(!app || app.status==='cancelled')throw new AppError('application_unavailable',409);
-  await queueInput(tx,id,'idle',true);
+  if (app.payment_status==='paid' && app.status==='completed' && app.saved_result?.status==='released' && assessmentReady(app)) {
+    await tx`update ${coreTable(tx,'aet_service_detail')} set details=jsonb_set(details,'{previous_release}',result)
+      where id=${app.service_id}`;
+  }
+  await queueInput(tx,id,'idle',true,app.status==='needs_information' && app.customer_message ? 'needs_information' : 'processing');
 }
 export async function completeConverged(id:string, withoutDocuments = false) {
   await db().begin(async tx=>{
@@ -120,9 +133,9 @@ export async function dueConverged(limit=1,id?:string) {
 export async function publishConverged(id:string) {
   const ready=await db().begin(async tx=>{
     const a=await readConverged(id,tx,true);
-    if(!a || !convergedReleaseEligible(a.payment_status) || !a.result || a.ai_status!=='completed' || a.uploads_pending || ['cancelled','needs_information'].includes(a.status))return null;
-    if(a.saved_result.input_version!==a.input_version)return null;
-    await tx`update ${coreTable(tx,'aet_service_detail')} set result=jsonb_set(jsonb_set(result,'{status}','"released"'::jsonb),'{released_at}',
+    if(!a || !convergedReleaseEligible(a.payment_status) || !assessmentReady(a))return null;
+    await tx`update ${coreTable(tx,'aet_service_detail')} set details=details-'previous_release',
+      result=jsonb_set(jsonb_set(result,'{status}','"released"'::jsonb),'{released_at}',
       case when result->>'status'='released' and result->>'released_at' is not null then result->'released_at' else to_jsonb(clock_timestamp()) end),updated_at=now()
       where application_id=${id} and service_type='pre-evaluation'
         and (result->>'status' is distinct from 'released' or result->>'released_at' is null)`;
@@ -194,7 +207,7 @@ export async function staffConverged(id:string,body:Row,actor:string) {
       await tx`update ${coreTable(tx,'aet_service_detail')} set staff_notes=${body.notes},updated_at=now() where id=${a.service_id}`;
       if(!sixTableMode(db())) await tx`insert into ${coreTable(tx,'aet_audit')}(application_id,actor,action) values (${id},${actor},'notes.updated')`;
     }else if(body.action==='result'){
-      const parsed=resultSchema.safeParse(body.result);if(!parsed.success)throw new AppError('invalid_result');
+      const parsed=resultSchema.safeParse(body.result);if(!parsed.success || needsReview(parsed.data))throw new AppError('invalid_result');
       if(a.status==='cancelled'||a.uploads_pending)throw new AppError('application_cancelled',409);
       await queueInput(tx,id,'completed',false);const next=(await readConverged(id,tx))!;
       await saveResult(tx,next,parsed.data,actor);
@@ -224,9 +237,12 @@ export async function statusConverged(sql:Sql,id:string,actor:import('./reader')
     const files=await tx`select id,original_filename as name,mime_type,size_bytes::int as bytes,created_at,'ready' as state from ${coreTable(tx,'aet_documents')}
       where application_id=${id} and access_scope='customer_input' and storage_file_id is not null order by id`;
     const visible=a.saved_result?.status==='released' && a.status==='completed' && convergedReleaseEligible(a.payment_status)
-      && a.ai_status==='completed' && !a.uploads_pending && a.saved_result.input_version===a.input_version;
+      && assessmentReady(a);
     return {id:a.id,first_name:a.first_name,middle_name:a.middle_name,last_name:a.last_name,email:a.email,country:a.country,
       status:a.status,payment_status:a.payment_status,ai_status:a.ai_status,uploads_pending:a.uploads_pending,
+      can_checkout:canCheckout(a),previous_result:visible ? null : previousResult(a),
+      requires_review:a.ai_error===REVIEW_REQUIRED || needsReview(a.result),
+      customer_message:a.status==='needs_information' ? a.customer_message : null,
       document_issue:/^(document_|pdf_|image_|invalid_document|unreadable_document|encrypted_document|unsupported_document|uploads_incomplete)/.test(a.ai_error||''),
       result:visible?a.result:null,result_version:visible?a.result_version:0,education:a.education,files,created_at:a.created_at,updated_at:a.updated_at};
   });

@@ -64,7 +64,7 @@ export function PreEvaluationEmail({ app, education, kind, origin, message = "",
           <EmailClosing action={action} steps={[
             <><ReviewApplication href={statusUrl} /> and confirm your details.</>,
             "Upload any supporting documents.",
-            app.payment_status === "unpaid" ? "Complete payment to view your result." : "Check your status for updates.",
+            app.payment_status === "unpaid" ? "When your assessment is ready, you can pay to view your result." : "Check your status for updates.",
           ]} />
         </>}
         {kind === "information" && <>
