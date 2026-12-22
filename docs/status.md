@@ -46,6 +46,9 @@ changing and clearing dates for Pending and Expired legacy formal payments.
 Current Stripe timestamps are read-only.
 The [Payment Status editor](crm-parity-checklist.md#4-payment-status)
 records Zelle, PayPal and refunds for eligible legacy formal applications.
+Payment and application status use the same GlassMenu animation. Desktop
+and mobile checks with sample records confirmed the yellow Pending and
+Expired controls and the green Paid control.
 The Payment drawer shows separate manual events and preserves the original
 payment reference. Stripe status remains read-only. Legacy formal Payment
 edits and audit writes now share a TypeScript transaction. Local PostgreSQL

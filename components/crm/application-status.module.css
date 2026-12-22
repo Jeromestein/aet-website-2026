@@ -15,7 +15,7 @@
 .pill[data-state=cancelled] { background: #f6eeed; color: #944541; }
 .trigger:is(:hover, :focus-visible, [aria-expanded=true]) .pill { box-shadow: 0 0 0 2px #759bc14d, inset 0 1px 1px white; }
 .menu, .confirm { font-family: Poppins, Arial, sans-serif; color: #1f374f; }
-.menu[data-glass-popup], .menu.plainMenu {
+.menu[data-glass-popup] {
   min-width: min(226px, calc(100vw - 24px)); padding: 6px; border-radius: 24px;
   outline: none; border: 0;
 }
@@ -24,10 +24,6 @@
 }
 .menu[data-glass-popup]:not([data-glass-arriving]) [data-glass-list] {
   border-radius: 18px; background: rgb(255 255 255 / 46%);
-}
-.menu.plainMenu {
-  background: #fff;
-  box-shadow: 0 8px 28px rgb(31 55 79 / 14%), 0 1px 4px rgb(31 55 79 / 8%);
 }
 
 .menu .menuLabel { display: flex; justify-content: space-between; gap: 12px; color: #38546e; opacity: .86; }
