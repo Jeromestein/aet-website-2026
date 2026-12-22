@@ -110,10 +110,31 @@ preserves migration history and acceptance evidence.
 
 ## Guarded integration into main
 
+- [x] Verify Blog and institution search on desktop and mobile, including
+  multiword queries, empty results, reset defaults and directory section links.
+  Confirm compact Calendar search preserves the organizer filter when cleared.
+- [x] Share the Blog article layout. Compare all 81 local pages for body, links,
+  metadata and matching desktop/mobile contents. Check first-line numbering in
+  both Boston articles, the report sample, CSLB AI and inquiry links, and pages
+  without contents.
 - [x] Verify [Vercel Web Analytics](development.md#analytics) locally on the
   localized homepage and English blog, including URL filtering and status exclusion.
 - [ ] After deployment, confirm one Vercel page view per public navigation
   and no view for customer status or payment pages.
+- [x] Check the shared breadcrumb on all five templates locally on desktop and
+  mobile. Confirm localized home links, accessible labels and unchanged JSON-LD.
+- [x] Verify shared section links, keyboard focus and numbering on local service,
+  Pricing and legal pages. Check unnumbered office links, wrapped Spanish labels
+  and the mobile disclosure on Terms and Privacy.
+- [x] Verify shared rail controls locally on mobile and desktop. Check disabled
+  card arrows at both ends, testimonial wraparound and live range labels,
+  keyboard navigation, native scrolling and reduced motion.
+- [x] Reuse the Status ID field and lookup button on Documents. Verify all three
+  languages on mobile and desktop, including the pending state, retry and
+  separate document checks with simulated responses.
+- [x] Reuse Application controls on Payment and the same radio options on Status.
+  Check desktop and mobile layouts, native form values, required fields, amount
+  limits, office synchronization and consent reset when the office or provider changes.
 - [x] Share the shipping disclosure across the three service pages and Payment.
   Verify both groups, six rates, localized labels, native keyboard controls and
   existing fragment links locally on desktop and mobile in English, Chinese and Spanish.

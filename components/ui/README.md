@@ -8,9 +8,11 @@ Start here when adding a control or updating Liquid Glass. See the
 | Need | Use | Keep in the feature |
 | --- | --- | --- |
 | Application fields | [ApplicationInput and ApplicationSelect](../application/form-fields.tsx) | Labels, validation, office eligibility and draft state |
+| Application ID lookup | [ApplicationIdField and LookupButton](application-lookup.tsx) | Keep validation, request state and any extra verification fields with each form. |
 | Other customer text fields | [FormInput](form-input.tsx) | Width overrides, field layout and error text |
 | Controlled single selection | [FormSelect](form-select.tsx) | Supply real options and an optional placeholder. The wrapper adds the empty option and reports empty values as an empty string. |
-| Search, embedded fields or filters with null defaults | [GlassInput](../liquid-glass/glass-input.tsx) or [GlassSelect](../liquid-glass/glass-select.tsx) | Search behavior, clear buttons and filter defaults |
+| Blog, institution directory and compact Calendar search | [SearchField and SearchEmptyState](search.tsx) | Supply localized labels, result counts and filter defaults. Blog and the directory use [all-keyword matching](../../lib/search.ts). Calendar uses only the compact field and keeps its own event filters. |
+| Glass search, embedded fields or filters with null defaults | [GlassInput](../liquid-glass/glass-input.tsx) or [GlassSelect](../liquid-glass/glass-select.tsx) | Search behavior, clear buttons and filter defaults |
 | Small actions and links | [CompactAction](compact-action.tsx) | A small button with an optional leading icon and no drag. Pass `asChild` with one link for phone numbers, PDFs and CRM shortcuts. |
 | Other buttons and icon actions | [GlassButton and GlassIconButton](../liquid-glass/glass-button.tsx) | Choose the size and interaction. Give icon-only actions an accessible name. |
 | Mobile summary or guide | [DockedPopover](docked-popover.tsx) | Supply localized labels, content and CSS classes. The shared component handles safe-area placement, header, close button and scrolling. Keep visibility, width and height in the feature. |
