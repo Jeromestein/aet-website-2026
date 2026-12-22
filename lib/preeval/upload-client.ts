@@ -1,17 +1,11 @@
-import { CHUNK_SIZE, validateFile } from '../dropbox/shared';
+import { CHUNK_SIZE } from '../dropbox/shared';
 import { contentHash, base64 } from '../dropbox/upload-client';
-import { MAX_FILE_BYTES } from './domain';
+import { validateDocuments } from './upload-limits';
+
+export { validateDocuments };
 
 type UploadReply = { uploadKey?: string; offset?: number; complete?: boolean };
 export type UploadApi = (path: string, body: unknown) => Promise<UploadReply>;
-export function validateDocuments(files: File[]) {
-  if (!files.length || files.length > 5) throw new Error('file_limit');
-  for (const file of files) {
-    if (!file.size || file.size > MAX_FILE_BYTES || !['application/pdf', 'image/jpeg', 'image/png'].includes(file.type)) throw new Error('invalid_file');
-    try { validateFile(file.name, file.size, file.type); }
-    catch { throw new Error('invalid_file'); }
-  }
-}
 export type UploadPhase = 'hashing' | 'uploading' | 'saving' | 'success' | 'failed';
 /** Both customer entry points use bounded requests, including small files.
  * Only replay append/finish: the server fences offsets and committed file IDs. */

@@ -35,7 +35,7 @@ function legacyPreEvaluation({row, educations, payments}: Awaited<ReturnType<typ
   }};
 }
 
-// Never issue a Dropbox token or a payment capability for the local staff view.
+// Only return indexed metadata. Local tests never receive live provider capabilities.
 export async function readLocalLiveStatus(id: string) {
   if (!localLive()) throw new AppError('not_found',404);
   const staff = await requireStaff();
@@ -68,7 +68,7 @@ export async function readLocalLiveStatus(id: string) {
         result:d.result, base_cents:d.base_cents ?? PREVIOUS_BASE_CENTS, checkout_cents:r.amount,
         education:e && {school_name:e.school,degree_obtained:e.degree,country_of_study:e.country,
           start_date:e.start,end_date:e.end},
-        files:r.files.map(({id,name})=>({id,name})),
+        files:r.files.map(({id,name,bytes,created_at})=>({id,name,size:bytes ?? 0,uploadedAt:created_at ?? ''})),
       }};
     }
     const record = projectLocalFormal(id,{

@@ -192,16 +192,24 @@ No Docker is needed. See [live CRM scope](staff-auth.md#shared-live-business-rec
 ### Local Status testing
 
 Open the regular Status link on localhost:3021 in development. Open formal
-applications from either source use the same upload queue. The local endpoint
+applications from either source and open pre-evaluations from CRM Live share
+the same upload queue. The local endpoint
 accepts one multipart request per file. Test files stay in server memory for
 up to one hour or until restart, with a shared limit of 200 MB and 200 files.
 Clear test files removes only the temporary copies for this application,
-office and source. The local route does not exercise Dropbox chunking or archiving.
+office, service and source. The local route does not exercise Dropbox chunking or archiving.
+
+For pre-evaluations, indexed files and temporary uploads count toward the
+five-file and 30 MB limits together. Use PDF, JPG or PNG files up to 20 MB
+each. Temporary uploads do not run page analysis or change the assessment.
+Current unpaid pre-evaluations with a completed analysis, no pending uploads
+and no review hold can open Stripe test checkout for the saved amount.
+Test payments leave the official result locked.
 
 An open application with a positive balance and supported office can show
 test payment options. Stripe requires test mode and a test key for the office.
 Checkout opens in a new tab with a test identity and returns to the test
-payment result. Zelle uses a simulated recipient and a local reference.
+payment result. Formal applications also offer Zelle with a simulated recipient and a local reference.
 Reset the transfer or reload to try again. Neither action updates CRM, sends
 a customer email or settles the source application. Hosted verification
 remains separate.

@@ -5,10 +5,11 @@ import { environmentValue } from '@/lib/application-environment.mjs';
 import { checkoutTotal } from '@/lib/application/checkout-pricing';
 import { liveEnabled } from '@/lib/crm/live-db';
 import { validateFile } from '@/lib/dropbox/shared';
-import { AppError } from '@/lib/preeval/domain';
+import { AppError, validFile } from '@/lib/preeval/domain';
+import { documentLimit, validateDocuments } from '@/lib/preeval/upload-limits';
 import { applicationPilotOrigin } from '@/lib/preview-environment';
 import { stripeAvailable, stripePaymentMode } from '@/lib/stripe';
-import type { CustomerStatus } from './model';
+import type { CustomerStatus, LocalPreEvaluationStatus } from './model';
 import { readLocalPreviewStatus } from './local-preview';
 import { paymentOffice } from './payment';
 import { instructions } from './zelle';
@@ -36,10 +37,21 @@ export function localTestingEnabled() {
 type Upload = { scope: string; file: File; uploadedAt: string };
 const dev = globalThis as typeof globalThis & { aetStatusUploads?: Map<string, Upload> };
 const uploads = () => (dev.aetStatusUploads ??= new Map<string, Upload>());
-const scope = (record: CustomerStatus) => [record.source, record.id, record.office].join('/');
+type TestRecord = CustomerStatus | LocalPreEvaluationStatus;
+const scope = (record: TestRecord) => [
+  'kind' in record ? record.kind : 'evaluation', record.source, record.id, record.office,
+].join('/');
 const maxBytes = 200 * 1024 * 1024;
+const openStatuses = ['submitted', 'processing', 'reviewing', 'needs_information'];
 
-export function updateTestFiles(record: CustomerStatus, file: File | null) {
+function testFiles(record: TestRecord) {
+  const key = scope(record);
+  return Array.from(uploads())
+    .filter(([, entry]) => entry.scope === key)
+    .map(([id, { file, uploadedAt }]) => ({ id, name: file.name, size: file.size, uploadedAt }));
+}
+
+export async function updateTestFiles(record: TestRecord, file: File | null) {
   if (!localTestingEnabled() || !record.localTest) throw new AppError('not_found', 404);
   const store = uploads();
   const key = scope(record);
@@ -47,7 +59,14 @@ export function updateTestFiles(record: CustomerStatus, file: File | null) {
     for (const [id, entry] of store) if (entry.scope === key) store.delete(id);
     return;
   }
-  validateFile(file.name, file.size, file.type);
+  if ('kind' in record) {
+    try { validateDocuments([file]); } catch { throw new AppError('invalid_file', 415); }
+    if (!validFile(new Uint8Array(await file.slice(0, 8).arrayBuffer()), file.type))
+      throw new AppError('invalid_file', 415);
+    // Re-read after the async check so concurrent uploads cannot exceed the local limits.
+    const limit = documentLimit([...(record.readOnlyApplication.files ?? []), ...testFiles(record), file]);
+    if (limit) throw new AppError(limit, limit === 'file_limit' ? 409 : 413);
+  } else validateFile(file.name, file.size, file.type);
   let bytes = file.size;
   for (const entry of store.values()) bytes += entry.file.size;
   if (bytes > maxBytes || store.size >= 200) throw new AppError('localFull', 413);
@@ -60,12 +79,10 @@ function withLocalTests(record: CustomerStatus): CustomerStatus {
   if (
     !localTestingEnabled() ||
     !record.workflow?.readOnly ||
-    !['submitted', 'processing', 'reviewing', 'needs_information'].includes(record.status)
+    !openStatuses.includes(record.status)
   )
     return record;
-  const files = Array.from(uploads())
-    .filter(([, entry]) => entry.scope === scope(record))
-    .map(([id, { file, uploadedAt }]) => ({ id, name: file.name, size: file.size, uploadedAt }));
+  const files = testFiles(record);
   const { amount, office } = record;
   const key = paymentOffice(office)?.payment;
   const localTest: NonNullable<CustomerStatus['localTest']> = { files };
@@ -95,6 +112,30 @@ export async function readLocalStatus(id: string, preview: boolean) {
   if (preview || !liveEnabled()) throw new AppError('not_found', 404);
   const { readLocalLiveStatus } = await import('./local-live');
   const live = await readLocalLiveStatus(id);
-  if ('kind' in live) return live;
-  return withLocalTests(live);
+  if (live.kind !== 'pre-evaluation') return withLocalTests(live);
+  const app = live.readOnlyApplication;
+  if (
+    !localTestingEnabled() ||
+    !openStatuses.includes(app.status) ||
+    ['refunded', 'partially_refunded'].includes(app.payment_status)
+  ) return { ...live, localTest: undefined };
+
+  const office = 'office' in app ? app.office : null;
+  const amount = app.base_cents;
+  const localTest: LocalPreEvaluationStatus['localTest'] = { files: [] };
+  const record = { ...live, source: 'live' as const, office, amount, localTest };
+  localTest.files = testFiles(record);
+  // A staff projection excludes the unpaid assessment. Only simulate checkout
+  // for a current, completed run, without requesting or releasing that result.
+  if (
+    'checkout_cents' in app && app.status === 'processing' && app.ai_status === 'completed' &&
+    !app.uploads_pending && !app.requires_review && ['unpaid', 'pending', 'expired', 'failed'].includes(app.payment_status)
+  ) {
+    const key = paymentOffice(office)?.payment;
+    const total = app.checkout_cents ?? checkoutTotal(amount);
+    if (key && Number.isSafeInteger(amount) && amount > 0 && Number.isSafeInteger(total) &&
+        total >= amount && total >= 50 && total <= 99_999_999)
+      localTest.payment = { total, stripe: stripePaymentMode() === 'test' && stripeAvailable(key) };
+  }
+  return record;
 }

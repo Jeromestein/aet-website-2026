@@ -1,8 +1,7 @@
 import { z } from 'zod';
 import { createHash } from 'node:crypto';
 export const PROMPT_VERSION = 'preeval-direct-pages-v3';
-export const MAX_DOCUMENTS = 5;
-export const MAX_TOTAL_BYTES = 30 * 1024 * 1024;
+export { MAX_DOCUMENTS, MAX_TOTAL_BYTES } from './upload-limits';
 export type AcademicInput = { school: string; country: string; degree: string; start: string; end: string };
 export type AnalysisDocument = { id: string; mime: string; bytes: Buffer; pages: number; sha256: string };
 const fact = z.string().max(500).nullable();

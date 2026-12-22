@@ -39,9 +39,9 @@ vi.mock('@/lib/preeval/production', () => ({productionMode: mocks.production}));
 vi.mock('@/lib/application/intake-server', () => ({readIntake: mocks.readIntake}));
 
 const id = 'eeeeeeee-2354-4abc-8def-123456789000';
-function check(applicationId: string, search = '') {
+function check(applicationId: string, search = '', ip = 'local') {
   return POST(new Request('http://localhost/api/customer-status' + search, {
-    method: 'POST', headers: {origin: 'http://localhost'}, body: JSON.stringify({ applicationId }),
+    method: 'POST', headers: {origin: 'http://localhost','x-forwarded-for':ip}, body: JSON.stringify({ applicationId }),
   }));
 }
 beforeEach(() => {
@@ -133,6 +133,74 @@ describe('historical formal Status', () => {
           method:'POST', headers:{origin:'http://localhost:3021'},body:form,
         }));
       };
+
+      describe('current pre-evaluation', () => {
+        const order = {service:'pre-evaluation', amount:'1900', total:'1988'};
+        const summary = {id,office:'Miami',kind:'preeval',status:'processing',amount:1988,
+          payment_status:'unpaid',educations:[],files:Array.from({length:4}, (_,index) => ({
+            id:String(index),name:index+'.pdf',bytes:100,created_at:'2026-11-20T19:00:00Z',path:'private',
+          }))};
+        const detail = {base_cents:1900,ai_status:'completed',uploads_pending:false,requires_review:false};
+        const read = async () => (await check(id,'','192.0.2.1')).json();
+        beforeEach(() => { mocks.liveQuery.mockResolvedValue([{summary,detail}]); });
+
+        it('combines original and temporary files for limits and clears only temporary files', async () => {
+          const file = new File(['%PDF-1.7'], 'local.pdf', {type:'application/pdf'});
+          expect((await action('upload',file)).status).toBe(403);
+          expect((await action('upload',new File(['bad'],'fake.pdf',{type:'application/pdf'}),order)).status).toBe(415);
+          mocks.liveQuery.mockResolvedValueOnce([{summary:{...summary,files:[{bytes:30*1024*1024}]},detail}]);
+          expect((await action('upload',file,order)).status).toBe(413);
+          expect((await action('upload',file,order)).status).toBe(200);
+          expect((await action('upload',file,order)).status).toBe(409);
+          const result = await read();
+          expect(result.localTest.files).toMatchObject([{name:'local.pdf',size:8}]);
+          expect(result.readOnlyApplication.files).toHaveLength(4);
+          expect(result.readOnlyApplication.files[0]).toMatchObject({size:100,name:'0.pdf'});
+          expect(JSON.stringify(result)).not.toContain('private');
+          expect((await action('clear',undefined,order)).status).toBe(200);
+          const cleared = await read();
+          expect(cleared.localTest.files).toEqual([]);
+          expect(cleared.readOnlyApplication).toEqual(result.readOnlyApplication);
+          expect(mocks.fetch).not.toHaveBeenCalled();
+        });
+
+        it('uses the saved pre-evaluation price and Stripe test credentials without a customer reference', async () => {
+          const result = await read();
+          expect(result.localTest.payment).toEqual({stripe:true,total:1988});
+          expect(result.readOnlyApplication).not.toHaveProperty('can_checkout');
+          const invalid: Record<string, string>[] = [{total:'1'}, {amount:'2000'}, {office:'Boston'}];
+          for (const override of invalid) {
+            expect((await action('stripe',undefined,{...order,...override})).status).toBe(409);
+          }
+          const url = 'https://checkout.stripe.com/c/pay/cs_test_sample';
+          mocks.fetch.mockResolvedValueOnce(Response.json({url,id:'cs_test_sample',livemode:false}));
+          expect(await (await action('stripe',undefined,order)).json()).toEqual({url});
+          const fields = mocks.fetch.mock.calls[0][1].body as URLSearchParams;
+          expect(fields.get('line_items[0][price_data][unit_amount]')).toBe('1988');
+          expect(fields.get('metadata[service]')).toBe('pre-evaluation');
+          expect(fields.get('customer_email')).toBe('test@example.invalid');
+          expect(fields.toString()).not.toContain(id);
+          vi.stubEnv('STRIPE_PAYMENT_MODE','live');
+          expect((await action('stripe',undefined,order)).status).toBe(409);
+          expect(mocks.fetch).toHaveBeenCalledOnce();
+        });
+
+        it('rechecks eligibility at checkout and keeps inactive applications closed', async () => {
+          for (const overrides of [{ai_status:'running'}, {requires_review:true}, {uploads_pending:true}]) {
+            mocks.liveQuery.mockResolvedValueOnce([{summary,detail:{...detail,...overrides}}]);
+            expect((await action('stripe',undefined,order)).status).toBe(409);
+          }
+          for (const overrides of [{payment_status:'paid'}, {status:'needs_information'}]) {
+            mocks.liveQuery.mockResolvedValueOnce([{summary:{...summary,...overrides},detail}]);
+            expect((await read()).localTest).toEqual({files:[]});
+          }
+          for (const overrides of [{status:'cancelled'},{status:'completed'},{payment_status:'refunded'}]) {
+            mocks.liveQuery.mockResolvedValueOnce([{summary:{...summary,...overrides},detail}]);
+            expect((await read()).localTest).toBeUndefined();
+          }
+          expect(mocks.fetch).not.toHaveBeenCalled();
+        });
+      });
 
       it('stores temporary files separately and checks access on each operation', async () => {
         const file = new File(['test'], 'example.pdf', {type:'application/pdf'});

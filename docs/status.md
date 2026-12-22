@@ -228,8 +228,10 @@ until the office confirms or dismisses the report in CRM. Desktop and mobile
 checks used synthetic cases. Signed Stripe simulations and transfer review
 passed against disposable PostgreSQL. Production activation is pending.
 
-On port 3021, local Status supports temporary uploads, Stripe sandbox checkout
-and a resettable Zelle simulation for eligible formal applications.
+On port 3021, local Status supports temporary uploads and Stripe sandbox
+checkout for eligible formal applications and current CRM Live pre-evaluations.
+Formal applications also support a resettable Zelle simulation. Pre-evaluation
+tests preserve the saved price and do not trigger analysis or release a result.
 [Local testing](development.md#local-status-testing) preserves the original
 files and payment state. Authorized staff can use current and historical
 Production IDs when Live is enabled. Explicit Preview never uses Live.

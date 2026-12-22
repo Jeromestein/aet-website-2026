@@ -12,14 +12,25 @@ type IntakeDetails = {
  delivery: IntakeReceipt['data']['evaluationDelivery'];
  quote: IntakeReceipt['quote'];
 };
+export type StatusFile = { id:string; name:string; size:number; uploadedAt:string };
+export type LocalPreEvaluationStatus = {
+  kind: 'pre-evaluation';
+  id: string;
+  source: 'live' | 'preview';
+  office: string | null;
+  amount: number;
+  readOnlyApplication: {files: StatusFile[] | null};
+  localTest: {files: StatusFile[]; payment?: {stripe:boolean; total:number}};
+};
+
 export type CustomerStatus = {
  source: 'live' | 'preview';
  localTest?: {
-   files: {id:string;name:string;size:number;uploadedAt:string}[];
+   files: StatusFile[];
    payment?: {recipient: ZelleInstructions; stripe: boolean};
  };
  documents?: {state: 'ready'; token: string; canUpload: boolean} | {state: 'unavailable'}
-   | {state: 'indexed'; files: {id:string;name:string;size:number;uploadedAt:string}[]};
+   | {state: 'indexed'; files: StatusFile[]};
  portalUrl: string | null;
  legacyPayment?: LegacyPaymentState;
  zelle?: ZelleSummary;

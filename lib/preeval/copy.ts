@@ -89,6 +89,8 @@ const en = {
   uploadHint:
     "A clear diploma or degree certificate can help the assessment. Documents are optional.",
   uploadLimits: "Up to 20 MB each · 5 files per application",
+  document_total_size_limit: "Up to 30 MB in total",
+  localCheckoutError: "Could not open Stripe test checkout. Try again or refresh the page.",
   uploadTotals: "10 pages per PDF · 20 pages and 30 MB total",
   uploadDone: "Documents saved. Your assessment will start automatically.",
   cancelledCheckout:
@@ -224,6 +226,8 @@ const zh: Copy = {
   uploadHint:
     "清晰的毕业证或学位证有助于评估。文件为选填。",
   uploadLimits: "单个文件最多 20 MB，每份申请最多 5 个文件",
+  document_total_size_limit: "文件总大小最多 30 MB",
+  localCheckoutError: "未能打开 Stripe 测试结账，请重试或刷新页面。",
   uploadTotals: "每份 PDF 最多 10 页，总计最多 20 页、30 MB",
   uploadDone: "文件已保存，评估将自动开始。",
   cancelledCheckout: "付款未完成，已保存的申请仍可访问。",
@@ -358,6 +362,8 @@ const es: Copy = {
   uploadHint:
     "Un diploma legible puede ayudar. Los documentos son opcionales.",
   uploadLimits: "Hasta 20 MB por archivo · 5 archivos por solicitud",
+  document_total_size_limit: "Hasta 30 MB en total",
+  localCheckoutError: "No se pudo abrir el pago de prueba de Stripe. Inténtelo de nuevo o actualice la página.",
   uploadTotals: "10 páginas por PDF · 20 páginas y 30 MB en total",
   uploadDone: "Documentos guardados. Su evaluación comenzará automáticamente.",
   cancelledCheckout: "El pago no se completó. Su solicitud sigue guardada.",

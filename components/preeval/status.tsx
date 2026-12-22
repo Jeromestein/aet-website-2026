@@ -5,6 +5,8 @@ import { ArrowRight, BookOpen, CreditCard, Files, GraduationCap, LockKeyhole, Ro
 import type { Locale } from '@/i18n/routing';
 import { applicationCopy } from '@/lib/application/copy';
 import { statusCopy } from '@/lib/customer-status/copy';
+import { localCheckoutLabel } from '@/lib/customer-status/local-checkout';
+import type { LocalPreEvaluationStatus } from '@/lib/customer-status/model';
 import { countryLabel } from '@/lib/legacy-application/countries';
 import { copy, stateLabel } from '@/lib/preeval/copy';
 import { pathFor } from '@/lib/preeval/domain';
@@ -13,7 +15,7 @@ import { PaymentTotals } from '@/components/application/payment-totals';
 import { ApplicationReviewTemplate } from '@/components/application/review-template';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import {
-  OfficeRequest, ReadOnlyNotice, StatusFacts, StatusLayout, StatusSection, StatusSummary, statusDate,
+  LocalTestNotice, OfficeRequest, ReadOnlyNotice, StatusFacts, StatusLayout, StatusSection, StatusSummary, statusDate,
 } from '@/components/customer-status/status-section';
 import s from '@/components/customer-status/status.module.css';
 import styles from './status.module.css';
@@ -57,6 +59,9 @@ const instructions = {
   en: {
     waived: 'Waived',
     ready: 'Result ready',
+    localDocuments: ['Test an upload', 'Files stay on this computer for up to an hour and do not trigger a new assessment.'],
+    localPayment: ['Test online payment', 'Stripe test checkout will not charge you or unlock the result.'],
+    unavailable: 'Stripe test checkout is unavailable for this office.',
     documents: ['Check your education', 'You can add a diploma or degree certificate. If AET asks for a specific document, upload it here.'],
     assessment: ['Follow your assessment', 'This page updates automatically. You can return using your confirmation email.'],
     payment: ['View your result', 'When the assessment is ready, pay online to see your U.S. equivalency and the reasons for it.'],
@@ -67,6 +72,9 @@ const instructions = {
   zh: {
     waived: '已免收',
     ready: '结果已就绪',
+    localDocuments: ['测试文件上传', '测试文件仅在本机保留一小时，可随时清除，不会触发重新评估。'],
+    localPayment: ['测试在线付款', 'Stripe 测试结账不会实际扣款，也不会解锁正式结果。'],
+    unavailable: '该办公室暂时无法使用 Stripe 测试结账。',
     documents: ['核对学历信息', '您可以上传毕业证或学位证。如果 AET 要求补件，请按留言上传。'],
     assessment: ['查看评估进度', '本页会自动更新。您也可以通过确认邮件中的链接随时返回。'],
     payment: ['查看预评估结果', '评估完成后，在线付款即可查看美国对应学历及评估依据。'],
@@ -77,6 +85,9 @@ const instructions = {
   es: {
     waived: 'Exento',
     ready: 'Resultado listo',
+    localDocuments: ['Probar la carga', 'Los archivos se guardan en este equipo hasta una hora y no generan otra evaluación.'],
+    localPayment: ['Probar el pago', 'La prueba de Stripe no realiza cargos ni desbloquea el resultado.'],
+    unavailable: 'El pago de prueba de Stripe no está disponible para esta oficina.',
     documents: ['Revise sus estudios', 'Puede adjuntar su título o diploma. Si AET solicita un documento, súbalo aquí.'],
     assessment: ['Siga su evaluación', 'Esta página se actualiza automáticamente. Puede volver desde el correo de confirmación.'],
     payment: ['Consulte su resultado', 'Cuando esté listo, pague en línea para ver la equivalencia en EE. UU. y su fundamento.'],
@@ -98,6 +109,7 @@ type Props = {
   app: PreEvaluationRecord;
   locale: Locale;
   readOnly: boolean;
+  local?: LocalPreEvaluationStatus;
   busy: string;
   cancelledCheckout: boolean;
   error: string;
@@ -107,7 +119,7 @@ type Props = {
 };
 
 export function PreEvaluationStatus({
-  app, locale, readOnly, busy, cancelledCheckout, error, onAction, showCancel, children,
+  app, locale, readOnly, local, busy, cancelledCheckout, error, onAction, showCancel, children,
 }: Props) {
   const t = copy(locale);
   const c = applicationCopy[locale];
@@ -117,7 +129,10 @@ export function PreEvaluationStatus({
   const review = !inactive && app.requires_review;
   const requested = !inactive && !review && app.status === 'needs_information';
   const paid = ['paid', 'waived'].includes(app.payment_status);
-  const checkout = !readOnly && !inactive && !requested && !review && !paid && app.can_checkout === true;
+  const testPayment = local?.localTest.payment;
+  const checkout = !inactive && !requested && !review && !paid &&
+    (local ? !!testPayment : !readOnly && app.can_checkout === true);
+  const canUpload = !readOnly || !!local;
   const released = !inactive && !review && app.status === 'completed' && paid && app.result;
   const previous = !inactive && app.payment_status === 'paid' && !released && app.previous_result;
   const result = released || previous;
@@ -127,6 +142,7 @@ export function PreEvaluationStatus({
 
   function nextSteps() {
     if (released) return [guide.result, guide.formal];
+    if (local) return checkout ? [guide.localPayment, guide.localDocuments] : [guide.localDocuments];
     if (inactive || readOnly) return [guide.contact];
     if (checkout) return [guide.payment, guide.result];
     if (review || requested || paid) return [guide.documents, guide.assessment];
@@ -164,9 +180,9 @@ export function PreEvaluationStatus({
   return <StatusLayout locale={locale} steps={nextSteps()}>
     <StatusSummary title={t.resultTitle} status={inactive ? 'inactive' : review ? 'reviewing' : app.status}
       label={badge()}
-      notice={readOnly && <ReadOnlyNotice locale={locale} />}>
+      notice={local ? <LocalTestNotice locale={locale} source={local.source} /> : readOnly && <ReadOnlyNotice locale={locale} />}>
       {requested && <OfficeRequest title={t.requestHeading} message={app.customer_message || t.requestHint}
-        uploadLabel={t.upload} href={readOnly ? undefined : '#documents'} />}
+        uploadLabel={t.upload} href={canUpload ? '#documents' : undefined} />}
       <StatusFacts locale={locale} paid={paid} payment={payment}>
         {app.created_at && <div><dt>{status.submitted}</dt><dd>{statusDate(app.created_at, locale)}</dd></div>}
         <div className={styles.identifier}><dt>{t.id}</dt><dd dir="ltr">{app.id}</dd></div>
@@ -176,7 +192,7 @@ export function PreEvaluationStatus({
         <GlassButton size="lg" material="tinted" className={styles.primary} icon={<RotateCw aria-hidden="true" />}
           iconPosition="start" disabled={!!busy} onClick={() => onAction('retry-ai')}>{t.retryAnalysis}</GlassButton>}
       {cancelledCheckout && checkout && <p className={styles.progress}>{t.cancelledCheckout}</p>}
-      {error && <p role="alert" className={s.error}>{error}</p>}
+      {error && !testPayment && <p role="alert" className={s.error}>{error}</p>}
     </StatusSummary>
 
     {(result || checkout) && <StatusSection aria-labelledby="equivalency-heading">
@@ -206,19 +222,20 @@ export function PreEvaluationStatus({
           </GlassButton>
         </div>
       </div> : <>
-        <p>{t.analysisComplete}</p>
-        <PaymentTotals locale={locale} label={c.preeval} base={app.base_cents} total={app.checkout_cents} />
+        <p>{testPayment ? testPayment.stripe ? guide.localPayment[1] : guide.unavailable : t.analysisComplete}</p>
+        <PaymentTotals locale={locale} label={c.preeval} base={app.base_cents} total={testPayment?.total ?? app.checkout_cents} />
         <GlassButton size="lg" material="tinted" className={styles.primary} icon={<CreditCard aria-hidden="true" />}
           iconPosition="start" onClick={() => onAction('checkout')}
-          disabled={!!busy} aria-busy={busy === 'checkout'}>
-          {busy === 'checkout' ? t.loading : t.pay}
+          disabled={!!busy || testPayment?.stripe === false} aria-busy={busy === 'checkout'}>
+          {busy === 'checkout' ? t.loading : local ? localCheckoutLabel(locale) : t.pay}
         </GlassButton>
+        {testPayment && error && <p role="alert" className={s.error}>{error}</p>}
       </>}
     </StatusSection>}
 
     <StatusSection id="documents" aria-labelledby="documents-heading" style={{ scrollMarginTop: 110 }}>
       <div className={s.sectionHeading}>
-        {readOnly || app.status === 'cancelled' ? <Files aria-hidden="true" /> : <Upload aria-hidden="true" />}
+        {!canUpload || app.status === 'cancelled' ? <Files aria-hidden="true" /> : <Upload aria-hidden="true" />}
         <h2 id="documents-heading">{locale === 'en' ? 'Supporting Documents' : t.documents}</h2>
       </div>
       {!readOnly && !requested && !inactive && !app.can_skip_documents && <p>{t.uploadHint}</p>}

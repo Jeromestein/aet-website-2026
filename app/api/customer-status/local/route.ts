@@ -15,6 +15,7 @@ export const runtime = 'nodejs';
 const input = z.object({
   applicationId: z.uuid(),
   source: z.enum(['live', 'preview']),
+  service: z.enum(['evaluation', 'pre-evaluation']).default('evaluation'),
   action: z.enum(['upload', 'clear', 'stripe']),
 });
 let windowEnd = 0,
@@ -42,11 +43,14 @@ export async function POST(request: Request) {
     // Recheck staff and office access on each operation. Never accept a file path,
     // price, account or destination selected by the client.
     const record = await readLocalStatus(applicationId, source === 'preview');
-    if ('kind' in record || record.source !== source || !record.localTest) throw new AppError('access', 403);
+    if (
+      !record.localTest || record.source !== source ||
+      parsed.data.service !== ('kind' in record ? record.kind : 'evaluation')
+    ) throw new AppError('access', 403);
     if (action !== 'stripe') {
       const file = form.get('file');
-      if (action === 'clear') updateTestFiles(record, null);
-      else if (file instanceof File) updateTestFiles(record, file);
+      if (action === 'clear') await updateTestFiles(record, null);
+      else if (file instanceof File) await updateTestFiles(record, file);
       else throw new AppError('invalid');
       return json({ success: true });
     }
@@ -66,14 +70,17 @@ export async function POST(request: Request) {
       (process.env.STRIPE_TEST_SITE_URL && new URL(process.env.STRIPE_TEST_SITE_URL).origin !== origin)
     )
       throw new AppError('unavailable', 409);
+    const total = 'recipient' in payment ? checkoutTotal(record.amount) : payment.total;
+    if (parsed.data.service === 'pre-evaluation' && String(total) !== form.get('total'))
+      throw new AppError('unavailable', 409);
     const url = await createStripeCheckout({
-      amount: (checkoutTotal(record.amount) / 100).toFixed(2),
+      amount: (total / 100).toFixed(2),
       office,
       locale: language.data,
       name: 'AET Test',
       email: 'test@example.invalid',
-      service: 'evaluation',
-      serviceDetails: 'Local Status test ' + payment.recipient.memo,
+      service: parsed.data.service,
+      serviceDetails: 'Local Status test ' + ('recipient' in payment ? payment.recipient.memo : 'Pre-Evaluation'),
       requestUrl: origin,
       token: randomUUID(),
     });

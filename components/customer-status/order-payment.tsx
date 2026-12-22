@@ -7,6 +7,7 @@ import { ZelleInstructions } from '@/components/payment/zelle-offices';
 import type { ZelleInstructions as Recipient } from '@/lib/customer-status/payment';
 import { PaymentTotals } from '@/components/application/payment-totals';
 import { checkoutTotal } from '@/lib/application/checkout-pricing';
+import { localCheckoutLabel, openTestCheckout } from '@/lib/customer-status/local-checkout';
 import { statusCopy } from '@/lib/customer-status/copy';
 import { sectionsCopy } from '@/lib/customer-status/sections-copy';
 import { checkoutLifetime, legacyBalance, paymentOffice } from '@/lib/customer-status/payment';
@@ -25,7 +26,6 @@ const messages = {
     uncertain:
       'We could not confirm your transfer report. Do not pay again. Refresh the payment status or contact your office.',
     test: 'Test payment only. Do not send money.',
-    localCard: 'Open Stripe test checkout in a new tab',
     resetTest: 'Reset test transfer',
     checkout: 'Continue to secure payment',
     closed: 'Payment is not available for this application.',
@@ -48,7 +48,6 @@ const messages = {
     sent: '我已完成转账',
     uncertain: '暂时无法确认转账是否登记成功。请勿重复付款，请刷新付款状态或联系办理办公室。',
     test: '仅供测试，请勿实际转账。',
-    localCard: '在新标签页打开 Stripe 测试结账',
     resetTest: '重置测试转账',
     checkout: '前往安全付款',
     closed: '此申请目前无法付款。',
@@ -72,7 +71,6 @@ const messages = {
     uncertain:
       'No pudimos confirmar el registro de su transferencia. No pague de nuevo. Actualice el estado o contacte a su oficina.',
     test: 'Solo para pruebas. No envíe dinero.',
-    localCard: 'Abrir pago de prueba de Stripe en otra pestaña',
     resetTest: 'Reiniciar transferencia de prueba',
     checkout: 'Continuar al pago seguro',
     closed: 'El pago no está disponible para esta solicitud.',
@@ -110,29 +108,6 @@ type Props = {
 };
 
 export const waitingForOffice = (locale: Locale) => messages[locale].waiting;
-
-async function openTestCheckout(record: CustomerStatus, locale: Locale) {
-  const tab = window.open('about:blank', '_blank');
-  if (tab) tab.opener = null;
-  try {
-    const form = new FormData();
-    form.set('action', 'stripe');
-    form.set('applicationId', record.id);
-    form.set('source', record.source);
-    form.set('amount', String(record.amount));
-    form.set('office', record.office ?? '');
-    form.set('locale', locale);
-    const response = await fetch('/api/customer-status/local', { method: 'POST', body: form });
-    if (!response.ok) throw new Error();
-    const url = new URL((await response.json()).url);
-    if (url.origin !== 'https://checkout.stripe.com') throw new Error();
-    if (tab) tab.location.replace(url.href);
-    else location.assign(url.href);
-  } catch (error) {
-    tab?.close();
-    throw error;
-  }
-}
 
 export function OrderPayment({ record, locale, expired, now, onRefreshPayment }: Props) {
   const t = sectionsCopy[locale],
@@ -416,7 +391,7 @@ export function OrderPayment({ record, locale, expired, now, onRefreshPayment }:
                 >
                   {stripe
                     ? local
-                      ? m.localCard
+                      ? localCheckoutLabel(locale)
                       : workflow && !zelle
                         ? m.checkout
                         : t.continueOnline

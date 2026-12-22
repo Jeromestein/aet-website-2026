@@ -337,6 +337,10 @@ These checks do not activate hosted Production.
 - [x] Verify local Status on desktop and mobile with a temporary upload,
   reload and cleanup, Stripe sandbox checkout, Zelle instructions and reset,
   and an expired historical payment. Keep hosted files and payments unchanged.
+- [x] Verify local pre-evaluation Status on desktop and mobile with an unpaid
+  CRM Live application. Check the fifth upload, sixth-file limit, reload,
+  cleanup and Stripe sandbox total. Confirm the original files, payment
+  records and assessment remain unchanged.
 - [ ] Complete the [Status payment rollout](legacy-status-payment.md).
   Verify both signed merchant endpoints, historical portal cutover, CRM
   permissions, customer return, settlement, refund and Zelle confirmation

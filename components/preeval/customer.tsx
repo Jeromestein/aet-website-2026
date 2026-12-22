@@ -2,6 +2,9 @@
 import type { Locale } from "@/i18n/routing";
 import { ContinueWithoutDocuments, PreEvaluationStatus, type PreEvaluationRecord } from "./status";
 import statusStyles from "@/components/customer-status/status.module.css";
+import { FileManager } from "@/components/documents/file-manager";
+import { openTestCheckout } from "@/lib/customer-status/local-checkout";
+import type { LocalPreEvaluationStatus } from "@/lib/customer-status/model";
 import { UploadRecovery } from "@/components/documents/upload-recovery";
 import { PreevalDocumentUploader, type SavedFile } from "./document-uploader";
 import { FileDropzone } from "@/components/documents/upload-panel";
@@ -342,11 +345,13 @@ export function ApplicationResult({
   id,
   showCancel,
   readOnlyApplication,
+  local,
 }: {
   locale: Locale;
   id: string;
   showCancel: boolean;
   readOnlyApplication?: ReadOnlyPreEvaluation;
+  local?: LocalPreEvaluationStatus;
 }) {
   const openedDocuments = useRef(false);
   const latestRead = useRef(0);
@@ -396,6 +401,15 @@ export function ApplicationResult({
     }
   }, [app]);
   async function action(name: string, body: Record<string, unknown> = {}) {
+    if (local) {
+      if (busy || name !== 'checkout' || !local.localTest.payment?.stripe) return;
+      setBusy('checkout');
+      setError('');
+      try { await openTestCheckout(local, locale); }
+      catch { setError(t.localCheckoutError); }
+      finally { setBusy(''); }
+      return;
+    }
     if (readOnlyApplication || (name === 'checkout' && !app?.can_checkout)) return;
     setBusy(name);
     setError("");
@@ -427,14 +441,17 @@ export function ApplicationResult({
   );
 
   return (
-    <PreEvaluationStatus app={app} locale={locale} readOnly={!!readOnlyApplication}
+    <PreEvaluationStatus app={app} locale={locale} readOnly={!!readOnlyApplication} local={local}
       cancelledCheckout={cancelled} showCancel={showCancel} busy={busy} error={error || loadError} onAction={action}>
-      {readOnlyApplication ? (
-        readOnlyApplication.files === null ? <p>{{
+      {readOnlyApplication?.files === null && <p>{{
           en: 'Files from the previous system are not available in this local view.',
           zh: '本地预览暂不显示旧系统中的附件。',
           es: 'Los archivos del sistema anterior no están disponibles en esta vista local.',
-        }[locale]}</p> : readOnlyApplication.files.length ? <ul className={documentStyles.files}>{readOnlyApplication.files.map(file =>
+        }[locale]}</p>}
+      {local ? (
+        <FileManager key={id} embedded local={local} onBusyChange={uploading => setBusy(uploading ? 'upload' : '')} />
+      ) : readOnlyApplication ? (
+        readOnlyApplication.files === null ? null : readOnlyApplication.files.length ? <ul className={documentStyles.files}>{readOnlyApplication.files.map(file =>
           <li key={file.id}><span className={documentStyles.fileName}>{file.name}</span></li>)}</ul> : <p>{fileCopy('empty')}</p>
       ) : current && (
         <PreevalDocumentUploader key={id} id={id} locale={locale} files={current.files} canUpload={app.status !== 'cancelled'}

@@ -50,6 +50,16 @@ export function statusDate(value: string, locale: Locale) {
     : statusCopy[locale].unknown;
 }
 
+export function LocalTestNotice({ locale, source }: { locale: Locale; source: 'live' | 'preview' }) {
+  return <p className={s.sectionNotice}>
+    {source === 'live' ? {en:'Production application',zh:'生产申请',es:'Solicitud de producción'}[locale] : 'Preview'}
+    {' · '}{({
+    en:'Local testing · Uploads and payments do not change this application.',
+    zh:'本地测试 · 上传文件和测试付款均不会更改原申请。',
+    es:'Prueba local · Las cargas y los pagos de prueba no modifican la solicitud.',
+   })[locale]}</p>;
+}
+
 export function ReadOnlyNotice({ locale }: { locale: Locale }) {
   return <p className={s.sectionNotice}>
     {{ en: 'Production application · Read only', zh: '生产环境申请 · 仅供查看', es: 'Solicitud de producción · Solo lectura' }[locale]}

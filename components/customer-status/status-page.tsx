@@ -7,17 +7,18 @@ import type { Locale } from '@/i18n/routing';
 import type { ReadOnlyPreEvaluation } from '@/components/preeval/customer';
 import { paymentWindow } from '@/lib/customer-status/payment-window';
 import { statusCopy } from '@/lib/customer-status/copy';
-import { statusLookup, type CustomerStatus } from '@/lib/customer-status/model';
+import { statusLookup, type CustomerStatus, type LocalPreEvaluationStatus } from '@/lib/customer-status/model';
 import { ApplicationIdField, LookupButton } from '@/components/ui/application-lookup';
 import { PaymentContact, waitingForOffice } from './order-payment';
-import { ReadOnlyNotice, StatusFacts, StatusLayout, StatusSummary, statusDate } from './status-section';
+import { LocalTestNotice, ReadOnlyNotice, StatusFacts, StatusLayout, StatusSummary, statusDate } from './status-section';
 import { FormalWorkflow } from './formal-workflow';
 import '@/components/ui/glass-utilities.css';
 import s from './status.module.css';
 import { intakeCopy } from '@/lib/application/intake-copy';
 import { StatusSections } from './sections';
 const PreEvaluationResult = dynamic(() => import('../preeval/customer').then(module => module.ApplicationResult));
-type PreEvaluationLookup = { kind: 'pre-evaluation'; id: string; readOnlyApplication?: ReadOnlyPreEvaluation };
+type PreEvaluationLookup = (LocalPreEvaluationStatus & {readOnlyApplication: ReadOnlyPreEvaluation})
+ | { kind: 'pre-evaluation'; id: string; readOnlyApplication?: ReadOnlyPreEvaluation };
 type LookupResult = CustomerStatus | PreEvaluationLookup;
 async function readStatus(applicationId: string, preview: boolean, signal?: AbortSignal): Promise<LookupResult> {
  const response = await fetch('/api/customer-status'+(preview?'?source=preview':''), {
@@ -147,6 +148,7 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
  },[record,initialId,returnCheck]);
  function submit(e:FormEvent){e.preventDefault();if(lookup==='idle') void check(id,true);}
  if (preEvaluation) return <PreEvaluationResult key={preEvaluation.id} locale={locale} id={preEvaluation.id}
+  local={'localTest' in preEvaluation ? preEvaluation : undefined}
   readOnlyApplication={preEvaluation.readOnlyApplication} showCancel={showPreEvaluationCancel}/>;
  if (!record) return <main className={`${s.main} ${s.lookupPage}`} id="main-content">
   <header className={s.intro}><h1>{t.title}</h1><p>{t.intro}</p></header>
@@ -168,13 +170,7 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
  </main>;
  return <StatusLayout locale={locale}>
     <StatusSummary title={t.heading} status={record.status} label={label(t.status, record.status)} notice={<>
-      {record.localTest && <p className={s.sectionNotice}>
-       {record.source === 'live' ? {en:'Production application',zh:'生产申请',es:'Solicitud de producción'}[locale] : 'Preview'}
-       {' · '}{({
-       en:'Local testing · Uploads and payments do not change this application.',
-       zh:'本地测试 · 上传文件和测试付款均不会更改原申请。',
-       es:'Prueba local · Las cargas y los pagos de prueba no modifican la solicitud.',
-      })[locale]}</p>}
+      {record.localTest && <LocalTestNotice locale={locale} source={record.source} />}
       {!record.localTest && record.source==='live' && record.workflow?.readOnly && <ReadOnlyNotice locale={locale}/>}
       {!record.localTest && record.source==='preview'&&!record.workflow?.production&&<p className={s.sectionNotice}>{intakeCopy[locale].test}{record.workflow?.readOnly && ' · ' + ({en:'Read only', zh:'仅供查看', es:'Solo lectura'}[locale])}</p>}
     </>}>

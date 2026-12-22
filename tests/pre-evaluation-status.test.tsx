@@ -45,6 +45,26 @@ describe('English result headings', () => {
 });
 
 describe('Pre-evaluation in the shared Status layout', () => {
+  it('offers only temporary uploads and test checkout for a locally opened unpaid application', () => {
+    const file = {id:'file',name:'Degree.pdf',size:100,uploadedAt:'2026-11-20T23:00:00Z'};
+    const snapshot = {...sample, can_checkout:false, files:[file]};
+    const html = renderToStaticMarkup(
+      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+        <ApplicationResult locale="en" id={sample.id} showCancel readOnlyApplication={snapshot}
+          local={{kind:'pre-evaluation',source:'live',id:sample.id,amount:1800,office:'Miami',
+            readOnlyApplication:snapshot,localTest:{payment:{stripe:true,total:1885},
+              files:[{...file,id:'test',name:'Test.png'}]}}} />
+      </NextIntlClientProvider>
+    );
+    for (const text of ['Local testing', 'Open Stripe test checkout', '$18.85', 'Degree.pdf', 'Test.png',
+      'accept=".pdf,.jpg,.jpeg,.png"', messages.documents.clearLocal, copy('en').uploadLimits]) {
+      expect(html).toContain(text);
+    }
+    for (const text of ['Read only', '/api/pre-evaluation/files/', 'Pay &amp; unlock result', copy('en').cancel, 'Zelle']) {
+      expect(html).not.toContain(text);
+    }
+  });
+
   it('uses the same summary and released result for a saved, read-only application', () => {
     const html = renderToStaticMarkup(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">

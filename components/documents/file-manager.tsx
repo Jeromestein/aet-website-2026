@@ -1,19 +1,21 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { ApplicationIdField, LookupButton, LookupField } from '@/components/ui/application-lookup';
 import { FormInput } from '@/components/ui/form-input';
 import { FormSelect } from '@/components/ui/form-select';
 import { CHUNK_SIZE, ACCEPTED_FILES, DocumentError, validateFile, type ErrorCode as DocumentErrorCode, type FileEntry, type FilePage } from '@/lib/dropbox/shared';
 import styles from './documents.module.css';
-import type { CustomerStatus } from '@/lib/customer-status/model';
+import type { CustomerStatus, LocalPreEvaluationStatus } from '@/lib/customer-status/model';
+import { copy as preEvaluationCopy } from '@/lib/preeval/copy';
+import { documentLimit, validateDocuments } from '@/lib/preeval/upload-limits';
 import type { UploadRecovery as Recovery } from '@/lib/preeval/upload-recovery';
 import { UploadedFileRow, UploadedFilesPanel, UploadPanel, UploadQueueRow } from './upload-panel';
 import { UploadRecovery } from './upload-recovery';
 import { contentHash, base64 } from '@/lib/dropbox/upload-client';
 
-type ErrorCode = DocumentErrorCode | 'localFull';
+type ErrorCode = DocumentErrorCode | 'localFull' | 'invalid_file' | 'file_limit' | 'document_total_size_limit';
 type Status = 'pending' | 'hashing' | 'uploading' | 'saving' | 'success' | 'failed' | 'cancelled';
 type QueueFile = { id: string; file: File; status: Status; percent: number; error?: ErrorCode; archiveFailed?: boolean };
 class RequestError extends Error {
@@ -26,7 +28,8 @@ async function request<T>(url: string, init: RequestInit, token?: string): Promi
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const code = url.startsWith('/api/customer-status') && !['invalid','fileType','tooLarge','localFull'].includes(data.error)
+    const code = url.startsWith('/api/customer-status') &&
+      !['invalid','fileType','tooLarge','localFull','invalid_file','file_limit','document_total_size_limit'].includes(data.error)
       ? [401,403,404].includes(response.status) ? 'access' : 'upstream'
       : data.error ?? 'upstream';
     throw new RequestError(code, response.status, Math.min(300, Number(response.headers.get('Retry-After')) || 1));
@@ -45,14 +48,15 @@ function delay(ms: number, signal: AbortSignal) {
   });
 }
 
-type LocalStatus = Pick<CustomerStatus, 'id' | 'source' | 'documents' | 'localTest'>;
+type LocalStatus = Pick<CustomerStatus, 'id' | 'source' | 'documents' | 'localTest'> | LocalPreEvaluationStatus;
 type ManagerProps = {
   embedded?: boolean; uploadPanelId?: string; canUpload?: boolean;
   showPreviewLink?: boolean; onBusyChange?: (busy: boolean) => void;
 } & ({ token: string; local?: never } | { local: LocalStatus; token?: never });
 
 function localFiles(record: LocalStatus) {
-  const existing = record.documents?.state === 'indexed' ? record.documents.files : [];
+  const existing = 'kind' in record ? record.readOnlyApplication.files ?? []
+    : record.documents?.state === 'indexed' ? record.documents.files : [];
   return [
     ...existing.map(file => ({ ...file, pathDisplay: '' })),
     ...(record.localTest?.files ?? []).map(file => ({ ...file, pathDisplay: '', test: true })),
@@ -63,6 +67,7 @@ function changeLocalFiles(record: LocalStatus, file?: File, signal?: AbortSignal
   const form = new FormData();
   form.set('applicationId', record.id);
   form.set('source', record.source);
+  if ('kind' in record) form.set('service', record.kind);
   form.set('action', file ? 'upload' : 'clear');
   if (file) form.set('file', file);
   return request('/api/customer-status/local', {method:'POST', body:form, signal});
@@ -71,6 +76,13 @@ function changeLocalFiles(record: LocalStatus, file?: File, signal?: AbortSignal
 /** showPreviewLink is for a trusted staff host, not a customer-controlled URL flag. */
 export function FileManager({ token, local, canUpload = true, showPreviewLink = false, onBusyChange, embedded = false, uploadPanelId }: ManagerProps) {
   const t = useTranslations('documents');
+  const preEvaluation = local && 'kind' in local;
+  const p = preEvaluationCopy(useLocale());
+  function uploadError(code: ErrorCode) {
+    if (code === 'file_limit') return p.uploadLimits;
+    if (code === 'invalid_file' || code === 'document_total_size_limit') return p[code];
+    return t(`errors.${code}`);
+  }
   const [files, setFiles] = useState<(FileEntry & {test?:boolean})[]>(() => local ? localFiles(local) : []);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [listBusy, setListBusy] = useState(false);
@@ -96,10 +108,11 @@ export function FileManager({ token, local, canUpload = true, showPreviewLink = 
     setListBusy(true); setListError(null);
     try {
       if (local) {
-        const record = await request<CustomerStatus>('/api/customer-status' + (local.source === 'preview' ? '?source=preview' : ''), {
+        const record = await request<LocalStatus>('/api/customer-status' + (local.source === 'preview' ? '?source=preview' : ''), {
           method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({applicationId:local.id}), signal:controller.signal,
         });
-        if (record.source !== local.source || !record.localTest) throw new DocumentError('access');
+        if (record.source !== local.source || !record.localTest || ('kind' in record) !== preEvaluation)
+          throw new DocumentError('access');
         if (!controller.signal.aborted) setFiles(localFiles(record));
         return;
       }
@@ -123,6 +136,7 @@ export function FileManager({ token, local, canUpload = true, showPreviewLink = 
     setRecoveryBusy(true);
     try {
       await changeLocalFiles(local);
+      setSelectionError(null);
       setQueue(previous => previous.filter(row => row.status !== 'success'));
       await refresh();
     } catch (error) { setListError(errorCode(error)); }
@@ -133,8 +147,15 @@ export function FileManager({ token, local, canUpload = true, showPreviewLink = 
     if (busy || recoveryBusy || !selected) return;
     try {
       const incoming = Array.from(selected);
-      incoming.forEach(file => validateFile(file.name, file.size, file.type));
-      if (incoming.length + queue.length > 20) throw new DocumentError('invalid');
+      if (preEvaluation) {
+        const pending = queue.filter(row => row.status !== 'success').map(row => row.file);
+        const limit = documentLimit([...files, ...pending, ...incoming]);
+        if (limit) return setSelectionError(limit);
+        try { validateDocuments(incoming); } catch { return setSelectionError('invalid_file'); }
+      } else {
+        incoming.forEach(file => validateFile(file.name, file.size, file.type));
+        if (incoming.length + queue.length > 20) throw new DocumentError('invalid');
+      }
       setSelectionError(null);
       setQueue(previous => [...previous, ...incoming.map(file => ({ id: crypto.randomUUID(), file, status: 'pending' as const, percent: 0 }))]);
     } catch (error) { setSelectionError(errorCode(error)); }
@@ -294,7 +315,7 @@ export function FileManager({ token, local, canUpload = true, showPreviewLink = 
     <UploadedFilesPanel disabled={listBusy || !!local && (busy || recoveryBusy)} onRefresh={() => { void refresh(undefined, true); setRecoveryRevision(value => value + 1); }}>
       {listBusy && <p role="status">{t('loading')}</p>}
       {listError && <p className={styles.error} role="alert">{t(`errors.${listError}`)}</p>}
-      {!listBusy && !listError && !files.length && <p>{t('empty')}</p>}
+      {!listBusy && !listError && !files.length && !(preEvaluation && local.readOnlyApplication.files === null) && <p>{t('empty')}</p>}
       {!!files.length && <ul className={styles.files}>{files.map(file => <UploadedFileRow key={file.id} state={file.test ? t('localTest') : undefined} size={file.size} uploadedAt={file.uploadedAt}
         name={showPreviewLink && file.pathDisplay
           ? <a href={`https://www.dropbox.com/preview${file.pathDisplay.split('/').map(encodeURIComponent).join('/')}`} target="_blank" rel="noopener noreferrer">{file.name}</a>
@@ -307,15 +328,17 @@ export function FileManager({ token, local, canUpload = true, showPreviewLink = 
       revision={recoveryRevision} disabled={busy || recoveryBusy} onList={value => { recovery.current = value; setRecoveryPending(value.pending); }} onBusyChange={value => { setRecoveryBusy(value); onBusyChange?.(value); }}
       onAbandon={name => setQueue(previous => previous.filter(row => row.file.name !== name || !['failed', 'cancelled'].includes(row.status)))}
       onChange={() => { setBatchError(null); void refresh(); }} />}
-    {canUpload ? <UploadPanel id={uploadPanelId} localTest={!!local} accept={ACCEPTED_FILES} disabled={busy || recoveryBusy} onSelect={select}
-      rules={<><span>PDF · JPG · PNG · DOC(X)</span><span>{t('limits')}</span><span>{local ? t('localFiles') : t('chunks')}</span></>}
+    {canUpload ? <UploadPanel id={uploadPanelId} localTest={!!local} accept={preEvaluation ? '.pdf,.jpg,.jpeg,.png' : ACCEPTED_FILES} disabled={busy || recoveryBusy} onSelect={select}
+      rules={preEvaluation
+        ? <><span>PDF · JPG · PNG</span><span>{p.uploadLimits}</span><span>{p.document_total_size_limit}</span><span>{t('localFiles')}</span></>
+        : <><span>PDF · JPG · PNG · DOC(X)</span><span>{t('limits')}</span><span>{local ? t('localFiles') : t('chunks')}</span></>}
       uploading={busy} completed={allSaved ? queue.length : 0} canSubmit={!!batchError || queue.some(row => row.status !== 'success')} onUpload={upload}>
       {batchError && <p className={styles.error} role="alert">{t(`errors.${batchError}`)}</p>}
-      {selectionError && <p className={styles.error} role="alert">{t(`errors.${selectionError}`)}</p>}
+      {selectionError && <p className={styles.error} role="alert">{uploadError(selectionError)}</p>}
       {!!queue.length && <ul className={styles.queue}>{queue.map(row => <UploadQueueRow key={row.id} file={row.file} status={row.status} percent={row.percent}
         controls={!busy ? <button type="button" disabled={recoveryBusy} onClick={() => void remove(row)} aria-label={t('removeNamed', { name: row.file.name })}>{t('remove')}</button>
           : ['pending', 'hashing', 'uploading'].includes(row.status) && <button type="button" onClick={() => cancel(row)} aria-label={t('cancelNamed', { name: row.file.name })}>{t('cancel')}</button>}>
-        {row.error && <p className={styles.error} role="alert">{t(`errors.${row.error}`)}</p>}
+        {row.error && <p className={styles.error} role="alert">{uploadError(row.error)}</p>}
         {row.archiveFailed && <p className={styles.warning} role="status">{t('archiveFailed')}</p>}
       </UploadQueueRow>)}</ul>}
     </UploadPanel> : <p className={styles.panel} role="status">{t('errors.readOnly')}</p>}
