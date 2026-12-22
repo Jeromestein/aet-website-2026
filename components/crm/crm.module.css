@@ -411,7 +411,6 @@
   .recordFooter .paymentTrigger small::before { content: '·'; color: #617586; margin-right: 3px; }
   .recordFooter .paymentDate::before { content: '·'; margin-inline-end: 5px; }
   .recordSummary .completion { margin: 0 0 8px; }
-  .recordSummary .completion .completionDate time { display: inline; }
   .mobileCard { text-align: left; padding: 18px !important; border-top: 1px solid #edf1f4 !important; }
   .mobileIdentity { display: flex; gap: 11px; align-items: center; width: 100%; padding: 0; text-align: left; color: var(--crm-text); }
   .mobileIdentity > span:nth-child(2) { flex: 1; min-width: 0; }
@@ -563,8 +562,7 @@
 .completionTrack > span { display: block; height: 100%; background: #67ad7a; border-radius: inherit; }
 .completion[data-tone="amber"] .completionTrack > span { background: #dbb432; }
 .completion[data-tone="red"] .completionTrack > span { background: #d16a61; }
-.completionDate { color: #617586; }
-.completionDate time { display: block; font-variant-numeric: tabular-nums; }
+.completionDate { color: #617586; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .mobileCard > .completion { margin-top: 14px; }
 
 .documentTableWrap { overflow-x: auto; border: 1px solid #e0e4e9; background: #fff; }

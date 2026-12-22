@@ -61,7 +61,7 @@ preserves migration history and acceptance evidence.
 - [x] Enforce assigned offices and explicit unassigned access for historical applications.
 - [x] Include current Production evaluations and pre-evaluations in local CRM Live and local `/status` with [office-scoped readers](../scripts/database/crm-local-current.sql). Verify a submitted formal case in both views, denied access and explicit Preview isolation.
 - [x] Default to read-only history until the scoped Status function is available. Keep current application writes in the six-table schema.
-- [x] Verify estimated deadlines locally in the merged CRM Status column and mobile cards for eligible paid formal orders.
+- [x] Verify estimated deadlines locally in the merged CRM Status column and mobile cards for eligible paid formal orders. Confirm `Before YYYY-MM-DD` fits on one line for upcoming, due-today and overdue cases.
 - [x] [December 21 Production comparison](archive/crm-parity-2026-12-21.md) confirmed the Boston count and matched two consecutive Miami batches and ten historical pre-evaluations under one administrator.
 - [ ] Restore historical deadline alerts in Production with the [updated history function](../scripts/database/production-crm-history.sql). Check the two approaching deadlines in the comparison, other eligible history and a paid new order on desktop and mobile. Verify historical dates again after enabling the batch function.
 - [ ] For CRM scroll batches, review the SQL emitted by `pnpm exec tsx scripts/database/print-crm-history-batch.mts`

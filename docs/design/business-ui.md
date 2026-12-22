@@ -283,7 +283,8 @@ mail remain English. Staff sign-in is separate.
   test delivery selection; absent/no delivery gets no icon. Narrow desktop tables
   scroll locally rather than dropping columns.
 - Below Status show estimated timing with a 6px elapsed-time bar, remaining/overdue
-  days and muted completion date. Green: >2 calendar days; amber: 0–2; red: overdue.
+  days and a muted completion date on one line (`Before YYYY-MM-DD`).
+  Use green for more than two calendar days, amber for zero to two and red for overdue.
   Calculate elapsed time from payment to the estimated deadline. Historical formal
   orders follow the original 1 pm Eastern cutoff. New formal orders use the saved
   turnaround and the handling office's 1 pm cutoff. Only Paid qualifies for a
