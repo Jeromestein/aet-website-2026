@@ -5,6 +5,7 @@ import { paymentPreview } from '@/lib/crm/payment-preview';
 import { requireCrmTestAccess } from '@/lib/crm/test-access';
 import { serviceDetails } from '@/lib/crm/detail-presentation';
 import { db } from '@/lib/preeval/db';
+import { legacyAssessment } from '@/lib/preeval/legacy-assessment';
 import { AppError } from '@/lib/preeval/domain';
 import { productionMode } from '@/lib/preeval/production';
 import { canAccessOffice, requireStaff } from '@/lib/staff/session';
@@ -62,6 +63,12 @@ export async function GET(request: Request) {
     const [{ detail }] = await db()`select aet.crm_history_section(
       ${staff.id},${kind},${id},${section},${office || null},${updated_at || null}::text::timestamptz) as detail`;
     if (!detail) throw new AppError('access_denied', 403);
+    if (kind === 'preeval' && Array.isArray(detail.results)) {
+      detail.results = detail.results.flatMap((entry: { school?: string }) => {
+        const result = legacyAssessment(entry);
+        return result ? [{ ...result, school: entry.school }] : [];
+      });
+    }
     const result = section === 'service' && kind === 'formal' ? { details: serviceDetails(detail) } : detail;
     return NextResponse.json(result, { headers });
   } catch (error) {

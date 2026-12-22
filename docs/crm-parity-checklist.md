@@ -154,7 +154,7 @@ The scenario checkboxes above track implementation and verification separately.
 - [x] **D7 · Payment status ownership (P1–P5).** Authorized staff can confirm verified Zelle receipts on [current and historical formal applications](legacy-status-payment.md). Manual PayPal and refund recording remain historical only. An active Stripe checkout blocks manual confirmation. Stripe owns card settlement. Reject direct overrides, imports, pre-evaluations and standalone payments.
 - [x] **D8 · Deadline eligibility (R5, T1–T4, P1–P3).** Show a CRM countdown only for a Paid formal application that is neither Completed nor Cancelled and has both a valid payment time and a supported turnaround. Preserve presets on Pending and Expired and original times on refunds. Hide the countdown for all three, including partial refunds. Use the same rule on save and reload.
 
-- [x] **D9 · Formal evaluation documents (R1a).** Reuse the existing Documents interface and Dropbox preview for historical formal cases. Keep the current indexed workflow. Defer pre-evaluation documents and AI Output. Historical uploads, deletion and report delivery are outside this read-only change.
+- [x] **D9 · Formal evaluation documents (R1a).** Reuse the existing Documents interface and Dropbox preview for historical formal cases. Keep the current indexed workflow. Historical uploads, deletion and report delivery are outside this read-only change.
 - [x] **D10 · Pause after formal Documents.** The owner closed this round of CRM development at `44881de`. Keep the [remaining work](#remaining-workflows) for future review. Hosted verification is still open.
 
 ### Shared acceptance checks
@@ -250,7 +250,7 @@ E01–E03 apply to **each** table. E04 applies only to pre-evaluations.
 | E01 | `id`, `application_id` | **Covered locally.** Each education belongs to the authorized application and kind. The section returns stable IDs in ID order. | **Detail → Education** return each stable education ID and validate its parent, kind and staff scope. Never target an edit by array position. |
 | E02 | `degree_obtained`, `school_name`, `country_of_study` | **Covered.** The feed already contains all education summaries. The row shows the first degree and school plus the additional record count. | **List** primary school, degree and count. **Detail → Education** all schools, degrees and countries. **Query** search all degrees, including non-primary ones, and retain education export. |
 | E03 | `study_start_date`, `study_end_date` | **Covered.** Both history projections retain year and month. The original dialog formats the same parts in a different order. | **Detail → Education** complete month/year ranges. **Query** retain existing date search behavior. Keep partial dates partial. |
-| E04 | `ai_output` | **Gap.** The old pre-evaluation view previews and edits the first education result, checking Completed before save. The merged drawer lacks these values. A separate Live detail view can display them. | **List** optional result count only if needed for triage. **Detail → Education** load each result against its education ID. Preserve text and structured results. Separate correction, release and email actions. |
+| E04 | `ai_output` | **Local.** Overview summarizes saved equivalencies and Service shows each available result and assessment basis using the Status presentation. | Keep historical results read-only. Keep correction, release and email separate. |
 
 ### Pre-evaluation applications
 
@@ -259,7 +259,7 @@ The unified staff reader requires explicit unassigned access.
 
 | Ref | Legacy fields | Staff function and current coverage | Proposed read location |
 | --- | --- | --- | --- |
-| PRE01 | `id`, `first_name`, `middle_name`, `last_name` | **Partial.** Overview identifies the pre-evaluation by name and ID. The legacy result shortcut remains under R4. Only formal cases show the Status link. | **List** identity. **Detail → Overview** an authorized result shortcut for the correct workflow. Never treat the formal URL as a pre-evaluation link. |
+| PRE01 | `id`, `first_name`, `middle_name`, `last_name` | **Local.** The drawer identifies the applicant and case ID. Status opens the corresponding pre-evaluation when supported. | **List** identity. **Detail → Overview** use View service for the assessment basis. |
 | PRE02 | `email` | **Partial.** Search and the scoped Overview provide email. Copy remains under R4. Some historical Dropbox reads use this address as a folder key. | **Query** email search. **Detail → Overview** email and copy. **Detail → Documents** resolve the folder key server-side after authorization. |
 | PRE03 | `purpose`, `status`, `created_at`, `updated_at` | **Partial.** Overview and Service show the recorded purpose. The header and dates use the versioned row. Completion, result release and mail remain separate. | **List** purpose, status and dates. **Detail** payment, education result and release checks before any later workflow action. **Query** date filters. |
 | PRE04 | `source` | **Hold.** Available in the old row, with its old column commented out. The merged list omits it. | **Hold** unless origin reporting is requested. Keep acquisition source separate from record origin and payment source. |
@@ -342,13 +342,13 @@ for on-demand listing and preview. AI results and historical Activity remain sep
 
 ### Open choices
 
-R1a and R5 are recorded in D9 and D8. R1b and the open decisions in R2–R4 are deferred under D10.
+R1a and R5 are recorded in D9 and D8. R1b now covers read-only previews. The remaining decisions in R2–R4 stay deferred under D10.
 
 - [x] **R1a · Formal documents.** The owner prioritized reading, refreshing and previewing formal supporting files. Keep the existing Liquid Glass drawer and office Dropbox account. See [D9](#decisions).
-- [ ] **R1b · Deferred by owner.** Revisit pre-evaluation folders and per-education AI Output separately. Review correction and result delivery before enabling writes.
+- [ ] **R1b · Pre-evaluation documents and results.** Verify hosted file previews and historical results after reader rollout. Only use a name and email folder if ownership is unambiguous. Review historical corrections and delivery separately.
 - [ ] **R2 · Reconciliation.** Start with the legacy application amount and count, explicitly label the reporting time zone and separate refunds. Decide whether imported `completed` counts in that report and whether to add net settlement totals. D1 alone does not authorize a reporting conversion.
 - [ ] **R3 · Payment links.** Decide the supported parents, where formal links belong and who may view standalone payments. Keep the existing provider workflow in place until those rules are agreed.
-- [ ] **R4 · Staff convenience.** Review the pre-evaluation result shortcut, copy email, payment sort, additional export columns and Excel. Preserve seven columns and the mobile card layout.
+- [ ] **R4 · Staff convenience.** Review copy email, payment sort, additional export columns and Excel. Preserve seven columns and the mobile card layout.
 - [x] **R5 · Deadline eligibility.** The legacy column relied on a date and speed alone. The owner chose Paid-only deadlines in the new CRM. See [D8](#decisions) and the [verification results](archive/crm-parity-2026-12-21.md#list-field-verification).
 
 ### Acceptance by workflow
@@ -358,7 +358,7 @@ R1a and R5 are recorded in D9 and D8. R1b and the open decisions in R2–R4 are 
 | 1 | [x] **P0 · List reads and deadlines (local)** · F01–F03, F07, F09–F10, E02, R5 | Exercise the original, timed and batch readers, plus a current order. Compare cutoffs, weekends, preselected and retained dates. Missing speed or payment time must produce no invented date. Verify exact time retention, including T4, and preserve the hosted checks above. |
 | 2 | [x] **P0 · Drawer (local)** · F04–F08, F11–F12, E01–E03, PRE01–PRE03, linked PAY02–PAY03, IMP01–IMP03 | Open from each shortcut, switch cases during a slow request, retry failure and reload after an edit. Test different client and evaluee names, Other purpose, two schools with months, shipping and extra copies. Check imports with notes, no fake contact and no deadline. |
 | 3a | [x] **Formal Documents (local)** · F01–F03, F12, R1a | [Verified](archive/crm-parity-2026-12-21.md#formal-document-verification) on-demand loading, pagination, deduplication, empty/error states, retry, office denial, revocation, rename and moved files, return from preview and responsive layout. |
-| 3b | [ ] **Pre-evaluation files and AI Output (deferred)** · E04, PRE01–PRE03, R1b | Test ID and email folders, duplicate files and ambiguous ownership. Check two degrees with distinct results, missing and structured output, Completed lock and no release or email on read. |
+| 3b | [ ] **Pre-evaluation files and results (hosted verification)** · E04, PRE01–PRE03, R1b | Test ID and email folders, duplicate files and ambiguous ownership. Check two degrees with distinct results, missing and structured output, Completed lock and no release or email on read. |
 | 4 | [ ] **Reconciliation** · F09–F11, IMP02–IMP03, PAY01–PAY04, R2–R4 | Test 21+ rows, a non-primary school, blank and manual IDs, partial and full refunds, multiple attempts, midnight and DST. Compare paid-date count, totals and exported rows by office. Check the export cap, unlinked payments and rejected mismatched parent types. |
 | 5 | [ ] **Permissions and performance** · all paths | Test allowed, denied, unassigned and revoked access, same-ID collisions and direct requests. Compare first, second and deep batch size, query time and visible results before and after changes. Confirm no per-row detail or Dropbox calls. Repeat on desktop and mobile. |
 
@@ -383,8 +383,8 @@ and open questions for future review.
 - [ ] **Import orders** — Review manual entry of an external order and its original payment details (IMP01–IMP03).
 - [ ] **Usability and performance** — Revisit mobile list density, staff shortcuts, case navigation and deep-page query performance.
 
-Office reassignment remains excluded under D5. Pre-evaluation attachments and AI
-Output remain separately deferred under [R1b](#open-choices).
+Office reassignment remains excluded under D5. See [R1b](#open-choices) for
+pre-evaluation preview verification and the historical write boundary.
 
 ### Hosted verification
 

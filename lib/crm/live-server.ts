@@ -59,7 +59,7 @@ export async function liveSnapshot(raw:Record<string,string>,staff:StaffSession)
  return {rows:rows.slice((page-1)*pageSize,page*pageSize),total,page,pageSize,counts,stats,staff:{email:staff.email,offices:staff.offices,includeUnassigned:staff.include_unassigned},cloudPreview:false,liveData:true};
  });
 }
-export async function loadLiveRecord(tx:Tx,kind:LiveKind,id:string,staff:StaffSession){
+async function loadLiveIdentity(tx:Tx,kind:LiveKind,id:string,staff:StaffSession){
  liveReference.parse({kind,id});
  // Direct legacy document requests must also respect a migrated case's current office.
  const guard=localLive() && (kind==='formal'||kind==='preeval')
@@ -67,6 +67,24 @@ export async function loadLiveRecord(tx:Tx,kind:LiveKind,id:string,staff:StaffSe
    : tx``;
  const [row]=await tx`select * from ${tx(tables[kind])} r where r.id::text=${id} ${guard}`;
  if(!row)throw new AppError('not_found',404);scoped(staff,row.office||null);
+ return row;
+}
+
+// The old portal also stored files by name and email. Never associate a shared
+// folder with one specific application when two records could own it.
+export async function liveDocumentIdentity(kind:'formal'|'preeval',id:string,staff:StaffSession) {
+ return liveDb().begin('isolation level repeatable read read only',async tx=>{
+  const row=await loadLiveIdentity(tx,kind,id,staff);
+  if (kind==='formal') return row;
+  const fullName=[row.first_name,row.middle_name,row.last_name].filter(Boolean).join(' ');
+  const [other]=await tx`select 1 from public.aet_core_applications a
+    where a.id<>${id} and lower(a.email)=lower(${row.email})
+      and lower(concat_ws(' ',a.first_name,nullif(a.middle_name,''),a.last_name))=lower(${fullName}) limit 1`;
+  return other ? {...row,email:null} : row;
+ });
+}
+export async function loadLiveRecord(tx:Tx,kind:LiveKind,id:string,staff:StaffSession){
+ const row=await loadLiveIdentity(tx,kind,id,staff);
  const educations=(kind==='formal'||kind==='preeval')?await tx`select * from ${tx(kind==='formal'?'public.fce_educations':'public.aet_core_educations')} where application_id::text=${id} order by id`:[];
  const payments=kind==='preeval'?await tx`select * from public.aet_core_payments where application_id::text=${id} order by id`:[];
  return {row,educations,payments};

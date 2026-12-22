@@ -24,7 +24,7 @@ describe('read-only records in the shared history drawer', () => {
       { id: '2', payment_status: 'paid', due_amount: '19.99', payment_id: 'ref', paid_at: '2026-12-01' },
     ]);
     const audit = [{ action: 'created', actor: 'staff', created_at: '2026-12-01' }];
-    const { details, analyses, audit: events } = liveHistory({
+    const { details, assessment, audit: events } = liveHistory({
       summary, row, audit,
       educations: [{
         id: '3', school_name: 'School', country_of_study: null, degree_obtained: null,
@@ -35,7 +35,7 @@ describe('read-only records in the shared history drawer', () => {
       { id: '2', status: 'paid', amount_cents: 1999, payment_id: 'ref', paid_at: '2026-12-01' },
       { id: '1', status: 'expired', amount_cents: 2109, payment_id: null, paid_at: null },
     ]);
-    expect(analyses[0].text).toBe('Assessment');
+    expect(assessment?.results).toEqual([{ result: 'Assessment', reasoning: '', school: 'School' }]);
     expect(events).toEqual(audit);
     expect(summary.payments[0].id).toBe('1');
   });

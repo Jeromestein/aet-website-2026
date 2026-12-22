@@ -12,7 +12,7 @@ import { initialStorage, validateStorage, type DocumentIdentity, type DocumentSt
  * Use the application's creation transaction when available. */
 export async function resolveStorage(context: DocumentIdentity, tx?: TransactionSql): Promise<DocumentStorage> {
   // An authorized historical record has no current application or document index.
-  if (context.kind === 'evaluation' && context.legacyFormal) return initialStorage(context);
+  if (context.legacyFormal || context.legacyPreEvaluation) return initialStorage(context);
   const sql = tx ?? db();
   if(formalCore()){
     if(context.kind==='evaluation')await readFormal(context.id,sql);

@@ -10,7 +10,7 @@ import type { LocalPreEvaluationStatus } from '@/lib/customer-status/model';
 import { countryLabel } from '@/lib/legacy-application/countries';
 import { copy, stateLabel } from '@/lib/preeval/copy';
 import { pathFor } from '@/lib/preeval/domain';
-import { resultTitleCase } from '@/lib/preeval/result-title';
+import { AssessmentResult, type Assessment as Result } from './assessment-result';
 import { PaymentTotals } from '@/components/application/payment-totals';
 import { ApplicationReviewTemplate } from '@/components/application/review-template';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
@@ -19,8 +19,6 @@ import {
 } from '@/components/customer-status/status-section';
 import s from '@/components/customer-status/status.module.css';
 import styles from './status.module.css';
-
-type Result = { result: string; reasoning: string };
 
 export type PreEvaluationRecord = {
   id: string;
@@ -203,14 +201,7 @@ export function PreEvaluationStatus({
       {education && <p>{[education.degree_obtained, education.school_name].filter(Boolean).join(' · ')}</p>}
       {result ? <div className={styles.result}>
         {previous && <p>{t.previousHint}</p>}
-        <strong lang="en">
-          {resultTitleCase(result.result).split(/(\S+[-‐]\S+)/u).map((part, index) =>
-            index % 2 ? <span className={styles.compound} key={index}>{part}</span> : part)}
-        </strong>
-        {result.reasoning && <>
-          <h3>{t.reasoning}</h3>
-          <p lang="en">{result.reasoning}</p>
-        </>}
+        <AssessmentResult result={result} basisLabel={t.reasoning} />
         <p className={styles.disclaimer}>{t.note}</p>
         <div className={styles.actions}>
           <GlassButton asChild size="lg" material="tinted" className={styles.primary} icon={<ArrowRight aria-hidden="true" />}>

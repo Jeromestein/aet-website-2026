@@ -4,7 +4,7 @@ import { cents, preferredPayment, timestamp } from '@/lib/crm/live-domain';
 import { localCurrent, localLive } from '@/lib/crm/local-current';
 import { loadLiveRecord } from '@/lib/crm/live-server';
 import { AppError, PREVIOUS_BASE_CENTS } from '@/lib/preeval/domain';
-import { needsReview } from '@/lib/preeval/readiness';
+import { legacyAssessment } from '@/lib/preeval/legacy-assessment';
 import { requireStaff } from '@/lib/staff/session';
 import { legacyStudyMonth, projectStatus } from './model';
 import { projectLocalFormal } from './local-preview';
@@ -18,10 +18,7 @@ function legacyPreEvaluation({row, educations, payments}: Awaited<ReturnType<typ
   // Never return the raw AI payload, a pending assessment or a payment identifier.
   const output = row.status === 'completed' && payment?.payment_status === 'paid'
     ? education?.ai_output : null;
-  const title = typeof output === 'string' ? output.trim()
-    : typeof output?.result === 'string' ? output.result.trim() : '';
-  const result = title && !/^evaluate degree equivalency$/i.test(title) && !needsReview(typeof output === 'string' ? {result:title} : output)
-    ? {result:title, reasoning:typeof output?.reasoning === 'string' ? output.reasoning.trim() : ''} : null;
+  const result = legacyAssessment(output);
   return {kind:'pre-evaluation' as const, id:row.id, readOnlyApplication:{
     id:row.id, status:row.status, created_at:timestamp(row.created_at),
     first_name:row.first_name, middle_name:row.middle_name, last_name:row.last_name, email:row.email,

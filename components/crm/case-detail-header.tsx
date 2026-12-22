@@ -18,13 +18,14 @@ type CaseDetailHeaderProps = {
   paymentStatus: string;
   caption?: string;
   statusHref?: string;
+  copyStatusLink?: boolean;
   tabs?: readonly string[];
   tab: string;
   onTab: (value: string) => void;
 };
 
 export function CaseDetailHeader({
-  id, name, office, service, status, paymentStatus, statusRow, onStatusSaved, caption, statusHref, tabs, tab, onTab,
+  id, name, office, service, status, paymentStatus, statusRow, onStatusSaved, caption, statusHref, copyStatusLink, tabs, tab, onTab,
 }: CaseDetailHeaderProps) {
   return <>
     <header className={s.caseIdentity} data-crm-glass-ui="">
@@ -38,7 +39,7 @@ export function CaseDetailHeader({
           <a href={statusHref} target="_blank" rel="noopener noreferrer">Status<span className={s.srOnly}> (opens in a new tab)</span></a>
         </CompactAction>
       )}
-      <CopyApplicationId id={id} />
+      <CopyApplicationId id={id} statusHref={copyStatusLink ? statusHref : undefined} />
       <div className={s.caseStates}>
         <strong>{service}</strong>
         {tab === 'overview' && statusRow

@@ -561,6 +561,10 @@
 .caseId { display: flex; flex-wrap: wrap; align-items: center; color: #5b7183; font-size: 12px; }
 .caseId > span:first-child { overflow-wrap: anywhere; }
 .caseId button { display: grid; place-items: center; width: 44px; height: 44px; color: #446581; border-radius: 50%; }
+.caseId[data-copy-link] > span:first-child { max-width: calc(100% - 88px); text-wrap: balance; }
+@media (max-width: 420px) {
+  .caseId[data-copy-link] > span:first-child { font-size: 11px; }
+}
 .caseId button:hover { background: #edf4fa; }
 .caseId small { flex-basis: 100%; }
 .caseStates { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 13px; color: #53697d; }
@@ -618,7 +622,7 @@
 .formalDocuments .detailDocument small { color: #5b7183; font-size: 12px; line-height: 1.55; }
 .formalDocuments .documentIcon { display: grid; place-items: center; width: 38px; height: 42px; background: #edf4f9; border-radius: 9px; color: #3e6688; }
 .formalDocuments .documentNameLink { color: #2c5577; }
-.formalDocuments .documentNameLink::after { content: ''; position: absolute; inset: 0; }
+.formalDocuments .detailDocument:not(:has(.documentDownload)) .documentNameLink::after { content: ''; position: absolute; inset: 0; }
 .formalDocuments .detailDocument:hover .documentNameLink { text-decoration: underline; }
 .formalDocuments .detailDocument + button { margin-top: 16px; }
 .documentNameLink { display: inline-flex; align-items: baseline; gap: 6px; color: var(--action-blue); text-decoration: none; }
@@ -848,3 +852,28 @@
 @media (prefers-reduced-motion: reduce) {
   .dock .dockField, .dock .dockField input { transition: none; }
 }
+
+.assessmentLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-block: -8px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #3e6688;
+}
+.assessmentLink:hover { text-decoration: underline; }
+.assessmentResult + .assessmentResult { margin-top: 20px; }
+.assessmentResult > strong {
+  display: block;
+  color: #284e70;
+  font-size: clamp(19px, 2vw, 23px);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.assessmentResult h3 { margin: 22px 0 8px; }
+.assessmentResult h3 + p { line-height: 1.7; white-space: pre-line; }
+.assessmentResult .helperText, .helperText + .assessmentResult { margin-block: 8px; }

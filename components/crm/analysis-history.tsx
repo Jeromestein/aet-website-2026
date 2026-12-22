@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react';
 import s from './crm.module.css';
 
 type Run = {
@@ -10,7 +11,9 @@ type Run = {
 };
 export default function AnalysisHistory({ runs }: { runs: Run[] }) {
   if (!runs.length) return null;
-  return <section><h3>AI Analysis History</h3>{runs.map(run => <details key={run.id}>
+  return <details className={s.disclosure}>
+    <summary>AI Analysis History <ChevronDown size={17} aria-hidden /></summary>
+    {runs.map(run => <details key={run.id}>
     <summary>{run.state} · {run.model || 'Legacy assessment'} · {new Date(run.created_at).toLocaleString('en-US')}</summary>
     <p className={s.helperText}>Input version {run.input_version} · {run.prompt_version || 'Legacy prompt'} · {run.output?.basis?.replaceAll('_', ' ') || 'Assessment'}</p>
     {run.error && <p className={s.formError}>{run.error}</p>}
@@ -18,5 +21,6 @@ export default function AnalysisHistory({ runs }: { runs: Run[] }) {
     {!!run.input?.documents?.length && <ul>{run.input.documents.map(document => <li key={document.id}>{document.id}: {document.source?.path?.split('/').pop() || 'Supporting file'}</li>)}</ul>}
     {(run.output?.issues || []).map((issue, i) => <p key={i}>{issue.code}: {issue.description}</p>)}
     {(run.output?.evidence || []).map((evidence, i) => <p key={i}>{evidence.documentId}, page {evidence.page}: {evidence.fact}</p>)}
-  </details>)}</section>;
+  </details>)}
+  </details>;
 }

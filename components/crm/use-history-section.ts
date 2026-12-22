@@ -71,7 +71,7 @@ export function useHistorySection({ row, live }: HistorySource, tab: DrawerSecti
   return {
     row: row ?? active?.record?.summary,
     audit: active?.record?.audit,
-    analyses: active?.record?.analyses,
+    assessment: active?.record?.assessment,
     details: active?.details ?? {},
     loading: !!path && !cached && !error,
     blockDocuments: (error: WorkspaceError) =>

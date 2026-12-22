@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { formalDocumentPreview, staffDocuments } from '@/lib/crm/documents-server';
+import { liveDb } from '@/lib/crm/live-db';
+import { localCurrent, localLive } from '@/lib/crm/local-current';
+import { staffDocumentPreview } from '@/lib/crm/document-preview';
+import { requireStaff } from '@/lib/staff/session';
+import { historicalDocumentPreview, staffDocuments } from '@/lib/crm/documents-server';
 import { AppError } from '@/lib/preeval/domain';
 import { DocumentError } from '@/lib/dropbox/shared';
 
@@ -11,6 +15,7 @@ const options = {
   preview: z.string().min(1).max(16000).optional(),
 };
 const query = z.union([
+  z.object({ source: z.literal('current'), file: z.uuid() }).strict(),
   z.object({ source: z.enum(['live', 'preview']).default('live'), ...options }).strict(),
   z
     .object({
@@ -46,18 +51,28 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
   try {
     const { kind, id } = reference.parse(await params);
     const parsed = query.parse(Object.fromEntries(search));
+    if (parsed.source === 'current') {
+      if (kind !== 'preeval' || !localLive()) throw new AppError('not_found', 404);
+      const staff = await requireStaff();
+      const current = await liveDb().begin('isolation level repeatable read read only', tx => localCurrent(tx, staff, id, kind));
+      const file = current?.detail.preview_files?.[parsed.file];
+      if (!file?.storage_file_id || !current?.summary.files.some(item => item.id === parsed.file))
+        throw new AppError('not_found', 404);
+      const { previewUrl } = await staffDocumentPreview(file, true);
+      return new Response(null, { status: 302, headers: { ...headers, Location: previewUrl } });
+    }
     const { cursor, preview } = parsed;
     const source =
       parsed.source === 'history' ? { office: parsed.office, updated_at: parsed.updated_at } : parsed.source;
     if (preview) {
-      if (cursor || kind !== 'formal' || source === 'preview') throw new AppError('invalid_request');
-      const location = await formalDocumentPreview(id, source, preview);
+      if (cursor || source === 'preview') throw new AppError('invalid_request');
+      const location = await historicalDocumentPreview(kind, id, source, preview);
       return new Response(null, { status: 302, headers: { ...headers, Location: location } });
     }
     return Response.json(await staffDocuments(kind, id, source, cursor), { headers });
   } catch (error) {
     const { status, code } = failure(error);
-    if (search.has('preview')) {
+    if (search.has('preview') || search.has('file')) {
       const message =
         status === 401 || status === 403
           ? 'Sign in with an authorized staff account to view this file.'

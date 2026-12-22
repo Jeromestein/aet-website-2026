@@ -5,7 +5,6 @@ import {
   caseApi,
   fileUrl,
   label,
-  money,
   evalueeName,
   type CaseReference,
   type WorkspaceRow,
@@ -20,14 +19,13 @@ import { SupportingDocuments } from './supporting-document-row';
 import AnalysisHistory from './analysis-history';
 import {
   ActivityHistory,
-  ApplicantNotes,
   CaseOverview,
   EducationHistory,
   PaymentActivity,
   RefreshAction,
 } from './record-details';
 import { FeeBreakdown, ServiceDetails } from './service-details';
-import { ReviewFields, ReviewSection } from '@/components/application/review-parts';
+import { PreEvaluationAssessment, PreEvaluationPayment } from './pre-evaluation-details';
 import { CompactAction } from '@/components/ui/compact-action';
 import { countryName } from '@/lib/crm/detail-presentation';
 import { serviceBadgeLabel } from '@/lib/crm/service-badge';
@@ -150,7 +148,6 @@ export default function CaseDrawer({
         .filter((f: any) => !f.state || f.state === 'ready')
         .map((f: any) => (f.kind ? f : { ...f, kind: 'document' }))
     : [];
-  const amount = record ? (formal ? record.total : record.checkout_cents) : null;
   const canVerifyPayment = formal ? !cloudPreview : record?.payment_verification_enabled === true;
   const client = formal ? record?.data.client : undefined;
   const address =
@@ -221,6 +218,7 @@ export default function CaseDrawer({
             }}
             status={record.status}
             paymentStatus={record.payment_status}
+            copyStatusLink={!formal}
             statusHref={resultPath(record.locale || 'en', record.id)}
             tab={tab}
             onTab={navigate}
@@ -233,6 +231,7 @@ export default function CaseDrawer({
           <fieldset className={s.liveFieldset} disabled={busy}>
             {tab === 'overview' && (
               <div className={s.detailContent}>
+                {!formal && <PreEvaluationAssessment record={record} onView={() => navigate('service')} />}
                 <CaseOverview
                   name={name}
                   client={formal ? client.name : record.contact_name}
@@ -245,16 +244,6 @@ export default function CaseDrawer({
                   created={record.created_at}
                   updated={record.updated_at}
                 />
-                {!formal && (
-                  <ReviewSection title="Assessment Status">
-                    <Badge>{record.requires_review ? 'Staff review required' : label(record.ai_status)}</Badge>
-                    {record.requires_review ? <p className={s.helperText}>The assessment was inconclusive. Request documents or enter a verified equivalency.</p>
-                      : record.ai_error && <p className={s.helperText}>{record.ai_error}</p>}
-                    <button className={s.textButton} onClick={() => navigate('service')}>
-                      View assessment
-                    </button>
-                  </ReviewSection>
-                )}
                 <ActivityHistory events={record.audit}>
                   {!formal && (
                     <section>
@@ -297,19 +286,64 @@ export default function CaseDrawer({
                   </>
                 ) : (
                   <>
-                    <ReviewSection title="Service Details">
-                      <ReviewFields
-                        fields={[
-                          ['Service', service],
-                          ['Purpose', 'Preliminary degree equivalency'],
-                        ]}
-                      />
-                    </ReviewSection>
-                    <ApplicantNotes notes={record.customer_notes} />
-                    {record.requires_review && <p className={s.helperText}>Staff review required. Request documents or enter a verified equivalency.</p>}
-                    {record.customer_message && <ReviewSection title="Current request to applicant">
-                      <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{record.customer_message}</p>
-                    </ReviewSection>}
+                    <PreEvaluationAssessment
+                      key={[record.id, record.result_version, record.ai_status, record.status].join(':')}
+                      record={record}
+                      editor={
+                        <form className={s.form} onSubmit={saveResult}>
+                          <label>
+                            U.S. equivalency
+                            <input
+                              name="result"
+                              defaultValue={record.result?.result || ''}
+                              required
+                              minLength={3}
+                              maxLength={200}
+                            />
+                          </label>
+                          <label>
+                            Assessment basis
+                            <textarea
+                              name="reasoning"
+                              defaultValue={record.result?.reasoning || ''}
+                              required
+                              minLength={10}
+                              maxLength={2500}
+                              rows={6}
+                            />
+                          </label>
+                          <p className={s.helperText}>
+                            Paid applicants receive a completed preliminary result automatically. Corrections are
+                            recorded in Activity History.
+                          </p>
+                          <div data-crm-glass-ui="">
+                            <CompactAction
+                              type="submit"
+                              disabled={record.uploads_pending || record.status === 'cancelled'}
+                            >
+                              Save correction
+                            </CompactAction>
+                          </div>
+                          <button
+                            type="button"
+                            className={s.textButton}
+                            disabled={
+                              record.uploads_pending ||
+                              record.ai_status === 'running' ||
+                              record.status === 'cancelled'
+                            }
+                            onClick={() => act({ action: 'retry_ai' })}
+                          >
+                            Regenerate assessment
+                          </button>
+                          {record.uploads_pending && (
+                            <p className={s.helperText}>
+                              Waiting for the applicant to finish and confirm document uploads.
+                            </p>
+                          )}
+                        </form>
+                      }
+                    />
                     <details className={s.disclosure} open={requestInfo}>
                       <summary>
                         Message to Client
@@ -349,61 +383,6 @@ export default function CaseDrawer({
                       </form>
                     </details>
                     <InternalNotesForm notes={record.notes} preEvaluation onSave={act} />
-                    <section>
-                      <h3>Preliminary Result</h3>
-                      <form className={s.form} key={record.result_version} onSubmit={saveResult}>
-                        <label>
-                          U.S. equivalency
-                          <input
-                            name="result"
-                            defaultValue={record.result?.result || ''}
-                            required
-                            minLength={3}
-                            maxLength={200}
-                          />
-                        </label>
-                        <label>
-                          Assessment basis
-                          <textarea
-                            name="reasoning"
-                            defaultValue={record.result?.reasoning || ''}
-                            required
-                            minLength={10}
-                            maxLength={2500}
-                            rows={6}
-                          />
-                        </label>
-                        <p className={s.helperText}>
-                          Paid applicants receive a completed preliminary result automatically. Corrections are
-                          recorded in Activity History.
-                        </p>
-                        <div data-crm-glass-ui="">
-                          <CompactAction
-                            type="submit"
-                            disabled={record.uploads_pending || record.status === 'cancelled'}
-                          >
-                            Save correction
-                          </CompactAction>
-                        </div>
-                        <button
-                          type="button"
-                          className={s.textButton}
-                          disabled={
-                            record.uploads_pending ||
-                            record.ai_status === 'running' ||
-                            record.status === 'cancelled'
-                          }
-                          onClick={() => act({ action: 'retry_ai' })}
-                        >
-                          Regenerate assessment
-                        </button>
-                        {record.uploads_pending && (
-                          <p className={s.helperText}>
-                            Waiting for the applicant to finish and confirm document uploads.
-                          </p>
-                        )}
-                      </form>
-                    </section>
                     <AnalysisHistory runs={record.runs || []} />
                   </>
                 )}
@@ -494,44 +473,39 @@ export default function CaseDrawer({
                     }}
                   />
                 ) : (
-                  <ReviewSection title="Recorded Payment">
-                    <ReviewFields
-                      fields={[
-                        ['Payment status', label(record.payment_status)],
-                        ['Application quote', money(amount)],
-                      ]}
-                    />
-                  </ReviewSection>
+                  <PreEvaluationPayment
+                    status={record.payment_status}
+                    base={record.base_cents}
+                    total={record.checkout_cents}
+                    payments={record.payments}
+                  >
+                    {canVerifyPayment && (
+                      <div data-crm-glass-ui="">
+                        <CompactAction onClick={() => act({}, 'reconcile', 'Payment status checked.')}>
+                          Verify Stripe payment
+                        </CompactAction>
+                        {record.test_payment && <p className={s.helperText}>Stripe test mode is enabled.</p>}
+                      </div>
+                    )}
+                  </PreEvaluationPayment>
                 )}
                 {formal && <FeeBreakdown record={record} />}
                 {formal && <ConfirmQuoteForm key={record.version} record={record} onConfirm={act} />}
-                <PaymentActivity
+                {formal && <PaymentActivity
                   payments={record.payments}
                   disabled={!canVerifyPayment || ['reported', 'paid'].includes(record.zelle?.state)}
                   onVerify={() => act({}, 'reconcile', 'Payment status checked.')}
                 >
-                  {!formal ? (
-                    <p className={s.helperText}>
-                      {canVerifyPayment
-                        ? 'Stripe test mode is enabled. Verify payment checks the latest payment status without creating a charge.'
-                        : 'Payment verification is unavailable. Stripe test payments are disabled or not configured.'}
-                    </p>
-                  ) : (
-                    cloudPreview && <p className={s.helperText}>Payment processing is paused in this preview.</p>
-                  )}
-                </PaymentActivity>
-                <section>
+                  {cloudPreview && <p className={s.helperText}>Payment processing is paused in this preview.</p>}
+                </PaymentActivity>}
+                {formal && <section>
                   <h3>Customer Access</h3>
                   <p className={s.helperText}>
-                    {formal
-                      ? 'Share this reusable application link only with the applicant. Anyone with the link can access this application.'
-                      : 'The applicant can reopen their application with its existing Application ID.'}
+                    Share this reusable application link only with the applicant. Anyone with the link can access this application.
                   </p>
                   <div data-crm-glass-ui="">
                     <CompactAction
                       onClick={() => {
-                        if (!formal)
-                          return setLink(location.origin + resultPath(record.locale || 'en', record.id));
                         void run(async () => {
                           const data = await request<{ url: string }>(base + '/access-link', {});
                           setLink(data.url);
@@ -547,7 +521,7 @@ export default function CaseDrawer({
                       <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} />
                     </label>
                   )}
-                </section>
+                </section>}
               </div>
             )}
           </fieldset>

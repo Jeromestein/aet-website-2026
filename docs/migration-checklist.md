@@ -73,7 +73,9 @@ preserves migration history and acceptance evidence.
 - [x] Verify [P0 on-demand drawer sections](archive/crm-parity-2026-12-21.md#drawer-field-verification) locally for formal, pre-evaluation and imported records.
 - [x] Unify the historical detail drawer across the section reader and read-only live preview. Verify the local Payment layout on desktop and mobile.
 - [x] Align the five application tabs across current and historical records. Check desktop and mobile layouts locally, including sample Test and pre-evaluation records, activity history and the information request shortcut.
-- [x] Check [formal Documents and Dropbox preview](archive/crm-parity-2026-12-21.md#formal-document-verification) locally with synthetic records and simulated storage. Defer pre-evaluation files and AI Output.
+- [x] Check [formal Documents and Dropbox preview](archive/crm-parity-2026-12-21.md#formal-document-verification) locally with synthetic records and simulated storage.
+- [x] Verify the five Pre-Evaluation tabs on desktop and phone with current and historical samples. Check saved results, editor access and file timestamps, plus read-only file links on a real local Live historical case.
+- [ ] Verify signed-in pre-evaluation previews after updating the [history reader](../scripts/database/crm-history-section.sql) and [local Live reader](../scripts/database/crm-local-current.sql). Check ambiguous name and email folders, denied offices and indexed files.
 - [ ] Verify historical formal Documents after the section reader rollout. Test both Dropbox connections with approved records, including a signed-in office preview, a denied office and refresh after a rename. Confirm the current file index stays separate.
 - [ ] Review and install the [history section function](../scripts/database/crm-history-section.sql) as database owner. After deployment verify each kind, direct tab entry, revoked and unassigned access, refresh after edits and summary-only fallback.
 - [x] Pause formal CRM feature work after Documents (`44881de`). Track [future work](crm-parity-checklist.md#formal-evaluation-to-do) separately from hosted acceptance.

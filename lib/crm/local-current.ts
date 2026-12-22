@@ -61,7 +61,17 @@ function studyDate(value: string) {
 // Project only drawer fields. Submitted form snapshots stay on the server.
 export function localDrawer({summary,detail}: NonNullable<Awaited<ReturnType<typeof localCurrent>>>): LiveRecord {
   return {
-    summary, audit: [],
+    summary: summary.kind === 'preeval' ? {
+      ...summary, files: summary.files.map(file => ({ ...file, previewable: !!detail.preview_files?.[file.id]?.storage_file_id })),
+    } : summary,
+    audit: [],
+    preEvaluation: summary.kind === 'preeval' ? {
+      status: summary.status, payment_status: summary.payment_status,
+      ai_status: detail.ai_status, requires_review: detail.requires_review, uploads_pending: detail.uploads_pending,
+      result: detail.result, previous_result: detail.previous_result, customer_notes: detail.customer_notes,
+      customer_message: summary.status === 'needs_information' ? detail.customer_message : undefined,
+      base_cents: detail.base_cents, zelle: !!detail.zelle_memo,
+    } : undefined,
     row: {
       name:detail.contact_name, email:summary.email, phone:detail.phone, purpose:summary.purpose,
       submitted_at:detail.submitted_at, paid_at:summary.paid_at,

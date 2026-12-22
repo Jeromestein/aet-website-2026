@@ -11,6 +11,8 @@ import { serviceBadgeLabel } from '@/lib/crm/service-badge';
 import { resultPath } from '@/lib/preeval/domain';
 import { useLegacyCaption } from './application-status';
 import { CaseDocuments } from './documents';
+import { SupportingDocumentRow } from './supporting-document-row';
+import { PreEvaluationAssessment, PreEvaluationPayment } from './pre-evaluation-details';
 import { CaseDetailHeader } from './case-detail-header';
 import CaseDrawerSkeleton from './case-drawer-skeleton';
 import { FormalPaymentSummary } from './formal-payment-summary';
@@ -60,11 +62,11 @@ function HistoryOverview({ row, contact }: { row: WorkspaceRow; contact?: Histor
       <ReviewFields fields={[['Office', row.office || 'Unassigned'], ['Created at', date(row.created_at)], ['Updated at', date(row.updated_at)]]} />
     </ReviewSection>
   </>;
-  return <CaseOverview name={name} client={formal ? contact?.name ?? null : undefined}
+  return <CaseOverview name={name} client={formal ? contact?.name ?? null : contact?.name}
     email={contact?.email ?? row.email} phone={contact?.phone} fax={contact?.fax} address={address}
-    office={row.office} submitted={formal ? contact?.submitted_at ?? null : undefined}
+    country={row.kind === 'preeval' ? row.country : undefined} office={row.office} submitted={formal ? contact?.submitted_at ?? null : undefined}
     created={row.created_at} updated={row.updated_at}
-    extra={!formal ? [['Purpose', purposeLabel(contact?.purpose ?? row.purpose)]] : undefined} />;
+    extra={row.kind === 'payment' ? [['Purpose', purposeLabel(contact?.purpose ?? row.purpose)]] : undefined} />;
 }
 
 function PaymentDetails({ row, payment }: { row: WorkspaceRow; payment?: HistoryDetails['payment'] }) {
@@ -94,26 +96,6 @@ function PaymentDetails({ row, payment }: { row: WorkspaceRow; payment?: History
           {payment?.payment_id && <Field name="Payment ID / Notes" value={payment.payment_id} wide />}
         </dl>
       </section>
-      {payment?.payments && (
-        <section>
-          <h3>
-            Payment Records <span className={s.sectionCount}>{payment.payments.length}</span>
-          </h3>
-          <div className={s.paymentRecords}>
-            {payment.payments.map((p) => (
-              <article key={p.id}>
-                <dl className={s.clientFields}>
-                  <Field name="Payment status" value={label(p.status)} />
-                  <Field name="Amount" value={money(p.amount_cents)} />
-                  <Field name="Payment ID / Notes" value={p.payment_id} />
-                  <Field name="Paid at" value={p.paid_at ? formatPaymentTime(p.paid_at) : null} />
-                </dl>
-              </article>
-            ))}
-            {!payment.payments.length && <p>No payments recorded.</p>}
-          </div>
-        </section>
-      )}
       {!payment &&
         row.payments.map((p) => (
           <div className={s.detailPayment} key={p.id}>
@@ -146,8 +128,12 @@ export default function HistoryDrawer(props: Props) {
   const { kind } = live ?? props.row;
   const tabs = drawerTabs(kind);
   const [tab, setTab] = useState<DrawerSection>(() => tabs.find(name => name === initialTab) ?? 'overview');
-  const { row, details, audit, analyses, loading, error, blocked, retry, blockDocuments } = useHistorySection(props, tab);
+  const { row, details, audit, assessment, loading, error, blocked, retry, blockDocuments } = useHistorySection(props, tab);
   const legacyCaption = useLegacyCaption();
+  const preEvaluation = row?.kind === 'preeval' ? assessment ?? {
+    status: row.status, payment_status: row.payment_status,
+    results: details.service?.results ?? details.overview?.results,
+  } : undefined;
   return (
     <WorkspaceDialog
       open
@@ -176,6 +162,7 @@ export default function HistoryDrawer(props: Props) {
             statusRow={row.localCurrent ? undefined : row}
             caption={row.localCurrent ? 'Production application · Read only' : legacyCaption(row.kind)}
             statusHref={historyStatusHref(row)}
+            copyStatusLink={kind === 'preeval'}
             tabs={tabs}
             tab={tab}
             onTab={(next) => setTab(next as DrawerSection)}
@@ -193,19 +180,26 @@ export default function HistoryDrawer(props: Props) {
                 </CompactAction>
               </div>
             )}
-            {row.localCurrent && tab === 'documents' && <section>
+            {row.localCurrent && kind === 'formal' && tab === 'documents' && <section>
               <h3>Supporting Documents <span className={s.sectionCount}>{row.files.length}</span></h3>
               <ul className={fileStyles.files}>
                 {row.files.map(file => <UploadedFileRow key={file.id} name={file.name} size={file.bytes} uploadedAt={file.created_at} />)}
               </ul>
               {!row.files.length && <p>No supporting documents.</p>}
             </section>}
-            {!live && !row.localCurrent && kind === 'preeval' && tab === 'documents' && (
-              <ReviewSection title="Supporting Documents">
-                <p className={s.helperText}>Files are unavailable for this archived pre-evaluation.</p>
-              </ReviewSection>
+            {row.localCurrent && kind === 'preeval' && tab === 'documents' && (
+              <section className={s.formalDocuments}>
+                <h3>Supporting Documents <span className={s.sectionCount}>{row.files.length}</span></h3>
+                {row.files.map(file => <SupportingDocumentRow
+                  key={file.id}
+                  file={file}
+                  endpoint={file.previewable ? `/api/staff-records/preeval/${row.id}/documents?source=current&file=${file.id}` : undefined}
+                  timestampLabel="Uploaded"
+                />)}
+                {!row.files.length && <p className={s.helperText}>No supporting documents uploaded.</p>}
+              </section>
             )}
-            {!row.localCurrent && (kind === 'formal' || (live && kind === 'preeval' && tab === 'documents')) && (
+            {!row.localCurrent && (kind === 'formal' || kind === 'preeval') && (
               <CaseDocuments
                 key={JSON.stringify([row.id, row.office, row.updated_at])}
                 kind={kind}
@@ -217,6 +211,7 @@ export default function HistoryDrawer(props: Props) {
             )}
             {loading && tab !== 'payment' && <CaseDrawerSkeleton fieldsOnly />}
             {tab === 'overview' && !loading && <>
+              {preEvaluation && <PreEvaluationAssessment record={preEvaluation} onView={() => setTab('service')} />}
               <HistoryOverview row={row} contact={details.overview} />
               {audit && <ActivityHistory events={audit} />}
             </>}
@@ -225,17 +220,28 @@ export default function HistoryDrawer(props: Props) {
             )}
             {tab === 'service' &&
               !loading &&
-              (details.service?.details ? (
+              (preEvaluation ? (
+                <>
+                  <PreEvaluationAssessment record={preEvaluation} />
+                  {row.purpose && !/^(degree-equivalency|preliminary degree equivalency)$/i.test(row.purpose) &&
+                    <ReviewFields fields={[['Purpose', purposeLabel(row.purpose)]]} />}
+                </>
+              ) : details.service?.details ? (
                 <ServiceBreakdown details={details.service.details} />
               ) : (
                 <ReviewSection title="Service Details">
                   <ReviewFields fields={[['Service', row.service], ['Purpose', purposeLabel(details.service?.purpose ?? row.purpose)]]} />
                 </ReviewSection>
               ))}
-            {tab === 'service' && analyses?.map(item => (
-              <section key={item.id}><h3>{item.school}</h3><p>{item.text}</p></section>
-            ))}
-            {tab === 'payment' && <PaymentDetails row={row} payment={details.payment} />}
+            {tab === 'payment' && (preEvaluation ? (
+              <PreEvaluationPayment
+                status={row.payment_status}
+                total={row.amount}
+                base={preEvaluation.base_cents}
+                zelle={preEvaluation.zelle}
+                payments={details.payment?.payments ?? row.payments}
+              />
+            ) : <PaymentDetails row={row} payment={details.payment} />)}
             {tab === 'payment' && loading && (
               <p role="status" className={s.helperText}>
                 Loading payment details…

@@ -54,6 +54,11 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $function$
     jsonb_build_object('paid_at',p.paid_at,'service_type',jsonb_build_object(
       'websiteQuote',jsonb_build_object('version',1) || (s.details->'quote'))),
     CASE WHEN target IS NOT NULL THEN jsonb_build_object(
+      -- Server only. The browser receives a boolean per file and the application-scoped preview URL.
+      'preview_files',CASE WHEN a.primary_service='pre-evaluation' THEN
+        (SELECT jsonb_object_agg(d.id,jsonb_build_object('storage_location',d.storage_location,
+          'storage_file_id',d.storage_file_id)) FROM aet.aet_documents d WHERE d.application_id=a.id
+          AND d.access_scope='customer_input' AND d.upload_state='ready' AND d.storage_file_id IS NOT NULL) END,
       'contact_name',a.contact_name,'phone',a.phone,'first_name',a.first_name,
       'middle_name',a.middle_name,'last_name',a.last_name,'pronouns',a.pronouns,
       'date_of_birth',a.date_of_birth,'submitted_at',a.submitted_at,

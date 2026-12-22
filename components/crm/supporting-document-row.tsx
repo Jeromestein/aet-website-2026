@@ -38,7 +38,7 @@ export function SupportingDocuments({ application, files, paused = false, reload
     }
   });
   return (
-    <section>
+    <section className={application.kind === 'preeval' ? s.formalDocuments : undefined}>
       <h3>Supporting Documents <span className={s.sectionCount}>{documents.length}</span></h3>
       {paused && <p className={s.helperText}>File transfers are paused in this preview.</p>}
       {failedFiles === files && (
@@ -52,6 +52,7 @@ export function SupportingDocuments({ application, files, paused = false, reload
           file={file}
           endpoint={endpoint + '/' + file.id + '?open=1'}
           download={fileUrl(application, file)}
+          showIcon={application.kind === 'preeval'}
           paused={paused}
           onPreview={markPreview}
         />
@@ -96,13 +97,15 @@ export function SupportingDocumentRow({
   paused,
   onPreview,
   timestampLabel = 'Modified',
+  showIcon = !download,
 }: {
+  showIcon?: boolean;
   timestampLabel?: 'Modified' | 'Uploaded';
-  endpoint: string;
+  endpoint?: string;
   download?: string;
   file: WorkspaceFile;
   paused?: boolean;
-  onPreview: () => void;
+  onPreview?: () => void;
 }) {
   const Icon = /\.(png|jpe?g|tiff?|heic|webp)$/i.test(file.name) ? FileImage : FileText;
   const uploaded = file.created_at && new Date(file.created_at);
@@ -112,14 +115,14 @@ export function SupportingDocumentRow({
   );
   return (
     <div className={s.detailDocument}>
-      {!download && (
+      {showIcon && (
         <span className={s.documentIcon}>
           <Icon size={19} aria-hidden="true" />
         </span>
       )}
       <div>
         <strong>
-          {!paused ? (
+          {!paused && endpoint ? (
             <a
               className={s.documentNameLink}
               href={endpoint}
@@ -128,21 +131,22 @@ export function SupportingDocumentRow({
               rel="noopener noreferrer"
               aria-label={`${file.name} (opens in Dropbox in a new tab)`}
             >
-              {download && <NewWindowIcon />}
+              {download && !showIcon && <NewWindowIcon />}
               <span>{file.name}</span>
+              {download && showIcon && <NewWindowIcon />}
             </a>
           ) : (
             file.name
           )}
         </strong>
         <small>
-          {formatFileSize(file.bytes)}
-          {!download && time && <> · {timestampLabel} {time}</>}
+          {file.bytes != null && formatFileSize(file.bytes)}
+          {!download && time && <>{file.bytes != null && ' · '}{timestampLabel} {time}</>}
         </small>
         {download && time && <small>Uploaded {time}</small>}
       </div>
       {!download ? (
-        <NewWindowIcon />
+        endpoint && <NewWindowIcon />
       ) : paused ? (
         <span className={s.helperText}>Transfer paused</span>
       ) : (

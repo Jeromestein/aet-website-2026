@@ -3,7 +3,7 @@ import { accountForOffice, safeSegment, type Office, type ApplicationKind, Docum
 
 export type DocumentIdentity = {
   id: string; kind: ApplicationKind; office: Office; fullName: string;
-  folderKey: string; submittedAt: string; legacyFolderKey?: string; legacyFormal?: true; canUpload?: boolean;
+  folderKey: string; submittedAt: string; legacyFolderKey?: string; legacyFormal?: true; legacyPreEvaluation?: true; canUpload?: boolean;
 };
 export type Location = { office: Office; path: string };
 export type DocumentStorage = { write: Location; reads: Location[]; archivePath: string | null };
@@ -26,8 +26,8 @@ const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 export function applicationFolder(context: DocumentIdentity) {
   safeSegment(context.id);
   if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(context.id)) throw new DocumentError('invalid');
-  // Historical formal applications keep the original portal's office roots in every environment.
-  const root = context.kind === 'evaluation' && context.legacyFormal
+  // Historical applications keep the original portal's office roots in every environment.
+  const root = context.legacyFormal || context.legacyPreEvaluation
     ? (accountForOffice(context.office) === 'AET_App_East' ? '/WebsitesDev/' : '/Team Files/WebsitesDev/') + context.office
     : officeFolder(context.office);
   return `${root}/${safeSegment(`${context.fullName} - ${context.id}`)}`;
@@ -36,7 +36,8 @@ export function initialStorage(context: DocumentIdentity): DocumentStorage {
   const write = { office: context.office, path: applicationFolder(context) };
   const reads = [write];
   if (context.kind === 'pre-evaluation' && context.legacyFolderKey) {
-    reads.push({ office: 'Miami', path: `${officeFolder('Miami')}/${safeSegment(`${context.fullName} - ${context.legacyFolderKey}`)}` });
+    const root = context.legacyPreEvaluation ? '/Team Files/WebsitesDev/Miami' : officeFolder('Miami');
+    reads.push({ office: 'Miami', path: `${root}/${safeSegment(`${context.fullName} - ${context.legacyFolderKey}`)}` });
   }
   let archivePath = null;
   if (context.office === 'Los Angeles') {

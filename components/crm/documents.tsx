@@ -37,7 +37,7 @@ export function CaseDocuments({ kind, id, source = 'live', history, active = tru
   const [error, setError] = useState('');
   const controller = useRef<AbortController | null>(null);
   const supported = kind === 'formal' || kind === 'preeval';
-  const formal = kind === 'formal' && source !== 'preview';
+  const historical = source !== 'preview';
   const query = new URLSearchParams(
     history
       ? { source: 'history', office: history.office || '', updated_at: history.updated_at || '' }
@@ -74,7 +74,7 @@ export function CaseDocuments({ kind, id, source = 'live', history, active = tru
     }
   }
 
-  const markPreview = usePreviewReturn(endpoint, formal && active, () => void load());
+  const markPreview = usePreviewReturn(endpoint, historical && active, () => void load());
   const open = useEffectEvent(() => {
     if (!page) void load();
     else setBusy(false);
@@ -141,7 +141,7 @@ export function CaseDocuments({ kind, id, source = 'live', history, active = tru
             }}
             endpoint={preview}
             onPreview={markPreview}
-            timestampLabel={formal ? 'Modified' : 'Uploaded'}
+            timestampLabel={historical ? 'Modified' : 'Uploaded'}
           />
         );
       })}

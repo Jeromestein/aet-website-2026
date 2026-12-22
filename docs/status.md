@@ -37,7 +37,11 @@ Service reuse Review Summary sections. Payment uses the saved Status quote
 when available. Documents keeps file and release actions permission-based.
 Service contains separate client message/status and internal notes forms. Saving either preserves the other draft during the list refresh.
 Information requests identify the applicant or test inbox when email is enabled.
-Pre-evaluations share only the notes editor and retain their shorter limit.
+Pre-evaluations retain their shorter notes limit. Their Overview shows the
+saved equivalency. Service reuses the customer Status result and assessment
+basis, with Edit result on eligible current cases. Documents shows upload times
+for indexed files and modification times for historical Dropbox files.
+Hosted history and local Live indexed previews require updated database readers.
 The [Due Amount editor](crm-parity-checklist.md#2-due-amount) opens in
 Payment. Legacy formal submissions lock after payment. Zero and Clear are
 distinct and silent. Positive fees use the saved applicant and office.

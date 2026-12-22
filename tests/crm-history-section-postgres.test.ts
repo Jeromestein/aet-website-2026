@@ -208,6 +208,7 @@ describe.skipIf(!bin)('staff drawer sections on disposable PostgreSQL', () => {
       vi.stubEnv('DROPBOX_DOCUMENTS_ENABLED', 'true');
       for (const key of ['KEY', 'SECRET', 'REFRESH_TOKEN', 'NAMESPACE_ID']) {
         vi.stubEnv('DROPBOX_AET_App_East_' + key, 'fixture-' + key);
+        vi.stubEnv('DROPBOX_AET_App_' + key, 'fixture-' + key);
       }
       vi.stubGlobal(
         'fetch',
@@ -277,7 +278,8 @@ describe.skipIf(!bin)('staff drawer sections on disposable PostgreSQL', () => {
       for (const params of invalid) {
         expect((await docs(params)).status).toBe(400);
       }
-      for (const kind of ['external', 'preeval']) expect((await docs({}, kind)).status).toBe(400);
+      expect((await docs({}, 'external')).status).toBe(400);
+      expect((await docs({}, 'preeval')).status).toBe(409);
       expect((await docs({ office: 'Miami' })).status).toBe(403);
       expect((await docs({ updated_at: '2025-01-01T00:00:00Z' })).status).toBe(409);
       await admin`update aet_private.staff_accounts set active=false`;
@@ -352,6 +354,23 @@ describe.skipIf(!bin)('staff drawer sections on disposable PostgreSQL', () => {
         await admin`update public.fce_applications set office='Boston' where id=${id}`;
       }
       expect(files.list).not.toHaveBeenCalled();
+    });
+
+    it('opens a historical pre-evaluation in its original email folder and rechecks the file on click', async () => {
+      const path = '/Team Files/WebsitesDev/Miami/Jordan Lee - jordan@example.invalid';
+      const historical = { ...file, path_display: path + '/' + file.name };
+      files.list.mockRejectedValueOnce({ error: { error_summary: 'path/not_found/...' } });
+      files.list.mockResolvedValueOnce({ result: { entries: [historical], has_more: false } });
+      const list = await docs({ office: '' }, 'preeval');
+      expect(list.status).toBe(200);
+      const page = await list.json();
+      expect(page.files[0].uploadedAt).toBe(file.server_modified);
+      expect(JSON.stringify(page)).not.toContain('jordan@example.invalid');
+      const preview = page.files[0].preview;
+      files.metadata.mockResolvedValueOnce({ result: historical });
+      expect((await docs({ office: '', preview }, 'preeval')).status).toBe(302);
+      files.metadata.mockResolvedValueOnce({ result: file });
+      expect((await docs({ office: '', preview }, 'preeval')).status).toBe(404);
     });
   });
 

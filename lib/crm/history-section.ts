@@ -13,7 +13,25 @@ export function drawerTabs(kind: WorkspaceRow['kind']): readonly DrawerSection[]
 
 export type HistorySection = (typeof historySections)[number];
 
+type Assessment = { result: string; reasoning: string; school?: string | null };
+export type PreEvaluationDetails = {
+  status: string;
+  payment_status: string;
+  ai_status?: string;
+  ai_error?: string;
+  uploads_pending?: boolean;
+  requires_review?: boolean;
+  result?: Assessment | null;
+  previous_result?: Assessment | null;
+  results?: Assessment[];
+  customer_notes?: string;
+  customer_message?: string;
+  base_cents?: number;
+  zelle?: boolean;
+};
+
 export type HistoryContact = {
+  results?: Assessment[];
   name?: string | null;
   first_name?: string;
   middle_name?: string | null;
@@ -35,6 +53,7 @@ export type HistoryContact = {
 export type HistoryPayment = {
   id: string;
   payment_id: string | null;
+  created_at?: string;
   paid_at: string | null;
   status: string;
   amount_cents: number;
@@ -53,7 +72,7 @@ type HistoryEducation = {
 export type HistoryDetails = {
   overview: HistoryContact;
   education: { educations: HistoryEducation[] };
-  service: { details?: ReturnType<typeof serviceDetails>; purpose?: string | null };
+  service: { results?: Assessment[]; details?: ReturnType<typeof serviceDetails>; purpose?: string | null };
   payment: { payment_id?: string | null; paid_at?: string | null; payments?: HistoryPayment[] };
 };
 
