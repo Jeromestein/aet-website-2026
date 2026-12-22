@@ -49,6 +49,31 @@ least one quarter of the emblem height and retain source masters. Header/footer
 artwork and full-map/red-A/road browser icons have transparent backgrounds; the
 separate 180px Apple touch icon keeps its white canvas. Favicon frames are 16/32/48px.
 
+## Flat Content and Liquid Glass
+
+**Keep content on the page. Use depth to show where people can act.**
+Apply this pattern to lists, forms and reviews. The
+[CRM list and drawer](business-ui.md#list-and-drawer) show how it works
+when a screen contains many records and controls.
+
+- **Start with one continuous background.** Align headings, labels and values
+  to shared edges. Group related content with spacing and type weight. Add a
+  thin divider where people need to follow a row or find the next record.
+  Keep loading placeholders on the same background as the finished content.
+- **Give each boundary a purpose.** Try removing the fill, outline, radius and
+  shadow together. If the grouping is still clear, leave the frame out.
+  Keep distinct surfaces for independent tasks such as a sign-in dialog or
+  for repeated groups that would otherwise run together, such as separate
+  qualifications. Keep editable fields and keyboard focus easy to identify.
+- **Use Liquid Glass selectively.** A floating toolbar, an open menu or a
+  moving selection can sit above the reading surface. Give related controls
+  one shared backdrop. Use a subtle highlight or shadow to convey depth and
+  keep text legible over the content beneath. Reuse the
+  [shared Liquid Glass controls](../../components/ui/README.md).
+- **Let motion explain the action.** Move the selection between tabs and
+  expand search from its trigger. Keep surrounding content steady. The active
+  choice and available actions must remain clear without blur or animation.
+
 ## Color
 
 Use shared tokens from `app/globals.css`. Pale blue and cool white dominate;

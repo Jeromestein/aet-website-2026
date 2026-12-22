@@ -202,7 +202,7 @@ mail remain English. Staff sign-in is separate.
   documents, payment data or exports. Selectors show only permitted offices and
   authorized Unassigned; selecting an office never grants access.
 - Formal/preliminary evaluations share the sidebar, status tabs, table/mobile
-  cards and right detail drawer. Older list/detail/preview URLs open the matching
+  rows and right detail drawer. Older list/detail/preview URLs open the matching
   workspace state. Keep persistence through authorized APIs, with real success/error
   feedback. Clearly explain unavailable bulk-import/payment-draft actions.
 - Order the sidebar and mobile drawer as All Applications, Credential Evaluation
@@ -233,6 +233,19 @@ mail remain English. Staff sign-in is separate.
 
 ### List and drawer
 
+- Apply [Flat Content and Liquid Glass](README.md#flat-content-and-liquid-glass)
+  to all three application lists. Place the table, stacked phone records
+  and loading skeleton directly on the workspace background. Omit the outer
+  card, border, rounded corners and shadow. Give the sticky header the same
+  opaque background so scrolling rows stay hidden beneath it. Separate cases
+  with fine horizontal rules and keep row hover feedback subtle.
+- Keep the floating filter toolbar on one neutral glass surface. All, Paid
+  and Completed share the drawer's `GlassTabs` selection motion. Only the
+  selected filter gets a navy pill. Omit the extra track behind the group.
+  Expand search beside the filters on wide screens and above them on phones.
+  Keep the embedded field transparent when focused or filled. Check that
+  opening, typing, clearing and closing search preserve the same backdrop,
+  with no blue gradient, white field fill or extra capsule.
 - Use Poppins 500 body / 600 names, headings and emphasis. Primary table text:
   14–15px; secondary: ≥12px; mobile client names: 16px.
 - Lead with continuous row number, Updated At, then client/application information.
@@ -254,15 +267,15 @@ mail remain English. Staff sign-in is separate.
   their secondary lines at the bottom of each row when a title wraps.
   Keep empty education values as plain text.
   Payment precedes Status and opens its own tab; preserve payment-state colors.
-  Mobile cards keep the same shortcuts, education/service and Updated At.
-- The Status badge opens a GlassMenu on desktop rows, mobile cards and Overview
+  Mobile rows keep the same shortcuts, education/service and Updated At.
+- The Status badge opens a GlassMenu on desktop rows, mobile rows and Overview
   when an action is available. Use a chevron only on actionable badges. Keep
   the resting list lightweight and mount the glass anchor only during use.
   Confirm a write in a GlassDialog showing the evaluee, office and status change.
   Start focus on the safe action. Use explicit wording for cancellation and
   retain the list position after saving. A document or release review opens
   Documents without changing status.
-- Open Due Amount in the Payment drawer from the existing list or card shortcut.
+- Open Due Amount in the Payment drawer from the desktop or mobile row shortcut.
   Keep the saved fee visible while editing in a USD GlassInput. Separate Clear
   from Cancel and Save. Use a GlassDialog to compare the two values and describe
   the email effect before confirmation. Distinguish $0.00 from a cleared legacy
@@ -290,7 +303,7 @@ mail remain English. Staff sign-in is separate.
   turnaround and the handling office's 1 pm cutoff. Only Paid qualifies for a
   countdown. Presets and refunds retain the date. Omit timing for missing payment
   dates, unknown turnaround, completed or cancelled cases, and other order types.
-  Show the same timing in mobile cards and preserve the existing case notes.
+  Show the same timing in mobile rows and preserve the existing case notes.
 - Detail drawers occupy half the desktop viewport (535px minimum) and the full
   mobile viewport. While details load, show a skeleton for the identity, badges,
   tabs and fields. Keep the close control available.
@@ -302,8 +315,6 @@ mail remain English. Staff sign-in is separate.
   and labeled states below the name. Keep the section rail sticky with a navy
   sliding glass selection on a cool-gray track. Fade each edge with hidden tabs
   and show a scroll arrow there. Scrolling the rail preserves the selected section.
-  The All, Paid and Completed filters share the bottom toolbar’s frosted surface
-  in both search states, with a navy pill marking the active filter.
   Display Client Information as a borderless field grid
   with two desktop columns and one on phones.
 - For a historical row, keep the known identity and sticky tab rail in place
@@ -315,8 +326,9 @@ mail remain English. Staff sign-in is separate.
   Document, Course by Course, Expert Opinion Letter, Position Evaluation,
   Translation, Customized Evaluation, Pre-Evaluation. Join selections with
   commas and show FCE when no recognized service is present.
-- Information cards: white, light border, 8px radius, 20px padding / 16px mobile;
-  13px muted labels, 14px navy values. Reserve tints for badges/interactive states.
+- Where the drawer needs separate information cards, use white, a light border,
+  an 8px radius and 20px padding (16px on mobile). Use 13px muted labels and
+  14px navy values. Reserve tints for badges and interactive states.
 - Education: one card per record, School/Country then Degree/Study Period; stack on
   phones, use country names and month/year. Service order: purpose, notes,
   turnaround/fees, delivery, extras, total, fee note. Prefer saved quotes/amounts;
