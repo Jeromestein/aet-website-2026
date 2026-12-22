@@ -6,6 +6,7 @@ import { useLocale } from 'next-intl';
 import { renderContactReferences } from '@/lib/contact-html';
 import type { Locale } from '@/i18n/routing';
 import { Navigation } from '@/components/navigation';
+import { PageIndexHeading, PageIndexList, type PageIndexItem } from '@/components/page-index';
 import { SiteFooter } from '@/components/site-footer';
 import styles from './service-page.module.css';
 
@@ -17,7 +18,7 @@ export function ServiceCopy({ html, className = '' }: { html: string; className?
 
 export async function ServicePage({ path, locale, title, titleLang, label, eyebrow, nav, actions, children }: {
   path: string; locale: Locale; title: string; titleLang?: string; label: string; eyebrow?: string;
-  nav: { id: string; label: string; child?: boolean }[]; actions: { label: string; href: string }[]; children: ReactNode;
+  nav: readonly PageIndexItem[]; actions: { label: string; href: string }[]; children: ReactNode;
 }) {
   const t = await getTranslations();
   return <>
@@ -33,10 +34,8 @@ export async function ServicePage({ path, locale, title, titleLang, label, eyebr
       </div></div></header>
       <div className={`wrap ${styles.layout}`}>
         <nav className={styles.index} aria-label={t('pricing.onPage')}>
-          <p>{t('pricing.onPage')}</p>
-          {nav.map((item, i) => <a key={item.id} className={item.child ? styles.indexChild : undefined} href={`#${item.id}`}>
-            {!item.child && <span aria-hidden="true">{String(nav.slice(0, i + 1).filter(entry => !entry.child).length).padStart(2, '0')}</span>}{item.label}
-          </a>)}
+          <PageIndexHeading>{t('pricing.onPage')}</PageIndexHeading>
+          <PageIndexList items={nav} numbered mobileChips />
         </nav>
         <div className={styles.content}>{children}</div>
       </div>

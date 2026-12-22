@@ -4,10 +4,6 @@
 .hero h1 { margin: 0; font-size: clamp(36px, 4vw, 56px); line-height: 1.2; letter-spacing: -.035em; }
 .layout { display: grid; grid-template-columns: 250px minmax(0, 740px); gap: 64px; align-items: start; padding-top: 48px; padding-bottom: 80px; }
 .desktopIndex { position: sticky; top: 110px; max-height: calc(100dvh - 134px); overflow-y: auto; padding-right: 12px; }
-.desktopIndex p { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
-.desktopIndex ol, .mobileIndex ol { list-style: none; padding: 0; margin: 0; }
-.desktopIndex a, .mobileIndex a { display: flex; align-items: center; min-height: 44px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.5; }
-.desktopIndex a:hover, .mobileIndex a:hover { color: var(--orange); }
 .mobileIndex { display: none; }
 .content { min-width: 0; }
 .section { margin-bottom: 44px; scroll-margin-top: 110px; }

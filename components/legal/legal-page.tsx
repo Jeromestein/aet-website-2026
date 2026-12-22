@@ -8,6 +8,7 @@ import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { getLegalContent, type LegalDocument } from '@/lib/legal';
 import { Navigation } from '@/components/navigation';
+import { PageIndexHeading, PageIndexList } from '@/components/page-index';
 import { SiteFooter } from '@/components/site-footer';
 import styles from './legal-page.module.css';
 
@@ -30,8 +31,7 @@ export async function LegalPage({ document, params }: LegalPageProps & { documen
   const t = await getTranslations();
   const content = getLegalContent(document);
   const title = t(`footer.${document}`);
-  const index = <ol lang="en">{content.sections.map(section =>
-    <li key={section.id}><a href={`#${section.id}`}>{section.title}</a></li>)}</ol>;
+  const index = <PageIndexList lang="en" items={content.sections.map(({ id, title }) => ({ id, label: title }))} />;
 
   return <>
     <BreadcrumbStructuredData path={`/${document}`} locale={locale} title={title} />
@@ -44,7 +44,8 @@ export async function LegalPage({ document, params }: LegalPageProps & { documen
       </div></header>
       <div className={`wrap ${styles.layout}`}>
         <nav className={styles.desktopIndex} aria-label={t('pricing.onPage')}>
-          <p>{t('pricing.onPage')}</p>{index}
+          <PageIndexHeading>{t('pricing.onPage')}</PageIndexHeading>
+          {index}
         </nav>
         <div className={styles.content}>
           <details className={styles.mobileIndex}>

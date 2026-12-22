@@ -126,6 +126,17 @@ between figures/labels and keep explanations 16px. Widen cards instead of shrink
   (USCIS/employment/education) from evaluation type. Put Start Online Application
   below the introduction, using the currently approved destination.
 
+## In-page navigation
+
+Service, Pricing and legal pages use the [shared section list](../../components/page-index.tsx).
+Use the Pricing style with an uppercase heading, thin row dividers and a visible
+inset keyboard focus outline. Keep two-digit numbers on the first line of each
+label. Indented service links skip numbering. Legal links stay unnumbered.
+
+Each page controls sticky positioning and mobile disclosure. At 1000px and below,
+service and Pricing pages show wrapping links without numbers or child entries.
+Legal pages keep the English list inside a native disclosure with a localized label.
+
 ## Mobile and motion
 
 The shared guide owns focus, touch targets and reduced-motion requirements.

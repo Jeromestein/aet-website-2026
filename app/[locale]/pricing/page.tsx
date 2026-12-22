@@ -8,6 +8,7 @@ import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { contactPath } from '@/lib/contact';
 import { Navigation } from '@/components/navigation';
+import { PageIndexHeading, PageIndexList } from '@/components/page-index';
 import { SiteFooter } from '@/components/site-footer';
 import { PricingSection } from '@/components/pricing/pricing-section';
 import { pricingSections, pricingAnchors } from '@/lib/pricing';
@@ -38,7 +39,12 @@ export default async function PricingPage({ params }: Props) {
         <div className={styles.heroBottom}><span className={styles.currency}>{t('currency')}</span><a className="button primary" href={contactPath(locale)}>{t('quote')}</a></div>
       </div></div>
       <div className={`wrap ${styles.layout}`}>
-        <nav className={styles.index} aria-label={t('onPage')}><p>{t('onPage')}</p>{pricingSections.map((id, i) => <a key={id} href={`#${pricingAnchors[id]}`}><span aria-hidden="true">0{i + 1}</span>{t(`sections.${id}`)}</a>)}</nav>
+        <nav className={styles.index} aria-label={t('onPage')}>
+          <PageIndexHeading>{t('onPage')}</PageIndexHeading>
+          <PageIndexList numbered mobileChips items={pricingSections.map(id => ({
+            id: pricingAnchors[id], label: t(`sections.${id}`),
+          }))} />
+        </nav>
         <div>{pricingSections.map(section => <PricingSection key={section} section={section} />)}
           <div className={styles.closing}><p>{t('notes.disclaimer')}</p><a className="button" href={contactPath(locale)}>{t('quote')}</a></div>
         </div>

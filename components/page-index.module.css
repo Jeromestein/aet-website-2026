@@ -1,0 +1,68 @@
+.heading {
+  margin: 0 0 16px;
+  font-size: 16px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list a {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-height: 44px;
+  padding: 13px 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.list a:hover,
+.list a:focus-visible {
+  color: var(--orange);
+}
+
+.list a:focus-visible {
+  /* Keep the global focus outline inside scrollable sidebars. */
+  outline-offset: -3px;
+}
+
+.number {
+  flex: none;
+  min-width: 14px;
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.child a {
+  padding-inline-start: 30px;
+  font-size: 13px;
+}
+
+@media (max-width: 1000px) {
+  .mobileChips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .mobileChips a {
+    align-items: center;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 30px;
+    background: var(--surface);
+  }
+
+  .mobileChips .number,
+  .mobileChips .child {
+    display: none;
+  }
+}
