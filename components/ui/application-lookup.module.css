@@ -1,0 +1,21 @@
+.field { min-width: 0; }
+.field label { display: block; margin-bottom: 12px; font-size: 14px; font-weight: 600; }
+.control { border-radius: 999px; }
+.control input { border: 0; }
+.control:has(input[aria-invalid="true"]) { outline: 2px solid #ad3024; outline-offset: 2px; }
+.submit[data-glass-host] {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  background: var(--orange);
+  color: white;
+}
+.submit[data-glass-host][aria-busy="true"] { cursor: wait; opacity: 1; }
+.content { display: inline-grid; place-items: center; }
+.caption { grid-area: 1 / 1; display: inline-flex; gap: 8px; align-items: center; }
+/* Keep the localized caption's width while the spinner is visible. */
+.submit[aria-busy="true"] .caption { visibility: hidden; }
+.submit .spinner { grid-area: 1 / 1; width: 22px; height: 22px; }
+@media (max-width: 600px) {
+  .submit { width: 100%; }
+}

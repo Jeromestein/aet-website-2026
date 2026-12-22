@@ -576,6 +576,10 @@
       "request_too_large": "文件过大，请选择不超过 20 MB 的文件。"
     }
   },
+  "applicationLookup": {
+    "id": "申请编号",
+    "placeholder": "输入或粘贴申请编号"
+  },
   "documents": {
     "recoveryTitle": "未完成的上传",
     "recoveryHelp": "您可以重传原文件，或先放弃未完成的上传，再选择替换文件。放弃会停止该次上传，已保存的文件会保留。",
@@ -591,7 +595,6 @@
     "kind": "申请类型",
     "evaluation": "学历评估",
     "preEvaluation": "预评估",
-    "applicationId": "申请号",
     "email": "申请邮箱",
     "open": "打开我的资料",
     "privacy": "申请信息仅用于查找对应的资料文件夹。请勿向他人透露您的申请号。",

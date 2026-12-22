@@ -576,6 +576,10 @@
       "request_too_large": "El archivo es demasiado grande. Seleccione uno de hasta 20 MB."
     }
   },
+  "applicationLookup": {
+    "id": "ID de solicitud",
+    "placeholder": "Ingrese o pegue su ID de solicitud"
+  },
   "documents": {
     "recoveryTitle": "Cargas sin finalizar",
     "recoveryHelp": "Vuelva a cargar el archivo original o abandone la carga pendiente antes de elegir otro archivo. Se detendrá ese intento; los archivos guardados se conservarán.",
@@ -591,7 +595,6 @@
     "kind": "Tipo de solicitud",
     "evaluation": "Evaluación de credenciales",
     "preEvaluation": "Evaluación preliminar",
-    "applicationId": "ID de solicitud",
     "email": "Correo de la solicitud",
     "open": "Abrir mis documentos",
     "privacy": "Los datos de su solicitud solo se utilizan para localizar la carpeta correcta. No comparta su ID de solicitud.",

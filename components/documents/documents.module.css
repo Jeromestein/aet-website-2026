@@ -1,13 +1,17 @@
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 30px; margin-bottom: 24px; min-width: 0; }
-.panel h2 { font-size: clamp(24px, 3vw, 32px); line-height: 1.25; margin: 0 0 18px; }
-.panel p { line-height: 1.75; }
-.fields { display: grid; gap: 22px; margin: 28px 0; }
-.fields label { display: grid; gap: 9px; font-weight: 600; }
-.fields input, .fields select { width: 100%; min-width: 0; box-sizing: border-box; min-height: 48px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; font: inherit; color: var(--ink); background: var(--paper); }
+.panel h2, .access h2 { font-size: clamp(24px, 3vw, 32px); line-height: 1.25; margin: 0 0 18px; }
+.panel p, .access p { line-height: 1.75; }
+/* The glass canvas extends past the page gutter on narrow screens. */
+main:has(.access) { overflow-x: clip; }
+.access { max-width: 740px; }
+.fields { display: grid; gap: 20px; margin: 24px 0; }
+.fields .kind { width: 100%; min-width: 0; }
+.kind button { height: auto; min-height: 48px; text-align: start; padding-block: 8px; border-style: solid; }
+.access .note { margin-top: 12px; }
 .panel button, .reset { min-height: 44px; padding: 9px 16px; border: 1px solid var(--action-blue); border-radius: 9px; color: var(--action-blue); background: var(--surface); cursor: pointer; font: inherit; font-size: 14px; }
 .panel button:disabled { opacity: .55; cursor: not-allowed; }
 .panel .primary { color: white; background: var(--action-blue); padding: 14px 24px; font-weight: 600; margin-top: 18px; }
-.panel button:focus-visible, .reset:focus-visible, .fields input:focus-visible, .fields select:focus-visible, .dropzone input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.panel button:focus-visible, .reset:focus-visible, .dropzone input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .headingRow { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .headingRow h2 { margin-bottom: 0; }
 .panel .refreshFiles { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; }

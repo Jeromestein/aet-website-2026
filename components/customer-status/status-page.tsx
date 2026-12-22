@@ -3,16 +3,15 @@ import dynamic from 'next/dynamic';
 import preeval from '../preeval/preeval.module.css';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Search, Clock3 } from 'lucide-react';
+import { Clock3 } from 'lucide-react';
 import type { Locale } from '@/i18n/routing';
 import { paymentWindow } from '@/lib/customer-status/payment-window';
 import { statusCopy } from '@/lib/customer-status/copy';
 import { statusLookup, type CustomerStatus } from '@/lib/customer-status/model';
-import { GlassButton } from '@/components/liquid-glass/glass-button';
+import { ApplicationIdField, LookupButton } from '@/components/ui/application-lookup';
 import { PaymentContact, waitingForOffice } from './order-payment';
 import { StatusGuide } from './status-guide';
 import { StatusSection } from './status-section';
-import { FormInput } from '@/components/ui/form-input';
 import { FormalWorkflow } from './formal-workflow';
 import '@/components/ui/glass-utilities.css';
 import s from './status.module.css';
@@ -40,7 +39,8 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
  const navigation = useTranslations('navigation');
  const t = statusCopy[locale]; const [id,setId] = useState(initialId); const [record,setRecord] = useState<CustomerStatus|null>(null);
  const [preEvaluation,setPreEvaluation] = useState<PreEvaluationLookup|null>(null);
- const [busy,setBusy] = useState(Boolean(initialId)); const [error,setError] = useState(''); const [now,setNow] = useState(0);
+ const [lookup,setLookup] = useState<'initial'|'manual'|'idle'>(initialId ? 'initial' : 'idle');
+ const [error,setError] = useState(''); const [now,setNow] = useState(0);
  const checkedReturn = useRef<'new'|'checking'|'done'>('new');
  const [returnCheck,setReturnCheck] = useState<'idle'|'checking'|'error'>('idle');
  const active = useRef<AbortController|null>(null); const prefix = locale === 'en' ? '' : '/' + locale;
@@ -49,8 +49,9 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
   setReturnCheck('idle');
   active.current?.abort(); setPreEvaluation(null); setRecord(null); setError('');
   const parsed = statusLookup.safeParse({applicationId:value});
-  if(!parsed.success) {setBusy(false);setError(t.invalid);return;}
-  const controller = new AbortController(); active.current = controller; setBusy(true);
+  if(!parsed.success) {setLookup('idle');setError(t.invalid);return;}
+  const controller = new AbortController(); active.current = controller;
+  setLookup(updateUrl ? 'manual' : 'initial');
   if(updateUrl) {const url = new URL(prefix+'/status', location.origin);if(preview) url.searchParams.set('source','preview');url.searchParams.set('applicationId',parsed.data.applicationId);history.replaceState(null,'',url);}
   try {
    const data = await readStatus(parsed.data.applicationId,preview,controller.signal);
@@ -66,7 +67,7 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
     setError(code==='access_denied'?staffRequired:code==='not_found'?t.missing:code==='too_many_requests'?t.limited:t.failed);
    }
   }
-  finally {if(!controller.signal.aborted) setBusy(false);}
+  finally {if(!controller.signal.aborted) setLookup('idle');}
  }
  useEffect(()=>{setId(initialId); if(initialId) void check(initialId); return ()=>active.current?.abort();},[initialId,locale,preview]);
  useEffect(()=>{if(!record?.deadline || record.payment !== 'pending')return;const end=Date.parse(record.deadline);if(end<=Date.now())return;const timer=setInterval(()=>{const time=Date.now();setNow(time);if(time>=end)clearInterval(timer);},1000);return ()=>clearInterval(timer);},[record?.deadline,record?.payment]);
@@ -146,7 +147,7 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
       (record.workflow && !record.workflow.readOnly && record.zelle?.state!=='reported' && record.payment === 'pending'))) return;
   void verifyReturn();
  },[record,initialId,returnCheck]);
- function submit(e:FormEvent){e.preventDefault();void check(id,true);}
+ function submit(e:FormEvent){e.preventDefault();if(lookup==='idle') void check(id,true);}
  if (preEvaluation) return <div className={`${preeval.page} ${preeval.statusResult}`}>
   <main id="main-content" className={`${preeval.main} ${preeval.publicMain} ${preeval.narrow}`}>
    <PreEvaluationResult key={preEvaluation.id} locale={locale} id={preEvaluation.id} readOnlyApplication={preEvaluation.readOnlyApplication} showCancel={showPreEvaluationCancel}/>
@@ -156,22 +157,19 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
   {!record && <header className={s.intro}><h1>{t.title}</h1><p>{t.intro}</p></header>}
   <div className={record ? s.layout : s.lookupOnly}>
    <div className={s.content}>
-    {!record && !(busy && initialId && id === initialId) && (
-     <form className={s.lookupForm} onSubmit={submit} data-status-glass="">
-      <label htmlFor="applicationId">{t.id}</label>
+    {!record && lookup !== 'initial' && (
+     <form onSubmit={submit} data-status-glass="">
       <div className={s.lookupControls}>
-       <FormInput id="applicationId" name="applicationId" value={id} className={s.idField}
-        onValueChange={value => { active.current?.abort(); setBusy(false); setId(value); setError(''); }}
-        autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={64}
-        placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" aria-invalid={!!error}
+       <ApplicationIdField id="applicationId" value={id} maxLength={64}
+        onValueChange={value => { active.current?.abort(); setLookup('idle'); setId(value); setError(''); }}
+        aria-invalid={!!error}
         aria-describedby={error ? 'status-error' : undefined} />
-       <GlassButton type="submit" size="lg" material="tinted" className={s.primaryGlass}
-        disabled={busy} icon={<Search />} iconPosition="start">{busy ? t.loading : t.check}</GlassButton>
+       <LookupButton busy={lookup === 'manual'} label={t.check} loadingLabel={t.loading} />
       </div>
       {error && <p id="status-error" role="alert" className={s.lookupError}>{error}</p>}
      </form>
     )}
-    {!record && busy && <div className={s.lookupSkeleton} role="status" aria-label={t.loading}><i /><i /><i /></div>}
+    {!record && lookup === 'initial' && <div className={s.lookupSkeleton} role="status" aria-label={t.loading}><i /><i /><i /></div>}
     {record&&<>
      <StatusSection aria-labelledby="status-summary-heading" aria-live="polite">
       {record.localTest && <p className={s.sectionNotice}>

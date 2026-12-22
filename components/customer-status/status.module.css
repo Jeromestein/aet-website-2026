@@ -42,13 +42,8 @@
 .lookupPage .intro, .lookupOnly { max-width: 740px; margin-inline: auto; }
 .lookupPage .intro { margin-bottom: 26px; }
 
-.lookupForm label { display: block; margin-bottom: 12px; font-size: 14px; font-weight: 600; }
-.lookupControls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; }
-.lookupControls .idField { width: 100%; min-width: 0; }
-.idField input { border: 0; }
-.idField:focus-within { outline: 2px solid var(--focus-border); outline-offset: 3px; }
-.idField button { border: 0; padding: 0; background: transparent; }
-.lookupControls .primaryGlass, .officeRequest .primaryGlass { border: 0; position: relative; isolation: isolate; background: var(--orange); color: white; }
+.lookupControls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+.officeRequest .primaryGlass { border: 0; position: relative; isolation: isolate; background: var(--orange); color: white; }
 .lookupError { margin: 12px 0 0; color: #982c20; font-size: 14px; }
 .lookupSkeleton { display: grid; gap: 12px; }
 .lookupSkeleton i { display: block; width: 72%; height: 12px; background: #e6edf3; border-radius: 6px; }
@@ -60,7 +55,6 @@
 }
 .sectionHeading h1 { margin: 0; font-size: clamp(32px, 4vw, 46px); line-height: 1.15; letter-spacing: -.035em; }
 .sectionHeading .badge { margin: 0; }
-.lookupControls .idField:has(input[aria-invalid="true"]) { outline: 2px solid #ad3024; outline-offset: 2px; }
 @media (max-width: 850px) {
   .layout { display: block; }
   .guideAside { display: none; }
@@ -98,6 +92,7 @@
 .guideBody li { margin-bottom: 16px; }
 .guideBody .help { padding-top: 12px; }
 @media (max-width: 850px) {
+  .resultPage { overflow-x: clip; }
   .main:has(.guideDock) { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
 }
 

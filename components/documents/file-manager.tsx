@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { ApplicationIdField, LookupButton, LookupField } from '@/components/ui/application-lookup';
+import { FormInput } from '@/components/ui/form-input';
+import { FormSelect } from '@/components/ui/form-select';
 import { CHUNK_SIZE, ACCEPTED_FILES, DocumentError, validateFile, type ErrorCode as DocumentErrorCode, type FileEntry, type FilePage } from '@/lib/dropbox/shared';
 import styles from './documents.module.css';
 import type { CustomerStatus } from '@/lib/customer-status/model';
@@ -321,17 +324,20 @@ export function FileManager({ token, local, canUpload = true, showPreviewLink = 
 
 export function DocumentsAccess({ enabled }: { enabled: boolean }) {
   const t = useTranslations('documents');
+  const [kind, setKind] = useState('evaluation');
   const [access, setAccess] = useState<{ token: string; office: string; canUpload: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<ErrorCode | null>(null);
   async function unlock(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true); setError(null);
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true); setError(null);
     const form = new FormData(event.currentTarget);
     try {
       setAccess(await request('/api/dropbox/access', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kind: form.get('kind'), applicationId: String(form.get('applicationId')).trim(), email: String(form.get('email')).trim() }),
+        body: JSON.stringify({ kind, applicationId: String(form.get('applicationId')).trim(), email: String(form.get('email')).trim() }),
       }));
     } catch (failure) { setError(errorCode(failure)); }
     finally { setBusy(false); }
@@ -340,20 +346,26 @@ export function DocumentsAccess({ enabled }: { enabled: boolean }) {
   if (access) return <>
     <p className={styles.context}>{t('office', { office: access.office })}</p>
     <FileManager token={access.token} canUpload={access.canUpload} key={access.token} onBusyChange={setUploading} />
-    <button type="button" className={styles.reset} disabled={uploading} onClick={() => { setAccess(null); setError(null); }}>{t('otherApplication')}</button>
+    <button type="button" className={styles.reset} disabled={uploading} onClick={() => { setAccess(null); setKind('evaluation'); setError(null); }}>{t('otherApplication')}</button>
   </>;
-  return <form onSubmit={unlock} className={styles.panel}>
+  return <form onSubmit={unlock} className={styles.access} data-status-glass="">
     <h2>{t('accessTitle')}</h2><p>{t('intro')}</p>
     <div className={styles.fields}>
-      <label htmlFor="application-kind">{t('kind')}<select id="application-kind" name="kind" disabled={busy}>
-        <option value="evaluation">{t('evaluation')}</option><option value="pre-evaluation">{t('preEvaluation')}</option>
-      </select></label>
-      <label htmlFor="application-id">{t('applicationId')}<input id="application-id" name="applicationId" type="text" required maxLength={36}
-        pattern="[A-Fa-f0-9]{8}(-[A-Fa-f0-9]{4}){3}-[A-Fa-f0-9]{12}" autoComplete="off" spellCheck={false} disabled={busy} placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" /></label>
-      <label htmlFor="application-email">{t('email')}<input id="application-email" name="email" type="email" autoComplete="email" required maxLength={254} disabled={busy} /></label>
+      <LookupField id="application-kind" label={t('kind')}>
+        <FormSelect id="application-kind" name="kind" value={kind} onChange={setKind} disabled={busy}
+          className={styles.kind} aria-label={t('kind')} options={[
+            { value: 'evaluation', label: t('evaluation') },
+            { value: 'pre-evaluation', label: t('preEvaluation') },
+          ]} />
+      </LookupField>
+      <ApplicationIdField id="application-id" required maxLength={36} disabled={busy}
+        pattern="[A-Fa-f0-9]{8}(-[A-Fa-f0-9]{4}){3}-[A-Fa-f0-9]{12}" />
+      <LookupField id="application-email" label={t('email')}>
+        <FormInput id="application-email" name="email" type="email" autoComplete="email" required maxLength={254} disabled={busy} />
+      </LookupField>
     </div>
     {error && <p className={styles.error} role="alert">{t(`errors.${error}`)}</p>}
-    <button type="submit" className={styles.primary} disabled={busy}>{busy ? t('loading') : t('open')}</button>
+    <LookupButton busy={busy} label={t('open')} loadingLabel={t('loading')} />
     <p className={styles.note}>{t('privacy')}</p>
   </form>;
 }

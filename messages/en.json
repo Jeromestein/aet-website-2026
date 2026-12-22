@@ -576,6 +576,10 @@
       "request_too_large": "The file is too large. Please choose a file up to 20 MB."
     }
   },
+  "applicationLookup": {
+    "id": "Application ID",
+    "placeholder": "Enter or paste your application ID"
+  },
   "documents": {
     "recoveryTitle": "Unfinished Uploads",
     "recoveryHelp": "Retry the original file, or abandon an unfinished upload before selecting its replacement. Abandoning stops that attempt; saved files are kept.",
@@ -591,7 +595,6 @@
     "kind": "Application type",
     "evaluation": "Credential evaluation",
     "preEvaluation": "Pre-evaluation",
-    "applicationId": "Application ID",
     "email": "Application email",
     "open": "Open my documents",
     "privacy": "Your application details are used only to find the correct document folder. Do not share your application ID.",
