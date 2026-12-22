@@ -60,7 +60,10 @@ describe('closed application HTTP boundary, including callbacks and internal wor
         const request = new Request('https://www.americantranslationservice.com/api/test', { method });
         const context = { params: { then() { throw new Error('Handler must not await params'); } } };
         const response = await route[method](request,context);
-        expect(response.status).toBe(503); expect(await response.json()).toEqual({error:'application_unavailable'});
+        // Hosted requests must never expose the local Status test endpoint.
+        const localOnly = file === 'app/api/customer-status/local/route.ts';
+        expect(response.status).toBe(localOnly ? 404 : 503);
+        expect(await response.json()).toEqual({ error: localOnly ? 'unavailable' : 'application_unavailable' });
         expect(response.headers.get('cache-control')).toContain('no-store');
       }
       expect(provider).not.toHaveBeenCalled();
