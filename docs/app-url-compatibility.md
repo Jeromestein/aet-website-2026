@@ -9,10 +9,16 @@ The October 16 table below retains its original HTTP results. For the verified
 Production pilot and the pending redirect from old pre-evaluation emails to
 the main site's `/status`, see the [cutover checklist](migration-checklist.md#legacy-pre-evaluation-email-links).
 
-## GPA standalone page update — October 22, 2026
+## GPA Calculator
 
-The legacy `/admin/CRM/gpa-calculator` path is now implemented as a standalone
-staff page. CRM opens it in a new tab. It restores the original pasted transcript
+The current staff route is `/admin/gpa-calculator`. The CRM sidebar opens it
+in the same tab. The legacy `/admin/CRM/gpa-calculator` path and localized
+variants redirect to the unprefixed staff route with HTTP 308.
+
+### Original restoration — October 22, 2026
+
+The legacy `/admin/CRM/gpa-calculator` path originally opened a standalone
+staff page in a new tab. It restored the original pasted transcript
 format, AET 4.35 grading scale and copyable summary. Local unauthenticated access
 returns 307 to staff login; `/zh/admin/CRM/gpa-calculator` returns 308 to the
 unprefixed route. Eight calculation tests and TypeScript passed. Authenticated

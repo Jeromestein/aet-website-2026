@@ -13,6 +13,7 @@ export async function verifyLegacyPassword(
   return timingSafeEqual(candidate, Buffer.from(hash, "hex"));
 }
 export function safeStaffRedirect(path?: string) {
+  if (path === "/admin/gpa-calculator") return path;
   if (
     !path ||
     /[\\\r\n]/.test(path) ||

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import GPACalculator from '@/components/crm/gpa-calculator';
+import GPACalculator from '@/components/admin/gpa-calculator';
+import { canAccessCrmTest } from '@/lib/crm/test-access';
+import { emailPreviewEnabled } from '@/lib/email/preview-release';
 import StaffUnavailable from '@/components/staff/unavailable';
 import { AppError } from '@/lib/preeval/domain';
 import { staffSession as session } from '@/lib/staff/session';
@@ -19,6 +21,7 @@ export default async function GPACalculatorPage() {
     if (error instanceof AppError && error.code === 'service_unavailable') return <StaffUnavailable />;
     throw error;
   }
-  if (current?.role !== 'admin') redirect('/admin/login');
-  return <GPACalculator />;
+  if (current?.role !== 'admin') redirect('/admin/login?redirect=/admin/gpa-calculator');
+  return <GPACalculator email={current.email} canAccessTest={canAccessCrmTest(current.email)}
+    emailPreviewEnabled={emailPreviewEnabled()} />;
 }

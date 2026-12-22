@@ -25,7 +25,9 @@ export default async function proxy(request: NextRequest) {
   const staffPath = pathname.replace(/^\/(en|zh|es)(?=\/admin(?:\/|$))/, "");
   if (/^\/admin(?:\/|$)/.test(staffPath)) {
     // Keep the legacy CRM URL and existing bookmarked links, without locale prefixes.
-    const canonicalPath = staffPath.replace(/^\/admin\/crm(?=\/|$)/i, "/admin/CRM");
+    const canonicalPath = staffPath
+      .replace(/^\/admin\/crm(?=\/|$)/i, "/admin/CRM")
+      .replace(/^\/admin\/CRM\/gpa-calculator\/?$/, "/admin/gpa-calculator");
     if (pathname !== canonicalPath) {
       const url = request.nextUrl.clone();
       url.pathname = canonicalPath;

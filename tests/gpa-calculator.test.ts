@@ -23,7 +23,7 @@ describe('legacy AET transcript GPA', () => {
     expect(summary).toContain('Final GPA: 2.666667');
     expect(summary).toContain('F/WF\t2\t\t3.00');
     expect(summary).toContain('P/CR\t2\t\t6.00');
-    expect(summary).toContain('T\t1\t\t3.00');
+    expect(summary).not.toContain('\nT\t');
   });
   it('handles blank lines, extra whitespace, numbered course names and zero credits', () => {
     const { result, issues } = calculateGPA('\n MATH 101   2.50   b+ \n\nPhysics 201\t0\tF\nBiology 3.5 units A');
@@ -46,12 +46,20 @@ describe('legacy AET transcript GPA', () => {
   it('does not present empty input as a calculated GPA', () => {
     expect(calculateGPA(' \n\t')).toMatchObject({result:null,issues:[{line:0}]});
   });
-  it('retains all original summary grade rows even when their count is zero', () => {
-    const summary = formatGPASummary(calculateGPA('English 3 A').result!);
-    expect(summary.startsWith('======   GPA SUMMARY  ======\n')).toBe(true);
-    expect(summary).toContain('      Occurrences    Subtotal Course Credits');
-    expect(summary).toContain('A\t1\t\t3.00');
-    expect(summary).toContain('D-\t0\t\t0.00');
-    expect(summary).toContain('P/CR\t0\t\t0.00');
+  it('matches the complete aet-app summary for a single three-credit B+ course', () => {
+    const summary = formatGPASummary(calculateGPA('English 3 B+').result!);
+    const rule = '-'.repeat(46);
+    const grades = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'D-', 'F/WF', 'P/CR'];
+    expect(summary).toBe([
+      '======   GPA SUMMARY  ====== ',
+      'Final GPA: 3.350000 ',
+      'Final Total Credits/Units: 3.000 ',
+      rule + ' ',
+      '      Occurrences    Subtotal Course Credits ',
+      rule + ' ',
+      ...grades.flatMap(grade => [
+        grade + (grade === 'B+' ? '\t1\t\t3.00\t  ' : '\t0\t\t0.00\t  '), rule,
+      ]),
+    ].join('\n'));
   });
 });

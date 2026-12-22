@@ -338,11 +338,22 @@ mail remain English. Staff sign-in is separate.
 
 ### GPA calculator
 
-Open `/admin/CRM/gpa-calculator` in a new tab. Input one course per line with
-tab/space-separated course name, credits and letter grade. Preserve AET's 4.35
-scale, credit-only grades and copyable GPA Summary precision; show row errors
-instead of silently omitting invalid input. Input/result panels sit side by side
-on desktop and stack on phones, with Reset and Copy summary controls.
+Open `/admin/gpa-calculator` in the current tab. Reuse the CRM rail, navigation
+drawer and staff access rules. Highlight GPA Calculator under Tools. Place course
+input and summary directly on the workspace background, side by side on desktop
+and stacked on phones. Keep the input boundary visible and the grading scale
+collapsible. Place the navy glass Calculate GPA button directly below the
+input. Show Copy summary beside the result heading once a result exists.
+Editing or clearing the courses clears the previous result. Omit the reset
+button and floating toolbar.
+
+Accept one course per line with tab- or space-separated names, credits and letter
+grades. Report invalid rows by line number. Keep AET's 4.35 scale and credit-only
+grades. Display and copy the same preformatted GPA Summary from `aet-app`.
+Keep all 14 grade rows, including zero counts, in order from A+ through D-
+followed by F/WF and P/CR. Transfer credits count toward the total only.
+Preserve tabs, separator lines and six, three and two decimal places for
+GPA, total credits and grade subtotals respectively.
 
 ## Internal event calendar
 

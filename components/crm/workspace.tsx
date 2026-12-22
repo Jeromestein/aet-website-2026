@@ -5,9 +5,9 @@ import { PaymentContext } from './formal-payment-summary';
 import { ApplicationStatusProvider } from './application-status';
 import { ApplicationRecords } from './application-records';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowRight, Calculator, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, Clock3, CreditCard, Ellipsis, FileCheck2, FileText, FlaskConical, FolderOpen, Globe, GraduationCap, LayoutDashboard, LayoutGrid, LogOut, Mail, Plus, RotateCcw, Search, SlidersHorizontal, Upload, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, Clock3, CreditCard, Ellipsis, FileCheck2, FileText, FolderOpen, LayoutDashboard, LayoutGrid, Plus, Search, SlidersHorizontal, Upload, X } from 'lucide-react';
 import { WORKSPACE_PAGE_SIZE, label, money, type CaseReference, type WorkspaceFilter, type WorkspaceRow, type WorkspaceView } from '@/lib/crm/contracts';
-import { Badge, WorkspaceDialog, WorkspaceError, errorMessage, request } from './ui';
+import { Badge, WorkspaceDialog, WorkspaceError, errorMessage } from './ui';
 import IntakeDrawer from './intake-drawer';
 import CaseDrawer from './case-drawer';
 import RecordsSkeleton from './records-skeleton';
@@ -21,6 +21,7 @@ import {
   GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuTrigger,
 } from '@/components/liquid-glass/glass-menu';
 import { GlassSelect } from '@/components/liquid-glass/glass-select';
+import { AdminSidebar, viewNames as names } from '../admin/sidebar';
 import { NavigationButton } from './case-navigation';
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 import '@/components/ui/glass-utilities.css';
@@ -37,7 +38,6 @@ const sortOptions = [
   { value: 'name', label: 'Name A–Z' },
 ];
 
-const names: Record<WorkspaceView, string> = { applications: 'All Applications', formal: 'Credential Evaluation', equivalency: 'Pre-Evaluation', payments: 'Payment Links', documents: 'Documents' };
 const descriptions: Partial<Record<WorkspaceView, string>> = { equivalency: 'Review preliminary assessments before the next step in a client’s journey.', payments: 'Keep payments and their linked applications in one place.', documents: 'Find supporting documents and completed reports.' };
 const showOverviewCards = false;
 type Modal = 'payment' | 'import' | null;
@@ -98,9 +98,6 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, canAccessTest=
     setExporting(true);
     try { const response = await fetch('/api/staff-workspace?' + query + '&export=csv', { cache: 'no-store' }); if (!response.ok) throw new WorkspaceError((await response.json()).error, response.status); const url = URL.createObjectURL(await response.blob()); const link = document.createElement('a'); link.href = url; link.download = 'aet-applications.csv'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); setToast('Exported applications matching your filters.'); } catch (e) { setToast(errorMessage(e)); } finally { setExporting(false); }
   }
-  async function signOut() {
-    try { await request('/api/staff-auth/logout', {}); location.assign('/admin/login'); } catch (e) { setToast(errorMessage(e)); }
-  }
   const officeOptions = [
     { value: 'all', label: 'All' },
     ...(snapshot?.staff.offices ?? []).map(name => ({ value: name, label: name })),
@@ -126,24 +123,6 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, canAccessTest=
       )}
     </div>
   );
-  const navigation = [{ id: 'applications', icon: LayoutDashboard }, { id: 'formal', icon: FileCheck2 }, { id: 'equivalency', icon: GraduationCap }] as const;
-  const brand = <a className={s.brand} href="/" aria-label="AET website"><img src="/brand/aet-emblem.png" width="640" height="428" alt="" /></a>;
-  const navigationItems = <>
-      <p className={s.navLabel}>WORKSPACE</p><nav aria-label="CRM navigation" className={s.nav}>{navigation.map(item => preview ? <a key={item.id} href={'/admin/CRM?view='+item.id} aria-label={names[item.id]} title={names[item.id]}><item.icon size={19} strokeWidth={1.7}/><span>{names[item.id]}</span></a> : <button key={item.id} onClick={() => changeView(item.id)} className={view === item.id ? s.navActive : ''} aria-current={view === item.id ? 'page' : undefined} aria-label={names[item.id]} title={names[item.id]}><item.icon size={19} strokeWidth={1.7} /><span>{names[item.id]}</span></button>)}
-        {canAccessTest && <a href="/admin/CRM?source=preview" className={preview ? s.navActive : undefined}
-          aria-current={preview ? 'page' : undefined} aria-label="Test" title="Test">
-          <FlaskConical size={19} strokeWidth={1.7} /><span>Test</span>
-        </a>}
-      </nav>
-      <p className={s.navLabel}>TOOLS</p><nav className={s.nav} aria-label="CRM tools"><a href="/admin/CRM/gpa-calculator" target="_blank" rel="noopener noreferrer" aria-label="GPA calculator (opens in a new tab)" title="GPA calculator (opens in a new tab)"><Calculator size={18} /><span>GPA calculator</span></a>{emailPreviewEnabled && <a href="/admin/email-preview" aria-label="Email Templates" title="Email Templates"><Mail size={18} /><span>Email Templates</span></a>}</nav>
-      <div className={s.sidebarBottom}>
-        <button type="button" className={s.refreshButton} onClick={refresh} disabled={loading} aria-label="Refresh" title="Refresh">
-          <RotateCcw size={18} strokeWidth={1.7} aria-hidden="true" /><span>Refresh</span>
-        </button>
-        <a className={s.websiteLink} href="/" aria-label="Visit AET" title="Visit AET"><Globe size={18} strokeWidth={1.7} aria-hidden="true" /><span>Visit AET</span></a>
-        <div className={s.profile}><span title={snapshot?.staff.email}>AT</span><div>AET team<small title={snapshot?.staff.email}>{snapshot?.staff.email || 'Loading…'}</small></div><button className={s.iconButton} aria-label="Sign out" title="Sign out" onClick={signOut}><LogOut size={16} /></button></div>
-      </div>
-  </>;
   const access = snapshot && 'nextCursor' in snapshot ? snapshot.statusAccess : undefined;
   return <PaymentContext.Provider value={{access,patch:patchPayment}}>
     <ApplicationStatusProvider live={!!snapshot?.liveData} preview={preview}
@@ -155,17 +134,10 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, canAccessTest=
     }}>
     <div className={s.workspace} lang="en">
     <a className={s.skipLink} href="#crm-main">Skip to workspace</a>
-    <aside className={`${s.sidebar} ${s.workspaceCollapsed}`} aria-label="Workspace shortcuts">
-      <div className={s.sidebarHeader}>
-        {brand}
-        <NavigationButton inRail open={menuOpen} onOpen={() => setMenuOpen(true)} />
-      </div>
-      {navigationItems}
-    </aside>
-    <WorkspaceDialog open={menuOpen} onClose={() => setMenuOpen(false)} id="crm-navigation" title="Workspace navigation" drawer="left">
-      {brand}
-      {navigationItems}
-    </WorkspaceDialog>
+    <AdminSidebar view={view} onViewChange={changeView} preview={preview}
+      canAccessTest={canAccessTest} emailPreviewEnabled={emailPreviewEnabled}
+      email={snapshot?.staff.email} open={menuOpen} onOpenChange={setMenuOpen}
+      onRefresh={refresh} loading={loading} />
     <div className={s.mainShell}>
       <main id="crm-main" className={isList ? `${s.main} ${s.listMain}` : s.main}>
         <div className={s.pageHeading}><div><div className={s.headingIntro} data-crm-glass-ui=""><NavigationButton buttonRef={menuRef} open={menuOpen} onOpen={() => setMenuOpen(true)} /><div className={s.eyebrow}>AET CLIENT SERVICES</div></div>

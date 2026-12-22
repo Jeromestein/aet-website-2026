@@ -41,6 +41,10 @@ preserves migration history and acceptance evidence.
 
 ## CRM application history
 
+- [x] Move GPA Calculator to `/admin/gpa-calculator`. Verify same-tab sidebar
+  navigation, the legacy URL, inline calculation and clearing the input on
+  desktop and mobile. Compare the 14-row GPA Summary and clipboard output
+  with the original three-credit B+ example.
 - [x] Separate All Applications, Credential Evaluation and Pre-Evaluation in both
   navigation layouts. Restrict CRM Test to the tech account on the page and APIs.
 - [ ] Reconcile local Test reads with the current Preview schema and verify that

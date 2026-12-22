@@ -9,6 +9,8 @@ it('shows all three application views and omits Test by default', () => {
   expect(html).toContain('aria-label="All Applications"');
   expect(html).toContain('aria-label="Credential Evaluation"');
   expect(html).toContain('aria-label="Pre-Evaluation"');
+  expect(html).toContain('href="/admin/gpa-calculator"');
+  expect(html).not.toMatch(/<a[^>]*href="\/admin\/gpa-calculator"[^>]*target="_blank"/);
   expect(html).not.toContain('source=preview');
   expect(html).not.toContain('aria-label="Test"');
 });

@@ -54,24 +54,24 @@ export function calculateGPA(input: string): { result: GPAResult | null; issues:
 }
 
 export function formatGPASummary(result: GPAResult): string {
+  // Match aet-app's fixed transcript layout, including tabs and trailing spaces.
+  // Transfer credits contribute to the total without a separate distribution row.
   const separator = '----------------------------------------------';
   const rows: [string, Grade[]][] = Object.keys(GRADE_POINTS)
     .filter(grade => !['F', 'WF', 'P', 'CR', 'T'].includes(grade))
     .map(grade => [grade, [grade as Grade]]);
   rows.push(['F/WF', ['F', 'WF']], ['P/CR', ['P', 'CR']]);
-  // The original counted transfer credits but omitted their summary row.
-  if (result.gradeDistribution.T.count) rows.push(['T', ['T']]);
   return [
-    '======   GPA SUMMARY  ======',
-    `Final GPA: ${result.finalGPA.toFixed(6)}`,
-    `Final Total Credits/Units: ${result.totalCredits.toFixed(3)}`,
-    separator,
-    '      Occurrences    Subtotal Course Credits',
-    separator,
+    '======   GPA SUMMARY  ====== ',
+    `Final GPA: ${result.finalGPA.toFixed(6)} `,
+    `Final Total Credits/Units: ${result.totalCredits.toFixed(3)} `,
+    separator + ' ',
+    '      Occurrences    Subtotal Course Credits ',
+    separator + ' ',
     ...rows.flatMap(([label, grades]) => {
       const count = grades.reduce((sum, grade) => sum + result.gradeDistribution[grade].count, 0);
       const credits = grades.reduce((sum, grade) => sum + result.gradeDistribution[grade].credits, 0);
-      return [`${label}\t${count}\t\t${credits.toFixed(2)}`, separator];
+      return [`${label}\t${count}\t\t${credits.toFixed(2)}\t  `, separator];
     }),
   ].join('\n');
 }

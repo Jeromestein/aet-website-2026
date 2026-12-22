@@ -11,6 +11,7 @@ vi.mock('../components/preeval/shell',()=>({default:()=>null}));
 vi.mock('../components/crm/workspace',()=>({default:()=>null}));
 import Login from '../app/[locale]/admin/login/page';
 import Workspace from '../app/[locale]/admin/CRM/page';
+import Calculator from '../app/[locale]/admin/gpa-calculator/page';
 import Unavailable from '../components/staff/unavailable';
 beforeEach(()=>vi.clearAllMocks());
 describe.each([['login',Login],['workspace',Workspace]] as const)('%s service recovery',(name,Page)=>{
@@ -27,6 +28,15 @@ describe.each([['login',Login],['workspace',Workspace]] as const)('%s service re
 it('retains sign-in requirements when the session is absent',async()=>{
   m.session.mockResolvedValue(null);
   await expect(Workspace({searchParams:Promise.resolve({})})).rejects.toThrow('redirect:/admin/login');
+});
+
+it('returns staff to the independent GPA tool after sign-in', async () => {
+  m.session.mockResolvedValue(null);
+  await expect(Calculator()).rejects.toThrow('redirect:/admin/login?redirect=/admin/gpa-calculator');
+  m.session.mockResolvedValue({role: 'admin', email: 'other@meiyugroup.org'});
+  expect((await Calculator()).props.canAccessTest).toBe(false);
+  m.session.mockResolvedValue({role: 'admin', email: 'tech@meiyugroup.org'});
+  expect((await Calculator()).props.canAccessTest).toBe(true);
 });
 
 afterEach(()=>vi.unstubAllEnvs());

@@ -30,12 +30,14 @@ describe("staff return URLs", () => {
     "//other.example/",
     "/admin/CRM/../../api/anything",
     "/admin/login",
+    "/admin/gpa-calculator/../login",
+    "/admin/gpa-calculator-other",
     "/admin/CRM\\bad",
     "/admin/CRM\nheader",
   ])("rejects unsafe return path %s", (value) =>
     expect(safeStaffRedirect(value)).toBe("/admin/CRM"),
   );
-  it.each(["/admin/CRM?tab=applications", "/admin/evaluations/123"])(
+  it.each(["/admin/CRM?tab=applications", "/admin/evaluations/123", "/admin/gpa-calculator"])(
     "retains approved path %s",
     (value) => expect(safeStaffRedirect(value)).toBe(value),
   );
