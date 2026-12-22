@@ -1,3 +1,4 @@
+import { Breadcrumb } from '@/components/breadcrumb';
 import { BreadcrumbStructuredData } from '@/components/breadcrumb-structured-data';
 import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
@@ -5,7 +6,6 @@ import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
-import { getPathname } from '@/i18n/navigation';
 import { getLegalContent, type LegalDocument } from '@/lib/legal';
 import { Navigation } from '@/components/navigation';
 import { SiteFooter } from '@/components/site-footer';
@@ -39,10 +39,7 @@ export async function LegalPage({ document, params }: LegalPageProps & { documen
     <Navigation />
     <main id="main-content" className={styles.page}>
       <header className={styles.hero}><div className="wrap">
-        <nav className={styles.breadcrumb} aria-label={t('pricing.breadcrumb')}>
-          <a href={getPathname({ locale, href: '/' })}>{t('navigation.home')}</a>
-          <span aria-hidden="true">/</span><span aria-current="page">{title}</span>
-        </nav>
+        <Breadcrumb locale={locale} title={title} className={styles.breadcrumb} />
         <h1>{title}</h1>
       </div></header>
       <div className={`wrap ${styles.layout}`}>

@@ -1,3 +1,4 @@
+import { Breadcrumb } from '@/components/breadcrumb';
 import { BreadcrumbStructuredData } from '@/components/breadcrumb-structured-data';
 import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
@@ -6,7 +7,6 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { contactPath } from '@/lib/contact';
-import { getPathname } from '@/i18n/navigation';
 import { Navigation } from '@/components/navigation';
 import { SiteFooter } from '@/components/site-footer';
 import { PricingSection } from '@/components/pricing/pricing-section';
@@ -32,7 +32,7 @@ export default async function PricingPage({ params }: Props) {
     <Navigation />
     <main id="main-content" className={styles.page}>
       <div className={styles.hero}><div className="wrap">
-        <nav className={styles.breadcrumb} aria-label={t('breadcrumb')}><a href={getPathname({ locale, href: '/' })}>{common('navigation.home')}</a><span aria-hidden="true">/</span><span aria-current="page">{t('title')}</span></nav>
+        <Breadcrumb locale={locale} title={t('title')} className={styles.breadcrumb} />
         <span className="eyebrow">{t('eyebrow')}</span>
         <h1>{t('title')}</h1><p>{t('description')}</p>
         <div className={styles.heroBottom}><span className={styles.currency}>{t('currency')}</span><a className="button primary" href={contactPath(locale)}>{t('quote')}</a></div>

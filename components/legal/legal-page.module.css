@@ -1,7 +1,6 @@
 .page { background: var(--paper); color: var(--ink); }
 .hero { background: var(--blue); border-bottom: 1px solid var(--line); padding: 40px 0 48px; }
-.breadcrumb { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; font-size: 14px; color: var(--muted); }
-.breadcrumb a { text-decoration: underline; text-underline-offset: 4px; }
+.breadcrumb { flex-wrap: wrap; margin-bottom: 24px; font-size: 14px; }
 .hero h1 { margin: 0; font-size: clamp(36px, 4vw, 56px); line-height: 1.2; letter-spacing: -.035em; }
 .layout { display: grid; grid-template-columns: 250px minmax(0, 740px); gap: 64px; align-items: start; padding-top: 48px; padding-bottom: 80px; }
 .desktopIndex { position: sticky; top: 110px; max-height: calc(100dvh - 134px); overflow-y: auto; padding-right: 12px; }

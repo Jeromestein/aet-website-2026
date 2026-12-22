@@ -1,0 +1,2 @@
+.breadcrumb { display: flex; gap: 12px; color: var(--muted); }
+.home { text-decoration: underline; text-underline-offset: 4px; }

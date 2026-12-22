@@ -1,9 +1,9 @@
+import { Breadcrumb } from '@/components/breadcrumb';
 import { BreadcrumbStructuredData } from '@/components/breadcrumb-structured-data';
 import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { useLocale } from 'next-intl';
 import { renderContactReferences } from '@/lib/contact-html';
-import { getPathname } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { Navigation } from '@/components/navigation';
 import { SiteFooter } from '@/components/site-footer';
@@ -26,9 +26,7 @@ export async function ServicePage({ path, locale, title, titleLang, label, eyebr
     <Navigation />
     <main id="main-content" className={styles.page}>
       <header className={styles.hero}><div className="wrap"><div className={styles.heroInner}>
-        <nav className={styles.breadcrumb} aria-label={t('pricing.breadcrumb')}>
-          <a href={getPathname({ locale, href: '/' })}>{t('navigation.home')}</a><span aria-hidden="true">/</span><span aria-current="page">{label}</span>
-        </nav>
+        <Breadcrumb locale={locale} title={label} className={styles.breadcrumb} />
         {eyebrow && <span className="eyebrow">{eyebrow}</span>}
         <h1 lang={titleLang}>{title}</h1>
         <div className={styles.actions}>{actions.map(action => <a key={action.href} className="button" href={action.href}>{action.label}</a>)}</div>

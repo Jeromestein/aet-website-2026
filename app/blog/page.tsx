@@ -1,3 +1,4 @@
+import { Breadcrumb } from '@/components/breadcrumb';
 import { BreadcrumbStructuredData } from '@/components/breadcrumb-structured-data';
 import { pageMetadata } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -21,9 +22,7 @@ export default async function BlogPage() {
     <Navigation allowLanguageSwitch={false} />
     <main id="main-content" className={styles.page}>
       <header className={styles.hero}><div className="wrap">
-        <nav className={styles.breadcrumb} aria-label={t('pricing.breadcrumb')}>
-          <a href="/">{t('navigation.home')}</a><span aria-hidden="true">/</span><span aria-current="page">{t('navigation.blog')}</span>
-        </nav>
+        <Breadcrumb locale={locale} title={t('navigation.blog')} className={styles.breadcrumb} />
         <div className={styles.heroGrid}><div>
           <span className="eyebrow">{blogCopy.eyebrow}</span>
           <h1>{blogCopy.title}</h1><p>{blogCopy.description}</p>

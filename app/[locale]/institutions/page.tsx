@@ -1,3 +1,4 @@
+import { Breadcrumb } from '@/components/breadcrumb';
 import { BreadcrumbStructuredData } from '@/components/breadcrumb-structured-data';
 import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
@@ -36,9 +37,7 @@ export default async function InstitutionsPage({ params }: Props) {
     <Navigation />
     <main id="main-content" className={styles.page}>
       <header className={styles.hero}><div className="wrap">
-        <nav className={styles.breadcrumb} aria-label={t('pricing.breadcrumb')}>
-          <a href={getPathname({ locale, href: '/' })}>{t('navigation.home')}</a><span aria-hidden="true">/</span><span aria-current="page">{copy.label}</span>
-        </nav>
+        <Breadcrumb locale={locale} title={copy.label} className={styles.breadcrumb} />
         <div className={styles.heroGrid}><div>
           <span className="eyebrow">{copy.eyebrow}</span><h1>{copy.heading}</h1>
           <p className={styles.intro}>{content.intro}</p>
