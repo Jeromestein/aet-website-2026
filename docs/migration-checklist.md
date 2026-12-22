@@ -27,6 +27,7 @@ preserves migration history and acceptance evidence.
 - [x] Verify Status on desktop and mobile with synthetic records. Test legacy transitions, scope, concurrency and current formal workflow protections on isolated PostgreSQL. See [Status verification](archive/crm-parity-2026-12-21.md#status-verification).
 - [ ] Owner rollout for Status. Verify the audit schema and staff roles, review and install the [scoped function](../scripts/database/crm-application-status.sql), deploy the CRM and check S5 with designated test cases. Keep the live reader read-only.
 - [x] Verify Due Amount on desktop and mobile with synthetic records, disposable PostgreSQL and intercepted email. See [Due Amount verification](archive/crm-parity-2026-12-21.md#due-amount-verification).
+- [x] Unify Confirm Quote in both CRM drawers. Verify range-only, translation, customized and combined quotes locally on desktop and mobile, including fee limits and saved values.
 - [x] Move legacy Payment rules and audit writes into TypeScript. Verify scoped views, staged grants, connection reuse, stale writes and rollback on disposable PostgreSQL.
 - [x] Verify [isolated CRM Payment on Preview](archive/crm-payment-preview-2026-12-21.md) with synthetic Boston and Miami records. Keep Production checks separate.
 - [x] Deploy Payment and enable the [private view grants](crm-payment-access.md) for all three controls. Verify [Production access](archive/crm-payment-production-2026-12-21.md) without changing orders.

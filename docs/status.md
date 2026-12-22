@@ -33,7 +33,9 @@ preview. Pre-evaluations keep their separate process.
 The [Due Amount editor](crm-parity-checklist.md#2-due-amount) opens in
 Payment. Legacy formal submissions lock after payment. Zero and Clear are
 distinct and silent. Positive fees use the saved applicant and office.
-Current evaluations retain their existing quote and checkout rules.
+Both local CRM drawers use the same Confirm Quote form and server pricing
+limits. Translation and customized evaluation share one additional fee.
+Checkout rules are unchanged.
 The [Paid At editor](crm-parity-checklist.md#3-paid-at) supports setting,
 changing and clearing dates for Pending and Expired legacy formal payments.
 Current Stripe timestamps are read-only.
