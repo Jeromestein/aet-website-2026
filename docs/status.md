@@ -48,7 +48,9 @@ The [Payment Status editor](crm-parity-checklist.md#4-payment-status)
 records Zelle, PayPal and refunds for eligible legacy formal applications.
 Payment and application status use the same GlassMenu animation. Desktop
 and mobile checks with sample records confirmed the yellow Pending and
-Expired controls and the green Paid control.
+Expired controls and the green Paid control. Eligible legacy records show
+the glass button while the transfer check runs. It stays disabled until
+the check confirms an available action.
 The Payment drawer shows separate manual events and preserves the original
 payment reference. Stripe status remains read-only. Legacy formal Payment
 edits and audit writes now share a TypeScript transaction. Local PostgreSQL

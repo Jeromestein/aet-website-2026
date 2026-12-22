@@ -76,16 +76,13 @@ export function PaymentStatus({ legacy, status, method, access, editing, onSaved
       });
     return () => controller.abort();
   }, [access, id, snapshot, revision]);
+  const eligible =
+    legacy && access !== 'off' && !editing && !blocked && !failed ? legacyPaymentActions(legacy) : [];
+  const checking = access === 'enabled' && checked !== snapshot && eligible.length > 0;
   const options =
-    legacy &&
-    access !== 'off' &&
-    (access !== 'enabled' || checked === snapshot) &&
-    !editing &&
-    !blocked &&
-    !failed &&
-    transfer?.state !== 'stripe'
-      ? legacyPaymentActions(legacy).filter((action) => transfer?.state !== 'reported' || action === 'zelle')
-      : [];
+    checking || transfer?.state === 'stripe'
+      ? []
+      : eligible.filter((action) => transfer?.state !== 'reported' || action === 'zelle');
   const refund = intent?.action === 'refund';
   const preview = access !== 'enabled';
   const changed = intent && (legacy !== intent.row || !options.includes(intent.action));
@@ -147,9 +144,10 @@ export function PaymentStatus({ legacy, status, method, access, editing, onSaved
         <h3 ref={heading} tabIndex={-1}>
           Payment Status
         </h3>
-        {options.length && legacy ? (
+        {legacy && (checking || options.length > 0) ? (
           <StatusMenu
             tinted
+            checking={checking}
             key={status}
             trigger={trigger}
             container={container}
@@ -188,7 +186,10 @@ export function PaymentStatus({ legacy, status, method, access, editing, onSaved
         )}
       </div>
       {failed && <p className={payment.error} role="alert">Payment details unavailable.{' '}
-        <button type="button" className={s.retry} onClick={()=>setRevision(n=>n+1)}>Try again</button></p>}
+        <button type="button" className={s.retry} onClick={() => {
+          setFailed(false);
+          setRevision(n => n + 1);
+        }}>Try again</button></p>}
       {legacy && transfer && checked===snapshot && !failed && <ZelleReview legacy key={transfer.receiptId??transfer.memo}
         transfer={transfer} office={legacy.office} name={legacy.name} amount={legacy.amount}
         disabled={editing||blocked||busy||preview}

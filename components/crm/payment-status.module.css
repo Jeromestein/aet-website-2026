@@ -16,6 +16,9 @@
   transition: none;
   cursor: pointer;
 }
+.section button[aria-haspopup='menu']:disabled {
+  cursor: progress;
+}
 .section button[aria-haspopup='menu']:has(> span[data-state='paid']) {
   background: #c9efd9;
 }

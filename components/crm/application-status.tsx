@@ -78,6 +78,7 @@ export function StatusMenu({
   title,
   status,
   tinted = false,
+  checking = false,
   children,
 }: {
   container: HTMLDialogElement | null;
@@ -86,6 +87,7 @@ export function StatusMenu({
   title: string;
   status: string;
   tinted?: boolean;
+  checking?: boolean;
   children: ReactNode;
 }) {
   const [active, setActive] = useState(false);
@@ -99,9 +101,10 @@ export function StatusMenu({
         if (!open) setActive(false);
       }}
     >
-      <GlassMenuTrigger asChild>
+      <GlassMenuTrigger asChild disabled={checking}>
         <button
           type="button"
+          aria-busy={checking || undefined}
           data-glass-host=""
           data-glass-fill={tinted ? '' : undefined}
           className={s.trigger}
