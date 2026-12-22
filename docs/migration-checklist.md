@@ -66,6 +66,8 @@ preserves migration history and acceptance evidence.
   navigation, the legacy URL, inline calculation and clearing the input on
   desktop and mobile. Compare the 14-row GPA Summary and clipboard output
   with the original three-credit B+ example.
+- [x] Verify editable GPA points, automatic recalculation, invalid inputs and
+  restoring the default scale on desktop and mobile.
 - [x] Separate All Applications, Credential Evaluation and Pre-Evaluation in both
   navigation layouts. Restrict CRM Test to the tech account on the page and APIs.
 - [ ] Reconcile local Test reads with the current Preview schema and verify that

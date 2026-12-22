@@ -85,8 +85,10 @@ The desktop and mobile CRM share **All Applications**, **Credential Evaluation**
 (formal and imported orders) and **Pre-Evaluation**. All retain office restrictions.
 GPA Calculator opens in the same tab at `/admin/gpa-calculator` and shares
 the CRM sidebar. The previous CRM tool URL redirects to the new staff route.
-Calculate GPA sits below the input. The displayed and copied text share the
-original 14-row GPA Summary format, including grades with zero courses.
+Calculate GPA sits below the input. Staff can edit grade points for the current
+page and restore the AET defaults without clearing courses. Existing results
+update with the scale. The displayed and copied text share the original 14-row
+GPA Summary format, including grades with zero courses.
 Only active staff signed in as `tech@meiyugroup.org` can open **Test** or access
 its staff APIs. Production directs Test to the dedicated Preview CRM after login.
 Local Test list loading is blocked by the missing legacy Preview relation

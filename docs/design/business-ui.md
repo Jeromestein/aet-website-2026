@@ -394,14 +394,20 @@ input and summary directly on the workspace background, side by side on desktop
 and stacked on phones. Keep the input boundary visible and the grading scale
 collapsible. Place the navy glass Calculate GPA button directly below the
 input. Show Copy summary beside the result heading once a result exists.
-Editing or clearing the courses clears the previous result. Omit the reset
-button and floating toolbar.
+Editing or clearing the courses clears the previous result. Omit the course
+reset button and floating toolbar.
+
+Start each page load with AET's default scale (A+ = 4.35). Let staff edit points
+inline and highlight changed values. Keep the Custom indicator visible when
+collapsed. Restore defaults resets only the scale. Once calculated, update the
+summary as points change. Hide the result and copy action for invalid values.
 
 Accept one course per line with tab- or space-separated names, credits and letter
-grades. Report invalid rows by line number. Keep AET's 4.35 scale and credit-only
-grades. Display and copy the same preformatted GPA Summary from `aet-app`.
+grades. Report invalid rows by line number. F and WF share one value. P, CR and T
+count toward total credits only. Display and copy the same preformatted GPA
+Summary from `aet-app`.
 Keep all 14 grade rows, including zero counts, in order from A+ through D-
-followed by F/WF and P/CR. Transfer credits count toward the total only.
+followed by F/WF and P/CR.
 Preserve tabs, separator lines and six, three and two decimal places for
 GPA, total credits and grade subtotals respectively.
 

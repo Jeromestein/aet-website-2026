@@ -2,8 +2,11 @@
 
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Calculator, Check, ChevronDown, Copy, LockKeyhole } from 'lucide-react';
-import { calculateGPA, formatGPASummary, GRADE_POINTS, type GPAResult } from '@/lib/crm/gpa';
+import { Calculator, Check, ChevronDown, Copy, LockKeyhole, RotateCcw } from 'lucide-react';
+import {
+  calculateGPA, DEFAULT_SCALE, formatGPASummary, parseGradePoints, SCALE_GRADES,
+  type GPAResult, type ScaleGrade,
+} from '@/lib/crm/gpa';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import { NavigationButton } from '../crm/case-navigation';
 import { AdminSidebar, type AdminAccess } from './sidebar';
@@ -11,19 +14,65 @@ import '@/components/ui/glass-utilities.css';
 import crm from '../crm/crm.module.css';
 import s from './gpa-calculator.module.css';
 
-function GradingScale() {
+type ScaleEdits = Partial<Record<ScaleGrade, string>>;
+
+function readScale(edits: ScaleEdits) {
+  const scale: Record<ScaleGrade, number> = { ...DEFAULT_SCALE };
+  for (const grade of SCALE_GRADES) {
+    const value = edits[grade];
+    if (value !== undefined) scale[grade] = parseGradePoints(value);
+  }
+  const invalid = SCALE_GRADES.find(grade => !Number.isFinite(scale[grade]));
+  return { edits, scale, invalid };
+}
+
+function GradingScale({ edits, scale, onChange, invalid }: ReturnType<typeof readScale> & {
+  onChange: (next: ScaleEdits) => void;
+}) {
+  const changed = (grade: ScaleGrade) => scale[grade] !== DEFAULT_SCALE[grade];
+  const custom = SCALE_GRADES.some(changed);
   return <details className={s.rules}>
-    <summary>Grading scale &amp; calculation rules <ChevronDown size={17} /></summary>
-    <dl>
-      {Object.entries(GRADE_POINTS).filter(([grade]) => !['WF', 'P', 'CR', 'T'].includes(grade)).map(([grade, points]) =>
-        <div key={grade}><dt>{grade}</dt><dd>{points.toFixed(2)}</dd></div>)}
-    </dl>
-    <p>Multiply each grade’s points by its credits, then divide the sum by the GPA credits. F (Fail) and WF count as zero points.</p>
+    <summary>
+      Grading scale &amp; calculation rules
+      {custom && <span className={invalid ? s.warning : s.custom}>{invalid ? 'Check scale' : 'Custom'}</span>}
+      <ChevronDown size={17} aria-hidden />
+    </summary>
+    <div className={s.scaleTools}>
+      <span>Edit grade points below.</span>
+      <button type="button" onClick={() => onChange({})} disabled={!custom}>
+        <RotateCcw size={14} aria-hidden /> Restore defaults
+      </button>
+    </div>
+    <div className={s.scale}>
+      {SCALE_GRADES.map(grade => {
+        const label = grade === 'F' ? 'F/WF' : grade;
+        const value = edits[grade] ?? DEFAULT_SCALE[grade].toFixed(2);
+        const points = scale[grade];
+        const error = !Number.isFinite(points);
+        return <label key={grade}>
+          {label}
+          <input inputMode="decimal" autoComplete="off" spellCheck={false} aria-label={label + ' grade points'}
+            aria-invalid={error} aria-describedby={error ? 'scale-error' : undefined}
+            data-changed={changed(grade)} value={value}
+            onFocus={event => event.target.select()}
+            onChange={event => onChange({ ...edits, [grade]: event.target.value })}
+            onBlur={() => {
+              const formatted = points.toFixed(2);
+              if (value !== formatted && parseGradePoints(formatted) === points)
+                onChange({ ...edits, [grade]: formatted });
+            }} />
+        </label>;
+      })}
+    </div>
+    {invalid && <p className={s.warning} role="alert" id="scale-error">
+      Enter 0 or a positive number for {invalid === 'F' ? 'F/WF' : invalid}.
+    </p>}
+    <p>Multiply each grade’s points by its credits, then divide the sum by the GPA credits. F (Fail) and WF use the same value.</p>
     <p>P (Pass), CR (Credit) and T count toward total credits only. Uppercase and lowercase grades work equally well.</p>
   </details>;
 }
 
-function Summary({ result }: { result: GPAResult | null }) {
+function Summary({ result, invalidScale }: { result: GPAResult | null; invalidScale: boolean }) {
   const summary = result ? formatGPASummary(result) : '';
   const [copy, setCopy] = useState<'idle' | 'copied' | 'manual'>('idle');
   const output = useRef<HTMLPreElement>(null);
@@ -48,7 +97,7 @@ function Summary({ result }: { result: GPAResult | null }) {
     </div>
     <div className={s.output} aria-live="polite">
       {result ? <pre ref={output} aria-label="Copyable GPA summary">{summary}</pre>
-        : <p>Enter course information and click Calculate GPA to see results.</p>}
+        : <p>{invalidScale ? 'Check the grading scale before calculating.' : 'Enter course information and click Calculate GPA to see results.'}</p>}
     </div>
     {result && copy === 'manual' && <p role="status">Copy the selected summary manually.</p>}
   </section>;
@@ -58,16 +107,24 @@ export default function GPACalculator(access: AdminAccess) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
-  const [{ result, issues }, setCalculation] = useState<ReturnType<typeof calculateGPA>>({ result: null, issues: [] });
+  const [grading, setGrading] = useState(() => readScale({}));
+  const [calculation, setCalculation] = useState<ReturnType<typeof calculateGPA> | null>(null);
+  const result = grading.invalid ? null : calculation?.result ?? null;
+  const issues = calculation?.issues ?? [];
   const inputRef = useRef<HTMLTextAreaElement>(null);
   function edit(value: string) {
     setInput(value);
-    setCalculation({ result: null, issues: [] });
+    setCalculation(null);
   }
   function calculate() {
-    const next = calculateGPA(input);
+    const next = calculateGPA(input, grading.scale);
     setCalculation(next);
     if (next.issues.length) inputRef.current?.focus();
+  }
+  function editScale(edits: ScaleEdits) {
+    const next = readScale(edits);
+    setGrading(next);
+    if (calculation && !next.invalid) setCalculation(calculateGPA(input, next.scale));
   }
   return <div className={crm.workspace} lang="en">
     <a className={crm.skipLink} href="#gpa-main">Skip to calculator</a>
@@ -94,11 +151,11 @@ export default function GPACalculator(access: AdminAccess) {
             <div className={s.actions} data-crm-glass-ui="">
               <p className={s.note}><LockKeyhole size={14}/>Course data stays in this browser.</p>
               <GlassButton className={s.calculate} material="tinted" size="lg" icon={<Calculator />} iconPosition="start"
-                onClick={calculate}>Calculate GPA</GlassButton>
+                disabled={!!grading.invalid} onClick={calculate}>Calculate GPA</GlassButton>
             </div>
-            <GradingScale />
+            <GradingScale {...grading} onChange={editScale} />
           </section>
-          <Summary key={result ? 'result' : 'empty'} result={result} />
+          <Summary key={result?.finalGPA ?? 'empty'} result={result} invalidScale={!!grading.invalid} />
         </div>
       </main>
     </div>

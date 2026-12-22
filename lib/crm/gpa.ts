@@ -1,9 +1,12 @@
 // Compatibility with AET App's GPACalculator.tsx, including its 4.35 scale.
-export const GRADE_POINTS = {
+export const DEFAULT_SCALE = {
   'A+': 4.35, A: 4, 'A-': 3.65, 'B+': 3.35, B: 3, 'B-': 2.65,
   'C+': 2.35, C: 2, 'C-': 1.65, 'D+': 1.35, D: 1, 'D-': 0.65,
-  F: 0, WF: 0, P: 0, CR: 0, T: 0,
+  F: 0,
 } as const;
+export type ScaleGrade = keyof typeof DEFAULT_SCALE;
+export const SCALE_GRADES = Object.keys(DEFAULT_SCALE) as ScaleGrade[];
+export const GRADE_POINTS = { ...DEFAULT_SCALE, WF: DEFAULT_SCALE.F, P: 0, CR: 0, T: 0 } as const;
 export type Grade = keyof typeof GRADE_POINTS;
 const aliases: Record<string, string> = { FAIL: 'F', PASS: 'P', CREDIT: 'CR' };
 const creditOnly = new Set<Grade>(['P', 'CR', 'T']);
@@ -16,7 +19,16 @@ export type GPAResult = {
 };
 export type GPAIssue = { line: number; message: string };
 
-export function calculateGPA(input: string): { result: GPAResult | null; issues: GPAIssue[] } {
+export function parseGradePoints(value: string) {
+  const decimal = value.trim().replace(',', '.');
+  return /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(decimal) ? Number(decimal) : NaN;
+}
+
+export function calculateGPA(input: string, overrides: Partial<Record<ScaleGrade, number>> = {}): { result: GPAResult | null; issues: GPAIssue[] } {
+  const scale = { ...DEFAULT_SCALE, ...overrides };
+  const invalid = SCALE_GRADES.find(grade => !Number.isFinite(scale[grade]) || scale[grade] < 0);
+  if (invalid) return { result: null, issues: [{ line: 0, message: `Enter non-negative grade points for ${invalid}.` }] };
+  const points = { ...GRADE_POINTS, ...scale, WF: scale.F };
   const issues: GPAIssue[] = [];
   const distribution = Object.fromEntries(Object.keys(GRADE_POINTS).map(grade => [grade, { count: 0, credits: 0 }])) as GPAResult['gradeDistribution'];
   let totalCredits = 0, gpaCredits = 0, totalPoints = 0, courseCount = 0;
@@ -41,7 +53,7 @@ export function calculateGPA(input: string): { result: GPAResult | null; issues:
       return;
     }
     totalCredits += credits;
-    if (!creditOnly.has(grade)) { gpaCredits += credits; totalPoints += credits * GRADE_POINTS[grade]; }
+    if (!creditOnly.has(grade)) { gpaCredits += credits; totalPoints += credits * points[grade]; }
     distribution[grade].count++;
     distribution[grade].credits += credits;
     courseCount++;
@@ -57,9 +69,7 @@ export function formatGPASummary(result: GPAResult): string {
   // Match aet-app's fixed transcript layout, including tabs and trailing spaces.
   // Transfer credits contribute to the total without a separate distribution row.
   const separator = '----------------------------------------------';
-  const rows: [string, Grade[]][] = Object.keys(GRADE_POINTS)
-    .filter(grade => !['F', 'WF', 'P', 'CR', 'T'].includes(grade))
-    .map(grade => [grade, [grade as Grade]]);
+  const rows: [string, Grade[]][] = SCALE_GRADES.filter(grade => grade !== 'F').map(grade => [grade, [grade]]);
   rows.push(['F/WF', ['F', 'WF']], ['P/CR', ['P', 'CR']]);
   return [
     '======   GPA SUMMARY  ====== ',
