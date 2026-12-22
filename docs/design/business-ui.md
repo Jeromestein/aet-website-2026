@@ -51,7 +51,7 @@ service introduction on the official homepage. Reserve glass surfaces for contro
 | Control | Rule |
 | --- | --- |
 | Offices | GlassSelect, disabled until a service is chosen. Both evaluation services offer Miami, Los Angeles and San Francisco. Only Credential Evaluation also offers Boston. Exclude Beijing. Clear an ineligible office on service change/draft restore while retaining other answers. |
-| Name | Required Mr./Ms./Mx. dropdown before required first/last names; optional middle name and date of birth. Keep Chinese labels Chinese-only. Omit optional badges for middle name and date of birth. Align email and phone labels with their inputs on phones using the same layout as names. |
+| Name | Require Mr./Ms./Mx. and first and last names. Require date of birth for Credential Evaluation only. Keep it optional for Pre-Evaluation. Middle name stays optional for both. Keep Chinese labels Chinese-only. Omit optional badges for middle name and date of birth. Align email and phone labels with their inputs on phones using the same layout as names. |
 | Education | All education fields are required. On wide desktops, pair School with Degree, then place Country of study beside the two dates with labels above. On small screens, stack School and Degree, keep the country label beside its selector, and pair the dates with compact month labels. Include identity and education in drafts and review. |
 | Dropdowns | Follow the [global field rules](README.md#interaction-accessibility-and-language): custom chevron inset 14px, 44px right text padding and a single rounded blue focus ring; preserve native select behavior. |
 | Progress/actions | Use glass circles for all three steps in the progress bar and sidebar. Show numbers for current and upcoming steps and checks for completed steps. Use navy glass for the current step and pale blue glass for the others. The navy marker in the progress bar moves over 220 ms and switches instantly under reduced motion. Forward action right-aligned and green; Back black with white text throughout this form. |
@@ -61,18 +61,25 @@ service introduction on the official homepage. Reserve glass surfaces for contro
 
 - Place two service rows **directly below education**. Group the selected service’s turnaround, qualifications and subtotal below both rows. Document-by-Document and
   Course-by-Course are mutually exclusive radio choices. Hide expert/position
-  services and the help-choosing option in this intake.
+  services and the help-choosing option in this intake. Keep the Los Angeles
+  help number for every office selection. The chosen office handles the case.
 - Each row has a separate, always-available sample PDF link styled as a Liquid Glass action
   with a leading document icon, no underline and a localized accessible
   name. Open separately without changing the radio. Beside the service heading,
   use a question-mark link to localized `/evaluation#service` in a new tab.
+- Default the initial report type selection to its standard turnaround. When
+  switching types, match the actual duration and unit across catalogs. Keep
+  three business days, 24 hours or same-day service. If the duration is
+  unavailable, ask the applicant to select a new one before review.
 - Use shared 2026 tiers. Mark 24-hour and same-day choices with an asterisk and
   show the complete-document/payment deadline beside the selector; repeat it in
   expedited fee summaries/review: **13:00 in the handling office's local time**.
   Pricing/Evaluation tables follow the same rule, including course same-day $450.
-- Charge only selected qualifications: first included, additional ones at catalog
-  rates. Preserve education associations when switching. Translation remains a
-  separate optional quoted add-on. Sidebar/review estimates must agree, include
+- Select all qualifications by default, including any added later. Preserve
+  manual exclusions across edits, report changes and draft recovery. Charge
+  only selected qualifications, with the first included and additional ones
+  at catalog rates. Translation remains an optional add-on quoted separately.
+  Sidebar/review estimates must agree, include
   selected report/shipping charges and exclude payment-processing fees. Show the
   service subtotal, processing fee and amount due together before Stripe Checkout.
 - Place Report & delivery next. Default to PDF-only; offer PDF plus one mailed
@@ -84,12 +91,16 @@ service introduction on the official homepage. Reserve glass surfaces for contro
   Review shows report format, complete address, shipping and copy count.
 - Under formal evaluation Additional requirements, retain the legacy notes
   example, request guidance and full acceptance notice in restrained amber.
+  In Service Details and Review, explain that after submission AET may require
+  originals or official electronic records sent directly by the school.
+  Mention paid degree verification only as an option for eligible evaluations.
   Sample PDFs stay beside service options; other services do not inherit this guidance.
 
 ### Drafts and submission feedback
 
 Keep a service/office summary and tab-scoped draft for up to 24 hours. Restore
-older answers while requesting missing pronouns/current processing tier. Remove
+older answers while requesting missing required fields, including the formal
+birth date and processing tier. Remove
 retired options; conflicting document/course choices require reselection without
 discarding contact or education answers.
 
@@ -161,8 +172,9 @@ document context through refresh and do not present a failed upload as saved.
 ## Dedicated pre-evaluation
 
 New applications use the general three-step form above. Include required residence
-country separately from study country, one education and USD 18.85 total (USD 18
-plus USD 0.85 processing). Review requires the existing terms and disclaimer.
+country separately from study country, one education and the catalog price
+plus a single processing fee. Show the total on Evaluation and in the application.
+Review requires the existing terms and disclaimer.
 Preserve per-service retry IDs, drafts and Start over. Submission opens the saved
 application's document section; never show an unsaved-preview notice for this
 connected service. Keep saved URLs and the `#documents` anchor. Use the formal

@@ -62,6 +62,7 @@ export function validateStep(data: ApplicationDraft, step: number): FormErrors {
       required('pronouns', data.pronouns);
       if (data.pronouns && !pronounIds.some(value => value === data.pronouns)) errors.pronouns = 'pronouns';
       required('firstName', data.firstName); required('lastName', data.lastName);
+      if (data.service === 'evaluation') required('dateOfBirth', data.dateOfBirth);
       if (data.dateOfBirth) {
         const birth = new Date(data.dateOfBirth + 'T00:00:00Z');
         if (!/^\d{4}-\d{2}-\d{2}$/.test(data.dateOfBirth) || !Number.isFinite(birth.getTime()) || birth.toISOString().slice(0, 10) !== data.dateOfBirth || data.dateOfBirth < '0001-01-01' || data.dateOfBirth > new Date().toISOString().slice(0, 10)) errors.dateOfBirth = 'birthDate';

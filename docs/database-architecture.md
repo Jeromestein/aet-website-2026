@@ -636,7 +636,7 @@ and the [November 11 acceptance](archive/database-formal-six-preview-2026-11-11.
 | `first_name` | intake.firstName | `aet_core_applications.first_name`; keep submitted snapshot; reconcile legacy meaning |
 | `last_name` | intake.lastName | `aet_core_applications.last_name`; keep submitted snapshot; reconcile legacy meaning |
 | `middle_name` | intake.middleName | `aet_core_applications.middle_name`; keep submitted snapshot; reconcile legacy meaning |
-| `date_of_birth` | intake.dateOfBirth (optional in v2) | Retain formal snapshot/workflow and legacy compatibility until detail migration is designed |
+| `date_of_birth` | intake.dateOfBirth (required for new formal applications) | Preserve historical snapshots, including missing dates |
 | `service_type` | intake.evaluationRequest plus quote; legacy service keys and websiteQuote in compatibility JSON | Retain formal snapshot/workflow and legacy compatibility until detail migration is designed |
 | `delivery_method` | intake.evaluationDelivery.shipping (legacy code mapping) | Retain formal snapshot/workflow and legacy compatibility until detail migration is designed |
 | `additional_services` | intake.evaluationDelivery.report (legacy report-code mapping) | Retain formal snapshot/workflow and legacy compatibility until detail migration is designed |

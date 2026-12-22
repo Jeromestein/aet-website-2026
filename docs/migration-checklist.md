@@ -1,6 +1,6 @@
 # AET Release Checklist
 
-Updated December 21, 2026. The first release is **pre-evaluation and credential
+Updated December 22, 2026. The first release is **pre-evaluation and credential
 evaluation together, through the unified `/application` entry**.
 Develop primarily on `main`, with local or configured Preview testing.
 Merging code does not activate new application workflows in Production.
@@ -17,7 +17,9 @@ preserves migration history and acceptance evidence.
 
 ## Application checkout pricing
 
-- [x] Verify locally that pre-evaluation and formal evaluation charge one processing fee, including office-adjusted quotes. New pre-evaluations total USD 18.85.
+- [x] Verify one processing fee locally for both application types, including
+  office-adjusted quotes. New online pre-evaluations total USD 19.88.
+  Earlier orders retain their saved totals, including USD 18.85.
 - [ ] Verify both fee breakdowns and the matching Stripe totals on Preview before rollout.
 
 ## Pre-evaluation readiness and results
@@ -94,6 +96,9 @@ preserves migration history and acceptance evidence.
 
 ## Terms and document requirements
 
+- [x] Check the formal application reminder in Service Details and Review locally,
+  including originals, school-issued electronic records and the conditional
+  paid verification option. Verify English, Chinese and Spanish on mobile.
 - [x] Add applicant acceptance checks, no acceptance guarantee and general
   original/official electronic record requirements to Terms of Use; align both
   Status notices in EN/ZH/ES without naming states.
@@ -244,8 +249,12 @@ These checks do not activate hosted Production.
 - [x] Save pre-evaluation contact/office/notes, require residence country and terms,
   display the service price, processing fee and total, defer AI until documents are ready or explicitly skipped,
   and preserve service-specific retries plus existing formal retry fingerprints.
-- [x] Build the three-step credential application, shared 2026 pricing, exclusive
-  document/course selection, education and mailing-address requirements.
+- [x] Build the three-step credential application with shared 2026 pricing,
+  exclusive document/course selection, education and mailing-address requirements.
+  Verify that the desktop and mobile forms and submission API require a date
+  of birth for formal evaluations only.
+- [x] Verify shared turnaround times, default selection of all qualifications
+  including new entries, manual exclusions and draft recovery locally.
 - [x] Save credential intake, notify the test recipient, expose Status/uploads and CRM.
 - [x] Verify [Dropbox uploads, indexed lists, refresh, staff links and downloads](archive/dropbox-indexed-preview-2026-12-21.md)
   on isolated Preview with synthetic credential records.
@@ -413,3 +422,22 @@ These checks do not activate hosted Production.
 Keep signature/amount/ownership checks, private documents, idempotency and clear
 failure responses in the first release. These protect real applications and
 payments; they do not require additional tracking tables or scheduled jobs.
+
+### Credential Evaluation ideas for review
+
+These proposals are pending a product decision. Keep the current
+[service and office rules](design/business-ui.md#evaluation-services-and-delivery).
+
+- Make Upload documents the primary receipt action, link to the Status upload
+  area and offer a copyable application ID, a document checklist and a later
+  upload option. Review whether Status should repeat the paid verification note.
+- Compare the current three steps with four shorter steps for contact,
+  education, services and review. Consider collapsible completed education
+  records on phones.
+- Ask about purpose earlier, consider professional licensing as an option and
+  offer guidance based on the receiving organization's requirements.
+- Focus the first invalid field. Let Review edits open the relevant section and
+  return directly to Review. Highlight any qualifications excluded by the applicant.
+- Display the handling office's time zone alongside the expedited cutoff.
+- Assess cross-tab draft recovery, country-specific postal validation and
+  support for multiple mailing addresses.

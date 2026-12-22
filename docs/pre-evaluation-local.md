@@ -380,8 +380,8 @@ running by this acceptance.
   `{year, month}` in the existing education table. The unified form confirms the
   application first and opens the saved document page for optional uploads.
   Upload failures show a retry message on the saved application.
-- New pre-evaluations have a USD 18.00 service price and a USD 0.85 processing
-  fee, totaling **USD 18.85**. Checkout calculates the fee from the saved
+- New pre-evaluations have a USD 19.00 service price and a USD 0.88 processing
+  fee, totaling **USD 19.88**. Checkout calculates the fee from the saved
   service price and retains the recorded amount for existing checkouts.
 - Status lookup opens the application directly from its complete Application ID,
   matching the legacy app. Confirmation emails include the ID, education summary,

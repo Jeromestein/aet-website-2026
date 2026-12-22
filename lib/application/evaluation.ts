@@ -22,14 +22,38 @@ export type EvaluationError = 'evaluationSelection' | 'evaluationTier' | 'evalua
 export const evaluationPath = (id: EvaluationServiceId) => `evaluationRequest.services.${id}`;
 export const usesEducation = (id: EvaluationServiceId): id is 'document' | 'course' => id === 'document' || id === 'course';
 
+const allEducationIndexes = (count: number) => Array.from({ length: count }, (_, index) => index);
+
+// The three-business-day tier has different IDs for document and course evaluations.
+function matchingTier(previous: EvaluationServiceId, tier: string, rates: readonly Rate[]): string {
+  const source = evaluationServiceGroups.find(group => group.id === previous)!;
+  const from = source.rates.find(rate => rate.id === tier)?.turnaround;
+  return rates.find(({ turnaround }) => {
+    if (!from || turnaround?.kind !== from.kind) return false;
+    if (from.kind === 'sameDay') return true;
+    return 'value' in from && 'value' in turnaround && from.value === turnaround.value;
+  })?.id ?? '';
+}
+
 export function selectEvaluationService(request: EvaluationRequest, id: EvaluationServiceId, educationCount: number): EvaluationRequest {
   const group = evaluationServiceGroups.find(group => group.id === id)!;
   const previous = evaluationServiceIds.find(key => request.services[key].selected);
-  const indexes = previous ? request.services[previous].educationIndexes.filter(index => index < educationCount && index >= 0) : [];
-  const choice = request.services[id].selected ? request.services[id] : {
-    selected: true, tier: group.rates[0].id, educationIndexes: educationCount === 1 ? [0] : indexes,
+  const choice = {
+    selected: true,
+    tier: previous ? matchingTier(previous, request.services[previous].tier, group.rates) : group.rates[0].id,
+    educationIndexes: previous
+      ? request.services[previous].educationIndexes.filter(index => index >= 0 && index < educationCount)
+      : allEducationIndexes(educationCount),
   };
   return { ...request, services: { ...emptyEvaluationRequest().services, [id]: choice } };
+}
+
+export function addEvaluationEducation(request: EvaluationRequest, newIndex: number): EvaluationRequest {
+  const id = evaluationServiceIds.find(key => request.services[key].selected);
+  if (!id) return request;
+  const next = structuredClone(request);
+  next.services[id].educationIndexes.push(newIndex);
+  return next;
 }
 
 export function removeEvaluationEducation(request: EvaluationRequest, removedIndex: number): EvaluationRequest {
@@ -89,7 +113,7 @@ export function migrateEvaluationRequest(legacyType: string, educationCount: num
   const request = emptyEvaluationRequest();
   if (evaluationServiceIds.some(id => id === legacyType)) {
     const id = legacyType as EvaluationServiceId;
-    request.services[id] = { selected: true, tier: '', educationIndexes: usesEducation(id) && educationCount === 1 ? [0] : [] };
+    request.services[id] = { selected: true, tier: '', educationIndexes: allEducationIndexes(educationCount) };
   }
   return request;
 }

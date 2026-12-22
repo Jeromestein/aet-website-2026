@@ -49,8 +49,9 @@ replays return 409. No client-provided amount is accepted. The runtime role cann
 insert into production `public.fce_applications`; table mapping and the intake
 preview guard reject non-preview operation. Production CRM remains the default.
 
-The preview-only migration allows optional birth dates and international phones
-and postal codes, removes a cloned legacy check that mistakenly restricted
+New formal applications require a birth date at review and submission. The
+preview-only migration allows null dates on historical rows and international
+phone numbers and postal codes. It removes a cloned legacy check that restricted
 payment_status to office names, and creates the RLS-protected confirmation outbox.
 It does not alter production tables. The old workflow endpoints reject version-2
 intakes to prevent legacy edits from overwriting the saved snapshot.

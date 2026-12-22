@@ -1,8 +1,10 @@
 import { z } from "zod";
 import { isCountryCode } from "../legacy-application/countries";
 import { checkoutTotal } from "../application/checkout-pricing";
+import { preEvaluationPrice } from "../pricing";
 
-export const BASE_CENTS = 1800;
+export const BASE_CENTS = Math.round(preEvaluationPrice * 100);
+// Orders predating saved service prices always used the original $19 rate.
 export const PREVIOUS_BASE_CENTS = 1900;
 export const TOTAL_CENTS = checkoutTotal(BASE_CENTS);
 export const FEE_CENTS = TOTAL_CENTS - BASE_CENTS;

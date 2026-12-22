@@ -134,7 +134,7 @@ describe.skipIf(!pgBin)('six-table pre-evaluation after physical retirement (own
   });
   it.each([[1800,85,1885],[1900,88,1988]])('charges the saved pre-evaluation price of %i cents', async (base,fee,total)=>{
     const app=await uploaded();await ai(app.id);
-    if(base===1900)await sql()`update aet.aet_service_detail set amount_cents=1900 where application_id=${app.id}`;
+    if(base===1800)await sql()`update aet.aet_service_detail set amount_cents=1800 where application_id=${app.id}`;
     expect(await application(app.id)).toMatchObject({base_cents:base,checkout_cents:total});
     await checkout(app.id);
     expect(m.create.mock.lastCall?.[0].line_items.map((item:{price_data:{unit_amount:number}})=>item.price_data.unit_amount)).toEqual([base,fee]);

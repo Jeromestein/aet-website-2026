@@ -58,7 +58,7 @@ describe('general application report delivery', () => {
   it('restores mailing details and stops review if a required address is incomplete', () => {
     const now = Date.now();
     const draft = { ...initialDraft('evaluation'), contactName: 'Preview', email: 'preview@example.com', phone: '+1 202 555 0148', office: 'la',
-      pronouns: 'mx', firstName: 'Preview', lastName: 'Applicant', purpose: 'education', evaluationDelivery: mailed(),
+      pronouns: 'mx', firstName: 'Preview', lastName: 'Applicant', dateOfBirth: '1998-06-12', purpose: 'education', evaluationDelivery: mailed(),
       educations: [{ school: 'Example University', country: 'CN', degree: 'Bachelor', start: '2018-09', end: '2022-06' }] };
     draft.evaluationRequest = selectEvaluationService(draft.evaluationRequest, 'document', 1);
     const restore = (data: unknown) => restoreDraft(JSON.stringify({ version: 1, updatedAt: now, step: 2, data }), now);

@@ -45,22 +45,27 @@ describe('general application preview', () => {
       const draft = initialDraft(service);
       expect(validateStep(draft, 1)).toMatchObject({ pronouns: 'required', firstName: 'required', lastName: 'required', 'education.0.school': 'required', 'education.0.country': 'required', 'education.0.degree': 'required', 'education.0.start': 'required', 'education.0.end': 'required' });
       expect(validateStep(draft, 1)).not.toHaveProperty('middleName');
-      expect(validateStep(draft, 1)).not.toHaveProperty('dateOfBirth');
       expect(validateStep({ ...draft, pronouns: 'unknown' }, 1)).toHaveProperty('pronouns', 'pronouns');
     }
   });
-  it('validates an optional birthday as a real non-future date', () => {
+  it('requires a birth date only for credential evaluation', () => {
     const draft = initialDraft('evaluation');
+    expect(validateStep(draft, 1)).toHaveProperty('dateOfBirth', 'required');
+    expect(validateStep(selectService(draft, 'pre-evaluation'), 1)).not.toHaveProperty('dateOfBirth');
+  });
+  it.each(['evaluation', 'pre-evaluation'] as const)('validates a supplied birth date for %s', service => {
+    const draft = initialDraft(service);
     expect(validateStep({ ...draft, dateOfBirth: '2000-02-29' }, 1)).not.toHaveProperty('dateOfBirth');
     for (const dateOfBirth of ['2001-02-29', '2000-02-30', '9999-01-01', '2000-13-01', 'not-a-date']) {
       expect(validateStep({ ...draft, dateOfBirth }, 1)).toHaveProperty('dateOfBirth', 'birthDate');
     }
   });
-  it('preserves older drafts while requesting the new required pronouns', () => {
+  it('retains formal draft answers and requests any missing pronouns or birth date before review', () => {
     const now = Date.now();
     const data = { ...contact(), service: 'evaluation', office: 'la', firstName: 'Test', lastName: 'Applicant', evaluationRequest: selectEvaluationService(emptyEvaluationRequest(), 'document', 1), purpose: 'education', educations: [{ school: 'Example University', country: 'CN', degree: 'Bachelor', start: '2018-09', end: '2022-06' }] };
     const legacyData = Object.fromEntries(Object.entries(data).filter(([key]) => !['pronouns', 'dateOfBirth'].includes(key)));
     expect(restoreDraft(JSON.stringify({ version: 1, updatedAt: now, step: 2, data: legacyData }), now)).toMatchObject({ step: 1, data: { email: data.email, firstName: 'Test', pronouns: '', dateOfBirth: '', educations: data.educations } });
+    expect(restoreDraft(JSON.stringify({ version: 1, updatedAt: now, step: 2, data: { ...data, pronouns: 'ms' } }), now)).toMatchObject({ step: 1, data: { pronouns: 'ms', dateOfBirth: '', educations: data.educations } });
     expect(restoreDraft(JSON.stringify({ version: 1, updatedAt: now, step: 2, data: { ...data, pronouns: 'ms', dateOfBirth: '2000-02-29' } }), now)).toMatchObject({ step: 2, data: { pronouns: 'ms', dateOfBirth: '2000-02-29' } });
   });
   it('restores only current, structurally valid drafts and checks earlier steps', () => {

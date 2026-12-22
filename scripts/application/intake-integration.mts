@@ -11,7 +11,7 @@ import {TEST_RECIPIENT} from '../../lib/application/intake';
 // Reproducible database/HTTP checks. The injected transport never sends real email.
 assert.equal(configuration().cloudPreview,true);
 const sql=db(),origin=configuration().origin;
-const data={...initialDraft('evaluation'),evaluationTerms:true,contactName:'Synthetic Integration Test',email:TEST_RECIPIENT,phone:'+44 20 7946 0000',office:'miami',pronouns:'mx',firstName:'Synthetic',lastName:'Integration',purpose:'other',educations:[
+const data={...initialDraft('evaluation'),evaluationTerms:true, dateOfBirth:'1994-06-12',contactName:'Synthetic Integration Test',email:TEST_RECIPIENT,phone:'+44 20 7946 0000',office:'miami',pronouns:'mx',firstName:'Synthetic',lastName:'Integration',purpose:'other',educations:[
  {school:'Synthetic University',country:'GB',degree:'Test Bachelor',start:'2014-09',end:'2018-06'},
  {school:'Synthetic University',country:'GB',degree:'Test Master',start:'2018-09',end:'2020-06'},
 ],notes:'Disposable isolated test fixture'};
@@ -26,8 +26,8 @@ try{
  check(outputs.every(row=>row.id===id)&&outputs.filter(row=>row.created).length===1,'five concurrent saves produce one Application ID');
  await assert.rejects(()=>saveIntake({...input,data:{...data,notes:'Changed'}}),e=>(e as {status:number}).status===409);check(true,'changed replay rejected');
  const receipt=await readIntake(id);check(receipt.quote.min===57000&&receipt.quote.max===61000,'same-day course, paper copies and international shipping snapshot');
- const [legacy]=await sql`select date_of_birth,phone,service_type from ${table('public.fce_applications')} where id=${id}`;
- check(legacy.date_of_birth===null&&legacy.phone===data.phone,'optional birthday and international phone preserved');
+ const [legacy]=await sql`select date_of_birth::text as date_of_birth,phone,service_type from ${table('public.fce_applications')} where id=${id}`;
+ check(legacy.date_of_birth===data.dateOfBirth&&legacy.phone===data.phone,'required birth date and international phone preserved');
  const educationRows=await sql`select id,degree_obtained from ${table('public.fce_educations')} where application_id=${id}`;
  check(educationRows.length===2&&legacy.service_type.websiteQuote.selectedEducationIds.course[0]===educationRows.find(e=>e.degree_obtained==='Test Master')!.id,'CRM education association matches selected qualification');
  const miami=await workspaceSnapshot({q:id},{email:TEST_RECIPIENT,offices:['Miami'],include_unassigned:false});

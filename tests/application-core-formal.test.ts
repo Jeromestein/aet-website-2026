@@ -216,7 +216,7 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
   const other=await projectWorkspaceRecords(sql(),formalRecords(sql()),{q:a.id},{email:'staff@example.invalid',offices:['Boston'],include_unassigned:false},true);expect(other.total).toBe(0);
  });
  it('submits a new v2 intake and delivers one English confirmation without an emails table',async()=>{
-  const data={...initialDraft('evaluation'),evaluationTerms:true,contactName:'Synthetic New Intake',email:'synthetic@example.invalid',phone:'+1 617 555 0100',office:'miami',pronouns:'mx',firstName:'Synthetic',lastName:'Intake',purpose:'education',educations:input().data.educations};
+  const data={...initialDraft('evaluation'),evaluationTerms:true, dateOfBirth:'1994-06-12',contactName:'Synthetic New Intake',email:'synthetic@example.invalid',phone:'+1 617 555 0100',office:'miami',pronouns:'mx',firstName:'Synthetic',lastName:'Intake',purpose:'education',educations:input().data.educations};
   data.evaluationRequest=selectEvaluationService(data.evaluationRequest,'document',1);
   const raw={requestId:randomUUID(),locale:'zh',data};const created=await saveIntake(raw);expect((await saveIntake(raw)).id).toBe(created.id);
   const receipt=await readIntake(created.id);expect(receipt.data.contactName).toBe(data.contactName);expect(receipt.locale).toBe('zh');expect(receipt.workflowEnabled).toBe(true);
@@ -495,7 +495,7 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
   await expect(addFile(a.id,new File(['%PDF-1.7\nsynthetic'], 'test.pdf',{type:'application/pdf'}),'document','customer')).rejects.toMatchObject({code:'application_locked'});
  });
  it('completes unified intake, information request, quote, payment and private PDF publication',async()=>{
-  const data={...initialDraft('evaluation'),evaluationTerms:true,contactName:'Synthetic Workflow',email:'synthetic@example.invalid',phone:'+1 617 555 0100',office:'miami',pronouns:'mx',firstName:'Synthetic',lastName:'Workflow',purpose:'education',educations:input().data.educations};
+  const data={...initialDraft('evaluation'),evaluationTerms:true, dateOfBirth:'1994-06-12',contactName:'Synthetic Workflow',email:'synthetic@example.invalid',phone:'+1 617 555 0100',office:'miami',pronouns:'mx',firstName:'Synthetic',lastName:'Workflow',purpose:'education',educations:input().data.educations};
   data.evaluationRequest=selectEvaluationService(data.evaluationRequest,'course',1);data.evaluationRequest.translation=true;
   const saved=await saveIntake({requestId:randomUUID(),locale:'zh',data});let r=await application(saved.id,true);
   expect(r.total).toBeNull();await expect(checkout(r.id)).rejects.toMatchObject({code:'quote_required'});

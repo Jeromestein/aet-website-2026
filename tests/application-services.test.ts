@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { evaluationAdditionalDegree, hasEvaluationCutoff } from '../lib/pricing';
-import { emptyEvaluationRequest, evaluationPath, evaluationServiceGroups, migrateEvaluationRequest, quoteEvaluation, removeEvaluationEducation, selectEvaluationService, validateEvaluationRequest } from '../lib/application/evaluation';
+import { addEvaluationEducation, emptyEvaluationRequest, evaluationPath, evaluationServiceGroups, migrateEvaluationRequest, quoteEvaluation, removeEvaluationEducation, selectEvaluationService, validateEvaluationRequest } from '../lib/application/evaluation';
 import { initialDraft, restoreDraft, selectService, validateStep } from '../lib/application/model';
 
 const completedDraft = () => ({
   ...initialDraft('evaluation'), contactName: 'Test', email: 'preview@example.com', phone: '+1 202 555 0148', office: 'la',
-  pronouns: 'mx', firstName: 'Test', lastName: 'Applicant', purpose: 'education',
+  pronouns: 'mx', firstName: 'Test', lastName: 'Applicant', dateOfBirth: '1998-06-12', purpose: 'education',
   educations: [{ school: 'Example University', country: 'CN', degree: 'Bachelor', start: '2018-09', end: '2022-06' }],
 });
 const restore = (data: unknown) => {
@@ -19,7 +19,7 @@ describe('general application evaluation selection', () => {
     for (const group of evaluationServiceGroups) for (const rate of group.rates) {
       const request = selectEvaluationService(emptyEvaluationRequest(), group.id, 2);
       request.services[group.id].tier = rate.id;
-      request.services[group.id].educationIndexes = [0, 1];
+      expect(request.services[group.id].educationIndexes).toEqual([0, 1]);
       expect(validateEvaluationRequest(request, 2)).toEqual({});
       const quote = quoteEvaluation(request, 2);
       const base = rate.price.kind === 'fixed' ? rate.price.amount : NaN;
@@ -29,17 +29,60 @@ describe('general application evaluation selection', () => {
   });
   it('switches services exclusively, carrying qualifications but replacing the old fee', () => {
     let request = selectEvaluationService(emptyEvaluationRequest(), 'document', 3);
+    request.services.document.tier = 'rush';
     request.services.document.educationIndexes = [0, 2];
-    expect(quoteEvaluation(request, 3).subtotalCents).toBe(14000);
+    expect(quoteEvaluation(request, 3).subtotalCents).toBe(19000);
     request = selectEvaluationService(request, 'course', 3);
     expect(request.services.document).toEqual({ selected: false, tier: '', educationIndexes: [] });
     expect(request.services.course.educationIndexes).toEqual([0, 2]);
-    expect(quoteEvaluation(request, 3)).toMatchObject({ subtotalCents: 24000, lines: [{ id: 'course' }] });
-    request.services.course.tier = 'rush';
+    expect(quoteEvaluation(request, 3)).toMatchObject({ subtotalCents: 34000, lines: [{ id: 'course' }] });
     expect(selectEvaluationService(request, 'course', 3)).toEqual(request);
     request = selectEvaluationService(request, 'document', 3);
     expect(request.services.course.selected).toBe(false);
-    expect(quoteEvaluation(request, 3).subtotalCents).toBe(14000);
+    expect(quoteEvaluation(request, 3).subtotalCents).toBe(19000);
+  });
+  it.each([
+    ['rush', 'express'], ['nextDay', 'nextDay'], ['sameDay', 'sameDay'],
+  ])('preserves the actual turnaround in both directions for document %s and course %s', (document, course) => {
+    const request = selectEvaluationService(emptyEvaluationRequest(), 'document', 2);
+    request.services.document.tier = document;
+    request.translation = true;
+    const switched = selectEvaluationService(request, 'course', 2);
+    expect(switched.services.course).toEqual({ selected: true, tier: course, educationIndexes: [0, 1] });
+    expect(selectEvaluationService(switched, 'document', 2)).toEqual(request);
+  });
+  it.each([
+    ['document', 'standard', 'course'], ['course', 'standard', 'document'], ['course', 'rush', 'document'],
+  ] as const)('requests a new turnaround when %s %s has no match in %s', (from, tier, to) => {
+    const request = selectEvaluationService(emptyEvaluationRequest(), from, 1);
+    request.services[from].tier = tier;
+    const switched = selectEvaluationService(request, to, 1);
+    expect(switched.services[to]).toEqual({ selected: true, tier: '', educationIndexes: [0] });
+    expect(validateEvaluationRequest(switched, 1)[evaluationPath(to) + '.tier']).toBe('evaluationTier');
+    expect(quoteEvaluation(switched, 1)).toMatchObject({ hasPricedServices: false, incomplete: true });
+  });
+  it('selects new qualifications and preserves opt-outs through removal, switching and draft restore', () => {
+    const first = addEvaluationEducation(emptyEvaluationRequest(), 1);
+    const selected = selectEvaluationService(first, 'document', 2);
+    expect(selected.services.document.educationIndexes).toEqual([0, 1]);
+    selected.services.document.educationIndexes = [1];
+    selected.services.document.tier = 'nextDay';
+    const added = addEvaluationEducation(selected, 2);
+    expect(selected.services.document.educationIndexes).toEqual([1]);
+    expect(added.services.document.educationIndexes).toEqual([1, 2]);
+    expect(quoteEvaluation(added, 3).subtotalCents).toBe(24000);
+    const switched = selectEvaluationService(removeEvaluationEducation(added, 1), 'course', 2);
+    const draft = completedDraft();
+    draft.educations.push({ ...draft.educations[0], degree: 'Master' });
+    const restored = restore({ ...draft, evaluationRequest: switched });
+    expect(restored.step).toBe(2);
+    expect(restored.data.evaluationRequest.services.course.educationIndexes).toEqual([1]);
+    expect(quoteEvaluation(restored.data.evaluationRequest, 2).subtotalCents).toBe(35000);
+  });
+  it('does not reselect a deliberately unchecked single qualification when switching', () => {
+    const request = selectEvaluationService(emptyEvaluationRequest(), 'course', 1);
+    request.services.course.educationIndexes = [];
+    expect(selectEvaluationService(request, 'document', 1).services.document.educationIndexes).toEqual([]);
   });
   it('rejects retired tiers instead of assigning a price', () => {
     const request = selectEvaluationService(emptyEvaluationRequest(), 'course', 1);
@@ -77,6 +120,7 @@ describe('general application evaluation selection', () => {
   });
   it('requires valid qualification associations', () => {
     const request = selectEvaluationService(emptyEvaluationRequest(), 'document', 2);
+    request.services.document.educationIndexes = [];
     expect(validateEvaluationRequest(request, 2)).toHaveProperty(evaluationPath('document') + '.educationIndexes');
     expect(quoteEvaluation(request, 2)).toMatchObject({ incomplete: true, hasPricedServices: false });
     for (const indexes of [[0, 0], [2], [-1], [0.5]]) {
@@ -96,6 +140,7 @@ describe('general application evaluation selection', () => {
     expect(quoteEvaluation(noQualifications, 1)).toMatchObject({ hasPricedServices: false, subtotalCents: 0 });
   });
   it('preserves old single-service drafts but requires a current tier before review', () => {
+    expect(migrateEvaluationRequest('course', 3).services.course.educationIndexes).toEqual([0, 1, 2]);
     const { evaluationRequest: _request, ...legacyData } = { ...completedDraft(), evaluationType: 'course' };
     const restored = restore(legacyData);
     expect(restored).toMatchObject({ step: 1, data: { contactName: 'Test', evaluationRequest: { services: { course: { selected: true, tier: '', educationIndexes: [0] } } } } });

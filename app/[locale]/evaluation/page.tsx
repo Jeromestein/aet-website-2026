@@ -20,6 +20,7 @@ import { evaluationContent } from '@/lib/evaluation';
 import { evaluationGroups, evaluationAddOns, preEvaluation, documentEvaluationStandard, evaluationExtraCopy, pricingPolicy } from '@/lib/pricing';
 import { cslbBlogPath, cslbEntry } from '@/lib/cslb';
 import { formatMoney, formatPrice } from '@/lib/pricing-format';
+import { FEE_CENTS, TOTAL_CENTS } from '@/lib/preeval/domain';
 import styles from '@/components/service/service-page.module.css';
 import cslbStyles from '@/components/service/cslb.module.css';
 
@@ -100,6 +101,10 @@ export default async function EvaluationPage({ params }: Props) {
                 <h3 dangerouslySetInnerHTML={{ __html: localizeContentLinks(label.html, locale) }} />
                 <PricingTable rates={group.rates} caption={pricing(`services.${group.id}`)} showService={false} />
                 {group.id === 'course' && <Copy html={copy(c.fees.noteHtml)} />}
+                {group.id === 'preEvaluation' && <p className={styles.feeNote}>{pricing('notes.preEvaluationFee', {
+                  fee: formatMoney(FEE_CENTS / 100, locale),
+                  total: formatMoney(TOTAL_CENTS / 100, locale),
+                })}</p>}
               </div>;
             })}
             <PricingTable rates={evaluationAddOns} caption={t('evaluationApplication.deliveryHeading')} showTime={false} />

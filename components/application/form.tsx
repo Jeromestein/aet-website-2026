@@ -9,7 +9,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, CircleHelp, ClipboardCheck, FileCheck2, GraduationCap, Info, Phone, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
 import { applicationCopy } from '@/lib/application/copy';
 import { evaluationCopy } from '@/lib/application/evaluation-copy';
-import { removeEvaluationEducation, type EvaluationRequest } from '@/lib/application/evaluation';
+import { addEvaluationEducation, removeEvaluationEducation, type EvaluationRequest } from '@/lib/application/evaluation';
 import { EvaluationServices, EvaluationFees } from './evaluation-services';
 import { ApplicationReviewTemplate } from './review-template';
 import { ReportDeliveryFields, DeliveryReview } from './report-delivery';
@@ -265,11 +265,11 @@ export function GeneralApplication({ locale, initialService, production = false 
     </div>;
   }
   const termsField = data.service === 'evaluation' ? 'evaluationTerms' : 'preevaluationTerms';
-  const applicationNotices = [
-    ...(data.service === 'evaluation' ? [{
-      value: 'before-apply', label: c.beforeApply, body: c.beforeApplyDescription, closeLabel: c.closeNotice,
-    }] : []),
-    { value: 'documents', label: c.documentsNotice, body: data.service === 'evaluation' && !production ? ic.before : c.uploadLater, closeLabel: c.closeNotice },
+  const applicationNotices = data.service === 'evaluation' ? [
+    { value: 'before-apply', label: c.beforeApply, body: c.beforeApplyDescription, closeLabel: c.closeNotice },
+    { value: 'documents', label: ec.documentsNotice, body: ec.documentRequirements, closeLabel: c.closeNotice },
+  ] : [
+    { value: 'documents', label: c.documentsNotice, body: c.uploadLater, closeLabel: c.closeNotice },
   ];
   const summaryDetails = <>
     <dl>{reviewRow(c.serviceLabel, data.service ? services[data.service].title : c.notSelected)}{reviewRow(c.officeLabel, data.office ? officeNames[data.office] : c.notSelected)}{reviewRow(c.contactLabel, data.contactName.trim() || c.notEntered)}</dl>
@@ -363,7 +363,7 @@ export function GeneralApplication({ locale, initialService, production = false 
                     <ApplicationSelect {...accessibility('pronouns')} required value={data.pronouns} onChange={next => update('pronouns', next)}
                       placeholder={c.pronounsSelect} options={pronounIds.map(value => ({ value: value, label: pronounNames[value] }))} />
                   </Field>
-                  <Field id="dateOfBirth" label={c.dateOfBirth}
+                  <Field id="dateOfBirth" label={c.dateOfBirth} requiredMark={data.service === 'evaluation'}
                     error={errors.dateOfBirth && errorText[errors.dateOfBirth]}>
                     <ApplicationDatePicker mode="date" compact={compact} id="dateOfBirth" label={c.dateOfBirth} locale={locale}
                       value={data.dateOfBirth} invalid={Boolean(errors.dateOfBirth)} onChange={next => update('dateOfBirth', next)} />
@@ -403,7 +403,11 @@ export function GeneralApplication({ locale, initialService, production = false 
                 </fieldset>)}
                 {data.service === 'evaluation' && <CompactAction material="tinted" className={`${s.glassAction} ${s.addEducation}`}
                   icon={<Plus aria-hidden="true" />} disabled={data.educations.length >= 10}
-                  onClick={() => setData(current => ({ ...current, educations: [...current.educations, emptyEducation()] }))}>
+                  onClick={() => setData(current => ({
+                    ...current,
+                    educations: [...current.educations, emptyEducation()],
+                    evaluationRequest: addEvaluationEducation(current.evaluationRequest, current.educations.length),
+                  }))}>
                   {c.addEducation}
                 </CompactAction>}
               </section>

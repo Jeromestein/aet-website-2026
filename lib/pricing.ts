@@ -43,8 +43,9 @@ export const evaluationAddOns: readonly Rate[] = [
   { id: 'courseAdditional', label: 'courseAdditional', price: fixed(evaluationAdditionalDegree.course) },
   ...evaluationReports,
 ];
+export const preEvaluationPrice = 19;
 export const preEvaluation: readonly Rate[] = [
-  { id: 'preEvaluation', label: 'preEvaluation', price: { kind: 'range', min: 40, max: 60 }, turnaround: { kind: 'hourRange', min: 24, max: 48 } },
+  { id: 'preEvaluation', label: 'preEvaluation', price: fixed(preEvaluationPrice), turnaround: { kind: 'hourRange', min: 24, max: 48 } },
 ];
 export const documentEvaluation: readonly Rate[] = [
   tier('standard', 'document', documentEvaluationStandard.price, days(documentEvaluationStandard.businessDays)),

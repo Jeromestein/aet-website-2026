@@ -4,7 +4,7 @@ import { selectEvaluationService } from '../lib/application/evaluation';
 import { intakeSchema,intakeQuote,intakeFingerprint,normalizeIntake,TEST_RECIPIENT,statusPath } from '../lib/application/intake';
 import { confirmationEmail } from '../lib/application/intake-template';
 const fixture=()=>{
- const data={...initialDraft('evaluation'),evaluationTerms:true,contactName:'Synthetic Applicant',email:TEST_RECIPIENT,phone:'+44 20 7946 0000',office:'miami',pronouns:'mx',firstName:'Test',lastName:'Applicant',purpose:'other',educations:[{school:'Test University',country:'GB',degree:'Test Bachelor',start:'2014-09',end:'2018-06'}]};
+ const data={...initialDraft('evaluation'),evaluationTerms:true, dateOfBirth:'1994-06-12',contactName:'Synthetic Applicant',email:TEST_RECIPIENT,phone:'+44 20 7946 0000',office:'miami',pronouns:'mx',firstName:'Test',lastName:'Applicant',purpose:'other',educations:[{school:'Test University',country:'GB',degree:'Test Bachelor',start:'2014-09',end:'2018-06'}]};
  data.evaluationRequest=selectEvaluationService(data.evaluationRequest,'document',1);
  return {requestId:'11111111-1111-4111-8111-111111111111',locale:'en',data};
 };
@@ -19,7 +19,12 @@ describe('credential intake contract',()=>{
    const f=fixture();
    expect(intakeSchema.safeParse({...f,data:{...f.data,preevaluationTerms:true,evaluationTerms}}).success).toBe(false);
  });
- it('accepts optional birthday, international phone and other purpose',()=>expect(intakeSchema.safeParse(fixture()).success).toBe(true));
+ it('accepts a valid birth date, international phone and other purpose',()=>expect(intakeSchema.safeParse(fixture()).success).toBe(true));
+ it.each([undefined, '', '2001-02-29', '9999-01-01'])('rejects a missing or invalid formal birth date (%s)', dateOfBirth=>{
+   const f=fixture();
+   const result=intakeSchema.safeParse({...f,data:{...f.data,dateOfBirth}});
+   expect(result.error?.issues).toContainEqual(expect.objectContaining({path:['data','dateOfBirth']}));
+ });
  it('accepts Boston for credential evaluation',()=>{const f=fixture();f.data.office='boston';expect(intakeSchema.safeParse(f).success).toBe(true);});
  it.each(['translation','pre-evaluation'])('rejects unsupported service %s',service=>expect(intakeSchema.safeParse({...fixture(),data:{...fixture().data,service}}).success).toBe(false));
  it('rejects injected client totals and invalid purpose',()=>{expect(intakeSchema.safeParse({...fixture(),quote:{min:1}}).success).toBe(false);expect(intakeSchema.safeParse({...fixture(),data:{...fixture().data,purpose:'unknown'}}).success).toBe(false);});

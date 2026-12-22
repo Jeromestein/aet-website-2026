@@ -124,10 +124,18 @@ Glass buttons keep their shadows stable during pulls and refresh rim reflections
 after nearby scrolling stops. CRM menus expand from the trigger and settle into
 place. Reduced motion skips the reflection fade and menu bounce.
 
-Local checkout now uses one processing fee for both application types. New
-pre-evaluations cost USD 18.00 plus USD 0.85. Formal checkout uses the latest
-confirmed service subtotal. Existing checkout amounts are retained. Hosted
-acceptance of this pricing is pending.
+The local Credential Evaluation form and submission API require the evaluee's
+date of birth. It remains optional for Pre-Evaluation. The formal application
+now explains possible document requirements in Service Details and Review.
+It selects all qualifications by default, preserves manual exclusions and
+retains matching turnaround times across report types. Desktop and mobile
+checks passed locally. See the [remaining suggestions](migration-checklist.md#credential-evaluation-ideas-for-review).
+
+The Evaluation page and new online pre-evaluations share a USD 19.00 price.
+A USD 0.88 processing fee
+brings the total to USD 19.88. Formal checkout applies one processing fee to
+the latest confirmed service subtotal. Existing orders keep their saved
+amounts. Hosted acceptance is pending.
 
 The local pre-evaluation flow now requires a valid assessment for the current
 submission before opening or reusing Checkout. Inconclusive assessments enter

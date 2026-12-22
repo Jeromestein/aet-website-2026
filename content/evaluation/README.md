@@ -27,8 +27,9 @@ layout containers, icons, scripts, and event attributes were removed. Do not
 place untrusted runtime or user-submitted HTML in these fields.
 
 Evaluation and shipping tables use `PricingTable` and `lib/pricing.ts`; their
-amounts are not duplicated here. The legacy pre-evaluation and extra-copy ranges
-also live in that shared catalog. `{{documentPrice}}`, `{{extraCopyPrice}}`,
+amounts are not duplicated here. Online pre-evaluation uses the same fixed
+service price as the application, replacing the legacy USD 40–60 range.
+Extra paper copies retain their range. `{{documentPrice}}`, `{{extraCopyPrice}}`,
 `{{standardDays}}`, and `{{cutoff}}` interpolate shared facts into legacy copy.
 Price labels and formatting follow the new Pricing module. Competitor figures
 in localized comparison text are not AET catalog rates.
