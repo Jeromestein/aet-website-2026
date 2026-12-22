@@ -1,4 +1,7 @@
 "use client";
+import type {Quote} from '@/lib/evaluation-application/domain';
+import type {ConfirmedQuote} from '@/lib/evaluation-application/workflow';
+import type {EvaluationRequest} from '@/lib/application/evaluation';
 import {useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {Mail} from 'lucide-react';
@@ -15,12 +18,25 @@ import s from './status.module.css';
 
 // Render the supplied amounts without repricing from current rates.
 export function SavedServiceDetails({record,locale}:{record:CustomerStatus;locale:Locale}) {
- const p=useTranslations('pricing'),ec=evaluationCopy[locale],t=intakeCopy[locale];
- const fees=useTranslations('evaluationWorkflow');
  const details=record.details;
  if(!details?.quote)return null;
  const {request,quote}=details;
  const confirmed=record.workflow?.confirmedQuote;
+ const originalAmount = record.portalUrl && record.amount !== null ? record.amount : null;
+ return <SavedQuote locale={locale} quote={quote} confirmed={confirmed} originalAmount={originalAmount}
+   request={request} educations={record.educations} />;
+}
+
+export function SavedQuote({locale,quote,confirmed,originalAmount=null,request,educations=[]}:{
+ locale:Locale;
+ quote:Quote;
+ confirmed?:ConfirmedQuote|null;
+ originalAmount?:number|null;
+ request?:EvaluationRequest;
+ educations?:{degree:string;school:string}[];
+}) {
+ const p=useTranslations('pricing'),ec=evaluationCopy[locale],t=intakeCopy[locale];
+ const fees=useTranslations('evaluationWorkflow');
  const exactEstimate=quote.min===quote.max && !quote.needsQuote;
  const adjustment=confirmed?.kind==='adjusted' && exactEstimate ? confirmed.total-quote.min : null;
  const money=(value:number,signed=false)=>new Intl.NumberFormat(locale,{style:'currency',currency:'USD',signDisplay:signed?'exceptZero':'auto'}).format(value/100);
@@ -29,15 +45,14 @@ export function SavedServiceDetails({record,locale}:{record:CustomerStatus;local
   const key = 'services.' + ([...evaluationReports,...shipping].find(rate=>rate.id===id)?.label || id);
   return p.has(key) ? p(key) : ec.additionalFees;
  };
- const originalAmount = record.portalUrl && record.amount !== null ? record.amount : null;
  return <div className={s.savedDetails}>
   <ul className={review.feeLines}>{quote.lines.map(line => {
-    const indexes = line.id === 'course' || line.id === 'document' ? request.services[line.id].educationIndexes : [];
+    const indexes = line.id === 'course' || line.id === 'document' ? request?.services[line.id].educationIndexes ?? [] : [];
     return <li key={line.id}>
       <FeeHeading label={lineName(line.id) + (line.quantity > 1 ? ' × ' + line.quantity : '')} amount={range(line.min, line.max)} />
       {line.turnaround && <p>{formatTurnaround(line.turnaround, p)}{indexes.length > 0 && ' · ' + ec.count.replace('{count}', String(indexes.length))}</p>}
       {indexes.length > 0 && <div className={review.linkedEducation}><span>{ec.linkedEducation}</span><ul>{indexes.map(index => {
-        const entry = record.educations[index];
+        const entry = educations[index];
         return entry && <li key={index}>{entry.degree}<small>{entry.school}</small></li>;
       })}</ul></div>}
     </li>;
@@ -54,7 +69,7 @@ export function SavedServiceDetails({record,locale}:{record:CustomerStatus;local
     amount={confirmed ? money(confirmed.total) : range(quote.min,quote.max)} />
   {originalAmount !== null && <FeeTotal label={fees('confirmedTotal')} amount={money(originalAmount)} />}
   {confirmed?.explanation && <p className={s.feeExplanation}>{confirmed.explanation}</p>}
-  <p>{ec.feeScope}</p>{request.translation&&<p>{ec.translation}{!confirmed&&originalAmount===null&&<> · {ec.awaitingQuote}</>}</p>}{quote.needsQuote&&!confirmed&&originalAmount===null&&<p>{t.pending}</p>}
+  {request && <p>{ec.feeScope}</p>}{request?.translation&&<p>{ec.translation}{!confirmed&&originalAmount===null&&<> · {ec.awaitingQuote}</>}</p>}{quote.needsQuote&&!confirmed&&originalAmount===null&&<p>{t.pending}</p>}
  </div>;
 }
 

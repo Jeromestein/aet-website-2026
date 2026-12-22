@@ -1,68 +1,553 @@
 'use client';
-import { useEffect,useRef,useState,type FormEvent } from 'react';
-import { ArrowRight,Check,FileText,FolderOpen,Mail,RotateCcw } from 'lucide-react';
-import { caseApi,date,fileUrl,label,money,evalueeName,type CaseReference,type WorkspaceRow,type Education,type WorkspaceFile } from '@/lib/crm/contracts';
-import { Badge,WorkspaceDialog,request,errorMessage,WorkspaceError } from './ui';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ChevronDown, FileText, Mail } from 'lucide-react';
+import {
+  caseApi,
+  fileUrl,
+  label,
+  money,
+  evalueeName,
+  type CaseReference,
+  type WorkspaceRow,
+  type Education,
+  type WorkspaceFile,
+} from '@/lib/crm/contracts';
+import { Badge, WorkspaceDialog, request, errorMessage, WorkspaceError } from './ui';
 import { FormalReviewForms, InternalNotesForm } from './review-forms';
 import { ConfirmQuoteForm } from './confirm-quote-form';
 import { FormalPaymentSummary } from './formal-payment-summary';
 import { SupportingDocuments } from './supporting-document-row';
 import AnalysisHistory from './analysis-history';
-import {formalServiceNames, serviceBadgeLabel} from '@/lib/crm/service-badge';
+import {
+  ActivityHistory,
+  ApplicantNotes,
+  CaseOverview,
+  EducationHistory,
+  PaymentActivity,
+  RefreshAction,
+} from './record-details';
+import { FeeBreakdown, ServiceDetails } from './service-details';
+import { ReviewFields, ReviewSection } from '@/components/application/review-parts';
+import { CompactAction } from '@/components/ui/compact-action';
+import { countryName } from '@/lib/crm/detail-presentation';
+import { serviceBadgeLabel } from '@/lib/crm/service-badge';
 import { resultPath } from '@/lib/preeval/domain';
-import {CaseDetailHeader} from './case-detail-header';
+import { CaseDetailHeader } from './case-detail-header';
 import CaseDrawerSkeleton from './case-drawer-skeleton';
 import s from './crm.module.css';
 
-export default function CaseDrawer({ target,initial,initialTab='overview',cloudPreview,onClose,onSaved }: {target:CaseReference|null;initial?:WorkspaceRow;initialTab?:string;cloudPreview:boolean;onClose:()=>void;onSaved:()=>void}) {
-  const [record,setRecord]=useState<any>(null),[tab,setTab]=useState(initialTab),[error,setError]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[link,setLink]=useState('');
-  const lock=useRef(false);const formal=target?.kind==='formal';const base=target?caseApi(target):'';
-  async function load(signal?:AbortSignal){const value=await request(base+(formal?'/admin':''),undefined,signal);setRecord(value);return value;}
-  useEffect(()=>{if(!target)return;const controller=new AbortController();setRecord(null);setError('');setLink('');setNotice('');setTab(initialTab);load(controller.signal).catch(e=>{if(e.name!=='AbortError')setError(errorMessage(e));});return()=>controller.abort();},[base,initialTab]); // A new application never retains another application's details.
-  async function run(action:()=>Promise<unknown>,successMessage='Saved.'){if(lock.current)return;lock.current=true;setBusy(true);setError('');setNotice('');try{await action();await load();onSaved();setNotice(successMessage);}catch(e){setError(errorMessage(e));if(e instanceof WorkspaceError&&[401,403,404].includes(e.status))setRecord(null);}finally{lock.current=false;setBusy(false);}}
-  const act=(body:Record<string,unknown>,endpoint='staff',successMessage='Saved.')=>run(()=>request(base+'/'+endpoint,{...body,...(formal&&endpoint==='staff'?{version:record.version}:{})}),successMessage);
-  function saveResult(event:FormEvent<HTMLFormElement>){
-    event.preventDefault();
-    const values=new FormData(event.currentTarget);
-    void act({action:'result',result:{result:values.get('result'),reasoning:values.get('reasoning')}});
+export default function CaseDrawer({
+  target,
+  initial,
+  initialTab = 'overview',
+  cloudPreview,
+  onClose,
+  onSaved,
+}: {
+  target: CaseReference | null;
+  initial?: WorkspaceRow;
+  initialTab?: string;
+  cloudPreview: boolean;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [record, setRecord] = useState<any>(null),
+    [tab, setTab] = useState(initialTab),
+    [error, setError] = useState(''),
+    [busy, setBusy] = useState(false),
+    [notice, setNotice] = useState(''),
+    [link, setLink] = useState('');
+  const [requestInfo, setRequestInfo] = useState(false);
+  function navigate(section: string) {
+    setRequestInfo(false);
+    setTab(section);
   }
-  const name=record?(formal?evalueeName({pronouns:record.data.evaluee.title,...record.data.evaluee}):evalueeName({pronouns:record.pronouns,first:record.first_name,middle:record.middle_name,last:record.last_name})):initial?.name||'Application';
-  const office=record?(formal?record.data.client.office:record.office):initial?.office||null;
-  const service=serviceBadgeLabel(formal ? record?.data?.services ?? initial?.service : 'Pre-Evaluation');
-  const email=record?(formal?record.data.client.email:record.email):'';
-  const educations:Education[]=record?(formal?record.data.educations:[{degree:record.education.degree_obtained,school:record.education.school_name,country:record.education.country_of_study,start:record.education.start_date,end:record.education.end_date}]):[];
-  const files:WorkspaceFile[]=record?(record.files||[]).filter((f:any)=>!f.state||f.state==='ready').map((f:any)=>f.kind?f:{...f,kind:'document'}):[];
-  const amount=record?(formal?record.total:record.checkout_cents):null;
-  const canVerifyPayment=formal?!cloudPreview:record?.payment_verification_enabled===true;
-  const download=(file:WorkspaceFile)=><>{cloudPreview&&formal?<span className={s.helperText}>Transfer paused</span>:<a className={s.smallButton} href={fileUrl(target!,file)}>Download</a>}</>;
-  return <WorkspaceDialog open={!!target} onClose={onClose} title={name+' application details'} drawer>
-    {error&&<p role="alert" className={s.formError}>{error}</p>}
-    {!record && !error && <CaseDrawerSkeleton />}
-    {!record && error && <div className={s.empty}><p>Application unavailable.</p><button className={s.secondaryButton} onClick={()=>run(async()=>{})}>Try again</button></div>}
-    {record && <>
-      <CaseDetailHeader id={record.id} name={name} office={office} service={service}
-        statusRow={formal && !busy ? { kind: 'formal', updated_at: record.updated_at, files } : undefined}
-        onStatusSaved={() => { void load().catch(e => setError(errorMessage(e))); }}
-        status={record.status} paymentStatus={record.payment_status} statusHref={resultPath(record.locale || 'en',record.id)}
-        tabs={['overview', 'education', 'service', 'documents', 'payment', 'activity', 'message']} tab={tab} onTab={setTab} />
-      {notice&&<p role="status" className={s.helperText}>{notice}</p>}
-      <fieldset className={s.liveFieldset} disabled={busy}>
-      {tab==='overview'&&<div className={s.detailContent}>
-        <section><h3>Application Journey</h3><div className={s.journey}>{['Submitted','Documents','Payment','Completed'].map((step,i)=>{const done=i===0||(i===1&&files.some(f=>f.kind==='document'))||(i===2&&record.payment_status==='paid')||(i===3&&record.status==='completed');return <div key={step} className={done?s.journeyDone:''}><span>{done?<Check size={13}/>:i+1}</span><small>{step}</small></div>;})}</div></section>
-        <section><h3>Client Information</h3><dl className={s.clientFields}><div><dt>Email</dt><dd>{email}</dd></div><div><dt>Office</dt><dd>{office||'Unassigned'}</dd></div><div><dt>Country</dt><dd>{formal?record.data.client.country:record.country}</dd></div><div><dt>Created At</dt><dd>{date(record.created_at)}</dd></div><div><dt>Updated At</dt><dd>{date(record.updated_at)}</dd></div><div><dt>Client / organization</dt><dd>{(formal?record.data.client.name:record.contact_name)||'Not provided'}</dd></div><div><dt>Phone</dt><dd>{(formal?record.data.client.phone:record.phone)||'Not provided'}</dd></div><div><dt>Applicant notes</dt><dd>{(formal?record.data.notes:record.customer_notes)||'None'}</dd></div></dl></section>
-        {formal ? <FormalReviewForms record={record} onSave={act} /> : <>
-          <section><h3>Assessment Status</h3><Badge>{label(record.ai_status)}</Badge><p className={s.helperText}>{record.ai_error||'View the preliminary result and corrections in Service.'}</p><button className={s.secondaryButton} onClick={()=>setTab('service')}>View assessment</button></section>
-          <InternalNotesForm notes={record.notes} preEvaluation onSave={act} />
-        </>}
-      </div>}
-      {tab==='education'&&<div className={s.detailContent}><section><h3>Education History <span className={s.sectionCount}>{educations.length}</span></h3>{educations.map((e,i)=><article className={s.educationRecord} key={i}><div className={s.educationHeading}><Badge tone="blue">Education {i+1}</Badge><h3>{e.degree}</h3></div><dl className={s.detailGrid}><div><dt>Institution</dt><dd>{e.school}</dd></div><div><dt>Country</dt><dd>{e.country}</dd></div><div><dt>Study period</dt><dd>{e.start} – {e.end}</dd></div></dl></article>)}{!educations.length&&<p>No education records.</p>}</section><button className={s.secondaryButton} onClick={()=>setTab('documents')}><FolderOpen size={16}/>View supporting documents</button></div>}
-      {tab==='service'&&<div className={s.detailContent}>{!formal&&<AnalysisHistory runs={record.runs||[]}/>}<section><h3>Requested Service</h3><div className={s.serviceSummary}><FileText size={24}/><div><strong>{service}</strong><p>{formal?record.data.client.purpose:'Preliminary degree equivalency'}</p></div></div><dl className={s.detailGrid}><div><dt>Quoted amount</dt><dd>{money(amount)}</dd></div><div><dt>Status</dt><dd>{label(record.status)}</dd></div></dl></section>{formal?<><section><h3>Services & Delivery</h3><dl className={s.detailGrid}>{Object.entries(record.data.services).filter(([,v]:[string,any])=>typeof v==='boolean'?v:v.tier).map(([key,v]:[string,any])=><div key={key}><dt>{formalServiceNames[key as keyof typeof formalServiceNames]}</dt><dd>{typeof v==='boolean'?'Requested':label(v.tier)}</dd></div>)}<div><dt>Report format</dt><dd>{label(record.data.delivery.report)}</dd></div></dl></section><button className={s.secondaryButton} onClick={()=>setTab('payment')}>View quote and payment</button></>:<section><h3>Preliminary Result</h3><form className={s.form} key={record.result_version} onSubmit={saveResult}><label>U.S. equivalency<input name="result" defaultValue={record.result?.result||''} required minLength={3} maxLength={200}/></label><label>Assessment basis<textarea name="reasoning" defaultValue={record.result?.reasoning||''} required minLength={10} maxLength={2500} rows={6}/></label><p className={s.helperText}>Paid applicants receive a completed preliminary result automatically. Corrections are recorded in Activity.</p><button className={s.secondaryButton} disabled={record.uploads_pending||record.status==='cancelled'}>Save correction</button><button type="button" className={s.textButton} disabled={record.uploads_pending||record.ai_status==='running'||record.status==='cancelled'} onClick={()=>act({action:'retry_ai'})}>Regenerate assessment</button>{record.uploads_pending&&<p className={s.helperText}>Waiting for the applicant to finish and confirm document uploads.</p>}</form></section>}</div>}
-      {tab==='documents'&&<div className={s.detailContent}><SupportingDocuments key={record.updated_at} application={target!} files={files} paused={cloudPreview&&formal} reload={load}/>{formal&&<section><h3>Report Delivery</h3><form className={s.form} onSubmit={event=>{event.preventDefault();const body=new FormData(event.currentTarget);run(()=>request(base+'/reports',body));}}><label>Final report PDF<input name="file" type="file" accept="application/pdf" required disabled={cloudPreview}/></label><button className={s.secondaryButton} disabled={cloudPreview}>Upload report draft</button></form>{files.filter(f=>f.kind==='report').map(f=><div className={s.detailDocument} key={f.id}><FileText size={23}/><div><strong>{f.name}</strong><Badge tone={record.released_file_id===f.id?'green':'neutral'}>{record.released_file_id===f.id?'Released':'Draft'}</Badge></div>{record.released_file_id!==f.id&&<button className={s.smallButton} onClick={()=>act({action:'release',fileId:f.id})}>Release report</button>}{download(f)}</div>)}<p className={s.helperText}>Release requires confirmed payment, supporting documents and a report matching the current application.</p></section>}<button className={s.secondaryButton} onClick={()=>setTab('message')}><Mail size={16}/>Request information</button></div>}
-      {tab==='payment'&&<div className={s.detailContent}>{formal ? <FormalPaymentSummary key={record.id} record={record} reload={load} onTransferSaved={async()=>{await load();onSaved();}} /> : <div className={s.paymentSummary}><span>Application quote</span><strong>{money(amount)}</strong><Badge tone={record.payment_status==='paid'?'green':'amber'}>{label(record.payment_status)}</Badge></div>}{formal&&<ConfirmQuoteForm key={record.version} record={record} onConfirm={act} />}<section><h3>Payment Activity</h3>{record.payments?.map((p:any,i:number)=><div className={s.detailPayment} key={p.id||p.session_id||i}><div><strong>{p.provider==='zelle' && 'Zelle · '}{label(p.status)}</strong><small>{formal && 'Created '}{date(p.created_at)}</small></div><strong>{money(p.amount_cents)}</strong></div>)}{!record.payments?.length&&<p className={s.helperText}>No payment attempts recorded.</p>}<button className={s.secondaryButton} disabled={!canVerifyPayment || ['reported','paid'].includes(record.zelle?.state)} onClick={()=>act({},'reconcile','Payment status checked.')}>Verify Stripe payment</button>{!formal?<p className={s.helperText}>{canVerifyPayment?'Stripe test mode is enabled. Verify payment checks the latest payment status without creating a charge.':'Payment verification is unavailable. Stripe test payments are disabled or not configured.'}</p>:cloudPreview&&<p className={s.helperText}>Payment processing is paused in this preview.</p>}</section><section><h3>Customer Access</h3><p className={s.helperText}>{formal?'Share this reusable application link only with the applicant. Anyone with the link can access this application.':'The applicant can reopen their application with its existing Application ID.'}</p>{formal?<button className={s.secondaryButton} onClick={()=>run(async()=>{const data=await request<{url:string}>(base+'/access-link',{});setLink(data.url);})}>Show application link</button>:<button className={s.secondaryButton} onClick={()=>setLink(location.origin+resultPath(record.locale || 'en',record.id))}>Show application link</button>}{link&&<label className={s.form}>Private application link<input readOnly value={link} onFocus={e=>e.currentTarget.select()}/></label>}</section></div>}
-      {tab==='activity'&&<div className={s.detailContent}><section><h3>Application Activity</h3><div className={s.activity}>{(record.audit||[]).map((a:any,i:number)=><div key={a.id||i}><span className={s.activityDot}/><strong>{label(a.action.replaceAll('.',' '))}</strong><small>{a.actor} · {date(a.created_at)}</small></div>)}</div>{!record.audit?.length&&<p>No activity recorded.</p>}</section>{!formal&&<section><h3>Email Delivery</h3>{record.emails.map((mail:any)=><div className={s.detailPayment} key={mail.id}><div><strong>{label(mail.kind)}</strong><small>{label(mail.state)} · {mail.attempts} attempts</small></div>{mail.state==='failed'&&<button className={s.smallButton} disabled={cloudPreview} onClick={()=>act({action:'retry_email',emailId:mail.id})}>Retry</button>}</div>)}</section>}</div>}
-      {tab==='message'&&<div className={s.detailContent}><section><h3>Request Information</h3><p className={s.helperText}>{formal?'This message is shown on the applicant’s status page.':'Save a request and queue a message to the applicant.'}</p><form className={s.form} onSubmit={event=>{event.preventDefault();const message=String(new FormData(event.currentTarget).get('message'));act(formal?{action:'status',status:'needs_information',message}:{action:'information',message});}}><label>Message to applicant<textarea name="message" required minLength={3} maxLength={2000} rows={5}/></label>{cloudPreview&&<p className={s.helperText}>Email delivery is paused in this preview.</p>}<button className={s.secondaryButton}>Save information request</button></form></section></div>}
-      </fieldset>
-      <div className={s.drawerFooter}><button className={s.textButton} disabled={busy} onClick={()=>run(async()=>{if(tab==='documents'&&formal&&!cloudPreview)await request(base+'/admin/documents',{});},'Refreshed.')}><RotateCcw size={14}/>Refresh</button><button className={s.textButton} onClick={onClose}>Back to list<ArrowRight size={15}/></button></div>
-    </>}
-  </WorkspaceDialog>;
+  const lock = useRef(false);
+  const formal = target?.kind === 'formal';
+  const base = target ? caseApi(target) : '';
+  async function load(signal?: AbortSignal) {
+    const value = await request(base + (formal ? '/admin' : ''), undefined, signal);
+    setRecord(value);
+    return value;
+  }
+  useEffect(() => {
+    if (!target) return;
+    const controller = new AbortController();
+    setRecord(null);
+    setError('');
+    setLink('');
+    setNotice('');
+    setRequestInfo(false);
+    setTab(initialTab);
+    load(controller.signal).catch((e) => {
+      if (e.name !== 'AbortError') setError(errorMessage(e));
+    });
+    return () => controller.abort();
+  }, [base, initialTab]); // A new application never retains another application's details.
+  async function run(action: () => Promise<unknown>, successMessage = 'Saved.') {
+    if (lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      await action();
+      await load();
+      onSaved();
+      setNotice(successMessage);
+    } catch (e) {
+      setError(errorMessage(e));
+      if (e instanceof WorkspaceError && [401, 403, 404].includes(e.status)) setRecord(null);
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+  const act = (body: Record<string, unknown>, endpoint = 'staff', successMessage = 'Saved.') =>
+    run(
+      async () => {
+        await request(base + '/' + endpoint, {
+          ...body,
+          ...(formal && endpoint === 'staff' ? { version: record.version } : {}),
+        });
+        if (body.action === 'status') setRequestInfo(false);
+      },
+      successMessage,
+    );
+  function saveResult(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const values = new FormData(event.currentTarget);
+    void act({ action: 'result', result: { result: values.get('result'), reasoning: values.get('reasoning') } });
+  }
+  const name = record
+    ? formal
+      ? evalueeName({ pronouns: record.data.evaluee.title, ...record.data.evaluee })
+      : evalueeName({
+          pronouns: record.pronouns,
+          first: record.first_name,
+          middle: record.middle_name,
+          last: record.last_name,
+        })
+    : initial?.name || 'Application';
+  const office = record ? (formal ? record.data.client.office : record.office) : initial?.office || null;
+  const service = serviceBadgeLabel(formal ? (record?.data?.services ?? initial?.service) : 'Pre-Evaluation');
+  const email = record ? (formal ? record.data.client.email : record.email) : '';
+  const educations: Education[] = record
+    ? formal
+      ? record.data.educations
+      : [
+          {
+            degree: record.education.degree_obtained,
+            school: record.education.school_name,
+            country: record.education.country_of_study,
+            start: record.education.start_date,
+            end: record.education.end_date,
+          },
+        ]
+    : [];
+  const files: WorkspaceFile[] = record
+    ? (record.files || [])
+        .filter((f: any) => !f.state || f.state === 'ready')
+        .map((f: any) => (f.kind ? f : { ...f, kind: 'document' }))
+    : [];
+  const amount = record ? (formal ? record.total : record.checkout_cents) : null;
+  const canVerifyPayment = formal ? !cloudPreview : record?.payment_verification_enabled === true;
+  const client = formal ? record?.data.client : undefined;
+  const address =
+    client &&
+    [
+      client.street,
+      client.street2,
+      client.city,
+      [client.region, client.postal].filter(Boolean).join(' '),
+      client.country && countryName(client.country),
+    ]
+      .filter(Boolean)
+      .join(', ');
+  const download = (file: WorkspaceFile) => (
+    <>
+      {cloudPreview && formal ? (
+        <span className={s.helperText}>Transfer paused</span>
+      ) : (
+        <a className={s.smallButton} href={fileUrl(target!, file)}>
+          Download
+        </a>
+      )}
+    </>
+  );
+  return (
+    <WorkspaceDialog
+      open={!!target}
+      onClose={onClose}
+      title={name + ' application details'}
+      drawer
+      headerActions={
+        record && (
+          <RefreshAction
+            busy={busy}
+            onRefresh={() =>
+              run(async () => {
+                if (tab === 'documents' && formal && !cloudPreview) await request(base + '/admin/documents', {});
+              }, 'Refreshed.')
+            }
+          />
+        )
+      }
+    >
+      {error && (
+        <p role="alert" className={s.formError}>
+          {error}
+        </p>
+      )}
+      {!record && !error && <CaseDrawerSkeleton />}
+      {!record && error && (
+        <div className={s.empty}>
+          <p>Application unavailable.</p>
+          <button className={s.secondaryButton} onClick={() => run(async () => {})}>
+            Try again
+          </button>
+        </div>
+      )}
+      {record && (
+        <>
+          <CaseDetailHeader
+            id={record.id}
+            name={name}
+            office={office}
+            service={service}
+            statusRow={formal && !busy ? { kind: 'formal', updated_at: record.updated_at, files } : undefined}
+            onStatusSaved={() => {
+              void load().catch((e) => setError(errorMessage(e)));
+            }}
+            status={record.status}
+            paymentStatus={record.payment_status}
+            statusHref={resultPath(record.locale || 'en', record.id)}
+            tab={tab}
+            onTab={navigate}
+          />
+          {notice && (
+            <p role="status" className={s.helperText}>
+              {notice}
+            </p>
+          )}
+          <fieldset className={s.liveFieldset} disabled={busy}>
+            {tab === 'overview' && (
+              <div className={s.detailContent}>
+                <CaseOverview
+                  name={name}
+                  client={formal ? client.name : record.contact_name}
+                  email={email}
+                  phone={formal ? client.phone : record.phone}
+                  fax={client?.fax}
+                  address={address}
+                  country={!formal ? record.country : undefined}
+                  office={office}
+                  created={record.created_at}
+                  updated={record.updated_at}
+                />
+                {!formal && (
+                  <ReviewSection title="Assessment Status">
+                    <Badge>{label(record.ai_status)}</Badge>
+                    {record.ai_error && <p className={s.helperText}>{record.ai_error}</p>}
+                    <button className={s.textButton} onClick={() => navigate('service')}>
+                      View assessment
+                    </button>
+                  </ReviewSection>
+                )}
+                <ActivityHistory events={record.audit}>
+                  {!formal && (
+                    <section>
+                      <h3>Email Delivery</h3>
+                      {record.emails.map((mail: any) => (
+                        <div className={s.detailPayment} key={mail.id}>
+                          <div>
+                            <strong>{label(mail.kind)}</strong>
+                            <small>
+                              {label(mail.state)} · {mail.attempts} attempts
+                            </small>
+                          </div>
+                          {mail.state === 'failed' && (
+                            <button
+                              className={s.smallButton}
+                              disabled={cloudPreview}
+                              onClick={() => act({ action: 'retry_email', emailId: mail.id })}
+                            >
+                              Retry
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </section>
+                  )}
+                </ActivityHistory>
+              </div>
+            )}
+            {tab === 'education' && (
+              <div className={s.detailContent}>
+                <EducationHistory educations={educations} />
+              </div>
+            )}
+            {tab === 'service' && (
+              <div className={s.detailContent}>
+                {formal ? (
+                  <>
+                    <ServiceDetails record={record} />
+                    <FormalReviewForms requestInfo={requestInfo} record={record} onSave={act} />
+                  </>
+                ) : (
+                  <>
+                    <ReviewSection title="Service Details">
+                      <ReviewFields
+                        fields={[
+                          ['Service', service],
+                          ['Purpose', 'Preliminary degree equivalency'],
+                        ]}
+                      />
+                    </ReviewSection>
+                    <ApplicantNotes notes={record.customer_notes} />
+                    <details className={s.disclosure} open={requestInfo}>
+                      <summary>
+                        Message to Client
+                        <ChevronDown size={17} aria-hidden />
+                      </summary>
+                      <form
+                        className={s.form}
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          const message = String(new FormData(event.currentTarget).get('message'));
+                          void act({ action: 'information', message });
+                        }}
+                      >
+                        <label>
+                          Message to applicant
+                          <textarea
+                            autoFocus={requestInfo}
+                            name="message"
+                            required
+                            minLength={3}
+                            maxLength={2000}
+                            rows={5}
+                          />
+                        </label>
+                        <p className={s.helperText}>
+                          Requesting information clears the current result and changes the status to Needs
+                          information.
+                          {cloudPreview
+                            ? ' Email delivery is paused in this preview.'
+                            : ' A message will be queued for the applicant.'}
+                        </p>
+                        <div data-crm-glass-ui="">
+                          <CompactAction type="submit" disabled={record.status === 'cancelled'}>
+                            Save information request
+                          </CompactAction>
+                        </div>
+                      </form>
+                    </details>
+                    <InternalNotesForm notes={record.notes} preEvaluation onSave={act} />
+                    <section>
+                      <h3>Preliminary Result</h3>
+                      <form className={s.form} key={record.result_version} onSubmit={saveResult}>
+                        <label>
+                          U.S. equivalency
+                          <input
+                            name="result"
+                            defaultValue={record.result?.result || ''}
+                            required
+                            minLength={3}
+                            maxLength={200}
+                          />
+                        </label>
+                        <label>
+                          Assessment basis
+                          <textarea
+                            name="reasoning"
+                            defaultValue={record.result?.reasoning || ''}
+                            required
+                            minLength={10}
+                            maxLength={2500}
+                            rows={6}
+                          />
+                        </label>
+                        <p className={s.helperText}>
+                          Paid applicants receive a completed preliminary result automatically. Corrections are
+                          recorded in Activity History.
+                        </p>
+                        <div data-crm-glass-ui="">
+                          <CompactAction
+                            type="submit"
+                            disabled={record.uploads_pending || record.status === 'cancelled'}
+                          >
+                            Save correction
+                          </CompactAction>
+                        </div>
+                        <button
+                          type="button"
+                          className={s.textButton}
+                          disabled={
+                            record.uploads_pending ||
+                            record.ai_status === 'running' ||
+                            record.status === 'cancelled'
+                          }
+                          onClick={() => act({ action: 'retry_ai' })}
+                        >
+                          Regenerate assessment
+                        </button>
+                        {record.uploads_pending && (
+                          <p className={s.helperText}>
+                            Waiting for the applicant to finish and confirm document uploads.
+                          </p>
+                        )}
+                      </form>
+                    </section>
+                    <AnalysisHistory runs={record.runs || []} />
+                  </>
+                )}
+              </div>
+            )}
+            {tab === 'documents' && (
+              <div className={s.detailContent}>
+                <SupportingDocuments
+                  key={record.updated_at}
+                  application={target!}
+                  files={files}
+                  paused={cloudPreview && formal}
+                  reload={load}
+                />
+                {formal && (
+                  <section>
+                    <h3>Report Delivery</h3>
+                    <form
+                      className={s.form}
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        const body = new FormData(event.currentTarget);
+                        run(() => request(base + '/reports', body));
+                      }}
+                    >
+                      <label>
+                        Final report PDF
+                        <input name="file" type="file" accept="application/pdf" required disabled={cloudPreview} />
+                      </label>
+                      <div data-crm-glass-ui="">
+                        <CompactAction type="submit" disabled={cloudPreview}>
+                          Upload report draft
+                        </CompactAction>
+                      </div>
+                    </form>
+                    {files
+                      .filter((f) => f.kind === 'report')
+                      .map((f) => (
+                        <div className={s.detailDocument} key={f.id}>
+                          <FileText size={23} />
+                          <div>
+                            <strong>{f.name}</strong>
+                            <Badge tone={record.released_file_id === f.id ? 'green' : 'neutral'}>
+                              {record.released_file_id === f.id ? 'Released' : 'Draft'}
+                            </Badge>
+                          </div>
+                          {record.released_file_id !== f.id && (
+                            <button
+                              className={s.smallButton}
+                              onClick={() => act({ action: 'release', fileId: f.id })}
+                            >
+                              Release report
+                            </button>
+                          )}
+                          {download(f)}
+                        </div>
+                      ))}
+                    <p className={s.helperText}>
+                      Release requires confirmed payment, supporting documents and a report matching the current
+                      application.
+                    </p>
+                  </section>
+                )}
+                <div data-crm-glass-ui="">
+                  <CompactAction
+                    icon={<Mail />}
+                    onClick={() => {
+                      setRequestInfo(true);
+                      setTab('service');
+                    }}
+                    disabled={record.status === 'cancelled'}
+                  >
+                    Request information
+                  </CompactAction>
+                </div>
+              </div>
+            )}
+            {tab === 'payment' && (
+              <div className={s.detailContent}>
+                {formal ? (
+                  <FormalPaymentSummary
+                    key={record.id}
+                    record={record}
+                    reload={load}
+                    onTransferSaved={async () => {
+                      await load();
+                      onSaved();
+                    }}
+                  />
+                ) : (
+                  <ReviewSection title="Recorded Payment">
+                    <ReviewFields
+                      fields={[
+                        ['Payment status', label(record.payment_status)],
+                        ['Application quote', money(amount)],
+                      ]}
+                    />
+                  </ReviewSection>
+                )}
+                {formal && <FeeBreakdown record={record} />}
+                {formal && <ConfirmQuoteForm key={record.version} record={record} onConfirm={act} />}
+                <PaymentActivity
+                  payments={record.payments}
+                  disabled={!canVerifyPayment || ['reported', 'paid'].includes(record.zelle?.state)}
+                  onVerify={() => act({}, 'reconcile', 'Payment status checked.')}
+                >
+                  {!formal ? (
+                    <p className={s.helperText}>
+                      {canVerifyPayment
+                        ? 'Stripe test mode is enabled. Verify payment checks the latest payment status without creating a charge.'
+                        : 'Payment verification is unavailable. Stripe test payments are disabled or not configured.'}
+                    </p>
+                  ) : (
+                    cloudPreview && <p className={s.helperText}>Payment processing is paused in this preview.</p>
+                  )}
+                </PaymentActivity>
+                <section>
+                  <h3>Customer Access</h3>
+                  <p className={s.helperText}>
+                    {formal
+                      ? 'Share this reusable application link only with the applicant. Anyone with the link can access this application.'
+                      : 'The applicant can reopen their application with its existing Application ID.'}
+                  </p>
+                  <div data-crm-glass-ui="">
+                    <CompactAction
+                      onClick={() => {
+                        if (!formal)
+                          return setLink(location.origin + resultPath(record.locale || 'en', record.id));
+                        void run(async () => {
+                          const data = await request<{ url: string }>(base + '/access-link', {});
+                          setLink(data.url);
+                        });
+                      }}
+                    >
+                      Show application link
+                    </CompactAction>
+                  </div>
+                  {link && (
+                    <label className={s.form}>
+                      Private application link
+                      <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} />
+                    </label>
+                  )}
+                </section>
+              </div>
+            )}
+          </fieldset>
+        </>
+      )}
+    </WorkspaceDialog>
+  );
 }

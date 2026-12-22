@@ -2,6 +2,15 @@ import type { serviceDetails } from './detail-presentation';
 import type { WorkspaceRow } from './contracts';
 
 export const historySections = ['overview', 'education', 'service', 'payment'] as const;
+export const applicationTabs = [...historySections, 'documents'] as const;
+export type DrawerSection = (typeof applicationTabs)[number];
+
+export function drawerTabs(kind: WorkspaceRow['kind']): readonly DrawerSection[] {
+  if (kind === 'payment') return ['overview', 'payment'];
+  if (kind === 'external') return ['overview', 'service', 'payment'];
+  return applicationTabs;
+}
+
 export type HistorySection = (typeof historySections)[number];
 
 export type HistoryContact = {

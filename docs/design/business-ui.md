@@ -311,32 +311,34 @@ mail remain English. Staff sign-in is separate.
   behavior shared across Live/Test. No embedded customer “Application saved” receipt.
   Matching visuals do not enable writes; gate v2 operations on the connected workflow
   capability and enforce employee/office authorization on every staff request.
-- The compact drawer header places the copy control beside the ID. Show service
-  and labeled states below the name. Keep the section rail sticky with a navy
-  sliding glass selection on a cool-gray track. Fade each edge with hidden tabs
-  and show a scroll arrow there. Scrolling the rail preserves the selected section.
-  Display Client Information as a borderless field grid
-  with two desktop columns and one on phones.
-- For a historical row, keep the known identity and sticky tab rail in place
-  while the selected section loads. Keep Payment controls in place during
-  refresh. Offer retry alongside the summary if details are unavailable.
-  Separate client and evaluee names. Use the shared education and service
-  cards. Show imported order notes without inventing contacts or schools.
+- Keep five tabs in the same order across current, historical and Test applications.
+  Use Overview, Education, Service, Payment and Documents. Standalone payment
+  records and imported orders keep their applicable sections only.
+- Keep the compact identity header, inline copy action and sticky glass rail.
+  On smaller phones, fade only edges with hidden tabs and expose unframed
+  scroll arrows. Scrolling the rail leaves the selection unchanged.
+- Use the Review Summary and Status sections, borderless fields and qualification
+  rows. Group content with headings and whitespace. Use two field columns on
+  desktop and one on phones. Reserve Liquid Glass for interactive controls.
+- Overview separates client and evaluee names, shows order information and
+  folds available activity and email delivery into Activity History. Keep
+  imported order notes without inventing contacts or schools.
+- Keep known identity and tabs visible while historical sections load.
+  Keep Payment controls in place during refresh. Offer retry alongside the
+  summary if details are unavailable.
 - The blue service label shows saved selections in this order: Document by
   Document, Course by Course, Expert Opinion Letter, Position Evaluation,
   Translation, Customized Evaluation, Pre-Evaluation. Join selections with
   commas and show FCE when no recognized service is present.
-- Where the drawer needs separate information cards, use white, a light border,
-  an 8px radius and 20px padding (16px on mobile). Use 13px muted labels and
-  14px navy values. Reserve tints for badges and interactive states.
-- Education: one card per record, School/Country then Degree/Study Period; stack on
-  phones, use country names and month/year. Service order: purpose, notes,
-  turnaround/fees, delivery, extras, total, fee note. Prefer saved quotes/amounts;
-  never infer unknown prices or mutate business records for display.
-- Place Copy ID and customer Status in a dedicated row below the identity
-  block. Both actions use 14px semibold system UI text, a 22px line height,
-  matching icon spacing and 44px targets. Only supported formal
-  evaluations get the Status link; test links retain their preview context.
+- Lead each Education row with the degree, followed by school, country and
+  study period in month/year format. Service groups the selected work, delivery
+  and applicant notes. Keep client-facing messages and staff notes in separate
+  forms with their own save actions. Preserve preliminary assessment tools.
+- Show saved charges and confirmed adjustments in Payment using the Status fee
+  breakdown. Keep historical fee descriptions with the service they describe.
+  Never reprice an application from the current catalog for display.
+- Keep the Status shortcut beside the name when a customer link is available.
+  Test links retain their preview context. Keep 44px touch targets.
 - Documents show Dropbox names, sizes, update dates and manual refresh; open preview
   through the office account. Recheck staff application access per request. Use the
   saved office/name/application-ID resolver shared with Status; a preview database
@@ -346,8 +348,9 @@ mail remain English. Staff sign-in is separate.
   an empty folder from denied or unavailable access. Keep the active tab
   visible on resize and use the existing scroll controls on narrow phones.
 - Keep explicit final-report release and other workflow actions capability-gated.
-  Put status/customer requests and internal notes in Overview, confirmed quotes and
-  payment verification in Payment, and private PDF drafts/release in Documents.
+  Keep the status shortcut in Overview. Requests from Documents open the
+  client message form in Service. Put payment verification in Payment and
+  private PDF drafts and release in Documents.
   Save feedback refreshes the drawer and list. Never expose a draft download to
   customers; publication requires paid status and a report matching current inputs.
 - Customer Status shows the confirmed total and quote explanation, missing-material

@@ -11,7 +11,7 @@ function render(overrides: Partial<RecordProps> = {}) {
   }} onSave={() => {}} />);
 }
 
-describe('CRM overview forms', () => {
+describe('CRM service forms', () => {
   it('uses the CRM status names and keeps the applicant message and staff notes in separate forms', () => {
     const [status, notes] = render().split('</form>');
     for (const label of ['In review', 'Needs information', 'In progress']) {
@@ -41,7 +41,9 @@ describe('CRM overview forms', () => {
     expect(render({ status: 'completed' })).toContain('hides the released report');
     const cancelled = render({ status: 'cancelled' });
     expect(cancelled).toContain('Cancelled applications are read-only');
-    expect(cancelled.match(/disabled=""/g)).toHaveLength(5);
+    const controls = cancelled.match(/<(?:select|textarea|button)\b[^>]*>/g) ?? [];
+    expect(controls).toHaveLength(5);
+    for (const control of controls) expect(control).toContain(' disabled=""');
   });
 
   it('preserves the shorter pre-evaluation note limit', () => {
@@ -60,4 +62,17 @@ describe('CRM overview forms', () => {
     expect(staffSchema.safeParse({ ...status, message: status.message + 'A' }).success).toBe(false);
     expect(staffSchema.safeParse({ ...notes, notes: notes.notes + 'B' }).success).toBe(false);
   });
+});
+
+it('opens an information request from Documents without editing staff notes', () => {
+  const html = renderToStaticMarkup(<FormalReviewForms requestInfo record={{
+    status: 'submitted', customer_message: '', staff_notes: '', informationEmail: 'test',
+  }} onSave={() => {}} />);
+  const [request, internal] = html.split('</details>');
+  expect(request).toContain('open=""');
+  expect(request).toMatch(/value="needs_information" selected=""/);
+  expect(request).toContain('Save information request');
+  expect(request).toContain('test inbox only');
+  expect(internal).toContain('Internal Notes');
+  expect(internal).not.toContain('open=""');
 });

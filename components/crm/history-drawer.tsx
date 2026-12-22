@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import { CompactAction } from '@/components/ui/compact-action';
 import { date, evalueeName, label, money, purposeLabel, type WorkspaceRow } from '@/lib/crm/contracts';
-import { historySections, type HistoryContact, type HistoryDetails } from '@/lib/crm/history-section';
-import { countryName } from '@/lib/crm/detail-presentation';
+import { drawerTabs, type DrawerSection, type HistoryContact, type HistoryDetails } from '@/lib/crm/history-section';
+import { countryName, educationDetails } from '@/lib/crm/detail-presentation';
 import { formatPaymentTime } from '@/lib/crm/paid-at';
 import { serviceBadgeLabel } from '@/lib/crm/service-badge';
 import { resultPath } from '@/lib/preeval/domain';
@@ -14,9 +14,12 @@ import { CaseDocuments } from './documents';
 import { CaseDetailHeader } from './case-detail-header';
 import CaseDrawerSkeleton from './case-drawer-skeleton';
 import { FormalPaymentSummary } from './formal-payment-summary';
-import { EducationHistory, ServiceBreakdown } from './record-details';
+import { UploadedFileRow } from '@/components/documents/upload-panel';
+import fileStyles from '@/components/documents/documents.module.css';
+import { ReviewSection, ReviewFields } from '@/components/application/review-parts';
+import { ActivityHistory, CaseOverview, EducationHistory, ServiceBreakdown } from './record-details';
 import { WorkspaceDialog, errorMessage } from './ui';
-import { useHistorySection, type DrawerSection, type HistorySource } from './use-history-section';
+import { useHistorySection, type HistorySource } from './use-history-section';
 import s from './crm.module.css';
 
 function Field({ name, value, wide }: { name: string; value?: string | null; wide?: boolean }) {
@@ -46,37 +49,22 @@ function HistoryOverview({ row, contact }: { row: WorkspaceRow; contact?: Histor
     imported && contact
       ? evalueeName({ first: contact.first_name, middle: contact.middle_name, last: contact.last_name })
       : row.name;
-  return (
-    <>
-      <section>
-        <h3>{imported ? 'Imported Order' : 'Client Information'}</h3>
-        <dl className={s.clientFields}>
-          {formal && contact && <Field name="Client or organization" value={contact.name} />}
-          <Field name={imported ? 'Name' : 'Evaluee name'} value={name} />
-          {!imported && <Field name="Email" value={contact?.email ?? row.email} />}
-          {formal && contact && <Field name="Phone" value={contact.phone} />}
-          {formal && contact?.fax && <Field name="Fax" value={contact.fax} />}
-          {formal && contact && <Field name="Address" value={address} wide />}
-          {!formal && <Field name="Purpose" value={purposeLabel(contact?.purpose ?? row.purpose)} />}
-          {imported && contact && <Field name="Order notes" value={contact.notes} wide />}
-        </dl>
-      </section>
-      <section>
-        <h3>Order Information</h3>
-        <dl className={s.clientFields}>
-          <Field name="Office" value={row.office || 'Unassigned'} />
-          {formal && contact && (
-            <Field
-              name="Submitted at"
-              value={contact.submitted_at ? formatPaymentTime(contact.submitted_at) : null}
-            />
-          )}
-          <Field name="Created at" value={date(row.created_at)} />
-          <Field name="Updated at" value={date(row.updated_at)} />
-        </dl>
-      </section>
-    </>
-  );
+  if (imported) return <>
+    <ReviewSection title="Imported Order">
+      <ReviewFields fields={[
+        ['Name', name], ['Purpose', purposeLabel(contact?.purpose ?? row.purpose)],
+        ['Order notes', contact?.notes, true],
+      ]} empty="Not recorded" />
+    </ReviewSection>
+    <ReviewSection title="Order Information">
+      <ReviewFields fields={[['Office', row.office || 'Unassigned'], ['Created at', date(row.created_at)], ['Updated at', date(row.updated_at)]]} />
+    </ReviewSection>
+  </>;
+  return <CaseOverview name={name} client={formal ? contact?.name ?? null : undefined}
+    email={contact?.email ?? row.email} phone={contact?.phone} fax={contact?.fax} address={address}
+    office={row.office} submitted={formal ? contact?.submitted_at ?? null : undefined}
+    created={row.created_at} updated={row.updated_at}
+    extra={!formal ? [['Purpose', purposeLabel(contact?.purpose ?? row.purpose)]] : undefined} />;
 }
 
 function PaymentDetails({ row, payment }: { row: WorkspaceRow; payment?: HistoryDetails['payment'] }) {
@@ -111,10 +99,10 @@ function PaymentDetails({ row, payment }: { row: WorkspaceRow; payment?: History
           <h3>
             Payment Records <span className={s.sectionCount}>{payment.payments.length}</span>
           </h3>
-          <div className={s.educationHistory}>
+          <div className={s.paymentRecords}>
             {payment.payments.map((p) => (
-              <article key={p.id} className={s.educationHistoryCard}>
-                <dl>
+              <article key={p.id}>
+                <dl className={s.clientFields}>
                   <Field name="Payment status" value={label(p.status)} />
                   <Field name="Amount" value={money(p.amount_cents)} />
                   <Field name="Payment ID / Notes" value={p.payment_id} />
@@ -144,13 +132,9 @@ type Props = HistorySource & { initialTab: string; onClose: () => void; onRefres
 export default function HistoryDrawer(props: Props) {
   const { initialTab, onClose, onRefresh, live } = props;
   const { kind } = live ?? props.row;
-  const tabs: DrawerSection[] = kind === 'payment'
-    ? ['overview', 'payment']
-    : historySections.filter(name => name !== 'education' || kind !== 'external');
-  if (kind === 'formal' || (live && kind === 'preeval')) tabs.push('documents');
+  const tabs = drawerTabs(kind);
   const [tab, setTab] = useState<DrawerSection>(() => tabs.find(name => name === initialTab) ?? 'overview');
   const { row, details, audit, analyses, loading, error, blocked, retry, blockDocuments } = useHistorySection(props, tab);
-  if (audit?.length || kind === 'payment') tabs.push('activity');
   const legacyCaption = useLegacyCaption();
   return (
     <WorkspaceDialog
@@ -187,7 +171,7 @@ export default function HistoryDrawer(props: Props) {
             tab={tab}
             onTab={(next) => setTab(next as DrawerSection)}
           />
-          <div className={`${s.detailContent} ${s.historyContent}`} aria-busy={loading}>
+          <div className={s.detailContent} aria-busy={loading}>
             {error && (
               <div role="alert" className={s.historyNotice}>
                 <p>
@@ -201,12 +185,17 @@ export default function HistoryDrawer(props: Props) {
               </div>
             )}
             {row.localCurrent && tab === 'documents' && <section>
-              <h3>Supporting documents <span className={s.sectionCount}>{row.files.length}</span></h3>
-              {row.files.map(file => <div className={`${s.detailPayment} ${s.indexedDocument}`} key={file.id}>
-                <span>{file.name}</span><small>{file.created_at && date(file.created_at)}</small>
-              </div>)}
+              <h3>Supporting Documents <span className={s.sectionCount}>{row.files.length}</span></h3>
+              <ul className={fileStyles.files}>
+                {row.files.map(file => <UploadedFileRow key={file.id} name={file.name} size={file.bytes} uploadedAt={file.created_at} />)}
+              </ul>
               {!row.files.length && <p>No supporting documents.</p>}
             </section>}
+            {!live && !row.localCurrent && kind === 'preeval' && tab === 'documents' && (
+              <ReviewSection title="Supporting Documents">
+                <p className={s.helperText}>Files are unavailable for this archived pre-evaluation.</p>
+              </ReviewSection>
+            )}
             {!row.localCurrent && (kind === 'formal' || (live && kind === 'preeval' && tab === 'documents')) && (
               <CaseDocuments
                 key={JSON.stringify([row.id, row.office, row.updated_at])}
@@ -218,53 +207,25 @@ export default function HistoryDrawer(props: Props) {
               />
             )}
             {loading && tab !== 'payment' && <CaseDrawerSkeleton fieldsOnly />}
-            {tab === 'overview' && !loading && <HistoryOverview row={row} contact={details.overview} />}
+            {tab === 'overview' && !loading && <>
+              <HistoryOverview row={row} contact={details.overview} />
+              {audit && <ActivityHistory events={audit} />}
+            </>}
             {tab === 'education' && !loading && (
-              <section>
-                <h3>
-                  Education History{' '}
-                  <span className={s.sectionCount}>
-                    {details.education?.educations.length ?? row.educations.length}
-                  </span>
-                </h3>
-                {details.education ? (
-                  <EducationHistory educations={details.education.educations} />
-                ) : (
-                  row.educations.map((e, i) => (
-                    <article key={i} className={s.educationHistoryCard}>
-                      <strong>{e.degree}</strong>
-                      <p>{[e.school, e.country].filter(Boolean).join(' · ')}</p>
-                      <p>{[e.start, e.end].filter(Boolean).join(' – ')}</p>
-                    </article>
-                  ))
-                )}
-              </section>
+              <EducationHistory educations={details.education?.educations.map(educationDetails) ?? row.educations} />
             )}
             {tab === 'service' &&
               !loading &&
               (details.service?.details ? (
                 <ServiceBreakdown details={details.service.details} />
               ) : (
-                <section>
-                  <h3>Requested Service</h3>
-                  <dl className={s.clientFields}>
-                    <Field name="Service" value={row.service} />
-                    <Field name="Purpose" value={purposeLabel(details.service?.purpose ?? row.purpose)} />
-                  </dl>
-                </section>
+                <ReviewSection title="Service Details">
+                  <ReviewFields fields={[['Service', row.service], ['Purpose', purposeLabel(details.service?.purpose ?? row.purpose)]]} />
+                </ReviewSection>
               ))}
             {tab === 'service' && analyses?.map(item => (
               <section key={item.id}><h3>{item.school}</h3><p>{item.text}</p></section>
             ))}
-            {tab === 'activity' && audit && (
-              <section>
-                <h3>Activity</h3>
-                {audit.map((event, i) => (
-                  <p key={i}>{label(event.action)} · {event.actor} · {date(event.created_at)}</p>
-                ))}
-                {!audit.length && <p>No changes recorded here yet.</p>}
-              </section>
-            )}
             {tab === 'payment' && <PaymentDetails row={row} payment={details.payment} />}
             {tab === 'payment' && loading && (
               <p role="status" className={s.helperText}>

@@ -39,7 +39,7 @@ export function SupportingDocuments({ application, files, paused = false, reload
   });
   return (
     <section>
-      <h3>Supporting Documents</h3>
+      <h3>Supporting Documents <span className={s.sectionCount}>{documents.length}</span></h3>
       {paused && <p className={s.helperText}>File transfers are paused in this preview.</p>}
       {failedFiles === files && (
         <p role="alert" className={s.formError}>
@@ -95,7 +95,9 @@ export function SupportingDocumentRow({
   file,
   paused,
   onPreview,
+  timestampLabel = 'Modified',
 }: {
+  timestampLabel?: 'Modified' | 'Uploaded';
   endpoint: string;
   download?: string;
   file: WorkspaceFile;
@@ -135,7 +137,7 @@ export function SupportingDocumentRow({
         </strong>
         <small>
           {formatFileSize(file.bytes)}
-          {!download && time && <> · Modified {time}</>}
+          {!download && time && <> · {timestampLabel} {time}</>}
         </small>
         {download && time && <small>Uploaded {time}</small>}
       </div>

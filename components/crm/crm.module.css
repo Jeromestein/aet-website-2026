@@ -208,14 +208,7 @@
 .iconButton:hover { background: #edf3f8; }
 .drawer { position: fixed; margin: 0 0 0 auto; inset: 0; height: 100dvh; max-height: 100dvh; width: max(535px, 50vw); max-width: 100vw; border-radius: 0; border: 0; border-left: 1px solid var(--crm-border); }
 .drawer .dialogInner { display: flex; flex-direction: column; }
-.detailIdentity { display: flex; align-items: center; gap: 14px; margin: 5px 0 20px; }
 .largeOfficeBadge { width: 55px; height: 55px; border-radius: 14px; font-size: 15px; }
-.detailIdentity h2 { font-size: 23px; }
-.detailIdentity p { color: #8b9eac; font-size: 13px; margin-top: 4px; }
-.detailIdentity p span { margin: 0 8px; }
-.detailBadges { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 7px; margin-bottom: 22px; }
-.detailBadges .badge { font-size: 13px; padding: 5px 9px; }
-.detailBadges .blue { max-width: 100%; white-space: normal; }
 .detailTabs {
   position: sticky;
   top: 0;
@@ -266,27 +259,7 @@
 
 .detailContent { display: flex; flex-direction: column; gap: 25px; padding-bottom: 28px; }
 .sectionCount { font-size: 12px; margin-left: 5px; padding: 2px 7px; background: #edf3f8; border-radius: 5px; color: #58748a; }
-.educationRecord { border: 1px solid var(--crm-border); border-radius: 10px; padding: 18px; margin-top: 14px; }
-.educationHeading, .serviceSummary { display: flex; align-items: flex-start; gap: 12px; color: #456b87; margin-bottom: 18px; }
-.educationHeading svg, .serviceSummary svg { flex-shrink: 0; margin-top: 3px; }
-.educationHeading p, .serviceSummary p { font-size: 13px; color: #61788a; margin-top: 4px; }
-.educationRecord .detailGrid { padding: 0; background: transparent; border: 0; border-radius: 0; }
-.educationEmpty { padding: 30px 20px; border: 1px dashed #ccdbe6; border-radius: 10px; text-align: center; color: #61788a; }
-.educationEmpty h3 { margin: 12px 0 6px; color: var(--crm-text); }
-.educationEmpty p { font-size: 13px; }
-.serviceSummary { padding: 20px; background: #f3f7fb; border: 1px solid #e3ecf3; border-radius: 9px; }
-.serviceSummary strong { font-size: 16px; font-weight: 600; }
 .detailContent section > h3 { margin-bottom: 15px; font-weight: 600; }
-.journey { display: flex; position: relative; justify-content: space-between; padding-top: 5px; }
-.journey::before { content: ''; position: absolute; left: 30px; right: 30px; top: 17px; height: 1px; background: #e3eaf0; }
-.journey > div { position: relative; text-align: center; color: #9caab4; }
-.journey > div > span { display: grid; place-items: center; width: 25px; height: 25px; background: #fff; border: 1px solid #dde6ed; border-radius: 50%; margin: 0 auto 7px; font-size: 12px; }
-.journey small { font-size: 12px; }
-.journey .journeyDone { color: #668978; }
-.journeyDone > span { background: #edf6f0 !important; border-color: #dbece2 !important; color: #64957d; }
-.detailGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 15px; margin: 0; padding: 19px; background: #f8fafc; border-radius: 8px; border: 1px solid #eaf0f5; }
-.detailGrid dt { color: #61788a; font-size: 12px; margin-bottom: 4px; }
-.detailGrid dd { margin: 0; font-size: 14px; color: #36536c; overflow-wrap: anywhere; }
 .form, .formGrid { display: grid; gap: 18px; }
 .formGrid { grid-template-columns: 1fr 1fr; gap: 14px; }
 .form label, .formGrid label, .gpaRow label { display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: #6b8194; min-width: 0; }
@@ -297,13 +270,12 @@
 .workspace .modalDescription { color: #647c8e; font-size: 13px; margin: 10px 0 25px; }
 .formActions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 7px; }
 .workspace .helperText { color: #647c8e; font-size: 14px; margin: 0 0 12px; }
-.drawerFooter { display: flex; justify-content: space-between; gap: 10px; align-items: center; border-top: 1px solid var(--crm-border); padding-top: 20px; margin-top: auto; }
 .textButton { color: #577c99; display: inline-flex; align-items: center; gap: 7px; font-size: 13px !important; padding: 0; width: fit-content; }
 .detailDocument { display: flex; align-items: center; gap: 12px; padding: 17px 0; border-bottom: 1px solid #e7eef4; color: #8aa0b2; }
 .detailDocument > div { display: flex; align-items: flex-start; flex-direction: column; gap: 6px; flex: 1; }
 .detailDocument strong { font-size: 14px; font-weight: 600; color: #496c87; }
 .smallButton { font-size: 12px !important; padding: 8px 10px !important; color: #4f7d9d; background: #edf4f9 !important; border-radius: 5px; }
-.paymentSummary { background: #f5f8fb; border: 1px solid #e3ebf2; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; align-items: flex-start; }
+.paymentSummary { display: flex; flex-direction: column; align-items: flex-start; }
 .paymentSummary > span:first-child { color: #8298aa; font-size: 14px; }
 .quoteAmountRow, .quoteActions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .paymentSummary > form { width: 100%; margin-top: 16px; }
@@ -443,17 +415,11 @@
   .drawer { width: 100vw; }
   .dialogInner { padding: 20px; }
   .formGrid { grid-template-columns: 1fr; }
-  .detailGrid { padding: 15px; gap: 18px 10px; }
-  .detailGrid > div:first-child { grid-column: 1 / -1; }
-  .educationRecord .detailGrid { grid-template-columns: 1fr; }
-  .detailIdentity h2 { font-size: 21px; }
   .crmTabTrack [role=radio] { min-height: 44px; padding-inline: 10px; }
   .dialog input, .dialog select, .dialog textarea { font-size: 16px; }
   .detailDocument { gap: 9px; }
   .smallButton { min-height: 40px; }
   .detailDocument strong { font-size: 13px; }
-  .drawerFooter { flex-wrap: wrap; }
-  .drawerFooter button { min-height: 40px; }
   .gpaRow { gap: 8px; grid-template-columns: .85fr 1fr 1fr; }
   .formActions { flex-wrap: wrap; }
   .toast { right: 15px; bottom: 15px; font-size: 13px; }
@@ -500,58 +466,54 @@
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
-.detailIdentity > div { min-width: 0; }
-.detailIdentity p, .detailIdentity h2 { overflow-wrap: anywhere; }
 .detailDocument > div { min-width: 0; overflow-wrap: anywhere; }
 .detailDocument > a, .detailDocument > button { flex-shrink: 0; }
 .liveFieldset .form { margin-top: 14px; }
-.liveFieldset .educationHeading { flex-wrap: wrap; }
 
-/* Legacy field ordering inside the existing case drawer. */
-.recordSectionTitle { margin: 0; font-weight: 600; }
-.educationHistory { display: grid; gap: 16px; }
-.educationHistoryCard { border: 1px solid var(--crm-border); border-radius: 6px; padding: 18px; }
-.educationHistoryCard dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px 20px; margin: 0; }
-.educationHistoryCard dt, .selectedServices dt { font-weight: 600; }
-.educationHistoryCard dd { margin: 4px 0 0; overflow-wrap: anywhere; }
-.selectedServices { border: 1px solid #dfe3e8; border-radius: 6px; background: #f5f5f7; padding: 20px; }
-.detailContent .selectedServices > h3 { margin: 0 0 24px; font-size: 21px; font-weight: 600; line-height: 1.4; }
-.selectedServices dl { display: grid; gap: 24px; margin: 0; }
-.selectedServices dd { margin: 4px 0 0 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.serviceTotal { border-top: 1px solid #dfe3e8; margin-top: 26px; padding-top: 18px; }
-.serviceTotal strong { font-weight: 500; }
-.serviceTotal p { color: #64748b; font-size: 12px; line-height: 1.65; margin: 4px 0 0; }
-@media (max-width: 600px) {
-  .educationHistoryCard dl { grid-template-columns: 1fr; gap: 18px; }
-  .selectedServices { padding: 18px; }
-  .selectedServices dd { margin-left: 10px; }
+/* Match the Review and Status field layout while keeping the drawer palette. */
+.headerActions { display: flex; margin-left: auto; }
+.drawer .detailContent {
+  --muted: #5b7183;
+  --ink: var(--crm-text);
+  --accent: #466a88;
+  --line: var(--crm-border);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
-
-/* One neutral information-card treatment across the case drawer tabs. */
-.drawer :is(.detailGrid, .educationHistoryCard, .selectedServices, .educationRecord, .serviceSummary, .paymentSummary) {
-  background: #fff;
-  border: 1px solid var(--crm-border);
-  border-radius: 8px;
-  padding: 20px;
+.detailContent > section { min-width: 0; }
+.drawer .detailContent h3 { font-size: 15px; font-weight: 600; color: var(--crm-text); }
+.drawer .detailContent dl dt { font-size: 13px; color: var(--muted); }
+.drawer .detailContent dl dd { font-size: 14px; color: var(--crm-text); }
+.drawer .educationList { gap: 20px; }
+@media (max-width: 560px) {
+  .drawer .detailContent { gap: 21px; }
+  .drawer .detailContent dl { row-gap: 13px; }
+  .drawer .detailContent dt { margin-bottom: 2px; }
+  .caseIdentity .identityText h2 { font-size: 20px; }
 }
-.drawer :is(.detailGrid, .educationHistoryCard dl, .selectedServices dl) { gap: 20px; }
-.drawer :is(.detailGrid, .educationHistoryCard, .selectedServices) dt {
-  color: #61788a;
-  font-size: 13px;
-  font-weight: 500;
-  margin-bottom: 4px;
+.educationList > div { margin-top: 0; }
+.educationList svg { flex: none; }
+.noteText { white-space: pre-wrap; }
+.disclosure { border-top: 1px solid var(--crm-border); }
+.disclosure + .disclosure { margin-top: -8px; }
+.disclosure summary {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding-top: 12px;
+  color: var(--crm-text);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
 }
-.drawer :is(.detailGrid, .educationHistoryCard, .selectedServices) dd {
-  color: #36536c;
-  font-size: 14px;
-  font-weight: 500;
-}
-.drawer .educationRecord .detailGrid { padding: 0; border: 0; border-radius: 0; }
-.drawer .serviceTotal { border-color: var(--crm-border); }
-@media (max-width: 600px) {
-  .drawer :is(.detailGrid, .educationHistoryCard, .selectedServices, .educationRecord, .serviceSummary, .paymentSummary) { padding: 16px; }
-  .drawer .educationRecord .detailGrid { padding: 0; }
-}
+.disclosure summary::-webkit-details-marker { display: none; }
+.disclosure summary svg { flex: none; color: var(--muted); }
+.disclosure[open] summary svg { transform: rotate(180deg); }
+.disclosure[open] summary { margin-bottom: 16px; }
+.paymentRecords { display: grid; gap: 22px; }
+.paymentRecords article + article { border-top: 1px solid var(--crm-border); padding-top: 22px; }
 
 /* Deadline timing sits below the status badge; it is not work completion. */
 .completion { display: grid; gap: 5px; margin-top: 10px; font-size: 12px; line-height: 1.45; color: #39784c; }
@@ -565,22 +527,6 @@
 .completionDate { color: #617586; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .mobileCard > .completion { margin-top: 14px; }
 
-.documentTableWrap { overflow-x: auto; border: 1px solid #e0e4e9; background: #fff; }
-.documentTable { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
-.documentTable th { padding: 12px 16px; background: #f8f9fb; color: #6b7280; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; }
-.documentTable td { padding: 16px; border-top: 1px solid #e0e4e9; color: #6b7280; vertical-align: top; }
-.documentTable th:first-child { width: 50%; }
-.documentTable td:first-child { overflow-wrap: anywhere; }
-.documentTable td:nth-child(2) { white-space: nowrap; }
-.documentTable a { color: #456dff; text-decoration: none; }
-.documentTable a:hover { text-decoration: underline; }
-.documentTable a:focus-visible { outline: 2px solid #456dff; outline-offset: 3px; }
-@media (max-width: 600px) {
-  .documentTable th, .documentTable td { padding: 10px 8px; }
-  .documentTable { font-size: 13px; }
-  .documentTable th { font-size: 11px; }
-  .documentTable th:first-child { width: 40%; }
-}
 
 .clickableRow, .mobileCard { cursor: pointer; }
 .clickableRow:focus-visible { outline: 2px solid #36668a; outline-offset: -2px; }
@@ -611,35 +557,21 @@
 .identityText { overflow-wrap: anywhere; }
 .identityText p, .workspace .caseCaption { color: #5b7183; font-size: 12px; }
 .caseIdentity .statusShortcut { min-height: 44px; text-decoration: none; }
-.caseId, .caseStates, .caseCaption { grid-column: 1 / -1; }
+.caseId, .caseStates { grid-column: 1 / -1; }
 .caseId { display: flex; flex-wrap: wrap; align-items: center; color: #5b7183; font-size: 12px; }
 .caseId > span:first-child { overflow-wrap: anywhere; }
 .caseId button { display: grid; place-items: center; width: 44px; height: 44px; color: #446581; border-radius: 50%; }
 .caseId button:hover { background: #edf4fa; }
 .caseId small { flex-basis: 100%; }
-.caseStates { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font-size: 13px; color: #53697d; }
-.caseIdentity:has(.caseCaption) .caseStates { min-height: 34px; align-items: center; }
-@media (pointer: coarse), (max-width: 760px) {
-  .caseIdentity:has(.caseCaption) .caseStates { min-height: 44px; }
-}
+.caseStates { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 13px; color: #53697d; }
 .caseStates strong { color: #284f75; overflow-wrap: anywhere; }
 .caseStates > span[data-state]::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 6px; vertical-align: 2px; border-radius: 50%; background: #7890a3; }
 .caseStates :is([data-state=paid], [data-state=completed])::before { background: #39815f; }
 .caseStates :is([data-state=unpaid], [data-state=pending])::before { background: #ab7326; }
-.workspace .caseCaption { margin-top: 5px; }
 .historyWide { grid-column: 1 / -1; }
 .historyWide dd { white-space: pre-wrap; }
 .historyNotice { display: flex; gap: 12px; align-items: center; justify-content: space-between; border-radius: 8px; padding: 12px 16px; background: #f4f7fa; color: #435d73; font-size: 14px; }
 .historyNotice button { flex-shrink: 0; }
-@media (max-width: 600px) {
-  .drawer .historyContent :is(.educationHistoryCard, .selectedServices) dl { gap: 14px; }
-  .historyContent .selectedServices > h3 { margin-bottom: 16px; }
-  .historyContent .serviceTotal { margin-top: 18px; padding-top: 14px; }
-}
-@media (max-width: 350px) {
-  .caseIdentity:has(.caseCaption) .caseStates { min-height: 68px; align-content: center; }
-  .caseIdentity:has(.caseCaption) .caseStates strong { flex-basis: 100%; }
-}
 .clientFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; margin: 0; }
 .clientFields dt { color: #5b7183; font-size: 13px; margin-bottom: 4px; }
 .clientFields dd { margin: 0; color: var(--crm-text); overflow-wrap: anywhere; }
@@ -674,8 +606,10 @@
 }
 
 @media (min-width: 375px) and (max-width: 490px) {
-  .detailTabs[data-sections='5'] .crmTabTrack { gap: 1px; }
-  .detailTabs[data-sections='5'] .crmTabTrack [role=radio] { font-size: 12px; padding-inline: clamp(3px, 10vw - 34.5px, 10px); }
+  /* Use the drawer gutters for the five labels before requiring horizontal scroll. */
+  .detailTabs[data-sections='5'] { max-width: none; margin-inline: -10px; }
+  .detailTabs[data-sections='5'] .crmTabTrack { display: flex; gap: 1px; margin-inline: auto; }
+  .detailTabs[data-sections='5'] .crmTabTrack [role=radio] { font-size: 12px; padding-inline: clamp(3px, 10vw - 35px, 10px); }
 }
 .filesTitle { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
 .detailContent .filesTitle h3 { margin: 0; font-weight: 600; }

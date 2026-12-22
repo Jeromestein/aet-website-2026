@@ -28,7 +28,7 @@ preserves migration history and acceptance evidence.
 - [ ] Owner rollout for Status. Verify the audit schema and staff roles, review and install the [scoped function](../scripts/database/crm-application-status.sql), deploy the CRM and check S5 with designated test cases. Keep the live reader read-only.
 - [x] Verify Due Amount on desktop and mobile with synthetic records, disposable PostgreSQL and intercepted email. See [Due Amount verification](archive/crm-parity-2026-12-21.md#due-amount-verification).
 - [x] Unify Confirm Quote in both CRM drawers. Verify range-only, translation, customized and combined quotes locally on desktop and mobile, including fee limits and saved values.
-- [x] Share the CRM Overview status and notes forms. Verify independent drafts on desktop and mobile, notification hints, read-only records, note limits and staff-only access with synthetic data.
+- [x] Share the CRM Service status and notes forms. Verify independent drafts on desktop and mobile, notification hints, read-only records, note limits and staff-only access with synthetic data.
 - [x] Move legacy Payment rules and audit writes into TypeScript. Verify scoped views, staged grants, connection reuse, stale writes and rollback on disposable PostgreSQL.
 - [x] Verify [isolated CRM Payment on Preview](archive/crm-payment-preview-2026-12-21.md) with synthetic Boston and Miami records. Keep Production checks separate.
 - [x] Deploy Payment and enable the [private view grants](crm-payment-access.md) for all three controls. Verify [Production access](archive/crm-payment-production-2026-12-21.md) without changing orders.
@@ -53,6 +53,7 @@ preserves migration history and acceptance evidence.
 - [x] Verify [P0 formal list fields and paid-only deadlines](archive/crm-parity-2026-12-21.md#list-field-verification) locally across original, timed, batch and current readers.
 - [x] Verify [P0 on-demand drawer sections](archive/crm-parity-2026-12-21.md#drawer-field-verification) locally for formal, pre-evaluation and imported records.
 - [x] Unify the historical detail drawer across the section reader and read-only live preview. Verify the local Payment layout on desktop and mobile.
+- [x] Align the five application tabs across current and historical records. Check desktop and mobile layouts locally, including sample Test and pre-evaluation records, activity history and the information request shortcut.
 - [x] Check [formal Documents and Dropbox preview](archive/crm-parity-2026-12-21.md#formal-document-verification) locally with synthetic records and simulated storage. Defer pre-evaluation files and AI Output.
 - [ ] Verify historical formal Documents after the section reader rollout. Test both Dropbox connections with approved records, including a signed-in office preview, a denied office and refresh after a rename. Confirm the current file index stays separate.
 - [ ] Review and install the [history section function](../scripts/database/crm-history-section.sql) as database owner. After deployment verify each kind, direct tab entry, revoked and unassigned access, refresh after edits and summary-only fallback.

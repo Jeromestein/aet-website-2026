@@ -3,12 +3,13 @@
 import { useEffect, useId, useRef, useState, type Ref } from 'react';
 import { ChevronLeft, ChevronRight, Menu } from 'lucide-react';
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
+import { applicationTabs } from '@/lib/crm/history-section';
 import { label } from '@/lib/crm/contracts';
 import '@/components/ui/glass-utilities.css';
 import s from './crm.module.css';
 
-export function CaseDetailTabs({ tabs, tab, onTab }: {
-  tabs: readonly string[]; tab: string; onTab: (value: string) => void;
+export function CaseDetailTabs({ tabs = applicationTabs, tab, onTab }: {
+  tabs?: readonly string[]; tab: string; onTab: (value: string) => void;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
   const viewportId = useId();
@@ -16,10 +17,14 @@ export function CaseDetailTabs({ tabs, tab, onTab }: {
   const [canScrollRight, setCanScrollRight] = useState(false);
   useEffect(() => {
     const row = viewport.current;
-    if (!row) return;
+    const track = row?.firstElementChild;
+    if (!row || !track) return;
     const sync = () => {
-      setCanScrollLeft(row.scrollLeft > 1);
-      setCanScrollRight(row.scrollWidth - row.clientWidth - row.scrollLeft > 1);
+      // The moving glass lens can temporarily extend beyond the actual tabs.
+      const visible = row.getBoundingClientRect();
+      const content = track.getBoundingClientRect();
+      setCanScrollLeft(content.left < visible.left - 1);
+      setCanScrollRight(content.right > visible.right + 1);
     };
     // Keep the selected section reachable after rotating the phone or resizing the drawer.
     const observer = new ResizeObserver(() => {
@@ -27,7 +32,7 @@ export function CaseDetailTabs({ tabs, tab, onTab }: {
       sync();
     });
     observer.observe(row);
-    if (row.firstElementChild) observer.observe(row.firstElementChild);
+    observer.observe(track);
     row.addEventListener('scroll', sync, {passive: true});
     return () => {
       observer.disconnect();
@@ -40,7 +45,7 @@ export function CaseDetailTabs({ tabs, tab, onTab }: {
 
   function revealSelection(row: HTMLDivElement) {
     const selected = row.querySelector('[aria-checked="true"]');
-    if (!selected || row.scrollWidth <= row.clientWidth) return;
+    if (!selected || (row.firstElementChild?.clientWidth ?? 0) <= row.clientWidth) return;
     const item = selected.getBoundingClientRect();
     const bounds = row.getBoundingClientRect();
     const inset = parseFloat(getComputedStyle(row).scrollPaddingLeft);
@@ -57,7 +62,7 @@ export function CaseDetailTabs({ tabs, tab, onTab }: {
     <div ref={viewport} id={viewportId} className={s.detailTabViewport}>
       <GlassTabs aria-label="Application detail sections" size="md" className={s.crmTabTrack}
         highlightClassName={s.crmTabLens} value={tab} onValueChange={onTab}
-        options={tabs.map(value => ({ value, label: value === 'message' ? 'Client message' : label(value) }))} />
+        options={tabs.map(value => ({ value, label: label(value) }))} />
     </div>
     {canScrollLeft && <button type="button" className={s.tabScrollBack} aria-label="Show earlier sections" aria-controls={viewportId} onClick={() => scrollTabs(-1)}><ChevronLeft aria-hidden="true" size={18}/></button>}
     {canScrollRight && <button type="button" className={s.tabScrollForward} aria-label="Show more sections" aria-controls={viewportId} onClick={() => scrollTabs(1)}><ChevronRight aria-hidden="true" size={18}/></button>}

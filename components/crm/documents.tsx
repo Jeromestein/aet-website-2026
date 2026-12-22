@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { CompactAction } from '@/components/ui/compact-action';
-import { dropboxPreviewUrl, formatFileSize, type FileEntry } from '@/lib/dropbox/shared';
+import { dropboxPreviewUrl, type FileEntry } from '@/lib/dropbox/shared';
 import type { WorkspaceRow } from '@/lib/crm/contracts';
 import { SupportingDocumentRow, usePreviewReturn } from './supporting-document-row';
 import { request, WorkspaceError } from './ui';
@@ -25,8 +25,7 @@ function failureMessage(error: unknown) {
     if (error.status === 401) return 'Please sign in again to view documents.';
     if (error.status === 403) return 'You do not have access to these documents.';
     if (error.code === 'office_required') return 'An assigned office is needed to locate these files.';
-    if (error.code === 'history_unavailable')
-      return 'Historical documents are unavailable in this workspace.';
+    if (error.code === 'history_unavailable') return 'Historical documents are unavailable in this workspace.';
     if (error.code === 'refresh_documents') return 'This file list has expired. Refresh to load it again.';
   }
   return 'Documents could not be loaded. Please try again.';
@@ -96,141 +95,60 @@ export function CaseDocuments({ kind, id, source = 'live', history, active = tru
   if (!active) return null;
   const files = page?.files ?? [];
   const cursor = page?.nextCursor;
-  if (formal)
-    return (
-      <section aria-busy={busy} className={s.formalDocuments}>
-        <div className={s.filesTitle} data-crm-glass-ui="">
-          <h3>
-            Uploaded Files{' '}
-            {page && (
-              <span className={s.sectionCount}>
-                {files.length}
-                {cursor ? '+' : ''}
-              </span>
-            )}
-          </h3>
-          <CompactAction
-            icon={<RotateCcw aria-hidden="true" />}
-            disabled={busy}
-            onClick={() => void load()}
-          >
-            Refresh
-          </CompactAction>
-        </div>
-        <p className={s.helperText}>Open files in Dropbox using your office account.</p>
-        {error && (
-          <p className={s.formError} role="alert">
-            {error}
-          </p>
-        )}
-        {busy && (
-          <p className={s.helperText} role="status">
-            {page ? 'Updating files…' : 'Loading documents…'}
-          </p>
-        )}
-        {!busy && !error && !files.length && !cursor && <p>No files found in this application’s folder.</p>}
-        {files.map(
-          (file) =>
-            'preview' in file && (
-              <SupportingDocumentRow
-                key={file.id}
-                file={{
-                  id: file.id,
-                  name: file.name,
-                  kind: 'document',
-                  bytes: file.size,
-                  created_at: file.uploadedAt,
-                }}
-                endpoint={endpoint + '&preview=' + encodeURIComponent(file.preview)}
-                onPreview={markPreview}
-              />
-            ),
-        )}
-        {cursor && (
-          <CompactAction disabled={busy} onClick={() => void load(cursor)}>
-            Load more files
-          </CompactAction>
-        )}
-      </section>
-    );
+  if (!supported) return <p className={s.helperText}>Document lookup is not available for imported orders.</p>;
   return (
-    <section className={s.detailContent}>
-      <div className={s.documentHeading}>
-        <h3>Uploaded Files</h3>
-        {supported && (
-          <button type="button" disabled={busy} onClick={() => void load()}>
-            <RotateCcw size={14} />
-            Refresh
-          </button>
-        )}
+    <section aria-busy={busy} className={s.formalDocuments}>
+      <div className={s.filesTitle} data-crm-glass-ui="">
+        <h3>
+          Supporting Documents{' '}
+          {page && (
+            <span className={s.sectionCount}>
+              {files.length}
+              {cursor ? '+' : ''}
+            </span>
+          )}
+        </h3>
+        <CompactAction icon={<RotateCcw aria-hidden="true" />} disabled={busy} onClick={() => void load()}>
+          Refresh
+        </CompactAction>
       </div>
-      {!supported ? (
-        <p className={s.helperText}>Document lookup is not available for imported orders.</p>
-      ) : (
-        <>
-          <p className={s.helperText}>Open files in Dropbox using your office account.</p>
-          {error && (
-            <p className={s.formError} role="alert">
-              {error}
-            </p>
-          )}
-          {busy && <p role="status">Loading documents…</p>}
-          {!busy && !error && !files.length && <p>No files found in this application's folder.</p>}
-          {!!files.length && (
-            <div className={s.documentTableWrap}>
-              <table className={s.documentTable}>
-                <thead>
-                  <tr>
-                    <th scope="col">File Name</th>
-                    <th scope="col">Size</th>
-                    <th scope="col">Uploaded Time</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {files.map(
-                    (file) =>
-                      'pathDisplay' in file && (
-                        <tr key={file.id}>
-                          <td>
-                            <a
-                              title={file.name}
-                              href={dropboxPreviewUrl(file.pathDisplay)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              {file.name}
-                            </a>
-                          </td>
-                          <td>{formatFileSize(file.size)}</td>
-                          <td>
-                            <time dateTime={file.uploadedAt}>
-                              {new Date(file.uploadedAt).toLocaleDateString('en-US', {
-                                year: 'numeric',
-                                month: 'short',
-                                day: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              })}
-                            </time>
-                          </td>
-                        </tr>
-                      ),
-                  )}
-                </tbody>
-              </table>
-            </div>
-          )}
-          {cursor && (
-            <button
-              type="button"
-              className={s.secondaryButton}
-              disabled={busy}
-              onClick={() => void load(cursor)}
-            >
-              Load more files
-            </button>
-          )}
-        </>
+      <p className={s.helperText}>Open files in Dropbox using your office account.</p>
+      {error && (
+        <p className={s.formError} role="alert">
+          {error}
+        </p>
+      )}
+      {busy && (
+        <p className={s.helperText} role="status">
+          {page ? 'Updating files…' : 'Loading documents…'}
+        </p>
+      )}
+      {!busy && !error && !files.length && !cursor && <p>No files found in this application’s folder.</p>}
+      {files.map((file) => {
+        const preview =
+          'preview' in file
+            ? endpoint + '&preview=' + encodeURIComponent(file.preview)
+            : dropboxPreviewUrl(file.pathDisplay);
+        return (
+          <SupportingDocumentRow
+            key={file.id}
+            file={{
+              id: file.id,
+              name: file.name,
+              kind: 'document',
+              bytes: file.size,
+              created_at: file.uploadedAt,
+            }}
+            endpoint={preview}
+            onPreview={markPreview}
+            timestampLabel={formal ? 'Modified' : 'Uploaded'}
+          />
+        );
+      })}
+      {cursor && (
+        <CompactAction disabled={busy} onClick={() => void load(cursor)}>
+          Load more files
+        </CompactAction>
       )}
     </section>
   );

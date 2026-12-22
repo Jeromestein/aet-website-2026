@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
-  ArrowDownToLine, ArrowLeft, ArrowRight, Calculator, Check,
+  ArrowDownToLine, ArrowLeft, ArrowRight, Calculator,
   CheckCheck, ChevronLeft, ChevronRight, CircleCheck, Clock3, PanelRight,
   CreditCard, FileCheck2, FileText, FolderOpen, Globe, GraduationCap, LayoutDashboard,
   Link2, Mail, MapPin,  Plus, RotateCcw, Search, Upload, X,
@@ -11,7 +11,10 @@ import {
   demoApplications, demoPayments, money, needsAttention, officeCodes, offices, services, stageLabels,
   type Application, type Office, type PaymentRequest, type Service, type Stage,
 } from './demo-data';
-import { CaseDetailTabs, NavigationButton } from './case-navigation';
+import { CaseDetailHeader } from './case-detail-header';
+import { ReviewFields, ReviewSection } from '@/components/application/review-parts';
+import { ActivityHistory, CaseOverview, EducationHistory } from './record-details';
+import { NavigationButton } from './case-navigation';
 import s from './crm.module.css';
 
 type View = 'applications' | 'payments' | 'equivalency' | 'documents';
@@ -338,15 +341,11 @@ export default function CRMPreview() {
 
     <PreviewDialog open={!!selected} onClose={() => setSelectedId(null)} title={selected ? selected.name + ' application details' : 'Application details'} drawer>
       {selected && <>
-        <div className={s.detailIdentity}><OfficeBadge office={selected.office} large /><div><h2>{selected.name}</h2><p>{selected.id} <span>·</span> {selected.office}</p></div></div>
-        <div className={s.detailBadges}><Badge tone="blue">{selected.service}</Badge><Badge tone={selected.stage === 'completed' ? 'green' : 'neutral'}>{stageLabels[selected.stage]}</Badge></div>
-        <CaseDetailTabs tabs={['overview', 'education', 'service', 'documents', 'payment', 'activity']} tab={detailTab} onTab={setDetailTab} />
+        <CaseDetailHeader id={selected.id} name={selected.name} office={selected.office} service={selected.service}
+          status={stageLabels[selected.stage]} paymentStatus={selected.payment} caption="Sample application" tab={detailTab} onTab={setDetailTab} />
         {detailTab === 'overview' && <div className={s.detailContent}>
-          <section><h3>Application Journey</h3><div className={s.journey}>{['Submitted', 'Documents', 'Payment', 'Completed'].map((step, index) => {
-            const done = index === 0 || (index === 1 && selected.documents.every(doc => doc.status === 'Reviewed')) || (index === 2 && selected.payment === 'paid') || (index === 3 && selected.stage === 'completed');
-            return <div key={step} className={done ? s.journeyDone : ''}><span>{done ? <Check size={13} /> : index + 1}</span><small>{step}</small></div>;
-          })}</div></section>
-          <section><h3>Client Information</h3><dl className={s.detailGrid}><div><dt>Email</dt><dd>{selected.email}</dd></div><div><dt>Country of education</dt><dd>{selected.country}</dd></div><div><dt>Purpose</dt><dd>{selected.purpose}</dd></div><div><dt>Target completion</dt><dd>{selected.due}</dd></div><div><dt>Updated</dt><dd><time dateTime={selected.updated}>{selected.updated}</time></dd></div></dl></section>
+          <CaseOverview name={selected.name} email={selected.email} office={selected.office} updated={selected.updated}
+            extra={[['Country of education', selected.country], ['Target completion', selected.due]]} />
           <section><h3>Manage Application</h3><div className={s.formGrid}><label>Office<select value={selected.office} onChange={event => updateApplication({ office: event.target.value as Office }, 'Office updated')}>{offices.map(item => <option key={item}>{item}</option>)}</select></label><label>Status<select value={selected.stage} onChange={event => {
             const stage = event.target.value as Stage;
             if (['processing', 'completed'].includes(stage) && (selected.payment !== 'paid' || selected.documents.some(doc => doc.status !== 'Reviewed'))) {
@@ -354,28 +353,18 @@ export default function CRMPreview() {
             }
             setFormError(''); updateApplication({ stage }, 'Application status updated');
           }}>{Object.entries(stageLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label></div>{formError && <p className={s.formError} role="alert">{formError}</p>}</section>
-          <section><h3>Internal Note</h3><form onSubmit={event => { event.preventDefault(); updateApplication({ notes: String(new FormData(event.currentTarget).get('notes')) }, 'Internal note saved'); }}><textarea className={s.noteInput} name="notes" aria-label="Internal note" key={selected.id} defaultValue={selected.notes} rows={3} /><button className={s.secondaryButton} type="submit">Save note</button></form></section>
+          <ActivityHistory><div className={s.activity}>{(events[selected.id] || []).map((item, index) => <div key={index}><span className={s.activityDot} /><strong>{item}</strong><small>This preview session</small></div>)}<div><span className={s.activityDot} /><strong>Sample record added</strong><small>{selected.updated} · Demo workspace</small></div></div></ActivityHistory>
         </div>}
-        {detailTab === 'education' && <div className={s.detailContent}>
-          <section><h3>Education History <span className={s.sectionCount}>{selected.educations.length}</span></h3><p className={s.helperText}>Fictional education records for this preview.</p>
-            {selected.educations.map((education, index) => <article className={s.educationRecord} key={index}>
-              <div className={s.educationHeading}><GraduationCap size={22} /><div><h3>{education.degree}</h3><p>{education.school}</p></div></div>
-              <dl className={s.detailGrid}><div><dt>Country of study</dt><dd>{education.country}</dd></div><div><dt>Study period</dt><dd><time dateTime={education.start}>{education.start}</time> – <time dateTime={education.end}>{education.end}</time></dd></div></dl>
-            </article>)}
-            {!selected.educations.length && <div className={s.educationEmpty}><GraduationCap size={28} /><h3>No education records yet</h3><p>Education information has not been provided for this application.</p></div>}
-          </section>
-        </div>}
+        {detailTab === 'education' && <div className={s.detailContent}><EducationHistory educations={selected.educations} /></div>}
         {detailTab === 'service' && <div className={s.detailContent}>
-          <section><h3>Requested Service</h3><div className={s.serviceSummary}><FileCheck2 size={24} /><div><strong>{selected.service}</strong><p>{selected.purpose}</p></div></div>
-            <dl className={s.detailGrid}><div><dt>Service</dt><dd>{selected.service}</dd></div><div><dt>Purpose</dt><dd>{selected.purpose}</dd></div><div><dt>Quoted amount</dt><dd>{money(selected.amount)}</dd></div><div><dt>Target completion</dt><dd>{selected.due}</dd></div><div><dt>Office</dt><dd>{selected.office}</dd></div><div><dt>Status</dt><dd>{stageLabels[selected.stage]}</dd></div></dl>
-          </section>
-          <button className={s.secondaryButton} onClick={() => setDetailTab('documents')}><FolderOpen size={17} />View supporting documents</button>
+          <ReviewSection title="Service Details">
+            <ReviewFields fields={[['Purpose', selected.purpose], ['Service',selected.service], ['Target completion',selected.due]]} />
+          </ReviewSection>
+          <section><h3>Internal Note</h3><form onSubmit={event => { event.preventDefault(); updateApplication({ notes: String(new FormData(event.currentTarget).get('notes')) }, 'Internal note saved'); }}><textarea className={s.noteInput} name="notes" aria-label="Internal note" key={selected.id} defaultValue={selected.notes} rows={3} /><button className={s.secondaryButton} type="submit">Save note</button></form></section>
         </div>}
         {detailTab === 'documents' && <div className={s.detailContent}><section><h3>Application Documents</h3><p className={s.helperText}>These are sample file records. No client documents are loaded.</p>{selected.documents.map((doc, index) => <div className={s.detailDocument} key={doc.name}><FileText size={24} /><div><strong>{doc.name}</strong><Badge tone={doc.status === 'Reviewed' ? 'green' : doc.status === 'Missing' ? 'amber' : 'blue'}>{doc.status}</Badge></div>{doc.status === 'Received' && <button className={s.smallButton} onClick={() => updateApplication({ documents: selected.documents.map((item, i) => i === index ? { ...item, status: 'Reviewed' } : item) }, 'Document marked as reviewed')}>Mark reviewed</button>}</div>)}</section><button className={s.secondaryButton} onClick={() => setDetailTab('reminder')}><Mail size={16} />Preview document reminder</button></div>}
         {detailTab === 'payment' && <div className={s.detailContent}><div className={s.paymentSummary}><span>Application quote</span><strong>{money(selected.amount)}</strong><Badge tone={selected.payment === 'paid' ? 'green' : 'amber'}>{selected.payment === 'paid' ? 'Paid' : selected.payment === 'refunded' ? 'Refunded' : 'Awaiting payment'}</Badge></div><section><h3>Payment Requests</h3>{payments.filter(payment => payment.applicationId === selected.id).map(payment => <div className={s.detailPayment} key={payment.id}><div><strong>{payment.id}</strong><small>{payment.method} · {payment.status}</small></div><strong>{money(payment.amount)}</strong></div>)}{!payments.some(payment => payment.applicationId === selected.id) && <p className={s.helperText}>No payment request in this sample record.</p>}</section><p className={s.helperText}>Payments are for visual review only. No charge, refund, or payment confirmation can be made from this preview.</p><button className={s.secondaryButton} onClick={() => setDetailTab('reminder')}><Mail size={16} />Preview client email</button></div>}
-        {detailTab === 'activity' && <div className={s.detailContent}><h3>Application Activity</h3><div className={s.activity}>{(events[selected.id] || []).map((item, index) => <div key={index}><span className={s.activityDot} /><strong>{item}</strong><small>This preview session</small></div>)}<div><span className={s.activityDot} /><strong>Sample record added</strong><small>{selected.updated} · Demo workspace</small></div></div></div>}
         {detailTab === 'reminder' && <div className={s.detailContent}><button className={s.textButton} onClick={() => setDetailTab('overview')}><ArrowLeft size={14} />Back to overview</button><h3>Client Email Preview</h3><div className={s.emailPreview}><small>TO {selected.email}</small><strong>Your AET application · {selected.id}</strong><p>Hello {selected.name.split(' ')[0]},</p><p>Thank you for choosing AET. Please review your application status and any outstanding documents or payment requests.</p><p>Our team is here to help with the next step.</p><p>AET Client Services</p></div><p className={s.helperText}>Preview only. This email has not been sent.</p></div>}
-        <div className={s.drawerFooter}><span className={s.previewPill}><span />Sample application</span><button className={s.textButton} onClick={() => setSelectedId(null)}>Back to list<ArrowRight size={15} /></button></div>
       </>}
     </PreviewDialog>
 

@@ -18,7 +18,7 @@ type CaseDetailHeaderProps = {
   paymentStatus: string;
   caption?: string;
   statusHref?: string;
-  tabs: readonly string[];
+  tabs?: readonly string[];
   tab: string;
   onTab: (value: string) => void;
 };
@@ -46,8 +46,8 @@ export function CaseDetailHeader({
               onDocuments={() => onTab('documents')} onSaved={onStatusSaved} />
           : <span data-state={status}>{label(status)}</span>}
         <span data-state={paymentStatus}>{label(paymentStatus)}</span>
+        {caption && <span className={s.caseCaption}>{caption}</span>}
       </div>
-      {caption && <p className={s.caseCaption}>{caption}</p>}
     </header>
     <CaseDetailTabs tabs={tabs} tab={tab} onTab={onTab} />
   </>;

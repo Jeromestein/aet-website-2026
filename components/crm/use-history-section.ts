@@ -3,10 +3,9 @@
 import { useEffect, useState } from 'react';
 import type { CaseReference, WorkspaceRow } from '@/lib/crm/contracts';
 import { liveHistory, type LiveRecord } from '@/lib/crm/live-history';
-import { historySectionPath, type HistoryDetails, type HistorySection } from '@/lib/crm/history-section';
+import { historySectionPath, type HistoryDetails, type HistorySection, type DrawerSection } from '@/lib/crm/history-section';
 import { request, WorkspaceError } from './ui';
 
-export type DrawerSection = HistorySection | 'documents' | 'activity';
 export type HistorySource = { row: WorkspaceRow; live?: never } | { live: CaseReference; row?: never };
 
 type State = {
@@ -20,7 +19,7 @@ type State = {
 // field invalidates the sections. A denial also removes previously loaded data.
 export function useHistorySection({ row, live }: HistorySource, tab: DrawerSection) {
   const version = JSON.stringify(live ? ['live', live.kind, live.id] : [row.kind, row.id, row.office, row.updated_at]);
-  const section = tab === 'documents' || tab === 'activity' ? null : tab;
+  const section = tab === 'documents' ? null : tab;
   const path = live
     ? `/api/staff-records/${live.kind}/${encodeURIComponent(live.id)}`
     : section && historySectionPath(row, section);

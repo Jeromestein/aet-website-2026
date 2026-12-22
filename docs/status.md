@@ -31,8 +31,11 @@ and phone checks in the list and Overview. It routes current formal cases
 through the existing workflow. Legacy formal and import writes require the
 owner-applied function and deployment. Local live history permits a read-only
 preview. Pre-evaluations keep their separate process.
-Both CRM Overview drawers share the formal status and internal notes forms
-locally. Saving either preserves the other draft during the list refresh.
+The local application drawers share five tabs across new, historical and Test
+records. Overview includes available activity and email history. Education and
+Service reuse Review Summary sections. Payment uses the saved Status quote
+when available. Documents keeps file and release actions permission-based.
+Service contains separate client message/status and internal notes forms. Saving either preserves the other draft during the list refresh.
 Information requests identify the applicant or test inbox when email is enabled.
 Pre-evaluations share only the notes editor and retain their shorter limit.
 The [Due Amount editor](crm-parity-checklist.md#2-due-amount) opens in
@@ -61,8 +64,8 @@ Application status, payment status, due amount and payment date share a
 [CRM confirmation dialog](../components/ui/README.md#confirm-a-crm-change).
 Desktop and phone checks with mock records preserved the layouts, keyboard
 focus and read-only behavior.
-The compact detail header, sliding section tabs and borderless client fields
-were checked on desktop and phone layouts with local sample data.
+Desktop and phone checks covered a historical record in local CRM and the five
+tabs with sample data. The connected local Test list remains unavailable.
 Applications and Pre-Evaluation use 20-case scroll batches and render around
 the visible range. The local list and loading skeleton share the workspace
 background on desktop and mobile, with thin dividers between cases.
