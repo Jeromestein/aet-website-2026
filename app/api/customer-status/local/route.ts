@@ -70,7 +70,7 @@ export async function POST(request: Request) {
       (process.env.STRIPE_TEST_SITE_URL && new URL(process.env.STRIPE_TEST_SITE_URL).origin !== origin)
     )
       throw new AppError('unavailable', 409);
-    const total = 'recipient' in payment ? checkoutTotal(record.amount) : payment.total;
+    const total = 'total' in payment ? payment.total : checkoutTotal(record.amount);
     if (parsed.data.service === 'pre-evaluation' && String(total) !== form.get('total'))
       throw new AppError('unavailable', 409);
     const url = await createStripeCheckout({
@@ -80,7 +80,7 @@ export async function POST(request: Request) {
       name: 'AET Test',
       email: 'test@example.invalid',
       service: parsed.data.service,
-      serviceDetails: 'Local Status test ' + ('recipient' in payment ? payment.recipient.memo : 'Pre-Evaluation'),
+      serviceDetails: 'Local Status test ' + (parsed.data.service === 'evaluation' ? payment.recipient.memo : 'Pre-Evaluation'),
       requestUrl: origin,
       token: randomUUID(),
     });

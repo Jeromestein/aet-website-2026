@@ -20,6 +20,7 @@ type Props = {
   legacy?: boolean;
   onConfirmLegacy?: () => void;
   test?: boolean;
+  preEvaluation?: boolean;
 };
 
 export function ZelleReview({
@@ -31,6 +32,7 @@ export function ZelleReview({
   onReview,
   legacy,
   test,
+  preEvaluation,
   onConfirmLegacy,
 }: Props) {
   const [intent, setIntent] = useState<{ decision: Decision; trigger: HTMLElement } | null>(null);
@@ -132,7 +134,9 @@ export function ZelleReview({
           <p className={dialog.note}>
             {dismiss
               ? 'Only dismiss an incorrect report. This allows another payment if the application is still eligible. No funds will be returned.'
-              : 'Confirm that the bank received this exact amount for this application. This records the payment and queues a receipt. It does not charge the applicant.'}
+              : preEvaluation
+                ? 'Confirm the deposit amount and memo in the office bank account. This records payment and releases the pre-evaluation result once the assessment is ready.'
+                : 'Confirm that the bank received this exact amount for this application. This records the payment and queues a receipt. It does not charge the applicant.'}
           </p>
         </ConfirmationDialog>
       )}

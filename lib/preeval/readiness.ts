@@ -19,7 +19,7 @@ export function assessmentReady(app: Row) {
 }
 
 export function canCheckout(app: Row) {
-  return ['unpaid', 'pending', 'expired', 'failed'].includes(app.payment_status) && assessmentReady(app);
+  return !app.transfer && ['unpaid', 'pending', 'expired', 'failed'].includes(app.payment_status) && assessmentReady(app);
 }
 
 // Keep the released copy separate from the candidate for the next publication.

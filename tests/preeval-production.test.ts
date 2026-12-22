@@ -43,6 +43,8 @@ import { preEvaluationPaymentMode, preEvaluationWebhookSecret } from '../lib/pre
 import { stripeClient, verifiedPreEvaluationStripeClient, handleStripeEvent, checkout, applyCheckout, cancelApplication } from '../lib/preeval/payments';
 import { emailDispatchEnabled, applicationEmail, flushEmails, renderQueuedEmail } from '../lib/preeval/email';
 import { submitConverged, readConverged, saveResult, publishConverged } from '../lib/application-core/converged-store';
+import { preEvaluationZelle, reviewPreEvaluationZelle } from '../lib/application-core/pre-evaluation-zelle';
+import { application as preEvaluationApplication } from '../lib/preeval/service';
 import { compactNotificationRows } from '../lib/application-core/compact-notifications';
 import { createCoreShadowReader } from '../lib/application-core/reader';
 import { formalCore, formalApplication, readFormal } from '../lib/application-core/formal-store';
@@ -498,6 +500,97 @@ describe.skipIf(!pg)('Production runtime rehearsal on an owned local PostgreSQL 
     const inventory=await runtime`select tablename from pg_tables where schemaname='aet'`;
     expect(inventory).toHaveLength(6);
     await expect(checkout(a.id)).rejects.toThrow('already_paid');
+  });
+  describe('pre-evaluation Zelle reports and publication', () => {
+    const staff = {id:randomUUID(),email:'reviewer@example.invalid',role:'admin' as const,
+      staffRole:'staff' as const,offices:['Miami'],include_unassigned:false};
+    async function order() {
+      vi.stubEnv('STATUS_ZELLE_ENABLED','true');
+      const {id}=await ready();
+      await runtime`update aet.aet_core_applications set office='Miami',status='processing' where id=${id}`;
+      const app=await preEvaluationApplication(id);
+      expect(app).toMatchObject({can_checkout:true,zelle:{state:'ready'},result:null});
+      const expected={expectedOffice:'Miami',expectedAmount:app.base_cents};
+      const report={...expected,action:'reportZelle',memo:app.zelle.memo};
+      return {id,expected,report};
+    }
+    it('locks checkout after a report, validates staff and only publishes on confirmation', async () => {
+      const {id,expected,report}=await order();
+      expect(await preEvaluationZelle(id,{...expected,action:'zelle'})).toMatchObject({memo:report.memo,test:false});
+      await expect(preEvaluationZelle(id,{...report,expectedAmount:1})).rejects.toThrow('payment_changed');
+      await Promise.all([preEvaluationZelle(id,report),preEvaluationZelle(id,report)]);
+      const pending=await preEvaluationApplication(id);
+      expect(pending).toMatchObject({result:null,can_checkout:false,payment_status:'pending',
+        checkout_cents:expected.expectedAmount,zelle:{state:'reported',memo:report.memo}});
+      expect(pending).not.toHaveProperty('version');
+      await expect(checkout(id)).rejects.toThrow('payment_locked');
+      await expect(cancelApplication(id,'customer')).rejects.toThrow('contact_for_cancellation');
+      const crm=await preEvaluationApplication(id,true);
+      expect(crm.payments).toMatchObject([{provider:'zelle',payment_id:report.memo,status:'pending'}]);
+      const input={...report,action:'confirm',version:crm.version};
+      await expect(reviewPreEvaluationZelle(id,input,{...staff,offices:['Boston']})).rejects.toThrow('access_denied');
+      await expect(reviewPreEvaluationZelle(id,{...input,expectedAmount:1},staff)).rejects.toThrow('payment_changed');
+      await expect(reviewPreEvaluationZelle(id,{...input,version:0},staff)).rejects.toThrow('stale_version');
+      expect((await preEvaluationApplication(id)).result).toBeNull();
+      await reviewPreEvaluationZelle(id,input,staff);
+      await expect(reviewPreEvaluationZelle(id,input,staff)).rejects.toThrow('stale_version');
+      expect(await preEvaluationApplication(id)).toMatchObject({status:'completed',payment_status:'paid',
+        result:{result:'Synthetic degree'},zelle:{state:'paid'}});
+      expect(await runtime`select provider,amount_cents,payer_snapshot->>'reviewedBy' reviewer from aet.aet_payments where application_id=${id}`)
+        .toEqual([{provider:'zelle',amount_cents:expected.expectedAmount,reviewer:staff.email}]);
+      expect(m.create).not.toHaveBeenCalled();
+      const transport=vi.fn().mockResolvedValue('synthetic-transfer-mail');
+      expect((await flushEmails(transport,id))?.sent).toBe(1);
+      expect((await flushEmails(transport,id))?.sent).toBe(0);
+    });
+    it('keeps a paid result locked if the assessment needs another upload', async () => {
+      const {id,report}=await order();
+      await preEvaluationZelle(id,report);
+      await runtime`update aet.aet_ai_runs set uploads_pending=true where application_id=${id} and current`;
+      const crm=await preEvaluationApplication(id,true);
+      await reviewPreEvaluationZelle(id,{...report,version:crm.version,action:'confirm'},staff);
+      expect(await preEvaluationApplication(id)).toMatchObject({payment_status:'paid',result:null,can_checkout:false});
+      await runtime`update aet.aet_ai_runs set uploads_pending=false where application_id=${id} and current`;
+      expect(await preEvaluationApplication(id)).toMatchObject({payment_status:'paid',result:{result:'Synthetic degree'}});
+    });
+    it('dismisses an incorrect report and restores the card fee without releasing a result', async () => {
+      const {id,report}=await order();
+      await preEvaluationZelle(id,report);
+      const app=await preEvaluationApplication(id,true);
+      await reviewPreEvaluationZelle(id,{...report,version:app.version,action:'dismiss'},staff);
+      expect(await preEvaluationApplication(id)).toMatchObject({result:null,can_checkout:true,payment_status:'unpaid',
+        checkout_cents:TOTAL_CENTS,zelle:{state:'ready'}});
+      await checkout(id);
+      expect(m.create).toHaveBeenCalledOnce();
+    });
+    it('requires verified Stripe expiry before showing transfer instructions', async () => {
+      const {id,report,expected}=await order();
+      await checkout(id);
+      expect((await preEvaluationApplication(id)).zelle.state).toBe('stripe');
+      await expect(preEvaluationZelle(id,report)).rejects.toThrow('payment_locked');
+      const change={...expected,action:'switchToZelle'};
+      await expect(preEvaluationZelle(id,change)).rejects.toThrow('payment_reconciliation_required');
+      m.expire.mockResolvedValueOnce({...sessions.get('cs_'+id),status:'expired'});
+      expect(await preEvaluationZelle(id,change)).toMatchObject({memo:report.memo});
+      await preEvaluationZelle(id,report);
+      expect((await preEvaluationApplication(id)).result).toBeNull();
+    });
+    it('settles a completed Stripe session instead of accepting another payment', async () => {
+      const {id,expected}=await order();
+      await paid(id);
+      await expect(preEvaluationZelle(id,{...expected,action:'switchToZelle'})).rejects.toThrow('already_paid');
+      expect(await preEvaluationApplication(id)).toMatchObject({payment_status:'paid',result:{result:'Synthetic degree'}});
+      expect(m.expire).not.toHaveBeenCalled();
+    });
+    it('does not take new transfers without the production opt-in or a ready result', async () => {
+      const {id,report}=await order();
+      vi.stubEnv('STATUS_ZELLE_ENABLED','false');
+      await expect(preEvaluationZelle(id,report)).rejects.toThrow('payment_unavailable');
+      expect((await preEvaluationApplication(id)).zelle).toBeUndefined();
+      vi.stubEnv('STATUS_ZELLE_ENABLED','true');
+      await runtime`update aet.aet_ai_runs set uploads_pending=true where application_id=${id} and current`;
+      await expect(preEvaluationZelle(id,report)).rejects.toThrow('assessment_not_ready');
+    });
   });
   it('reuses an open Checkout and rejects an incorrect account before creating one', async () => {
     const a=await ready();

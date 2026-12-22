@@ -17,11 +17,21 @@ export const testPaymentExemption = (sql:DB) => productionMode()?sql`false`:comp
     and original.actor='synthetic-e2e-test' and original.action='test.payment_fixture'
     and original.detail @> '{"synthetic":true,"noCharge":true}'::jsonb
     and not exists(select 1 from ${coreTable(sql,'aet_payments')} p where p.application_id=a.id))`;
+// A reported transfer reserves the balance. Only the staff review transaction
+// writes the confirmation and settlement time required for publication.
+export function preEvaluationZelleScope(sql: DB) {
+  return sql`p.source='pre-evaluation' and p.provider='zelle'
+    and p.provider_mode=${productionMode() ? 'live' : 'test'} and p.currency='USD'
+    and p.payment_id is not null and p.amount_cents>0
+    and (p.payment_status='pending' or (p.payment_status='paid' and p.paid_at is not null
+      and p.payer_snapshot->>'decision'='confirm' and nullif(p.payer_snapshot->>'reviewedBy','') is not null))`;
+}
 export function paymentScope(sql: DB) {
   const live = productionMode();
   if (!live && process.env.APPLICATION_CORE_MODE !== 'six-preview') return sql`p.source is distinct from 'formal-evaluation'`;
-  return sql`p.source is distinct from 'formal-evaluation' and p.provider='stripe'
-    and p.provider_mode=${live ? 'live' : 'test'} and p.provider_account=${process.env.APPLICATION_CORE_PROVIDER_ACCOUNT || ''}`;
+  return sql`((p.source is distinct from 'formal-evaluation' and p.provider='stripe'
+    and p.provider_mode=${live ? 'live' : 'test'} and p.provider_account=${process.env.APPLICATION_CORE_PROVIDER_ACCOUNT || ''})
+    or (${preEvaluationZelleScope(sql)}))`;
 }
 // Only formal orders can use Boston. Existing main-account orders remain visible
 // even when their handling office changes. No API keys are needed for reads.

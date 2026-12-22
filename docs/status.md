@@ -234,7 +234,7 @@ passed against disposable PostgreSQL. Production activation is pending.
 
 On port 3021, local Status supports temporary uploads and Stripe sandbox
 checkout for eligible formal applications and current CRM Live pre-evaluations.
-Formal applications also support a resettable Zelle simulation. Pre-evaluation
+Both support a resettable Zelle simulation. Pre-evaluation
 tests preserve the saved price and do not trigger analysis or release a result.
 [Local testing](development.md#local-status-testing) preserves the original
 files and payment state. Authorized staff can use current and historical
@@ -256,9 +256,13 @@ Review shows the saved pricing and requires acceptance of the terms. Successful 
 application's document section; AI waits for upload completion or an explicit
 no-documents choice on a pristine application. Failed uploads cannot be skipped.
 Pre-evaluation and formal Status share the layout, progress summary, next-step
-guide, office requests, fee breakdown, saved application details and upload
-controls. Pre-evaluation shows the Stripe action or the released equivalency
-and reasoning directly below the summary. The result heading uses display-only
+guide, office requests, order payment panel, saved application details and upload
+controls. Current pre-evaluations offer Stripe and, when enabled, office-specific
+Zelle instructions after the assessment is ready. A verified Stripe payment
+releases the result automatically. A reported Zelle transfer pauses checkout
+until office staff confirm or dismiss it in CRM. Both payment paths require a
+current, ready assessment before publishing the equivalency and reasoning
+below the summary. The result heading uses display-only
 title case. Tinted glass links lead to formal intake and service information.
 Each flow displays its own file
 limits and submits to its own upload API.

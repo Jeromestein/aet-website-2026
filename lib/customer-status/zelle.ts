@@ -2,7 +2,7 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { productionMode } from '@/lib/preeval/production';
-import { AppError } from '@/lib/preeval/domain';
+import { AppError, PREVIOUS_BASE_CENTS } from '@/lib/preeval/domain';
 import type { Row } from '@/lib/preeval/db';
 import { paymentOffice, type ZelleSummary } from './payment';
 import bank from '@/content/payment/bank-details.json';
@@ -27,6 +27,19 @@ export function currentZelleEnabled() {
   return productionMode()
     ? process.env.STATUS_ZELLE_ENABLED === 'true'
     : process.env.APPLICATION_CORE_MODE === 'six-preview';
+}
+
+export function preEvaluationZelleSummary(row: Row, ready: boolean): ZelleSummary | undefined {
+  if (row.transfer) return {
+    state: row.transfer.payment_status === 'paid' ? 'paid' : 'reported',
+    memo: row.transfer.payment_id,
+  };
+  const amount = row.base_cents ?? PREVIOUS_BASE_CENTS;
+  if (!ready || !currentZelleEnabled() || !paymentOffice(row.office) || amount <= 0) return;
+  return {
+    state: row.payment_status === 'pending' ? 'stripe' : 'ready',
+    memo: zelleMemo('pre-evaluation-' + row.id, row.office, amount, false),
+  };
 }
 
 // A memo is a reconciliation aid only. Never give a bank the customer's private Status link.

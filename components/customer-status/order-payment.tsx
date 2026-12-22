@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { CheckCircle2, CreditCard, RefreshCw } from 'lucide-react';
 import { PaymentMethods } from '@/components/payment/payment-methods';
 import { ZelleInstructions } from '@/components/payment/zelle-offices';
@@ -11,7 +11,7 @@ import { localCheckoutLabel, openTestCheckout } from '@/lib/customer-status/loca
 import { statusCopy } from '@/lib/customer-status/copy';
 import { sectionsCopy } from '@/lib/customer-status/sections-copy';
 import { checkoutLifetime, legacyBalance, paymentOffice } from '@/lib/customer-status/payment';
-import type { CustomerStatus } from '@/lib/customer-status/model';
+import type { CustomerStatus, LocalPreEvaluationStatus } from '@/lib/customer-status/model';
 import type { Locale } from '@/i18n/routing';
 import { StatusSection } from './status-section';
 import s from './status.module.css';
@@ -99,17 +99,31 @@ export function PaymentContact({ locale, office }: { locale: Locale; office: str
   );
 }
 
-type Props = {
-  record: CustomerStatus;
-  locale: Locale;
-  expired: boolean;
-  now: number;
-  onRefreshPayment: () => Promise<void>;
+type PreEvaluationOrder = Pick<CustomerStatus, 'id' | 'status' | 'payment' | 'office' | 'zelle'> & {
+  kind: 'pre-evaluation';
+  amount: number;
+  total?: number;
+  label: string;
+  checkoutLabel: string;
+  localCheckoutError: string;
+  local?: LocalPreEvaluationStatus;
+  canPay: boolean;
+  busy: boolean;
+  onCheckout: () => void;
 };
+
+type Props = {
+  locale: Locale;
+  onRefreshPayment?: () => Promise<void>;
+  children?: ReactNode;
+} & (
+  | { record: CustomerStatus; expired: boolean; now: number }
+  | { record: PreEvaluationOrder; expired?: never; now?: never }
+);
 
 export const waitingForOffice = (locale: Locale) => messages[locale].waiting;
 
-export function OrderPayment({ record, locale, expired, now, onRefreshPayment }: Props) {
+export function OrderPayment({ record, locale, expired, now = Date.now(), onRefreshPayment, children }: Props) {
   const t = sectionsCopy[locale],
     c = statusCopy[locale],
     m = messages[locale];
@@ -124,19 +138,26 @@ export function OrderPayment({ record, locale, expired, now, onRefreshPayment }:
   const lock = useRef(false);
   const [error, setError] = useState(false);
   const [notice, setNotice] = useState(false);
-  const { amount, office, payment, workflow, legacyPayment: state } = record;
-  const local = record.localTest?.payment;
+  const { amount, office, payment } = record;
+  const pre = 'kind' in record ? record : undefined;
+  const formal = 'kind' in record ? undefined : record;
+  const workflow = formal?.workflow;
+  const state = formal?.legacyPayment;
+  const managed = !!workflow || !!pre;
+  const testOrder = pre?.local ?? formal;
+  const local = testOrder?.localTest?.payment;
+  const disabled = !!busy || !!pre?.busy;
   const key = paymentOffice(office)?.payment;
   const paid = payment === 'paid' && state !== 'review';
   const reported = !paid && (record.zelle?.state === 'reported' || state === 'reported' || !!reportedMemo);
   const pending =
     ['submitted', 'processing'].includes(record.status) && ['pending', 'failed'].includes(payment);
-  const balance = workflow ? null : legacyBalance(record, now);
+  const balance = formal && !workflow ? legacyBalance(formal, now) : null;
   const active = (state === 'active' || record.zelle?.state === 'stripe') && !switched;
-  const zelle = !!key && (workflow ? !!record.zelle || !!local : payment === 'pending');
+  const zelle = !!key && (managed ? !!record.zelle || !!local : payment === 'pending');
   const card =
     local?.stripe ??
-    (!!workflow ||
+    (managed ||
       active ||
       Boolean(
         balance && checkoutTotal(balance.amount) >= 50 && balance.deadline - now >= checkoutLifetime * 1000,
@@ -147,11 +168,11 @@ export function OrderPayment({ record, locale, expired, now, onRefreshPayment }:
     !reportUncertain &&
     amount !== null &&
     amount > 0 &&
-    (workflow
+    (pre ? pre.canPay : workflow
       ? workflow.readOnly
         ? !!local
         : workflow.canPay
-      : record.source === 'live' &&
+      : formal?.source === 'live' &&
         !expired &&
         balance &&
         (card || zelle) &&
@@ -161,31 +182,33 @@ export function OrderPayment({ record, locale, expired, now, onRefreshPayment }:
     new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' }).format(cents / 100);
   const label = c.payments[payment as keyof typeof c.payments] || c.unknown;
   const contact = <PaymentContact locale={locale} office={office} />;
-  const refresh =
+  const refresh = !!onRefreshPayment &&
     !paid &&
     (reportUncertain ||
-      (workflow
+      (pre ? (reported || payment === 'pending' || !!local) && !(local && reported)
+        : workflow
         ? (!workflow.readOnly && (reported || payment === 'pending')) || (!!local && !reported)
-        : record.source === 'live' && (reported || pending || active || expired || state === 'review')));
+        : formal?.source === 'live' && (reported || pending || active || expired || state === 'review')));
 
   async function act(action: NonNullable<typeof busy>) {
-    if (lock.current) return;
+    if (lock.current || pre?.busy) return;
     lock.current = true;
     setBusy(action);
     setNotice(false);
     setError(false);
     try {
+      if (!onRefreshPayment && action !== 'stripe' && !local) throw new Error();
       if (action === 'reconcile') {
-        await onRefreshPayment();
+        await onRefreshPayment?.();
         setReportUncertain(false);
         setNotice(true);
         return;
       }
       if (!enabled) throw new Error();
-      if (record.localTest) {
+      if (testOrder?.localTest) {
         if (!local?.recipient.test) throw new Error();
         if (action === 'stripe' && local.stripe && amount && office) {
-          await openTestCheckout(record, locale);
+          await openTestCheckout(testOrder, locale);
         } else if (action === 'zelle') {
           setRecipient(local.recipient);
         } else if (action === 'reportZelle' && recipient?.test) {
@@ -194,8 +217,12 @@ export function OrderPayment({ record, locale, expired, now, onRefreshPayment }:
         } else throw new Error();
         return;
       }
-      const endpoint = workflow
-        ? '/api/evaluation/applications/' + record.id + (action === 'stripe' ? '/checkout' : '/zelle')
+      if (pre && action === 'stripe') {
+        pre.onCheckout();
+        return;
+      }
+      const endpoint = pre ? '/api/pre-evaluation/applications/' + record.id + '/zelle'
+        : workflow ? '/api/evaluation/applications/' + record.id + (action === 'stripe' ? '/checkout' : '/zelle')
         : '/api/customer-status/payment';
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -204,7 +231,7 @@ export function OrderPayment({ record, locale, expired, now, onRefreshPayment }:
           workflow && action === 'stripe'
             ? {}
             : {
-                ...(!workflow && { applicationId: record.id, locale }),
+                ...(!managed && { applicationId: record.id, locale }),
                 action,
                 expectedAmount: amount,
                 expectedOffice: office,
@@ -214,21 +241,26 @@ export function OrderPayment({ record, locale, expired, now, onRefreshPayment }:
       });
       if (!response.ok) {
         setRecipient(null);
-        await onRefreshPayment();
+        await onRefreshPayment?.();
         throw new Error();
       }
       const data = await response.json();
       if (action === 'reportZelle' && data.reported && recipient) {
         setReportedMemo(recipient.memo);
         setRecipient(null);
-        await onRefreshPayment();
+        await onRefreshPayment?.();
       } else if (
         (action === 'zelle' || action === 'switchToZelle') &&
         data.businessName &&
         data.email &&
         data.memo
       ) {
-        if (action === 'switchToZelle') setSwitched(true);
+        if (action === 'switchToZelle') {
+          // Refresh the pre-evaluation before displaying instructions. Its poll
+          // must not clear the recipient when the expired checkout disappears.
+          if (pre) await onRefreshPayment?.();
+          else setSwitched(true);
+        }
         setMethod('zelle');
         setRecipient(data);
       } else if (action === 'stripe' && data.url) {
@@ -268,7 +300,7 @@ export function OrderPayment({ record, locale, expired, now, onRefreshPayment }:
             type="button"
             title={m.refresh}
             aria-label={m.refresh}
-            disabled={!!busy}
+            disabled={disabled}
             aria-busy={busy === 'reconcile'}
             onClick={() => void act('reconcile')}
           >
@@ -276,6 +308,7 @@ export function OrderPayment({ record, locale, expired, now, onRefreshPayment }:
           </button>
         )}
       </div>
+      {children}
       {workflow?.confirmedQuote && (
         <p style={{ whiteSpace: 'pre-wrap' }}>{workflow.confirmedQuote.explanation}</p>
       )}
@@ -328,7 +361,7 @@ export function OrderPayment({ record, locale, expired, now, onRefreshPayment }:
         </p>
       ) : (
         <>
-          {!workflow && (
+          {!managed && (
             <div className={s.amountRow}>
               <span>{c.payment}</span>
               <strong>{expired ? c.payments.expired : label}</strong>
@@ -340,12 +373,12 @@ export function OrderPayment({ record, locale, expired, now, onRefreshPayment }:
               {active ? (
                 <p>{m.active}</p>
               ) : (
-                (zelle || !workflow) && (
+                (zelle || !managed || pre) && (
                   <PaymentMethods<'stripe' | 'zelle'>
                     legend={t.paymentIntro}
                     name="payment-method"
                     className={s.paymentChoices}
-                    disabled={!!busy}
+                    disabled={disabled}
                     selected={stripe ? 'stripe' : 'zelle'}
                     onChange={(value) => {
                       setMethod(value);
@@ -363,10 +396,9 @@ export function OrderPayment({ record, locale, expired, now, onRefreshPayment }:
               {!card && <p>{local ? m.unavailable : m.short}</p>}
               <PaymentTotals
                 locale={locale}
+                label={pre?.label}
                 base={amount}
-                total={
-                  stripe ? (local ? checkoutTotal(amount) : (workflow?.checkoutTotal ?? undefined)) : amount
-                }
+                total={stripe ? (pre?.total ?? (local ? checkoutTotal(amount) : workflow?.checkoutTotal ?? undefined)) : amount}
               />
               {!stripe && recipient && key ? (
                 <>
@@ -374,7 +406,7 @@ export function OrderPayment({ record, locale, expired, now, onRefreshPayment }:
                   <button
                     type="button"
                     className={`${s.portal} ${s.zelleAction}`}
-                    disabled={!!busy}
+                    disabled={disabled}
                     aria-busy={!!busy}
                     onClick={() => void act('reportZelle')}
                   >
@@ -385,13 +417,14 @@ export function OrderPayment({ record, locale, expired, now, onRefreshPayment }:
                 <button
                   type="button"
                   className={stripe ? s.portal : `${s.portal} ${s.zelleAction}`}
-                  disabled={!!busy}
+                  disabled={disabled}
                   aria-busy={!!busy}
                   onClick={() => void act(stripe ? 'stripe' : 'zelle')}
                 >
                   {stripe
                     ? local
                       ? localCheckoutLabel(locale)
+                      : pre ? pre.checkoutLabel
                       : workflow && !zelle
                         ? m.checkout
                         : t.continueOnline
@@ -402,24 +435,24 @@ export function OrderPayment({ record, locale, expired, now, onRefreshPayment }:
                 <button
                   type="button"
                   className={s.backButton}
-                  disabled={!!busy}
+                  disabled={disabled}
                   onClick={() => void act('switchToZelle')}
                 >
                   {m.switchMethod}
                 </button>
               )}
             </>
-          ) : workflow ? (
+          ) : managed ? (
             <>
               {amount !== null && (
-                <PaymentTotals locale={locale} base={amount} total={workflow.checkoutTotal ?? undefined} />
+                <PaymentTotals locale={locale} base={amount} label={pre?.label} total={pre?.total ?? workflow?.checkoutTotal ?? undefined} />
               )}
-              {record.localTest ? (
+              {testOrder?.localTest ? (
                 <p>
                   {expired ? c.expired : amount === null ? t.pendingQuote : amount === 0 ? m.zero : m.closed}
                 </p>
               ) : (
-                !workflow.readOnly && <p>{amount === null ? t.pendingQuote : m.closed}</p>
+                !workflow?.readOnly && <p>{amount === null ? t.pendingQuote : m.closed}</p>
               )}
             </>
           ) : (
@@ -446,7 +479,7 @@ export function OrderPayment({ record, locale, expired, now, onRefreshPayment }:
                   <p>
                     {t.pendingQuote} {contact}
                   </p>
-                ) : !state && record.portalUrl ? null : (
+                ) : !state && formal?.portalUrl ? null : (
                   <p>
                     {m.unavailable} {contact}
                   </p>
@@ -454,12 +487,12 @@ export function OrderPayment({ record, locale, expired, now, onRefreshPayment }:
               )}
               {!state &&
                 !expired &&
-                record.source === 'live' &&
-                record.portalUrl &&
+                formal?.source === 'live' &&
+                formal?.portalUrl &&
                 amount !== 0 &&
                 ['submitted', 'processing'].includes(record.status) &&
                 ['pending', 'unpaid', 'failed'].includes(payment) && (
-                  <a className={s.portal} href={record.portalUrl} target="_blank" rel="noreferrer">
+                  <a className={s.portal} href={formal?.portalUrl} target="_blank" rel="noreferrer">
                     {t.portal}
                   </a>
                 )}
@@ -469,7 +502,7 @@ export function OrderPayment({ record, locale, expired, now, onRefreshPayment }:
       )}
       {error && !reportUncertain && (
         <p role="alert" className={s.error}>
-          {m.error}
+          {local && pre && stripe ? pre.localCheckoutError : m.error}
         </p>
       )}
       {notice && <p role="status">{m.refreshed}</p>}

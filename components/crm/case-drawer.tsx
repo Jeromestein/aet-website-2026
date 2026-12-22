@@ -15,6 +15,7 @@ import { Badge, WorkspaceDialog, request, errorMessage, WorkspaceError } from '.
 import { FormalReviewForms, InternalNotesForm } from './review-forms';
 import { ConfirmQuoteForm } from './confirm-quote-form';
 import { FormalPaymentSummary } from './formal-payment-summary';
+import { ZelleReview } from './zelle-review';
 import { SupportingDocuments } from './supporting-document-row';
 import AnalysisHistory from './analysis-history';
 import {
@@ -148,6 +149,7 @@ export default function CaseDrawer({
         .filter((f: any) => !f.state || f.state === 'ready')
         .map((f: any) => (f.kind ? f : { ...f, kind: 'document' }))
     : [];
+  const zelle = !formal && ['reported', 'paid'].includes(record?.zelle?.state);
   const canVerifyPayment = formal ? !cloudPreview : record?.payment_verification_enabled === true;
   const client = formal ? record?.data.client : undefined;
   const address =
@@ -476,10 +478,25 @@ export default function CaseDrawer({
                   <PreEvaluationPayment
                     status={record.payment_status}
                     base={record.base_cents}
-                    total={record.checkout_cents}
+                    total={zelle ? record.base_cents : record.checkout_cents}
                     payments={record.payments}
+                    zelle={zelle}
                   >
-                    {canVerifyPayment && (
+                    {zelle && (
+                      <ZelleReview key={record.id+':'+record.version}
+                        preEvaluation transfer={record.zelle} test={record.test_payment}
+                        office={office} name={name} amount={record.base_cents}
+                        disabled={busy || !record.base_cents || record.status==='cancelled'}
+                        onReview={async action => {
+                          await request(base+'/admin/zelle', {
+                            action, version:record.version, expectedAmount:record.base_cents,
+                            expectedOffice:office, memo:record.zelle.memo,
+                          });
+                          await load();
+                          onSaved();
+                        }} />
+                    )}
+                    {canVerifyPayment && !zelle && (
                       <div data-crm-glass-ui="">
                         <CompactAction onClick={() => act({}, 'reconcile', 'Payment status checked.')}>
                           Verify Stripe payment

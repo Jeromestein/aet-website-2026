@@ -149,6 +149,11 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
  function submit(e:FormEvent){e.preventDefault();if(lookup==='idle') void check(id,true);}
  if (preEvaluation) return <PreEvaluationResult key={preEvaluation.id} locale={locale} id={preEvaluation.id}
   local={'localTest' in preEvaluation ? preEvaluation : undefined}
+  onRefreshLocal={async () => {
+    const latest = await readStatus(preEvaluation.id, preview, active.current?.signal);
+    if (!('kind' in latest) || !latest.readOnlyApplication) throw new Error('refresh_failed');
+    setPreEvaluation(current => current === preEvaluation ? latest : current);
+  }}
   readOnlyApplication={preEvaluation.readOnlyApplication} showCancel={showPreEvaluationCancel}/>;
  if (!record) return <main className={`${s.main} ${s.lookupPage}`} id="main-content">
   <header className={s.intro}><h1>{t.title}</h1><p>{t.intro}</p></header>

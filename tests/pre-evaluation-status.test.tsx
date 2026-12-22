@@ -45,14 +45,15 @@ describe('English result headings', () => {
 });
 
 describe('Pre-evaluation in the shared Status layout', () => {
-  it('offers only temporary uploads and test checkout for a locally opened unpaid application', () => {
+  it('offers temporary uploads and shared Stripe and Zelle controls for a local application', () => {
     const file = {id:'file',name:'Degree.pdf',size:100,uploadedAt:'2026-11-20T23:00:00Z'};
-    const snapshot = {...sample, can_checkout:false, files:[file]};
+    const snapshot = {...sample, office:'Miami', can_checkout:false, files:[file]};
     const html = renderToStaticMarkup(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
         <ApplicationResult locale="en" id={sample.id} showCancel readOnlyApplication={snapshot}
           local={{kind:'pre-evaluation',source:'live',id:sample.id,amount:1800,office:'Miami',
-            readOnlyApplication:snapshot,localTest:{payment:{stripe:true,total:1885},
+            readOnlyApplication:snapshot,localTest:{payment:{stripe:true,total:1885,
+              recipient:{memo:'AET-123456789ABC',test:true,email:'transfer@example.invalid',businessName:'AET Test'}},
               files:[{...file,id:'test',name:'Test.png'}]}}} />
       </NextIntlClientProvider>
     );
@@ -60,9 +61,25 @@ describe('Pre-evaluation in the shared Status layout', () => {
       'accept=".pdf,.jpg,.jpeg,.png"', messages.documents.clearLocal, copy('en').uploadLimits]) {
       expect(html).toContain(text);
     }
-    for (const text of ['Read only', '/api/pre-evaluation/files/', 'Pay &amp; unlock result', copy('en').cancel, 'Zelle']) {
+    expect(html).toContain('value="stripe"');
+    expect(html).toContain('value="zelle"');
+    for (const text of ['Read only', '/api/pre-evaluation/files/', 'Pay &amp; unlock result', copy('en').cancel]) {
       expect(html).not.toContain(text);
     }
+  });
+
+  it('keeps reported transfers locked until staff confirmation and blocks duplicate checkout', () => {
+    const html = render({office:'Miami',can_checkout:false,payment_status:'pending',result:assessment,
+      zelle:{state:'reported',memo:'AET-123456789ABC'}});
+    expect(html).toContain('Awaiting office confirmation');
+    expect(html).toContain('AET-123456789ABC');
+    expect(html).not.toMatch(/Released Equivalency|Released explanation|value="stripe"|Pay &amp; unlock result/);
+    expect(html).not.toContain(copy('en').cancel);
+  });
+
+  it('uses the shared payment selector and preserves the saved pre-evaluation label', () => {
+    const html = render({office:'Miami',zelle:{state:'ready',memo:'AET-123456789ABC'}},'zh');
+    for (const term of ['在线付款','Zelle 银行转账','学历预评估','US$18.85','id="status-payment"']) expect(html).toContain(term);
   });
 
   it('uses the same summary and released result for a saved, read-only application', () => {

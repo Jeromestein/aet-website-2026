@@ -1,7 +1,8 @@
 import { coreTable } from './connection';
 import { sixTableMode } from './convergence-mode';
 import { compact, compactFileRecords, reserveCompactFile, settleCompactFile } from './compact-files';
-import { convergedPaymentState, convergedReleaseEligible, recordedCheckoutTotal } from './converged-payment-state';
+import { convergedPaymentState, convergedReleaseEligible, preEvaluationZelleScope, recordedCheckoutTotal } from './converged-payment-state';
+import { preEvaluationZelleSummary } from '../customer-status/zelle';
 import 'server-only';
 import { createHash, randomUUID } from 'node:crypto';
 import type { Sql, TransactionSql } from 'postgres';
@@ -33,7 +34,10 @@ export async function readConverged(id: string, sql: DB = db(), lock = false): P
     ${compact()?sql`s.result_version`:sql`coalesce((s.result->>'version')::int,0)`} result_version,
     j.state as ai_status,j.error as ai_error,j.uploads_pending,j.attempts as ai_attempts,j.lease as ai_active_run,
     j.id as job_id,j.available_at as ai_available_at,j.locked_at as ai_locked_at,
-    ${convergedPaymentState(sql)} as payment_status
+    ${convergedPaymentState(sql)} as payment_status,
+    ${sixTableMode(db()) ? sql`(select jsonb_build_object('payment_id',p.payment_id,'payment_status',p.payment_status)
+      from ${coreTable(sql,'aet_payments')} p where p.application_id=a.id and ${preEvaluationZelleScope(sql)}
+      order by p.payment_status='paid' desc,p.created_at desc limit 1)` : sql`null`} as transfer
     from ${coreTable(sql,'aet_core_applications')} a join ${coreTable(sql,'aet_service_detail')} s on s.application_id=a.id and s.service_type='pre-evaluation'
     join ${coreTable(sql,'aet_ai_runs')} j on j.application_id=a.id and j.current and j.input_version=s.input_version where a.id=${id}`;
   if (app) { app.locale='en'; app.ai_pipeline='openai'; app.education=await coreEducation(sql,id); }
@@ -241,6 +245,7 @@ export async function statusConverged(sql:Sql,id:string,actor:import('./reader')
     return {id:a.id,first_name:a.first_name,middle_name:a.middle_name,last_name:a.last_name,email:a.email,country:a.country,
       status:a.status,payment_status:a.payment_status,ai_status:a.ai_status,uploads_pending:a.uploads_pending,
       can_checkout:canCheckout(a),previous_result:visible ? null : previousResult(a),
+      zelle:sixTableMode(sql) ? preEvaluationZelleSummary(a,canCheckout(a)) : undefined,
       requires_review:a.ai_error===REVIEW_REQUIRED || needsReview(a.result),
       customer_message:a.status==='needs_information' ? a.customer_message : null,
       document_issue:/^(document_|pdf_|image_|invalid_document|unreadable_document|encrypted_document|unsupported_document|uploads_incomplete)/.test(a.ai_error||''),

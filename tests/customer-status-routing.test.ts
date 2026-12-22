@@ -166,7 +166,8 @@ describe('historical formal Status', () => {
 
         it('uses the saved pre-evaluation price and Stripe test credentials without a customer reference', async () => {
           const result = await read();
-          expect(result.localTest.payment).toEqual({stripe:true,total:1988});
+          expect(result.localTest.payment).toMatchObject({stripe:true,total:1988,
+            recipient:{test:true,email:'transfer@example.invalid',memo:expect.stringMatching(/^AET-[A-F0-9]{12}$/)}});
           expect(result.readOnlyApplication).not.toHaveProperty('can_checkout');
           const invalid: Record<string, string>[] = [{total:'1'}, {amount:'2000'}, {office:'Boston'}];
           for (const override of invalid) {

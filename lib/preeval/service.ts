@@ -6,6 +6,7 @@ import { converged,submitConverged,staffConverged,workflowRows } from "../applic
 import { coreRuntimeEnabled, isCoreApplication, submitCore, coreProfile, recordCoreFile, workflowMutation } from '../application-core/runtime';
 import { createCoreShadowReader } from '../application-core/reader';
 import { checkoutTotal } from '../application/checkout-pricing';
+import { productionMode } from './production';
 import { pilotBase } from './saved-pricing';
 import { assessmentReady, canCheckout, needsReview, previousResult, REVIEW_REQUIRED } from './readiness';
 import { saveLegacyPreeval } from "../legacy-application/store";
@@ -148,6 +149,8 @@ export async function application(id: string, staff = false) {
       response.result_version=service?.result?.version ?? 0;
     }
     response.payment_verification_enabled = canVerifyPreEvaluationPayment();
+    response.version = app.version;
+    response.test_payment = !productionMode();
     response.office = app.office;
     response.notes = app.notes;
     response.ai_error = app.ai_error;
@@ -157,7 +160,9 @@ export async function application(id: string, staff = false) {
     response.audit = sixTableMode(db()) ? [] :
       await db()`select actor,action,detail,created_at from ${table("preeval.audit")} where application_id=${id} order by created_at desc limit 50`;
     response.payments =
-      converged() ? await db()`select checkout_session_id as session_id,amount_cents,payment_status as status,refunded_cents,created_at from ${coreTable(db(),'aet_payments')} where application_id=${id} order by created_at desc` : await db()`select session_id,amount_cents,status,refunded_cents,created_at from ${table("preeval.payments")} where application_id=${id} order by created_at desc`;
+      converged() ? await db()`select checkout_session_id as session_id,
+        ${sixTableMode(db()) ? db()`provider,paid_at,case when provider='zelle' then payment_id end as payment_id,` : db()``}
+        amount_cents,payment_status as status,refunded_cents,created_at from ${coreTable(db(),'aet_payments')} where application_id=${id} order by created_at desc` : await db()`select session_id,amount_cents,status,refunded_cents,created_at from ${table("preeval.payments")} where application_id=${id} order by created_at desc`;
     response.runs =
       await db()`select id,input_version,input,output,state,error,created_at,model,response_id,usage,prompt_version from ${table("preeval.ai_runs")} where application_id=${id} order by created_at desc limit 10`;
   }

@@ -133,9 +133,11 @@ export async function readLocalStatus(id: string, preview: boolean) {
   ) {
     const key = paymentOffice(office)?.payment;
     const total = app.checkout_cents ?? checkoutTotal(amount);
-    if (key && Number.isSafeInteger(amount) && amount > 0 && Number.isSafeInteger(total) &&
-        total >= amount && total >= 50 && total <= 99_999_999)
-      localTest.payment = { total, stripe: stripePaymentMode() === 'test' && stripeAvailable(key) };
+    if (office && key && !app.zelle && Number.isSafeInteger(amount) && amount > 0 && Number.isSafeInteger(total) &&
+        total >= amount && total >= 50 && total <= 99_999_999) {
+      const recipient = instructions('local-pre-evaluation-' + id, office, amount, false);
+      if (recipient.test) localTest.payment = { recipient, total, stripe: stripePaymentMode() === 'test' && stripeAvailable(key) };
+    }
   }
   return record;
 }

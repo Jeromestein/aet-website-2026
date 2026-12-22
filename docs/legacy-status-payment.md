@@ -1,13 +1,14 @@
-# Formal application payments on Status
+# Application payments on Status
 
 ## Eligibility and amounts
 
-Current and historical formal applications share the Status payment panel.
+Current pre-evaluations and current and historical formal applications share
+the Status payment panel.
 The standalone [Payment page](../content/payment/README.md) shares the method
 selector and Zelle guide. Its card form still accepts a customer-entered amount.
 Status uses the application checkout and reads the saved fee and office on the
 server. A change to either invalidates the previous transfer instructions.
-Pre-evaluations keep their own payment workflow.
+Pre-evaluations keep their own settlement and result publication workflow.
 
 Current formal applications retain their Stripe settlement and account routing.
 Positive, confirmed fees on open applications qualify for Zelle when enabled.
@@ -27,7 +28,22 @@ submission. Only submitted and processing cases are eligible.
   A new session must fit the remaining window and meet the card minimum.
   See [Stripe Checkout session creation](https://docs.stripe.com/api/checkout/sessions/create).
 
-## Zelle on both generations
+## Current pre-evaluations
+
+An eligible six-table order needs a completed assessment for the latest inputs
+and no outstanding upload or review hold. Stripe uses the existing main
+account and saved checkout total. A verified payment releases the result
+automatically. Zelle uses the saved base amount without a card fee.
+
+After **I sent the transfer**, the pending receipt blocks another checkout.
+In **CRM → Payment**, office staff match the deposit, amount and memo before
+selecting **Mark paid via Zelle** and confirming. This action requires the
+customer report. **Dismiss report** reopens eligible payment options.
+Confirmation runs the same publication checks as Stripe. If new material
+arrived, release waits for the updated assessment. The result email follows
+the existing publication workflow.
+
+## Zelle on formal applications
 
 Status shows the saved balance without a card fee. The selected Payment office
 determines the bank and email in `content/payment/bank-details.json`. The six
@@ -56,15 +72,16 @@ private application link. The memo alone never proves receipt.
 
 ## Owner release
 
-1. Leave `STATUS_ZELLE_ENABLED=false` (current formal applications) and
+1. Leave `STATUS_ZELLE_ENABLED=false` (current formal and pre-evaluation applications) and
    `STATUS_LEGACY_PAYMENTS=false` (both methods for historical applications)
    during initial rollout. Local and
    Preview cannot create live historical checkouts. Keep existing application
    release and database settings unchanged.
 2. Confirm the Production application origin serves the new Status page.
    Verify both live merchant accounts, keys and independent signing secrets.
-   The main account serves Miami, Los Angeles and San Francisco through
-   `/api/pre-evaluation/stripe-webhook`. Boston and New York use the Boston
+   The main account serves pre-evaluations and formal applications for Miami,
+   Los Angeles and San Francisco through `/api/pre-evaluation/stripe-webhook`.
+   Formal applications for Boston and New York use the Boston
    account through `/api/stripe/webhook/bos`. Both handlers need Checkout
    completion and expiry events, asynchronous success and failure events and
    `charge.refunded`. Verify access to retrieve the account, Checkout session,

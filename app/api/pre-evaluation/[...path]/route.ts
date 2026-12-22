@@ -43,6 +43,7 @@ import { scheduleAI } from "@/lib/preeval/ai-scheduler";
 import { coreRuntimeEnabled, isCoreApplication, coreAdminApplications } from "@/lib/application-core/runtime";
 import { coreTable } from "@/lib/application-core/connection";
 import { requireStaffApplication } from "@/lib/staff/session";
+import { preEvaluationZelle, reviewPreEvaluationZelle } from "@/lib/application-core/pre-evaluation-zelle";
 import { staffPreviewResponse } from "@/lib/crm/document-preview";
 import { coreSupportingFile, downloadCoreFile } from "@/lib/application-core/documents";
 import { downloadFile } from "@/lib/preeval/dropbox";
@@ -213,6 +214,16 @@ async function handler(
       if (path[2] === "retry-ai" && isPost) {
         await limit("ai-retry:" + id, 3, 600);
         await retryAnalysis(id); await scheduleAI(id); return response({ ok: true });
+      }
+      if (path.length === 4 && path[2] === "admin" && path[3] === "zelle" && isPost) {
+        const staff = await requireStaffApplication("preeval", id);
+        const result = await reviewPreEvaluationZelle(id, body, staff);
+        after(() => deliverApplicationEmails(id));
+        return response(result);
+      }
+      if (path.length === 3 && path[2] === "zelle" && isPost) {
+        await limit("preeval-zelle:" + id, 15, 600);
+        return response(await preEvaluationZelle(id, body));
       }
       if (path[2] === "checkout" && isPost) {
         await limit("checkout:" + id, 10, 600);

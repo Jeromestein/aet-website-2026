@@ -341,12 +341,17 @@ These checks do not activate hosted Production.
   and an expired historical payment. Keep hosted files and payments unchanged.
 - [x] Verify local pre-evaluation Status on desktop and mobile with an unpaid
   CRM Live application. Check the fifth upload, sixth-file limit, reload,
-  cleanup and Stripe sandbox total. Confirm the original files, payment
-  records and assessment remain unchanged.
+  cleanup, Stripe sandbox total, Zelle instructions, report and reset.
+  Confirm the original files, payment records and assessment remain unchanged.
+- [x] Check the shared pre-evaluation payment selector and office review UI
+  on desktop and mobile. Use disposable PostgreSQL to verify Stripe settlement,
+  Zelle report, dismissal and confirmation, office scope, duplicate prevention
+  and the assessment publication guard.
 - [ ] Complete the [Status payment rollout](legacy-status-payment.md).
   Verify both signed merchant endpoints, historical portal cutover, CRM
   permissions, customer return, settlement, refund and Zelle confirmation
-  on designated current and historical orders after owner activation.
+  on designated current and historical orders after owner activation. Include
+  a current pre-evaluation with a ready, unpaid assessment for each method.
 - [ ] After owner deployment, verify a signed-out lookup on `www` for a
   historical ID, a current ID and an unknown ID. Compare the original portal's
   contact, education, service, delivery, fees and files. Verify a permitted

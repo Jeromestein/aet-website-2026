@@ -20,7 +20,7 @@ export type LocalPreEvaluationStatus = {
   office: string | null;
   amount: number;
   readOnlyApplication: {files: StatusFile[] | null};
-  localTest: {files: StatusFile[]; payment?: {stripe:boolean; total:number}};
+  localTest: {files: StatusFile[]; payment?: {stripe:boolean; total:number; recipient: ZelleInstructions}};
 };
 
 export type CustomerStatus = {

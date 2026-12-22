@@ -60,6 +60,7 @@ export async function readLocalLiveStatus(id: string) {
         first_name:d.first_name,middle_name:d.middle_name,last_name:d.last_name,pronouns:d.pronouns,
         date_of_birth:d.date_of_birth,customer_notes:d.customer_notes,
         status:r.status,payment_status:r.payment_status,ai_status:d.ai_status,uploads_pending:d.uploads_pending,
+        zelle:d.zelle_memo ? {state:r.payment_status==='paid' ? 'paid' : 'reported',memo:d.zelle_memo} : undefined,
         customer_message:r.status==='needs_information' ? d.customer_message : null,requires_review:d.requires_review,
         previous_result:d.previous_result,
         result:d.result, base_cents:d.base_cents ?? PREVIOUS_BASE_CENTS, checkout_cents:r.amount,

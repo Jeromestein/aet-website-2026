@@ -209,7 +209,8 @@ Test payments leave the official result locked.
 An open application with a positive balance and supported office can show
 test payment options. Stripe requires test mode and a test key for the office.
 Checkout opens in a new tab with a test identity and returns to the test
-payment result. Formal applications also offer Zelle with a simulated recipient and a local reference.
+payment result. Eligible formal applications and current pre-evaluations
+also offer Zelle with a simulated recipient and a local reference.
 Reset the transfer or reload to try again. Neither action updates CRM, sends
 a customer email or settles the source application. Hosted verification
 remains separate.

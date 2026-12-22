@@ -3,7 +3,6 @@ import type { Locale } from "@/i18n/routing";
 import { ContinueWithoutDocuments, PreEvaluationStatus, type PreEvaluationRecord } from "./status";
 import statusStyles from "@/components/customer-status/status.module.css";
 import { FileManager } from "@/components/documents/file-manager";
-import { openTestCheckout } from "@/lib/customer-status/local-checkout";
 import type { LocalPreEvaluationStatus } from "@/lib/customer-status/model";
 import { UploadRecovery } from "@/components/documents/upload-recovery";
 import { PreevalDocumentUploader, type SavedFile } from "./document-uploader";
@@ -345,6 +344,7 @@ export function ApplicationResult({
   id,
   showCancel,
   readOnlyApplication,
+  onRefreshLocal,
   local,
 }: {
   locale: Locale;
@@ -352,6 +352,7 @@ export function ApplicationResult({
   showCancel: boolean;
   readOnlyApplication?: ReadOnlyPreEvaluation;
   local?: LocalPreEvaluationStatus;
+  onRefreshLocal?: () => Promise<void>;
 }) {
   const openedDocuments = useRef(false);
   const latestRead = useRef(0);
@@ -401,16 +402,7 @@ export function ApplicationResult({
     }
   }, [app]);
   async function action(name: string, body: Record<string, unknown> = {}) {
-    if (local) {
-      if (busy || name !== 'checkout' || !local.localTest.payment?.stripe) return;
-      setBusy('checkout');
-      setError('');
-      try { await openTestCheckout(local, locale); }
-      catch { setError(t.localCheckoutError); }
-      finally { setBusy(''); }
-      return;
-    }
-    if (readOnlyApplication || (name === 'checkout' && !app?.can_checkout)) return;
+    if (local || readOnlyApplication || (name === 'checkout' && !app?.can_checkout)) return;
     setBusy(name);
     setError("");
     try {
@@ -442,6 +434,11 @@ export function ApplicationResult({
 
   return (
     <PreEvaluationStatus app={app} locale={locale} readOnly={!!readOnlyApplication} local={local}
+      onRefreshPayment={readOnlyApplication ? onRefreshLocal : async () => {
+        if (app.payment_status === 'pending' && app.zelle?.state !== 'reported')
+          await api('applications/' + id + '/reconcile', {});
+        if (!await load()) throw new Error('refresh_failed');
+      }}
       cancelledCheckout={cancelled} showCancel={showCancel} busy={busy} error={error || loadError} onAction={action}>
       {readOnlyApplication?.files === null && <p>{{
           en: 'Files from the previous system are not available in this local view.',

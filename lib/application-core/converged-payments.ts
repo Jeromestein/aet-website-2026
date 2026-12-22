@@ -39,6 +39,7 @@ export async function checkoutConverged(id:string, locale?: Language) {
     if(a.payment_status==='waived')throw new AppError('payment_not_required',409);
     if(a.status==='cancelled')throw new AppError('application_cancelled',409);
     if(['paid','partially_refunded','refunded'].includes(a.payment_status))throw new AppError('already_paid',409);
+    if(a.transfer)throw new AppError('payment_locked',409);
     if(!canCheckout(a))throw new AppError('assessment_not_ready',409);
     const base = a.base_cents ?? PREVIOUS_BASE_CENTS;
     const total = a.checkout_cents ?? checkoutTotal(base);
@@ -144,15 +145,22 @@ export async function reconcileConverged(id:string) {
 }
 // The caller holds the application lock. A superseded assessment cannot keep
 // a usable Checkout URL in a second tab.
-export async function expireAssessmentCheckout(tx:TransactionSql,id:string) {
+export async function expireAssessmentCheckout(tx:TransactionSql,id:string,verifySwitch=false) {
     for(const p of await tx`select * from ${coreTable(tx,'aet_payments')} where application_id=${id}
         and provider='stripe' and provider_account=${account()} and provider_mode=${mode()} and source is distinct from 'formal-evaluation'
         and payment_status in ('open','pending')`){
       if(!p.checkout_session_id)throw new AppError('payment_reconciliation_required',409);
       const s=await (await client()).checkout.sessions.retrieve(p.checkout_session_id);
       if(!paymentModeMatches(s) || s.metadata?.applicationId!==id || s.metadata?.pilot!==preEvaluationPaymentTag())throw new AppError('invalid_payment');
+      if(verifySwitch && (s.id!==p.checkout_session_id || s.client_reference_id!==id ||
+          s.amount_total!==p.amount_cents || s.currency!=='usd' || s.mode!=='payment'))
+        throw new AppError('invalid_payment',409);
       if(s.payment_status==='paid')return s;
-      if(requireOpenOrExpired(s)==='open')await (await client()).checkout.sessions.expire(s.id);
+      if(requireOpenOrExpired(s)==='open'){
+        const expired = await (await client()).checkout.sessions.expire(s.id);
+        if(verifySwitch && (expired.id!==s.id || expired.status!=='expired' || expired.payment_status!=='unpaid' || !paymentModeMatches(expired)))
+          throw new AppError('payment_reconciliation_required',409);
+      }
       await tx`update ${coreTable(tx,'aet_payments')} set payment_status='expired',updated_at=now() where id=${p.id}`;
     }
     return null;
@@ -160,7 +168,7 @@ export async function expireAssessmentCheckout(tx:TransactionSql,id:string) {
 export async function cancelConverged(id:string,actor:string) {
   const paid=await db().begin(async tx=>{
     const a=await readConverged(id,tx,true);if(!a)throw new AppError('not_found',404);
-    if(['paid','partially_refunded'].includes(a.payment_status))throw new AppError('contact_for_cancellation',409);
+    if(a.transfer || ['paid','partially_refunded'].includes(a.payment_status))throw new AppError('contact_for_cancellation',409);
     if(a.status==='cancelled')return null;
     const settled=await expireAssessmentCheckout(tx,id);
     if(settled)return settled;
