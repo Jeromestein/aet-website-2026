@@ -54,6 +54,7 @@
   .guideAside { position: sticky; top: 96px; }
 }
 .sectionHeading h1 { margin: 0; font-size: clamp(32px, 4vw, 46px); line-height: 1.15; letter-spacing: -.035em; }
+.sectionHeading > svg + h2 { flex: 1 1 0; min-width: 0; text-wrap: balance; }
 .sectionHeading .badge { margin: 0; }
 @media (max-width: 850px) {
   .layout { display: block; }

@@ -245,6 +245,66 @@ describe('historical formal Status', () => {
       expect(mocks.loadOld).not.toHaveBeenCalled();
     });
 
+    describe('historical pre-evaluation lookup', () => {
+      const staff = {id:'actor', offices:['Miami'], include_unassigned:true};
+      const missing = new AppError('not_found',404);
+      const legacy = {
+        row:{id,status:'completed',created_at:'2026-01-02T00:00:00Z',first_name:'Alex',email:'case@example.invalid'},
+        educations:[{...row.educations[0],ai_output:'Bachelor degree',internal:'private'}],
+        payments:[{payment_status:'pending'},{payment_status:'paid',due_amount:'19.00',payment_id:'private'}],
+      };
+      beforeEach(() => {
+        mocks.staff.mockResolvedValue(staff);
+        mocks.loadOld.mockRejectedValueOnce(missing);
+      });
+
+      it('opens the saved result only after a formal miss, with no provider calls or local checkout', async () => {
+        mocks.loadOld.mockResolvedValueOnce(legacy);
+        const response = await check(id);
+        expect(response.status).toBe(200);
+        const body = await response.json();
+        expect(body).toMatchObject({id,kind:'pre-evaluation',readOnlyApplication:{
+          id,status:'completed',payment_status:'paid',created_at:legacy.row.created_at,base_cents:1900,
+          result:{result:'Bachelor degree',reasoning:''},files:null,
+          education:{school_name:'Example University',start_date:'2015-09',end_date:''},
+        }});
+        expect(JSON.stringify(body)).not.toMatch(/private|ai_output|payment_id|localTest|can_checkout/);
+        expect(mocks.loadOld).toHaveBeenNthCalledWith(1,mocks.liveQuery,'formal',id,staff);
+        expect(mocks.loadOld).toHaveBeenNthCalledWith(2,mocks.liveQuery,'preeval',id,staff);
+        expect(mocks.fetch).not.toHaveBeenCalled();
+      });
+
+      it.each([
+        ['completed','unpaid'],['processing','paid'],['cancelled','paid'],
+        ['completed','refunded'],['completed','partially_refunded'],
+      ])('withholds the saved assessment for %s / %s', async (status,payment) => {
+        const payments = payment.includes('refunded') ? [...legacy.payments,{payment_status:payment}]
+          : payment === 'unpaid' ? [] : legacy.payments;
+        mocks.loadOld.mockResolvedValueOnce({...legacy,row:{...legacy.row,status},payments});
+        const body = await (await check(id)).json();
+        expect(body.readOnlyApplication).toMatchObject({status,payment_status:payment,result:null});
+        expect(JSON.stringify(body)).not.toContain('Bachelor degree');
+      });
+
+      it('requires Unassigned access and keeps drafts and unknown IDs hidden', async () => {
+        mocks.staff.mockResolvedValueOnce({...staff,include_unassigned:false});
+        expect((await check(id)).status).toBe(404);
+        expect(mocks.loadOld).toHaveBeenCalledOnce();
+        mocks.loadOld.mockRejectedValueOnce(missing).mockResolvedValueOnce({...legacy,row:{...legacy.row,status:'draft'}})
+          .mockRejectedValue(missing);
+        expect((await check(id)).status).toBe(404);
+        expect((await check(id)).status).toBe(404);
+      });
+    });
+
+    it('does not retry an office denial or database failure as a pre-evaluation', async () => {
+      mocks.staff.mockResolvedValue({id:'actor',offices:[],include_unassigned:true});
+      mocks.loadOld.mockRejectedValueOnce(new AppError('access_denied',403)).mockRejectedValueOnce(new Error('offline'));
+      expect((await check(id)).status).toBe(403);
+      expect((await check(id)).status).toBe(503);
+      expect(mocks.loadOld.mock.calls.map(call => call[1])).toEqual(['formal','formal']);
+    });
+
     it('keeps failed local Preview reads and non-formal IDs away from Live', async () => {
       mocks.query.mockRejectedValueOnce(new Error('unavailable')).mockResolvedValueOnce([{primary_service:'pre-evaluation'}]);
       expect((await check(id)).status).toBe(503);

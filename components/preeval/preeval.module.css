@@ -301,24 +301,6 @@
   background: #fff0eb;
   color: #943816;
 }
-.result {
-  background: var(--blue);
-  border: 1px solid #c6dbed;
-}
-.result strong {
-  display: block;
-  font-size: 28px;
-  line-height: 1.4;
-  margin: 20px 0;
-}
-.resultActions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
-  gap: 12px;
-  margin-top: 28px;
-  text-align: center;
-  text-wrap: balance;
-}
 .details {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -619,7 +601,3 @@
 @media (max-width: 760px) {
   .main.publicMain { padding-top: 108px; }
 }
-
-/* The shared Status route presents the result on the same surface as formal evaluations. */
-.statusResult { background: linear-gradient(180deg, var(--blue), var(--paper) 320px); }
-.statusResult .card { padding: 0; border: 0; border-radius: 0; background: transparent; margin-block: clamp(32px, 5vw, 48px); }

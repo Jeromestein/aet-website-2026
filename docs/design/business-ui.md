@@ -165,7 +165,12 @@ country separately from study country, one education and USD 18.85 total (USD 18
 plus USD 0.85 processing). Review requires the existing terms and disclaimer.
 Preserve per-service retry IDs, drafts and Start over. Submission opens the saved
 application's document section; never show an unsaved-preview notice for this
-connected service. Retain the existing result/status layout and saved URLs.
+connected service. Keep saved URLs and the `#documents` anchor. Use the formal
+Status layout, summary, office request, fee breakdown and application review.
+Keep the application ID on its own line. Show the original degree and institution
+with the payment action or released U.S. equivalency, above the uploaded files.
+Keep the reading surface flat. Use Liquid Glass for the responsive next-step
+guide and document actions.
 
 Supporting documents remain optional. Show an explicit continue-without-documents
 choice only before any upload begins on a new unified application. Pending or
@@ -181,7 +186,13 @@ Use `/application` for intake and `/status` for both services. Route by the
 Application ID and show the relevant documents, payment and result controls.
 On the new website, old pre-evaluation start and lookup paths redirect to these pages.
 
-Below a released result, group two localized actions. **Continue To Credential
+Display current and previous U.S. equivalency headings in English title case.
+Preserve common degree abbreviations and keep short hyphenated words together.
+Leave the stored result and the explanation unchanged.
+
+Below a released result, group two localized Liquid Glass actions. Use navy
+for the primary action and pale blue for the secondary one. Stack them at
+phone widths. **Continue To Credential
 Evaluation** opens `/application?service=evaluation` with formal evaluation
 selected. **Learn More About Credential Evaluation** opens `/evaluation`.
 

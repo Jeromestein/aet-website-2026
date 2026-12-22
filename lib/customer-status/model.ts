@@ -31,15 +31,16 @@ export type CustomerStatus = {
  evaluee: {first:string;middle:string;last:string;birth:string;pronouns:string};
  educations: {id:string;country:string;degree:string;school:string;start:string;end:string}[];
 };
+export function legacyStudyMonth(value: unknown): string {
+  if (!value || typeof value !== 'object') return '';
+  const {year, month} = value as Record<string, unknown>;
+  return [year, month].every(v => typeof v === 'string' || typeof v === 'number')
+    ? `${year}-${String(month).padStart(2,'0')}` : '';
+}
+
 // Explicit customer fields authorized for the legacy Application ID view; exclude staff notes and reports.
 export function projectStatus(row: Record<string, any>, educations: Record<string, any>[] = [], source: CustomerStatus['source'] = 'live'): CustomerStatus {
   const text = (value: unknown): string => typeof value === 'string' ? value : '';
-  const month = (value: unknown): string => {
-    if (!value || typeof value !== 'object') return '';
-    const {year, month} = value as Record<string, unknown>;
-    return [year, month].every(v => typeof v === 'string' || typeof v === 'number')
-      ? `${year}-${String(month).padStart(2,'0')}` : '';
-  };
   const birth = row.date_of_birth instanceof Date ? row.date_of_birth.toISOString().slice(0,10) : text(row.date_of_birth).slice(0,10);
   const submitted = timestamp(row.submitted_at);
   return {
@@ -48,7 +49,7 @@ export function projectStatus(row: Record<string, any>, educations: Record<strin
     portalUrl: source==='preview'?null: 'https://app.americantranslationservice.com/status?applicationId='+encodeURIComponent(row.id),
     client: {name:text(row.name),country:text(row.country),street:[row.street_address,row.street_address2].map(text).filter(Boolean).join(', '),city:[row.city,row.region,row.zip_code].map(text).filter(Boolean).join(', '),phone:text(row.phone),fax:text(row.fax),email:text(row.email),purpose:text(row.purpose),notes:text(row.purpose_other)},
     evaluee: {first:text(row.first_name),middle:text(row.middle_name),last:text(row.last_name),birth,pronouns:text(row.pronouns)},
-    educations: educations.map(education => ({id:text(education.id),country:text(education.country_of_study),degree:text(education.degree_obtained),school:text(education.school_name),start:month(education.study_start_date),end:month(education.study_end_date)})),
+    educations: educations.map(education => ({id:text(education.id),country:text(education.country_of_study),degree:text(education.degree_obtained),school:text(education.school_name),start:legacyStudyMonth(education.study_start_date),end:legacyStudyMonth(education.study_end_date)})),
     id: row.id, status: row.status, payment: row.payment_status || 'pending', submitted,
     paid: timestamp(row.paid_at), office: row.office || null, services: services(row.service_type),
     amount: cents(row.due_amount), completion: completionFor('formal', row),

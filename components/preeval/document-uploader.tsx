@@ -7,7 +7,7 @@ import styles from '@/components/documents/documents.module.css';
 import { copy, errorText, stateLabel } from '@/lib/preeval/copy';
 import { uploadDocuments, validateDocuments, type UploadApi, type UploadPhase } from '@/lib/preeval/upload-client';
 
-type SavedFile = {id: string; name: string; state: string; bytes: number; created_at?: string};
+export type SavedFile = {id: string; name: string; state: string; bytes: number; created_at?: string};
 type QueueRow = {id: string; file: File; status: UploadPhase | 'pending'; percent: number};
 
 export function PreevalDocumentUploader({ id, locale, files, canUpload, busy, setBusy, reload, api, children }: {

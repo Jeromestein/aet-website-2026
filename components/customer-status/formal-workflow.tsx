@@ -1,10 +1,9 @@
 'use client';
-import {FileDown,Upload} from 'lucide-react';
+import {FileDown} from 'lucide-react';
 import type {Locale} from '@/i18n/routing';
 import type {CustomerStatus} from '@/lib/customer-status/model';
-import { GlassButton } from '@/components/liquid-glass/glass-button';
 import { sectionsCopy } from '@/lib/customer-status/sections-copy';
-import { StatusSection } from './status-section';
+import { OfficeRequest, StatusSection } from './status-section';
 import s from './status.module.css';
 
 const copy={
@@ -21,12 +20,8 @@ export function FormalWorkflow({record,locale,part}:WorkflowProps) {
   if (record.status !== 'needs_information') return null;
   const canUpload = !!record.localTest || (record.documents?.state === 'ready' && record.documents.canUpload);
   if (!w.message && !canUpload) return null;
-  return <div className={s.officeRequest} data-status-glass="">
-   {w.message && <><h3>{t.request}</h3><p>{w.message}</p></>}
-   {canUpload && <GlassButton asChild size="lg" material="tinted" className={s.primaryGlass} icon={<Upload />} iconPosition="start">
-    <a href="#status-upload">{sectionsCopy[locale].upload}</a>
-   </GlassButton>}
-  </div>;
+  return <OfficeRequest title={t.request} message={w.message} uploadLabel={sectionsCopy[locale].upload}
+   href={canUpload ? '#status-upload' : undefined} />;
  }
  return <StatusSection><div className={s.sectionHeading}><FileDown size={24}/><h2>{t.report}</h2></div>{w.report?<><p>{w.report.name}</p>{!w.readOnly && <a className={s.portal} href={`/api/evaluation/applications/${record.id}/files/${w.report.id}`}>{t.download}</a>}</>:<p>{t.waiting}</p>}</StatusSection>;
 }

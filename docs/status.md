@@ -233,6 +233,10 @@ and a resettable Zelle simulation for eligible formal applications.
 [Local testing](development.md#local-status-testing) preserves the original
 files and payment state. Authorized staff can use current and historical
 Production IDs when Live is enabled. Explicit Preview never uses Live.
+For historical pre-evaluations, local Status requires the CRM Unassigned
+grant. It shows saved education details and the stored outcome for completed,
+paid cases. Older records may lack a separate explanation. Historical
+attachments are unavailable in this view.
 Local request limits run in the dev process because the old Preview
 rate table was retired. Desktop and mobile checks covered a historical ID
 and two existing synthetic Preview records, including a released report.
@@ -244,8 +248,13 @@ residence country, one education and customer notes in existing canonical fields
 Review shows the saved pricing and requires acceptance of the terms. Successful submission opens the saved
 application's document section; AI waits for upload completion or an explicit
 no-documents choice on a pristine application. Failed uploads cannot be skipped.
-Pre-evaluation and formal Status share the saved-file list, drop zone and upload
-queue. Each flow displays its own file limits and submits to its own upload API.
+Pre-evaluation and formal Status share the layout, progress summary, next-step
+guide, office requests, fee breakdown, saved application details and upload
+controls. Pre-evaluation shows the Stripe action or the released equivalency
+and reasoning directly below the summary. The result heading uses display-only
+title case. Tinted glass links lead to formal intake and service information.
+Each flow displays its own file
+limits and submits to its own upload API.
 Office-scoped CRM shows the saved contact fields and customer notes.
 
 On Preview, formal Status and CRM read indexed supporting documents. Refresh

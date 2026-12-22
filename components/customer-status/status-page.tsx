@@ -1,24 +1,23 @@
 "use client";
 import dynamic from 'next/dynamic';
-import preeval from '../preeval/preeval.module.css';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Clock3 } from 'lucide-react';
 import type { Locale } from '@/i18n/routing';
+import type { ReadOnlyPreEvaluation } from '@/components/preeval/customer';
 import { paymentWindow } from '@/lib/customer-status/payment-window';
 import { statusCopy } from '@/lib/customer-status/copy';
 import { statusLookup, type CustomerStatus } from '@/lib/customer-status/model';
 import { ApplicationIdField, LookupButton } from '@/components/ui/application-lookup';
 import { PaymentContact, waitingForOffice } from './order-payment';
-import { StatusGuide } from './status-guide';
-import { StatusSection } from './status-section';
+import { ReadOnlyNotice, StatusFacts, StatusLayout, StatusSummary, statusDate } from './status-section';
 import { FormalWorkflow } from './formal-workflow';
 import '@/components/ui/glass-utilities.css';
 import s from './status.module.css';
 import { intakeCopy } from '@/lib/application/intake-copy';
 import { StatusSections } from './sections';
 const PreEvaluationResult = dynamic(() => import('../preeval/customer').then(module => module.ApplicationResult));
-type PreEvaluationLookup = { kind: 'pre-evaluation'; id: string; readOnlyApplication?: Record<string,unknown> };
+type PreEvaluationLookup = { kind: 'pre-evaluation'; id: string; readOnlyApplication?: ReadOnlyPreEvaluation };
 type LookupResult = CustomerStatus | PreEvaluationLookup;
 async function readStatus(applicationId: string, preview: boolean, signal?: AbortSignal): Promise<LookupResult> {
  const response = await fetch('/api/customer-status'+(preview?'?source=preview':''), {
@@ -82,7 +81,6 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
   (chooseFile ?? panel).focus({preventScroll: true});
   panel.scrollIntoView({block: 'start', behavior: 'instant'});
  }, [uploadId]);
- const date=(value:string)=>{const d=new Date(value);return value&&Number.isFinite(d.getTime())?new Intl.DateTimeFormat(locale==='zh'?'zh-CN':locale,{dateStyle:'medium',timeStyle:'short'}).format(d):t.unknown;};
  const remaining=record?.deadline?Math.max(0,Math.floor((new Date(record.deadline).getTime()-now)/1000)):0;
  const serviceLabel = record?.services.split(', ').map(name => {
   if (name === 'Translation') return navigation('translation');
@@ -148,17 +146,13 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
   void verifyReturn();
  },[record,initialId,returnCheck]);
  function submit(e:FormEvent){e.preventDefault();if(lookup==='idle') void check(id,true);}
- if (preEvaluation) return <div className={`${preeval.page} ${preeval.statusResult}`}>
-  <main id="main-content" className={`${preeval.main} ${preeval.publicMain} ${preeval.narrow}`}>
-   <PreEvaluationResult key={preEvaluation.id} locale={locale} id={preEvaluation.id} readOnlyApplication={preEvaluation.readOnlyApplication} showCancel={showPreEvaluationCancel}/>
-  </main>
- </div>;
- return <main className={[s.main, record ? s.resultPage : s.lookupPage].join(' ')} id="main-content">
-  {!record && <header className={s.intro}><h1>{t.title}</h1><p>{t.intro}</p></header>}
-  <div className={record ? s.layout : s.lookupOnly}>
+ if (preEvaluation) return <PreEvaluationResult key={preEvaluation.id} locale={locale} id={preEvaluation.id}
+  readOnlyApplication={preEvaluation.readOnlyApplication} showCancel={showPreEvaluationCancel}/>;
+ if (!record) return <main className={`${s.main} ${s.lookupPage}`} id="main-content">
+  <header className={s.intro}><h1>{t.title}</h1><p>{t.intro}</p></header>
+  <div className={s.lookupOnly}>
    <div className={s.content}>
-    {!record && lookup !== 'initial' && (
-     <form onSubmit={submit} data-status-glass="">
+    {lookup !== 'initial' && <form onSubmit={submit} data-status-glass="">
       <div className={s.lookupControls}>
        <ApplicationIdField id="applicationId" value={id} maxLength={64}
         onValueChange={value => { active.current?.abort(); setLookup('idle'); setId(value); setError(''); }}
@@ -167,11 +161,13 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
        <LookupButton busy={lookup === 'manual'} label={t.check} loadingLabel={t.loading} />
       </div>
       {error && <p id="status-error" role="alert" className={s.lookupError}>{error}</p>}
-     </form>
-    )}
-    {!record && lookup === 'initial' && <div className={s.lookupSkeleton} role="status" aria-label={t.loading}><i /><i /><i /></div>}
-    {record&&<>
-     <StatusSection aria-labelledby="status-summary-heading" aria-live="polite">
+    </form>}
+    {lookup === 'initial' && <div className={s.lookupSkeleton} role="status" aria-label={t.loading}><i /><i /><i /></div>}
+   </div>
+  </div>
+ </main>;
+ return <StatusLayout locale={locale}>
+    <StatusSummary title={t.heading} status={record.status} label={label(t.status, record.status)} notice={<>
       {record.localTest && <p className={s.sectionNotice}>
        {record.source === 'live' ? {en:'Production application',zh:'生产申请',es:'Solicitud de producción'}[locale] : 'Preview'}
        {' · '}{({
@@ -179,17 +175,23 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
        zh:'本地测试 · 上传文件和测试付款均不会更改原申请。',
        es:'Prueba local · Las cargas y los pagos de prueba no modifican la solicitud.',
       })[locale]}</p>}
-      {!record.localTest && record.source==='live' && record.workflow?.readOnly && <p className={s.sectionNotice}>{({en:'Production application · Read only',zh:'生产环境申请 · 仅供查看',es:'Solicitud de producción · Solo lectura'})[locale]}</p>}
-      {!record.localTest && record.source==='preview'&&!record.workflow?.production&&<p className={s.sectionNotice}>{intakeCopy[locale].test}{record.workflow?.readOnly && ' · ' + ({en:'Read only', zh:'仅供查看', es:'Solo lectura'}[locale])}</p>}<div className={s.sectionHeading}><h1 id="status-summary-heading">{t.heading}</h1><span className={s.badge} data-status={record.status}>{label(t.status,record.status)}</span></div>
+      {!record.localTest && record.source==='live' && record.workflow?.readOnly && <ReadOnlyNotice locale={locale}/>}
+      {!record.localTest && record.source==='preview'&&!record.workflow?.production&&<p className={s.sectionNotice}>{intakeCopy[locale].test}{record.workflow?.readOnly && ' · ' + ({en:'Read only', zh:'仅供查看', es:'Solo lectura'}[locale])}</p>}
+    </>}>
       {windowState!=='none'&&<div className={s.warning}><strong><Clock3 size={18}/>{windowState==='expired'?t.payments.expired:t.paymentRequired}</strong><p>{windowState==='pending'?t.remaining:t.expired}{windowState==='expired' && <> <PaymentContact locale={locale} office={record.office}/></>}</p>{windowState==='pending'&&<div role="timer" aria-live="off" className={s.timer} aria-label={t.remaining}>{timer}</div>}</div>}
       <FormalWorkflow record={record} locale={locale} part="message" />
-      <dl className={s.facts}><div><dt>{t.payment}</dt><dd className={record.payment==='paid'?s.paid:s.pending}>{record.zelle?.state==='reported'?waitingForOffice(locale):label(t.payments,record.payment)}</dd></div><div><dt>{t.submitted}</dt><dd>{date(record.submitted)}</dd></div><div><dt>{t.office}</dt><dd>{record.office||t.unknown}</dd></div>{(record.payment === 'paid' || (record.paid && ['refunded','partially_refunded'].includes(record.payment))) && <div><dt>{t.paid}</dt><dd>{record.paid ? date(record.paid) : t.unknown}</dd></div>}<div><dt>{t.service}</dt><dd>{serviceLabel}</dd></div>{record.amount!==null&&record.payment!=='paid'&&<div><dt>{t.amount}</dt><dd>{new Intl.NumberFormat(locale,{style:'currency',currency:'USD'}).format(record.amount/100)}</dd></div>}</dl>
+      <StatusFacts locale={locale} paid={record.payment==='paid'}
+        payment={record.zelle?.state==='reported' ? waitingForOffice(locale) : label(t.payments, record.payment)}>
+       <div><dt>{t.submitted}</dt><dd>{statusDate(record.submitted, locale)}</dd></div>
+       <div><dt>{t.office}</dt><dd>{record.office || t.unknown}</dd></div>
+       {(record.payment==='paid' || (record.paid && ['refunded','partially_refunded'].includes(record.payment))) &&
+        <div><dt>{t.paid}</dt><dd>{record.paid ? statusDate(record.paid, locale) : t.unknown}</dd></div>}
+       <div><dt>{t.service}</dt><dd>{serviceLabel}</dd></div>
+       {record.amount!==null && record.payment!=='paid' && <div><dt>{t.amount}</dt>
+        <dd>{new Intl.NumberFormat(locale,{style:'currency',currency:'USD'}).format(record.amount/100)}</dd></div>}
+      </StatusFacts>
       {record.completion&&<div className={s.estimate}><strong>{t.due}: {record.completion.dueDate}</strong><p>{t.estimate}</p></div>}
-     </StatusSection>
+    </StatusSummary>
      <StatusSections now={now} returnCheck={returnCheck} serviceLabel={serviceLabel} expired={windowState==='expired'} key={record.source+record.id} record={record} locale={locale} onRefreshPayment={returnCheck==='error' ? verifyReturn : refreshPayment}/>
-    </>}
-   </div>
-   {record && <StatusGuide locale={locale} />}
-  </div>
- </main>;
+ </StatusLayout>;
 }

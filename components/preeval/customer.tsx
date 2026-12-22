@@ -1,8 +1,9 @@
 "use client";
-import { ApplicationReviewTemplate } from "@/components/application/review-template";
-import { applicationCopy } from "@/lib/application/copy";
+import type { Locale } from "@/i18n/routing";
+import { ContinueWithoutDocuments, PreEvaluationStatus, type PreEvaluationRecord } from "./status";
+import statusStyles from "@/components/customer-status/status.module.css";
 import { UploadRecovery } from "@/components/documents/upload-recovery";
-import { PreevalDocumentUploader } from "./document-uploader";
+import { PreevalDocumentUploader, type SavedFile } from "./document-uploader";
 import { FileDropzone } from "@/components/documents/upload-panel";
 import documentStyles from "@/components/documents/documents.module.css";
 import { useTranslations } from "next-intl";
@@ -11,11 +12,9 @@ import { countryOptions, countryLabel } from "@/lib/legacy-application/countries
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ArrowRight,
-  CheckCircle2,
   LoaderCircle,
-  LockKeyhole,
 } from "lucide-react";
-import { copy, errorText, stateLabel } from "@/lib/preeval/copy";
+import { copy, errorText } from "@/lib/preeval/copy";
 import { uploadDocuments, validateDocuments } from "@/lib/preeval/upload-client";
 import {
   BASE_CENTS,
@@ -336,25 +335,29 @@ export function ApplicationForm({ locale }: { locale: string }) {
     </>
   );
 }
+export type ReadOnlyPreEvaluation = PreEvaluationRecord & { files: Pick<SavedFile, 'id' | 'name'>[] | null };
+
 export function ApplicationResult({
   locale,
   id,
   showCancel,
   readOnlyApplication,
 }: {
-  locale: string;
+  locale: Locale;
   id: string;
   showCancel: boolean;
-  readOnlyApplication?: Record<string, unknown>;
+  readOnlyApplication?: ReadOnlyPreEvaluation;
 }) {
   const openedDocuments = useRef(false);
   const latestRead = useRef(0);
+  const fileCopy = useTranslations("documents");
   const t = copy(locale),
-    [app, setApp] = useState<any>(readOnlyApplication ?? null),
+    [current, setApp] = useState<(PreEvaluationRecord & { files: SavedFile[] }) | null>(null),
     [loadError, setLoadError] = useState(""),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(""),
     [cancelled, setCancelled] = useState(false);
+  const app = readOnlyApplication ?? current;
   async function load() {
     const request = ++latestRead.current;
     try {
@@ -411,164 +414,41 @@ export function ApplicationResult({
       setBusy("");
     }
   }
-  if (!app)
-    return (
-      <>
-        <h1 className={s.title}>{t.resultTitle}</h1>
-        {(error || loadError) ? (
-          <>
-            <p className={s.error} role="alert">
-              {error || loadError}
-            </p>
-            <a className={s.secondary} href={pathFor(locale, "/status")}>{t.checkAnother}</a>
-          </>
-        ) : (
-          <p role="status">{t.loading}</p>
-        )}
-      </>
-    );
-  const reviewLocale = locale === "zh" || locale === "es" ? locale : "en";
-  const c = applicationCopy[reviewLocale];
-  const name = [app.first_name, app.middle_name, app.last_name].filter(Boolean).join(" ");
-  const offices: Record<string, string> = {miami: c.miami, la: c.la, sf: c.sf, boston: c.boston};
-  const pronouns: Record<string, string> = {mr: c.pronounsMr, ms: c.pronounsMs, mx: c.pronounsMx};
-  const label = (value: string) => stateLabel(locale, value);
-  const inactive = app.status === 'cancelled' || ['refunded','partially_refunded'].includes(app.payment_status);
-  const review = !inactive && app.requires_review;
-  const requested = !inactive && !review && app.status === 'needs_information';
-  const showCheckout = !inactive && !requested && !review && app.can_checkout === true;
-  const released = !inactive && !review && app.status === 'completed' && ['paid','waived'].includes(app.payment_status) && app.result;
-  const previous = !inactive && app.payment_status === 'paid' && !released && app.previous_result;
-  const visibleResult = released || previous;
+  if (!app) return (
+    <main id="main-content" className={`${statusStyles.main} ${statusStyles.resultPage}`}>
+      <div className={statusStyles.sectionHeading}><h1>{t.resultTitle}</h1></div>
+      {error || loadError ? (
+        <>
+          <p className={statusStyles.error} role="alert">{error || loadError}</p>
+          <a className={statusStyles.backButton} href={pathFor(locale, "/status")}>{t.checkAnother}</a>
+        </>
+      ) : <p role="status">{t.loading}</p>}
+    </main>
+  );
+
   return (
-    <>
-      <p className={s.eyebrow}>{t.eyebrow}</p>
-      <h1 className={s.title}>{t.resultTitle}</h1>
-      <p>
-        <CheckCircle2 size={18} /> {t.saved}
-      </p>
-      <p className={s.id}>
-        {t.id}: {app.id}
-      </p>
-      <p className={s.helper}>{readOnlyApplication
-        ? ({en:'Production application · Read only',zh:'生产环境申请 · 仅供查看',es:'Solicitud de producción · Solo lectura'})[reviewLocale]
-        : t.savedHint}</p>
-      <div className={s.statusbar}>
-        <span className={s.badge} data-state={app.status}>
-          {review ? t.reviewLabel : label(app.status)}
-        </span>
-        <span className={s.badge} data-state={app.payment_status}>
-          {t.payment}: {label(app.payment_status)}
-        </span>
-        {!review && !requested && <span className={s.badge} data-state={app.ai_status}>
-          {t.processing}: {label(app.ai_status)}
-        </span>}
-      </div>
-      {!inactive && <section className={s.card} aria-live="polite">
-        <h2>{requested ? t.requestHeading : review ? t.reviewLabel : t.analysisTitle}</h2>
-        {requested && app.customer_message && <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',
-          borderInlineStart:'3px solid var(--action-blue)',paddingInlineStart:14,marginBlockEnd:14}}>{app.customer_message}</p>}
-        <p>{review ? t.reviewHint : requested ? t.requestHint :
-          app.can_skip_documents ? t.analysisChoice : app.uploads_pending ? t.analysisUploads : app.ai_status === 'failed' ? (app.document_issue ? t.analysisDocuments : t.analysisFailed) :
-          app.ai_status === 'running' ? t.analysisRunning : app.ai_status === 'completed' ? (released ? t.analysisResultReady : showCheckout ? t.analysisComplete : t.waiting) : t.analysisQueued}</p>
-        {!readOnlyApplication && requested && <a className={s.secondary} style={{marginBlockStart:12}} href="#documents">{t.upload}</a>}
-        {!readOnlyApplication && !review && !requested && !app.uploads_pending && app.ai_status === 'failed' && <button className={s.secondary} disabled={!!busy} onClick={() => action('retry-ai')}>{t.retryAnalysis}</button>}
-      </section>}
-      {cancelled && <p className={s.notice}>{t.cancelledCheckout}</p>}
-      {(error || loadError) && (
-        <p role="alert" className={s.error}>
-          {error || loadError}
-        </p>
-      )}
-      <ApplicationReviewTemplate locale={reviewLocale}
-        contact={{ name: app.contact_name, email: app.email, phone: app.phone, office: offices[app.office] || app.office }}
-        service={[
-          [c.serviceLabel, c.preeval], [c.pronouns, pronouns[app.pronouns] || app.pronouns], [c.personHeading, name],
-          [c.dateOfBirth, app.date_of_birth], [t.country, countryLabel(app.country || "", locale)],
-        ]}
-        education={app.education ? [{
-          school: app.education.school_name, degree: app.education.degree_obtained, country: app.education.country_of_study || "",
-          start: app.education.start_date, end: app.education.end_date,
-        }] : []}
-        notes={app.customer_notes}
-      />
-      {(visibleResult || inactive || showCheckout || app.payment_status === 'paid' && !review && !requested) &&
-      <section className={s.card + " " + s.result}>
-        <h2>{previous ? t.previousHeading : t.result}</h2>
-        {visibleResult ? (
-          <>
-            {previous && <p>{t.previousHint}</p>}
-            <strong>{visibleResult.result}</strong>
-            <h3>{t.reasoning}</h3>
-            <p>{visibleResult.reasoning}</p>
-            <div className={s.resultActions}>
-              <a className={s.button} href={pathFor(locale, '/application') + '?service=evaluation'}>
-                {t.formal}
-              </a>
-              <a className={s.secondary} href={pathFor(locale, '/evaluation')}>
-                {t.learnAboutEvaluation}
-              </a>
-            </div>
-          </>
-        ) : (
-          <>
-            <LockKeyhole size={26} />
-            <p>
-              {app.status === "cancelled"
-                ? t.application_cancelled
-                : ["refunded", "partially_refunded"].includes(app.payment_status)
-                  ? t.refundNotice
-                  : app.payment_status !== "paid"
-                ? t.locked
-                : app.ai_status === "failed"
-                  ? t.failed
-                  : t.waiting}
-            </p>
-            {showCheckout && (
-                <>
-                  <Prices locale={locale} base={app.base_cents} total={app.checkout_cents} />
-                  {!readOnlyApplication && <div className={s.buttons}>
-                    <button
-                      className={s.button + " " + s.primary}
-                      onClick={() => action("checkout")}
-                      disabled={!!busy}
-                    >
-                      {busy === "checkout" ? t.loading : t.pay}
-                    </button>
-                  </div>}
-                </>
-              )}
-          </>
-        )}
-      </section>}
-      <section id="documents" className={s.card} style={{scrollMarginTop: 110}}>
-        <h2>{locale === "en" ? "Supporting Documents" : t.documents}</h2>
-        {readOnlyApplication ? <ul>{app.files.map((file:{id:string;name:string}) =>
-          <li key={file.id} style={{overflowWrap:'anywhere'}}>{file.name}</li>)}</ul> : <>
-        <p className={s.helper}>{t.uploadHint}</p>
-        <PreevalDocumentUploader key={id} id={id} locale={locale} files={app.files} canUpload={app.status !== 'cancelled'}
+    <PreEvaluationStatus app={app} locale={locale} readOnly={!!readOnlyApplication}
+      cancelledCheckout={cancelled} showCancel={showCancel} busy={busy} error={error || loadError} onAction={action}>
+      {readOnlyApplication ? (
+        readOnlyApplication.files === null ? <p>{{
+          en: 'Files from the previous system are not available in this local view.',
+          zh: '本地预览暂不显示旧系统中的附件。',
+          es: 'Los archivos del sistema anterior no están disponibles en esta vista local.',
+        }[locale]}</p> : readOnlyApplication.files.length ? <ul className={documentStyles.files}>{readOnlyApplication.files.map(file =>
+          <li key={file.id}><span className={documentStyles.fileName}>{file.name}</span></li>)}</ul> : <p>{fileCopy('empty')}</p>
+      ) : current && (
+        <PreevalDocumentUploader key={id} id={id} locale={locale} files={current.files} canUpload={app.status !== 'cancelled'}
           busy={busy} setBusy={setBusy} reload={load} api={api}>
-          {app.can_skip_documents && <button type="button" className={s.secondary} disabled={!!busy} onClick={() => action('uploads-complete', {withoutDocuments:true})}>{t.skipDocuments}</button>}
-          {!app.can_skip_documents && <UploadRecovery endpoint={`/api/pre-evaluation/applications/${id}/upload-recovery`}
-            completeEndpoint={`/api/pre-evaluation/applications/${id}/uploads-complete`} revision={app} disabled={!!busy}
-            onBusyChange={value => setBusy(value ? 'recovery' : '')} onChange={() => { setError(''); void load(); }} />}
-        </PreevalDocumentUploader></>}
-      </section>
-      {!readOnlyApplication && showCancel && !["paid", "partially_refunded"].includes(app.payment_status) &&
-        app.status !== "cancelled" && (
-        <div className={s.buttons}>
-          <button
-            className={s.secondary}
-            onClick={() => {
-              if (confirm(t.cancelPrompt)) action("cancel");
-            }}
-            disabled={!!busy}
-          >
-            {t.cancel}
-          </button>
-        </div>
+          {app.can_skip_documents ? (
+            <ContinueWithoutDocuments locale={locale} disabled={!!busy}
+              onClick={() => action('uploads-complete', {withoutDocuments:true})} />
+          ) : (
+            <UploadRecovery endpoint={`/api/pre-evaluation/applications/${id}/upload-recovery`}
+              completeEndpoint={`/api/pre-evaluation/applications/${id}/uploads-complete`} revision={app} disabled={!!busy}
+              onBusyChange={value => setBusy(value ? 'recovery' : '')} onChange={() => { setError(''); void load(); }} />
+          )}
+        </PreevalDocumentUploader>
       )}
-      <p className={s.note}>{t.note}</p>
-    </>
+    </PreEvaluationStatus>
   );
 }

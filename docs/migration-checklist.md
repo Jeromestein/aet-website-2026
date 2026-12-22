@@ -22,6 +22,11 @@ preserves migration history and acceptance evidence.
 
 ## Pre-evaluation readiness and results
 
+- [x] Verify the shared Status layout with synthetic pre-evaluations on desktop
+  and mobile. Check the document choice, assessment progress, staff review,
+  document request, payment prompt, released result and formal application links.
+- [x] Check title case and both Liquid Glass links on a historical result at
+  desktop and phone widths, including long Spanish action labels.
 - [x] Block Checkout creation and reuse until the current assessment is ready.
   Verify link expiry and a payment settling during a supplemental upload locally.
 - [x] Keep the last paid release visible during supplemental uploads, abandoned
@@ -343,6 +348,10 @@ These checks do not activate hosted Production.
 
 ### Legacy pre-evaluation email links
 
+- [x] Open an unmigrated, paid and completed pre-evaluation by its original ID
+  in the signed-in local Status page on desktop and mobile. Confirm the stored
+  conclusion appears without an empty reasoning heading. Test scope, draft,
+  refund and unpaid guards separately. This check excludes hosted cutover and files.
 - [x] On November 20, verify one historical Production application at `/status` with
   its original ID. The page showed the paid, completed assessment from the original
   result email. The downloaded attachment matched the original file's content hash.
