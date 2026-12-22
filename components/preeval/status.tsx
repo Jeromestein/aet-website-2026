@@ -21,6 +21,7 @@ import s from '@/components/customer-status/status.module.css';
 import styles from './status.module.css';
 
 export type PreEvaluationRecord = {
+  historical?: boolean;
   id: string;
   status: string;
   ai_status: string;
@@ -167,6 +168,11 @@ export function PreEvaluationStatus({
     if (app.status === 'cancelled') return t.application_cancelled;
     if (inactive) return t.refundNotice;
     if (review) return t.reviewHint;
+    if (app.historical && paid && app.status === 'completed' && !released) return {
+      en: 'Please check your original result email. If you need another copy, contact AET with your application ID.',
+      zh: '请查看原预评估结果邮件。如需补发，请提供申请编号并联系 AET。',
+      es: 'Consulte el correo original con su resultado. Si necesita otra copia, contacte a AET con su número de solicitud.',
+    }[locale];
     if (requested || released || checkout || reported || readOnly) return null;
     if (app.can_skip_documents) return t.analysisChoice;
     if (app.uploads_pending) return t.analysisUploads;
@@ -185,7 +191,9 @@ export function PreEvaluationStatus({
   return <StatusLayout locale={locale} steps={nextSteps()}>
     <StatusSummary title={t.resultTitle} status={inactive ? 'inactive' : review ? 'reviewing' : app.status}
       label={badge()}
-      notice={local ? <LocalTestNotice locale={locale} source={local.source} /> : readOnly && <ReadOnlyNotice locale={locale} />}>
+      notice={local ? <LocalTestNotice locale={locale} source={local.source} /> : app.historical
+        ? <p className={s.sectionNotice}>{{en:'Previous application · Read only',zh:'历史申请 · 仅供查看',es:'Solicitud anterior · Solo lectura'}[locale]}</p>
+        : readOnly && <ReadOnlyNotice locale={locale} />}>
       {requested && <OfficeRequest title={t.requestHeading} message={app.customer_message || t.requestHint}
         uploadLabel={t.upload} href={canUpload ? '#documents' : undefined} />}
       <StatusFacts locale={locale} paid={paid} payment={payment}>

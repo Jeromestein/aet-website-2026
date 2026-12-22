@@ -98,6 +98,27 @@ describe('Pre-evaluation in the shared Status layout', () => {
     expect(html).not.toContain('/api/pre-evaluation/files/');
   });
 
+  it.each(['en', 'zh', 'es'] as const)('presents legacy customer records without local controls in %s', locale => {
+    const view = (result: typeof assessment | null) => renderToStaticMarkup(
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
+        <ApplicationResult locale={locale} id={sample.id} showCancel readOnlyApplication={{
+          ...sample, historical:true, files:null, payment_status:'paid', status:'completed', result,
+        }} />
+      </NextIntlClientProvider>
+    );
+    const missing = view(null);
+    const hint = {en:'original result email',zh:'原预评估结果邮件',es:'correo original'}[locale];
+    expect(missing).toContain(hint);
+    const released = view(assessment);
+    expect(released).not.toContain(hint);
+    expect(released).toContain(displayedResult);
+    for (const html of [missing,released]) {
+      expect(html).not.toMatch(/this local view|Production application|type="file"|本地预览|vista local/);
+      expect(html).not.toContain(copy(locale).cancel);
+      expect(html).not.toContain(copy(locale).pay.replace('&', '&amp;'));
+    }
+  });
+
   it('shows a legacy title without an empty reasoning heading or a misleading empty file list', () => {
     const html = renderToStaticMarkup(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">

@@ -240,6 +240,16 @@ until the office confirms or dismisses the report in CRM. Desktop and mobile
 checks used synthetic cases. Signed Stripe simulations and transfer review
 passed against disposable PostgreSQL. Production activation is pending.
 
+The customer Status production path now also handles unmigrated
+`degree-equivalency` records after a current and a historical formal miss.
+It reads the original application, payments and education from public tables.
+Only paid, completed cases show a saved result. Placeholders direct customers
+to the original result email. Historical files are read-only and scoped to
+the application ID or a unique email folder. No migration, checkout, assessment
+or email is triggered. Explicit Preview stays isolated. Desktop and mobile
+checks used simulated paid, missing-result and unpaid records. Hosted verification
+and [old link cutover](migration-checklist.md#legacy-pre-evaluation-email-links) remain pending.
+
 On port 3021, local Status supports temporary uploads and Stripe sandbox
 checkout for eligible formal applications and current CRM Live pre-evaluations.
 Both support a resettable Zelle simulation. Pre-evaluation

@@ -5,6 +5,7 @@ import { productionMode } from '@/lib/preeval/production';
 import {formalCore,formalLegacy,formalApplication,formalPayments} from '@/lib/application-core/formal-store';
 import { withDocuments } from '@/lib/customer-status/documents';
 import { localCloudReader, readLocalStatus } from '@/lib/customer-status/local-testing';
+import { readLegacyPreEvaluation } from '@/lib/customer-status/legacy-pre-evaluation';
 import { readLegacyFormalStatus } from '@/lib/customer-status/legacy-formal';
 import { readIntake } from '@/lib/application/intake-server';
 import { NextResponse } from 'next/server';
@@ -66,7 +67,10 @@ export async function POST(request: Request) {
       const [application] = await sql`select primary_service, submission_version from ${coreTable(sql,'aet_core_applications')} where id=${id}`;
       if (application?.primary_service === 'pre-evaluation') return reply({kind: 'pre-evaluation', id});
       // A current ID always owns its workflow, even if its detail lookup fails.
-      if (!application && production && !preview) return reply(await readLegacyFormalStatus(id));
+      if (!application && production && !preview) {
+        const formal = await readLegacyFormalStatus(id);
+        return reply(formal ?? await readLegacyPreEvaluation(id));
+      }
       if (application?.primary_service === 'evaluation' && formalCore()) {
         formalVersion = application.submission_version;
       }

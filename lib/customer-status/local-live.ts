@@ -1,36 +1,12 @@
 import 'server-only';
 import { liveDb } from '@/lib/crm/live-db';
-import { cents, preferredPayment, timestamp } from '@/lib/crm/live-domain';
+import { projectLegacyPreEvaluation } from './legacy-pre-projection';
 import { localCurrent, localLive } from '@/lib/crm/local-current';
 import { loadLiveRecord } from '@/lib/crm/live-server';
 import { AppError, PREVIOUS_BASE_CENTS } from '@/lib/preeval/domain';
-import { legacyAssessment } from '@/lib/preeval/legacy-assessment';
 import { requireStaff } from '@/lib/staff/session';
-import { legacyStudyMonth, projectStatus } from './model';
+import { projectStatus } from './model';
 import { projectLocalFormal } from './local-preview';
-
-function legacyPreEvaluation({row, educations, payments}: Awaited<ReturnType<typeof loadLiveRecord>>) {
-  if (row.status === 'draft') throw new AppError('not_found',404);
-  const payment = payments.find(p => ['refunded','partially_refunded'].includes(p.payment_status))
-    ?? preferredPayment(payments);
-  const education = educations[0];
-  // The old app saved the result on the education, often without an explanation.
-  // Never return the raw AI payload, a pending assessment or a payment identifier.
-  const output = row.status === 'completed' && payment?.payment_status === 'paid'
-    ? education?.ai_output : null;
-  const result = legacyAssessment(output);
-  return {kind:'pre-evaluation' as const, id:row.id, readOnlyApplication:{
-    id:row.id, status:row.status, created_at:timestamp(row.created_at),
-    first_name:row.first_name, middle_name:row.middle_name, last_name:row.last_name, email:row.email,
-    payment_status:payment?.payment_status ?? 'unpaid', base_cents:cents(payment?.due_amount) ?? PREVIOUS_BASE_CENTS,
-    ai_status:result ? 'completed' : '', result, files:null,
-    education:education && {
-      school_name:education.school_name, degree_obtained:education.degree_obtained,
-      country_of_study:education.country_of_study, start_date:legacyStudyMonth(education.study_start_date),
-      end_date:legacyStudyMonth(education.study_end_date),
-    },
-  }};
-}
 
 // Only return indexed metadata. Local tests never receive live provider capabilities.
 export async function readLocalLiveStatus(id: string) {
@@ -45,7 +21,7 @@ export async function readLocalLiveStatus(id: string) {
           return null;
         throw error;
       });
-      if (!formal) return legacyPreEvaluation(await loadLiveRecord(tx,'preeval',id,staff));
+      if (!formal) return projectLegacyPreEvaluation(await loadLiveRecord(tx,'preeval',id,staff));
       const {row,educations} = formal;
       if (row.status === 'draft') throw new AppError('not_found',404);
       const record = projectStatus(row,educations);

@@ -112,11 +112,12 @@ after the caller authorizes the application and file.
 - Dropbox add/autorename is retained. Different contents with the same name
   produce a renamed file. Identical contents can return the existing file.
   See the [Dropbox write-mode specification](https://github.com/dropbox/dropbox-api-spec/blob/main/files.stone).
-- New pre-evaluation files use Miami and the application ID. For historical
-  records, reads include both the ID folder and the old
-  `{fullName} - {original stored email}` folder, preserving email spelling.
-  New applications pin an ID-only location at creation, so a repeat application
-  does not inherit another application's old email-folder access.
+- New pre-evaluations pin an ID-only location at creation. For unmigrated
+  pre-evaluations, customer Status uses the original Miami ID folder. It
+  also reads `{fullName} - {original stored email}` when the email matches
+  only that application in the old table. Each list and download checks
+  ownership again. Shared addresses or failed checks restrict access to the
+  ID folder. The read-only token cannot authorize uploads.
 - `readDocument` reads only a file ID listed in this application's authorized
   folders. `readDiplomaImage` retains first-image retrieval across paginated
   historical and new listings. The native fetch adapter supports the legacy
@@ -143,10 +144,9 @@ still happens before resolution. No foreign key is used because the registry als
 covers live legacy records that are not copied into preview application tables.
 The registry contains references; file bytes remain in Dropbox.
 
-Historical email folders are read-only fallback locations for this new code.
-New writes always use the ID folder. Listings page through both locations; signed
-continuation tokens bind to the application ID and kind, even when old email
-folders were shared by repeat applications in the legacy system.
+Customer Status for unmigrated pre-evaluations bypasses this registry and
+never creates a location. Its signed continuation tokens bind to the application
+ID, kind and authorized folders, so a change in access invalidates the cursor.
 
 The older formal/pre-evaluation pilot keeps its stored per-file `dropbox_path`.
 Existing `/Team Files/WebsitesDev/AET-PreEvaluation-Test/...` paths remain readable,

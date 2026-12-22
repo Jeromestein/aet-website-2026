@@ -1,6 +1,6 @@
 import 'server-only';
 import { z } from 'zod';
-import { CLOUD_PROJECT } from '@/lib/preeval/config';
+import { readLegacyRows } from './legacy-read';
 import { AppError } from '@/lib/preeval/domain';
 import { withDocuments } from './documents';
 import { projectStatus, type CustomerStatus } from './model';
@@ -32,26 +32,14 @@ const application = z.object({
 
 const result = application.extend({ educations: z.array(education) });
 
-export async function readLegacyFormalStatus(id: string): Promise<CustomerStatus> {
-  // Use the project's public API settings without a staff session or a privileged client.
-  const base = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_ANON_KEY;
-  const origin = `https://${CLOUD_PROJECT}.supabase.co`;
-  if (!key || !base || new URL(base).origin !== origin) throw new AppError('service_unavailable', 503);
-
-  const url = new URL('/rest/v1/fce_applications', origin);
-  url.searchParams.set('select', [...Object.keys(application.shape),
-    'educations:fce_educations(' + Object.keys(education.shape).join(',') + ')'].join(','));
-  url.searchParams.set('educations.order', 'id.asc');
-  url.searchParams.set('id', 'eq.' + id);
-  url.searchParams.set('status', 'neq.draft');
-  url.searchParams.set('limit', '1');
-  const response = await fetch(url, {
-    headers: { apikey: key }, cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(10000),
+export async function readLegacyFormalStatus(id: string): Promise<CustomerStatus | null> {
+  const rows = await readLegacyRows('fce_applications', {
+    select: [...Object.keys(application.shape),
+      'educations:fce_educations(' + Object.keys(education.shape).join(',') + ')'].join(','),
+    'educations.order': 'id.asc', id: 'eq.' + id, status: 'neq.draft', limit: '1',
   });
-  if (!response.ok) throw new AppError('service_unavailable', 503);
-  const [row] = z.array(result).max(1).parse(await response.json());
-  if (!row) throw new AppError('not_found', 404);
+  const [row] = z.array(result).max(1).parse(rows);
+  if (!row) return null;
   if (row.id !== id) throw new AppError('service_unavailable', 503);
   const record = projectStatus(row, row.educations);
   record.legacyPayment = row.payment_status ? await legacyPaymentState(id,record) : 'unavailable';

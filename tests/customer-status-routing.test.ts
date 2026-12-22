@@ -443,8 +443,84 @@ describe('historical formal Status', () => {
     });
   });
 
-  it('returns not_found only after both sources miss', async () => {
-    mocks.fetch.mockResolvedValue(Response.json([]));
+  describe('read-only pre-evaluation after a formal miss', () => {
+    const legacy = {
+      id, purpose:'degree-equivalency', status:'completed', created_at:row.submitted_at,
+      first_name: row.first_name, last_name: row.last_name, email:row.email,
+      educations:[{...row.educations[0], application_id:id, ai_output:'Saved degree'}],
+      payments:[{application_id:id, payment_status:'paid', due_amount:19, payment_id:'private'}],
+    };
+    const setup = (changes: Record<string, unknown> = {}) => {
+      mocks.fetch.mockResolvedValueOnce(Response.json([]))
+        .mockResolvedValueOnce(Response.json([{...legacy, ...changes}]));
+    };
+
+    it('reads only the requested degree-equivalency record, including linked payments and education', async () => {
+      setup();
+      const response = await check(id);
+      const body = await response.json();
+      expect(response.status).toBe(200);
+      expect(response.headers.get('cache-control')).toBe('no-store');
+      expect(body).toMatchObject({id,kind:'pre-evaluation',readOnlyApplication:{
+        historical:true, id, payment_status:'paid', status:'completed', files:null,
+        result:{result:'Saved degree',reasoning:''}, education:{school_name:'Example University',start_date:'2015-09'},
+      }});
+      expect(JSON.stringify(body)).not.toMatch(/private|ai_output|payment_id|can_checkout|localTest/);
+      expect(mocks.fetch).toHaveBeenCalledTimes(2);
+      const [url, options] = mocks.fetch.mock.calls[1];
+      expect(url.origin + url.pathname).toBe(origin + '/rest/v1/aet_core_applications');
+      expect(Object.fromEntries(url.searchParams)).toMatchObject({
+        id:'eq.'+id, purpose:'eq.degree-equivalency', status:'neq.draft', limit:'1',
+      });
+      expect(url.searchParams.get('select')).not.toMatch(/payment_id|notes|\*/);
+      expect(options).toMatchObject({cache:'no-store', redirect:'error', headers:{apikey:'test-key'}});
+      expect(mocks.staff).not.toHaveBeenCalled();
+      expect(mocks.readIntake).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['completed','unpaid'],['processing','paid'],['cancelled','paid'],
+      ['completed','refunded'],['completed','partially_refunded'],
+    ])('withholds the saved outcome for %s / %s', async (status, payment) => {
+      const payments = payment.includes('refunded') ? [...legacy.payments,{application_id:id,payment_status:payment}]
+        : payment === 'unpaid' ? [] : legacy.payments;
+      setup({status, payments});
+      const body = await (await check(id)).json();
+      expect(body.readOnlyApplication).toMatchObject({status,payment_status:payment,result:null});
+      expect(JSON.stringify(body)).not.toContain('Saved degree');
+    });
+
+    it('does not assign an outcome to a missing or ambiguous education', async () => {
+      for (const educations of [[], [...legacy.educations, ...legacy.educations]]) {
+        setup({educations});
+        const body = await (await check(id)).json();
+        expect(body.readOnlyApplication).toMatchObject({payment_status:'paid',result:null});
+        expect(JSON.stringify(body)).not.toContain('Saved degree');
+      }
+    });
+
+    it('filters placeholder results and returns only public fields for structured outcomes', async () => {
+      vi.stubEnv('DROPBOX_DOCUMENTS_ENABLED','false');
+      for (const value of ['Evaluate Degree Equivalency', {result:'BBA', reasoning:'4 years', internal:'private'}]) {
+        setup({educations:[{...legacy.educations[0],ai_output:value}]});
+        const body = await (await check(id)).json();
+        expect(body.readOnlyApplication.fileAccess).toBeNull();
+        expect(body.readOnlyApplication.result).toEqual(typeof value === 'string' ? null : {result:'BBA',reasoning:'4 years'});
+      }
+    });
+
+    it('rejects drafts, unrelated purposes, inconsistent parent IDs and failed reads', async () => {
+      setup({status:'draft'});
+      setup({purpose:'evaluation-employment'});
+      setup({id:'11111111-1111-4111-8111-111111111111'});
+      setup({payments:[{...legacy.payments[0],application_id:'11111111-1111-4111-8111-111111111111'}]});
+      mocks.fetch.mockResolvedValueOnce(Response.json([])).mockResolvedValueOnce(Response.json({}, { status:403 }));
+      for (const status of [404,404,503,503,503]) expect((await check(id)).status).toBe(status);
+    });
+  });
+
+  it('returns not_found only after all three sources miss', async () => {
+    mocks.fetch.mockImplementation(() => Promise.resolve(Response.json([])));
     const res = await check(id);
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({error: 'not_found'});

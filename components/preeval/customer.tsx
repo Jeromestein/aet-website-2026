@@ -2,6 +2,7 @@
 import type { Locale } from "@/i18n/routing";
 import { ContinueWithoutDocuments, PreEvaluationStatus, type PreEvaluationRecord } from "./status";
 import statusStyles from "@/components/customer-status/status.module.css";
+import { LegacyFiles } from "./legacy-files";
 import { FileManager } from "@/components/documents/file-manager";
 import type { LocalPreEvaluationStatus } from "@/lib/customer-status/model";
 import { UploadRecovery } from "@/components/documents/upload-recovery";
@@ -337,7 +338,7 @@ export function ApplicationForm({ locale }: { locale: string }) {
     </>
   );
 }
-export type ReadOnlyPreEvaluation = PreEvaluationRecord & { files: Pick<SavedFile, 'id' | 'name'>[] | null };
+export type ReadOnlyPreEvaluation = PreEvaluationRecord & { fileAccess?: string | null; files: Pick<SavedFile, 'id' | 'name'>[] | null };
 
 export function ApplicationResult({
   locale,
@@ -440,12 +441,14 @@ export function ApplicationResult({
         if (!await load()) throw new Error('refresh_failed');
       }}
       cancelledCheckout={cancelled} showCancel={showCancel} busy={busy} error={error || loadError} onAction={action}>
-      {readOnlyApplication?.files === null && <p>{{
+      {readOnlyApplication?.files === null && !readOnlyApplication.historical && <p>{{
           en: 'Files from the previous system are not available in this local view.',
           zh: '本地预览暂不显示旧系统中的附件。',
           es: 'Los archivos del sistema anterior no están disponibles en esta vista local.',
         }[locale]}</p>}
-      {local ? (
+      {readOnlyApplication?.historical ? (
+        <LegacyFiles key={id} applicationId={id} token={readOnlyApplication.fileAccess} locale={locale} />
+      ) : local ? (
         <FileManager key={id} embedded local={local} onBusyChange={uploading => setBusy(uploading ? 'upload' : '')} />
       ) : readOnlyApplication ? (
         readOnlyApplication.files === null ? null : readOnlyApplication.files.length ? <ul className={documentStyles.files}>{readOnlyApplication.files.map(file =>

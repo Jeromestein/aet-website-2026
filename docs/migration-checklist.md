@@ -376,19 +376,23 @@ These checks do not activate hosted Production.
 - [x] On November 20, verify one historical Production application at `/status` with
   its original ID. The page showed the paid, completed assessment from the original
   result email. The downloaded attachment matched the original file's content hash.
-- [ ] Before switching the old link for everyone, migrate the remaining pre-evaluations
-  under their original IDs. Reconcile payment and refund states, released results
-  and attachments. If the stored result is a placeholder, use the result actually
-  sent to the customer. Keep unresolved applications accessible on the old site.
+- [x] Add read-only customer lookup of historical degree-equivalency records
+  by original ID after current and historical formal misses. Cover the paid
+  and completed release rule, refunds, placeholders and file access in tests.
+- [ ] Before switching old links, verify hosted read-only lookup with original
+  IDs and no migration. Compare outcomes against the original result emails.
+  For a placeholder, direct the customer to the original email and have staff
+  resolve discrepancies separately. Check files in ID and unique email folders
+  and withhold ambiguous email folders. Keep unresolved cases accessible.
 - [ ] At cutover, keep DNS and HTTPS active for `app.americantranslationservice.com`.
   Redirect `https://app.americantranslationservice.com/degree-equivalency-tool/application/success?applicationId=ID`
   to `https://www.americantranslationservice.com/status?applicationId=ID`, preserving the
   exact ID. Scope the redirect to this result path so other legacy routes still work.
-- [ ] Before retiring the old pre-evaluation reads and writes, open original email
+- [ ] Before retiring the old pre-evaluation application, open original email
   links while signed out and look up the same IDs on the main site. Verify that a
   completed case shows the original result and downloadable files, and an unpaid
   case keeps its payment status and result restrictions. Check that visiting a
-  migrated case triggers no new charge, assessment or email. Retain the old
+  historical case triggers no new charge, assessment or email. Retain the old
   Production tables and data after cutover.
 
 ## AICE calendar — separate frontend preview
@@ -411,7 +415,7 @@ These checks do not activate hosted Production.
 ## Deferred — not first-release blockers
 
 - [ ] Translation intake/fulfillment and its integration into the unified application.
-- [ ] Complete remaining historical Production copying and eventual old-app shutdown
+- [ ] Verify historical Production access and eventual old-app shutdown
   when authorized. Follow the [pre-evaluation email link checklist](#legacy-pre-evaluation-email-links)
   for that service.
 - [ ] Rich tracking, audit dashboards, analytics and extensive operational reporting.
