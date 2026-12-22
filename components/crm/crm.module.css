@@ -75,7 +75,8 @@
 .focusStrip strong { font-size: 14px; font-weight: 600; color: #45657e; margin-right: 10px; }
 .focusStrip > div > span { color: #738a9d; font-size: 13px; }
 .focusStrip > button { margin-left: auto; display: flex; gap: 8px; align-items: center; white-space: nowrap; color: #446b8a; font-size: 13px; font-weight: 600; }
-.tablePanel { background: #fff; border: 1px solid var(--crm-border); border-radius: 10px; overflow: hidden; box-shadow: 0 3px 12px #17334e03; }
+.tablePanel { overflow: hidden; }
+.main:not(.listMain) .tablePanel { background: #fff; border: 1px solid var(--crm-border); border-radius: 10px; box-shadow: 0 3px 12px #17334e03; }
 .panelHeader { min-height: 64px; padding: 0 23px; display: flex; justify-content: space-between; align-items: stretch; gap: 10px; border-bottom: 1px solid var(--crm-border); }
 .tabs { display: flex; align-items: stretch; gap: 20px; }
 .tabs button { color: #687d8d; padding: 0; border-bottom: 2px solid transparent; display: flex; align-items: center; gap: 7px; font-size: 13px; white-space: nowrap; }
@@ -114,6 +115,15 @@
 .table td { padding: 20px 10px; border-bottom: 1px solid #eef1f4; font-size: 14px; }
 .table tbody tr:last-child td { border-bottom: 0; }
 .table tbody tr:hover { background: #fafcfe; }
+.recordsTable th {
+  background: var(--crm-bg);
+  color: #586f83;
+  border: 0;
+  box-shadow: inset 0 -1px var(--crm-border);
+}
+.recordsTable td { border-bottom-color: var(--crm-border); }
+.recordsTable :is(th, td):first-child { padding-left: 4px; }
+.recordsTable :is(th, td):last-child { padding-right: 6px; }
 .clientCell { width: 100%; min-width: 0; display: flex; align-items: center; gap: 11px; text-align: left; padding: 0; }
 .clientCell strong { overflow-wrap: anywhere; font-size: 15px; font-weight: 600; color: #28465f; }
 .clientCell small { display: block; font-size: 12px; color: #6e8190; margin-top: 4px; letter-spacing: .3px; }
@@ -333,7 +343,7 @@
   .tabs { gap: 17px; }
   .panelHeader, .filters { padding-inline: 17px; }
   .table th, .table td { padding-inline: 10px; }
-  .table th:first-child, .table td:first-child { padding-left: 17px; }
+  .table:not(.recordsTable) :is(th, td):first-child { padding-left: 17px; }
 }
 @media (max-width: 1000px) {
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -379,7 +389,7 @@
   .selectWrap select { flex: 1; font-size: 14px; max-width: none; width: 100%; }
   .tableWrap { display: none; }
   .mobileCards { display: flex !important; flex-direction: column; }
-  .recordSummary { padding: 10px 16px 6px; border-bottom: 1px solid var(--crm-border); background: white; overflow-wrap: anywhere; cursor: pointer; }
+  .recordSummary { padding: 10px 5px 6px; border-bottom: 1px solid var(--crm-border); overflow-wrap: anywhere; cursor: pointer; }
   .recordSummary:last-child { border-bottom: 0; }
   .recordHeader { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
   .recordHeader .recordName { min-height: 44px; padding: 0; text-align: left; color: var(--crm-text); font-size: 16px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }

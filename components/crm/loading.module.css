@@ -1,5 +1,5 @@
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.records { flex: 1; min-height: 0; overflow: hidden; background: white; }
+.records { flex: 1; min-height: 0; overflow: hidden; }
 .records i, .block, .drawerSkeleton i { display: block; height: 12px; border-radius: 5px; background: #e6ecf1; }
 .drawerSkeleton { margin-top: 5px; }
 .drawerIdentity { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
@@ -17,8 +17,13 @@
 .drawerFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding: 20px; border: 1px solid #e6edf3; border-radius: 8px; }
 .drawerFields i { width: 40%; height: 10px; }
 .drawerFields i + i { width: 76%; height: 14px; margin-top: 8px; }
-.columns, .record { display: grid; grid-template-columns: 6fr 11fr 23fr 15fr 17fr 13fr 15fr; align-items: center; gap: 16px; padding-inline: 18px; border-bottom: 1px solid #edf1f4; }
-.columns { height: 48px; background: #f8fafb; }
+.columns, .record { display: grid; align-items: center; border-bottom: 1px solid var(--crm-border); }
+@media (min-width: 761px) {
+  .columns, .record { min-width: 1100px; grid-template-columns: 64px 110px 23% 1fr 1fr 13% 15%; }
+  .columns > *, .record > * { margin-inline-start: 10px; }
+  .columns > :first-child, .record > :first-child { margin-inline-start: 4px; }
+}
+.columns { height: 48px; }
 .columns i { height: 9px; width: 60%; }
 .record { min-height: 116px; }
 .record i { width: 80%; }
@@ -41,7 +46,7 @@
   .record {
     grid-template-columns: minmax(0, 1fr) minmax(64px, 30%);
     grid-template-areas: "identity status" "identity date" "service service" "education education" "amount amount";
-    align-content: center; min-height: 216px; padding: 16px; gap: 12px;
+    align-content: center; min-height: 216px; padding: 16px 5px; gap: 12px;
   }
   .identity { grid-area: identity; }
   .record .status { grid-area: status; justify-self: end; }

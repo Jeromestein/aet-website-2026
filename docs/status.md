@@ -46,8 +46,10 @@ focus and read-only behavior.
 The compact detail header, sliding section tabs and borderless client fields
 were checked on desktop and phone layouts with local sample data.
 Applications and Pre-Evaluation use 20-case scroll batches and render around
-the visible range. The local desktop list shows full application IDs below
-each name and keeps dates on one line. The [December 21 Production comparison](archive/crm-parity-2026-12-21.md)
+the visible range. The local list and loading skeleton share the workspace
+background on desktop and mobile, with thin dividers between cases.
+The desktop list shows full application IDs below each name and keeps dates
+on one line. The [December 21 Production comparison](archive/crm-parity-2026-12-21.md)
 matched 40 consecutive Miami cases across the first two batches. Production
 still uses the original history function. The database-side batch query and
 supporting indexes remain pending.
