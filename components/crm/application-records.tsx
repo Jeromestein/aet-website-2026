@@ -309,7 +309,7 @@ export function ApplicationRecords({
     );
   return (
     <div ref={scrollRef} className={s.tableWrap} role="region" aria-label="Application records" tabIndex={0}>
-      <table className={s.table}>
+      <table className={`${s.table} ${s.recordsTable}`}>
         <thead>
           <tr>
             <th scope="col">

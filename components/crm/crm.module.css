@@ -104,6 +104,9 @@
 .table th:nth-child(5) { width: 17%; }
 .table th:nth-child(6) { width: 13%; }
 .table th:nth-child(7) { width: 15%; }
+.recordsTable th:first-child { width: 64px; }
+.recordsTable th:nth-child(2) { width: 110px; }
+.recordsTable th:nth-child(4), .recordsTable th:nth-child(5) { width: auto; }
 .rowNumber { color: #6e8190; font-variant-numeric: tabular-nums; }
 .table th { background: #f9fafc; color: #6b7e8d; font-weight: 600; letter-spacing: .7px; font-size: 12px; padding: 14px 10px; border-block: 1px solid #edf1f5; }
 .table th:first-child, .table td:first-child { padding-left: 18px; }
@@ -479,7 +482,12 @@
 .profile small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 125px; }
 .profile > span:first-child, .profile > button { flex-shrink: 0; }
 .clientCell > span:last-child { min-width: 0; }
-.clientCell small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.table:not(.recordsTable) .clientCell small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recordsTable .clientCell small {
+  max-width: 30ch;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
 .detailIdentity > div { min-width: 0; }
 .detailIdentity p, .detailIdentity h2 { overflow-wrap: anywhere; }
 .detailDocument > div { min-width: 0; overflow-wrap: anywhere; }
