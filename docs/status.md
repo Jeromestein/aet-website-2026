@@ -195,6 +195,8 @@ redirect to Status and preserve the checkout return and upload-retry state. `/ap
 formal choice after its existing release gate. Public Production CTAs and release
 gates are unchanged.
 
+CRM opens the site's `/status?applicationId=…` in a new tab for historical
+formal applications in both the live and history drawers.
 Historical and current formal IDs use the same Status review for contact,
 evaluee, education, services, delivery, fees and documents. The Production
 reader checks the current application first. Only a missing ID outside explicit

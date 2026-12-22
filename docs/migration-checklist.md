@@ -275,6 +275,8 @@ These checks do not activate hosted Production.
 
 ### Legacy formal Status links
 
+- [x] Open Status from a historical formal case in the local CRM on desktop
+  and mobile. Confirm the new tab shows the same application on the AET site.
 - [x] Compare the historical ID's details, empty file list and estimated fees
   with the original portal. On desktop and mobile at `localhost:3021/zh/status`,
   verify the shared review with that ID and two synthetic Preview records
