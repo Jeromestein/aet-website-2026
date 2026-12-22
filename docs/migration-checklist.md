@@ -63,13 +63,11 @@ preserves migration history and acceptance evidence.
 - [x] Default to read-only history until the scoped Status function is available. Keep current application writes in the six-table schema.
 - [x] Verify estimated deadlines locally in the merged CRM Status column and mobile cards for eligible paid formal orders. Confirm `Before YYYY-MM-DD` fits on one line for upcoming, due-today and overdue cases.
 - [x] [December 21 Production comparison](archive/crm-parity-2026-12-21.md) confirmed the Boston count and matched two consecutive Miami batches and ten historical pre-evaluations under one administrator.
-- [ ] Restore historical deadline alerts in Production with the [updated history function](../scripts/database/production-crm-history.sql). Check the two approaching deadlines in the comparison, other eligible history and a paid new order on desktop and mobile. Verify historical dates again after enabling the batch function.
-- [ ] For CRM scroll batches, review the SQL emitted by `pnpm exec tsx scripts/database/print-crm-history-batch.mts`
-  and apply it as the database owner. Compare the existing indexes with the
-  [feed indexes](../scripts/database/crm-feed-indexes.sql) and apply missing equivalents outside
-  a transaction. Verify an authorized second batch and its query plan on the hosted dataset.
-  Older deployments can serve the feed through the existing staff-scoped history function
-  until the database-side batch function is installed.
+- [ ] Verify historical deadline alerts in Production with the [updated history function](../scripts/database/production-crm-history.sql). Check the two approaching deadlines in the comparison, other eligible history and a paid new order on desktop and mobile. Verify historical dates again after enabling the batch function.
+- [x] Install the generated staff-scoped history batch function and all six
+  [feed indexes](../scripts/database/crm-feed-indexes.sql) in Production.
+  Verify the authorized second batch and its query plan on the hosted dataset.
+  See the [index verification and locking approach](archive/crm-feed-indexes-2026-12-21.md).
 - [ ] Before retiring the old CRM, resolve the [remaining CRM workflows](crm-parity-checklist.md#remaining-workflows) and verify the agreed replacements against the [Production comparison](archive/crm-parity-2026-12-21.md#acceptance-plan).
 
 ## Terms and document requirements

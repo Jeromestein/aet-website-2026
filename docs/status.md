@@ -67,8 +67,9 @@ background on desktop and mobile, with thin dividers between cases.
 The desktop list shows full application IDs below each name and keeps dates
 on one line. The [December 21 Production comparison](archive/crm-parity-2026-12-21.md)
 matched 40 consecutive Miami cases across the first two batches. Production
-still uses the original history function. The database-side batch query and
-supporting indexes remain pending.
+now has the staff-scoped history batch function and all six feed indexes.
+The [database verification](archive/crm-feed-indexes-2026-12-21.md) matched
+the second batch against full history for three staff accounts.
 In the local CRM, list search expands beside the filters on desktop and above
 them on phones. Both layouts were checked for typing and focus return on close.
 The desktop and mobile CRM share **All Applications**, **Credential Evaluation**
@@ -86,7 +87,8 @@ payment dates and additional degrees on desktop and mobile. Only open Paid
 formal cases with a known payment time and turnaround show a countdown.
 Presets and refunded times remain visible without a deadline. On December 21,
 two paid historical cases showed approaching deadlines in the old CRM only.
-Production lacks the [history function that supplies timing](../scripts/database/production-crm-history.sql).
+The [timed history function](../scripts/database/production-crm-history.sql)
+is now installed in Production. Hosted deadline display still needs verification.
 
 Historical applications share one detail drawer. The [section reader](archive/crm-parity-2026-12-21.md#drawer-field-verification)
 loads contacts, education, selected services and payment details on demand.
