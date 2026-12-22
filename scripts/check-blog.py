@@ -62,11 +62,36 @@ for language in ['zh', 'es']:
   assert urlsplit(page.select_one('link[rel=canonical]')['href']).path==path,(language,path)
 print('HTTP: English index and article preserve Chinese and Spanish language preferences.')
 
+def check_article_layout(slug, page):
+ main=page.select_one('main#main-content')
+ assert main.select_one('header a[href="/blog"]') and main.select_one('aside a[href="/evaluation"]'),slug
+ desktop=main.select_one('aside nav[aria-label="In this article"]')
+ mobile=main.select_one('details > nav[aria-label="In this article"]')
+ if slug in POSTS and not POSTS[slug]['toc']:
+  assert not desktop and not mobile and not main.find('summary',string='In this article'),slug
+  return
+ assert desktop and mobile and mobile.parent.summary.get_text(strip=True)=='In this article',slug
+ def links(nav):
+  return [(a['href'],a.get_text(strip=True)) for a in nav.select('ol li a')]
+ contents=links(desktop)
+ assert contents and contents==links(mobile),slug
+ if slug in POSTS:
+  assert contents==[('#'+s['id'],s['title']) for s in POSTS[slug]['toc']],slug
+ elif slug==PILOT:
+  assert contents[-2:]==[('#report-types','Types of evaluation reports'),('#report-sample','A Sample Evaluation Report')]
+  assert main.select_one('#report-sample figure a img') and main.select_one('#report-sample details img')
+  assert main.select_one('article a[href="/offices/boston"]')
+ elif slug=='cslb-foreign-credential-evaluation':
+  assert main.select_one('header time[datetime]') and main.select_one('header a[href="#documents"]'),slug
+  assert main.select_one('article aside[aria-labelledby="article-ai-title"] + details') is mobile.parent,slug
+  assert contents[-1][0]=='#contact' and main.select_one('article #contact a[href^="tel:"]'),slug
+
 def check_route(row):
  path='/blog/'+row['slug'];status,raw,headers=fetch(path)
  assert status==200,path
  soup=BeautifulSoup(raw,'lxml');assert len(soup.find_all('h1'))==1,path
  main=soup.select_one('main article');assert main is not None,path
+ check_article_layout(row['slug'],soup)
  ids=[t['id'] for t in soup.find_all(id=True)];assert len(ids)==len(set(ids)),path
  for a in soup.select('main a[href^="#"]'):assert a['href'][1:] in ids,(path,a['href'])
  robots=soup.find('meta',attrs={'name':'robots'})
@@ -83,7 +108,7 @@ def check_route(row):
 
 with ThreadPoolExecutor(max_workers=4) as pool:
  routes=list(pool.map(check_route,CATALOG + AUTHORED))
-print('HTTP:',len(routes),'article routes passed; English body parity, H1, noindex and anchors checked.')
+print('HTTP:',len(routes),'article routes passed; shared layout, contents, English body parity, H1, noindex and anchors checked.')
 assets=[asset['path'] for asset in REPORT['assets'].values()]+['/images/blog/boston-evaluation-sample.jpg','/images/blog/boston-reviews-archive.jpg']
 with ThreadPoolExecutor(max_workers=4) as pool:
  for status,raw,_ in pool.map(fetch,assets):assert status==200 and len(raw)>0

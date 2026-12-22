@@ -10,9 +10,10 @@
 .sidebar nav > p { font-weight: 600; margin-top: 0; }
 .sidebar ol, .mobileIndex ol { padding-left: 20px; color: var(--muted); }
 .sidebar li, .mobileIndex li { margin-bottom: 14px; padding-left: 4px; }
-.sidebar a, .mobileIndex a { display: inline-block; padding: 8px 0; line-height: 1.65; }
+.sidebar a, .mobileIndex a { padding: 8px 0; line-height: 1.65; }
+.sidebar li a, .mobileIndex li a { display: block; width: fit-content; }
 .sidebar a:hover, .mobileIndex a:hover { color: var(--ink); text-decoration: underline; }
-.serviceLink { border-top: 1px solid var(--line); margin-top: 20px; color: var(--action-blue); font-weight: 600; }
+.serviceLink { display: inline-block; border-top: 1px solid var(--line); margin-top: 20px; color: var(--action-blue); font-weight: 600; }
 .serviceLink svg { margin-left: 10px; vertical-align: middle; }
 .body { min-width: 0; }
 .body p { font-size: 1.0625rem; line-height: 1.9; margin: 0 0 24px; }

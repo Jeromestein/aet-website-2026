@@ -40,7 +40,9 @@ are not silently merged into an include that has different content.
 
 `posts/*.json` holds the 79 imported bodies as sanitized semantic HTML and contents
 entries. The Boston pilot remains in
-`boston-foreign-credential-evaluation-services.en.json`, with its original layout.
+`boston-foreign-credential-evaluation-services.en.json`. Its [article body](../../components/blog/pilot-article.tsx)
+keeps the report types, historical sample and original review screenshot within
+the [shared layout](../../components/blog/article-layout.tsx).
 `titles.json` supplies body-heading titles to cards, consistent with the article
 H1; original PHP metadata is not substituted for a newer body heading. In
 particular, H1B metadata says 2025 while the source heading and displayed date say

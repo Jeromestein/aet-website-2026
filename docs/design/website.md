@@ -202,7 +202,11 @@ list. Translation/interpretation/expert opinions use a quieter secondary selecto
 this does not change sitewide service scope. Sort by original publication date,
 newest first in every filter, with undated entries last.
 
-Use a readable column, semantic sections, desktop contents and native mobile
-contents disclosure. Preserve prose, authorship and dates. Publish the index, articles and blog controls in English at `/blog`.
+Use the [shared article layout](../../components/blog/article-layout.tsx) for the
+back link, title area, reading column, desktop sidebar and native mobile contents.
+Align each number with the first line of its heading. Omit both contents lists
+when there are no entries. In authored guides, place AI links before the mobile
+contents. Preserve semantic sections, prose, authorship and dates.
+Publish the index, articles and blog controls in English at `/blog`.
 Link directly there from every site language and hide the language switcher on blog pages. Describe images
 accurately and never present historical reports/reviews as current contacts or ratings.
