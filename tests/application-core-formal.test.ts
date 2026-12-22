@@ -165,7 +165,11 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
   const a=await saveApplication(input());let r=await application(a.id,true);
   await staffAction(a.id,{action:'notes',version:r.version,notes:'Internal only'},'staff');
   await expect(staffAction(a.id,{action:'notes',version:r.version,notes:'stale'},'staff')).rejects.toMatchObject({code:'stale_version'});
-  expect((await application(a.id,false)).staff_notes).toBeUndefined();r=await application(a.id,true);
+  const customer=await application(a.id,false);
+  expect(customer.staff_notes).toBeUndefined();
+  expect(customer.informationEmail).toBeUndefined();
+  r=await application(a.id,true);
+  expect(r).toMatchObject({staff_notes:'Internal only',informationEmail:'test'});
   await expect(staffAction(a.id,{action:'status',version:r.version,status:'processing',message:''},'staff')).rejects.toMatchObject({code:'payment_and_documents_required'});
  });
  it('keeps CRM status on the current workflow and cannot skip report release',async()=>{

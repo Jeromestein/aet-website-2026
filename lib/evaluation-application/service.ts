@@ -30,7 +30,11 @@ export async function staffAccess(id: string) {
   return { admin: true, actor: current.email as string };
 }
 export async function application(id: string, admin: boolean): Promise<ApplicationRecord> {
-  if(formalCore())return await formalApplication(id,admin) as ApplicationRecord;
+  if (formalCore()) {
+    const record = await formalApplication(id, admin) as ApplicationRecord;
+    if (admin) record.informationEmail = configuration().production ? 'applicant' : 'test';
+    return record;
+  }
   const [row] = await db()`select id,locale,data,quote,status,payment_status,version,input_version,confirmed_quote,customer_message,released_file_id,created_at,updated_at from ${table("evaluation.applications")} where id=${id}`;
   if (!row) throw new AppError('not_found', 404);
   const [legacy] = await db()`select * from ${table("public.fce_applications")} where id=${id}`;

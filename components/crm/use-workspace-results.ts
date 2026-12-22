@@ -23,11 +23,13 @@ export function useWorkspaceResults(query: string, revision: number, scroll: boo
     null,
   );
   const url = '/api/staff-workspace?' + query + (scroll ? '&mode=scroll' : '');
+  const loadedUrl = useRef<string | null>(null);
   useEffect(() => {
     const controller = new AbortController();
     const session = { controller, url, cursor: null as string | null, busy: false };
     active.current = session;
-    setSnapshot(null);
+    // Refreshing the same list after a save must not unmount the open drawer.
+    if (loadedUrl.current !== url) setSnapshot(null);
     setLoading(true);
     setError('');
     setMoreError('');
@@ -37,9 +39,11 @@ export function useWorkspaceResults(query: string, revision: number, scroll: boo
         const result = await request<Results>(url, undefined, controller.signal);
         if (controller.signal.aborted) return;
         session.cursor = 'nextCursor' in result ? result.nextCursor : null;
+        loadedUrl.current = url;
         setSnapshot(result);
       } catch (err) {
         if (controller.signal.aborted) return;
+        setSnapshot(null);
         setError(errorMessage(err));
         if (err instanceof WorkspaceError && err.status === 401) location.assign('/admin/login');
       } finally {

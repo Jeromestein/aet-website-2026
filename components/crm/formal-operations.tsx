@@ -1,8 +1,9 @@
 'use client';
-import {useState,type FormEvent} from 'react';
+import {useState} from 'react';
 import {FileText} from 'lucide-react';
 import type {ApplicationRecord} from '@/lib/evaluation-application/workflow';
 import {date,label,money} from '@/lib/crm/contracts';
+import { FormalReviewForms } from './review-forms';
 import { ConfirmQuoteForm } from './confirm-quote-form';
 import { FormalPaymentSummary } from './formal-payment-summary';
 import {Badge,errorMessage,request} from './ui';
@@ -16,26 +17,12 @@ export function FormalOperations({record,tab,onSaved,reloadAmount}:{record:Forma
   setBusy(true);setError('');setNotice('');
   try{await request(base+'/'+endpoint,body);await onSaved();setNotice(message);}catch(e){setError(errorMessage(e));}finally{setBusy(false);}
  }
- function form(event:FormEvent<HTMLFormElement>,action:string){
-  event.preventDefault();const data=new FormData(event.currentTarget);
-  const body:Record<string,unknown>={action,version:record.version};
-  if(action==='status'){body.status=data.get('status');body.message=data.get('message')||'';}
-  if(action==='notes')body.notes=data.get('notes');
-  void run('staff',body,'Application saved.');
- }
  const locked=['completed','cancelled'].includes(record.status);
  return <div className={s.detailContent}>
   {error&&<p role="alert" className={s.formError}>{error}</p>}{notice&&<p role="status">{notice}</p>}
-  <fieldset className={tab==='payment' ? s.liveFieldset+' '+s.detailContent : s.liveFieldset} disabled={busy}>
-   {tab==='overview'&&<>
-    <section><h3>Manage Application</h3><form className={s.form} key={'status'+record.version} onSubmit={e=>form(e,'status')}>
-     <label>Application status<select name="status" defaultValue={['reviewing','needs_information','processing'].includes(record.status)?record.status:'reviewing'} disabled={record.status==='cancelled'}><option value="reviewing">Under review</option><option value="needs_information">Information required</option><option value="processing">Processing</option></select></label>
-     <label>Message to applicant<textarea name="message" maxLength={2000} rows={4} defaultValue={record.customer_message}/></label>
-     <p className={s.helperText}>Information requests appear on the customer’s Status page and send a test email. Processing requires payment and supporting documents. Reopening a completed application withholds its report.</p>
-     <button className={s.secondaryButton} disabled={record.status==='cancelled'}>Save status</button>
-    </form></section>
-    <section><h3>Internal Notes</h3><form className={s.form} key={'notes'+record.version} onSubmit={e=>form(e,'notes')}><label>Staff notes<textarea name="notes" maxLength={10000} rows={3} defaultValue={record.staff_notes}/></label><button className={s.secondaryButton} disabled={record.status==='cancelled'}>Save internal notes</button></form></section>
-   </>}
+  <fieldset className={(tab==='overview'||tab==='payment') ? s.liveFieldset+' '+s.detailContent : s.liveFieldset} disabled={busy}>
+   {tab==='overview'&&<FormalReviewForms record={record}
+     onSave={action=>void run('staff',{...action,version:record.version},'Application saved.')} />}
    {tab==='documents'&&<section><h3>Final Report</h3><form className={s.form} onSubmit={e=>{e.preventDefault();void run('reports',new FormData(e.currentTarget),'Report draft uploaded.');}}>
     <label>Final report PDF<input type="file" name="file" accept="application/pdf" required disabled={locked}/></label><button className={s.secondaryButton} disabled={locked}>Upload report draft</button>
    </form><p className={s.helperText}>Drafts are private. Release requires confirmed payment, supporting documents and a report matching the current materials.</p>

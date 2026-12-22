@@ -30,6 +30,10 @@ and phone checks in the list and Overview. It routes current formal cases
 through the existing workflow. Legacy formal and import writes require the
 owner-applied function and deployment. Local live history permits a read-only
 preview. Pre-evaluations keep their separate process.
+Both CRM Overview drawers share the formal status and internal notes forms
+locally. Saving either preserves the other draft during the list refresh.
+Information requests identify the applicant or test inbox when email is enabled.
+Pre-evaluations share only the notes editor and retain their shorter limit.
 The [Due Amount editor](crm-parity-checklist.md#2-due-amount) opens in
 Payment. Legacy formal submissions lock after payment. Zero and Clear are
 distinct and silent. Positive fees use the saved applicant and office.
