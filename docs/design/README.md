@@ -16,6 +16,7 @@ page pattern below. These are requirements, not proof of implementation;
 
 - Be professional, clear, reliable and approachable: readable service information,
   generous space and obvious application/contact actions.
+- Avoid unnecessary secondary labels and descriptions. Let the layout do the explaining.
 - Preserve approved wording, service names, testimonials and attribution. Do not
   invent metrics or change fees, turnaround, memberships, ratings or acceptance
   claims during visual work. Distinguish preliminary assessment from formal evaluation.
