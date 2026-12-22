@@ -1,6 +1,6 @@
 'use client';
 
-import { Checkbox, Radio } from '@/components/liquid-glass/controls/Checkbox';
+import { Checkbox } from '@/components/liquid-glass/controls/Checkbox';
 import { flushSync } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -34,7 +34,7 @@ import '@/components/ui/glass-utilities.css';
 import { ApplicationDatePicker } from './application-date-picker';
 import { ApplicationSubmitButton, type SubmitPhase } from './submit-button';
 import { playSubmitTransition } from './submit-transition';
-import { ApplicationInput, ApplicationSelect } from './form-fields';
+import { ApplicationInput, ApplicationSelect, Field, RadioOption } from './form-fields';
 import s from './application.module.css';
 import { statusPath } from '@/lib/application/intake';
 import { intakeCopy } from '@/lib/application/intake-copy';
@@ -56,14 +56,6 @@ function PreevaluationFees({ locale }: { locale: Locale }) {
   const money = (cents: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' }).format(cents / 100);
   return <dl className={s.receiptFees}>{[[t.price, BASE_CENTS], [t.fee, FEE_CENTS], [t.total, TOTAL_CENTS]].map(([label, cents]) =>
     <div key={label}><dt>{label}</dt><dd>{money(Number(cents))}</dd></div>)}</dl>;
-}
-
-function Field({ id, label, requiredMark, className, optional, error, children }: { id: string; label: string; requiredMark?: boolean; className?: string; optional?: string; error?: string; children: ReactNode }) {
-  return <div data-field-error={error ? true : undefined} className={[s.field, className].filter(Boolean).join(' ')}>
-    <label htmlFor={id}>{label}{requiredMark && <span className={s.requiredMark} aria-hidden="true">*</span>}{optional && <span>{optional}</span>}</label>
-    {children}
-    {error && <p className={s.fieldError} id={id + '-error'}>{error}</p>}
-  </div>;
 }
 
 export function GeneralApplication({ locale, initialService, production = false }: { production?: boolean; locale: Locale; initialService: ServiceId | '' }) {
@@ -333,19 +325,10 @@ export function GeneralApplication({ locale, initialService, production = false 
               <p className={s.sectionHint}>{c.serviceHint}</p>
               <div className={s.serviceList}>
                 {selectableServices.map(id => (
-                  <label key={id} className={s.serviceOption}>
-                    <Radio name="service" value={id} checked={data.service === id} required
-                      aria-labelledby={id + '-label'} aria-invalid={Boolean(errors.service)}
-                      aria-describedby={id + '-description' + (errors.service ? ' service-error' : '')}
-                      onChange={() => chooseService(id)} />
-                    <span className={s.serviceOptionText}>
-                      <strong id={id + '-label'} className={s.serviceName}>
-                        {id === 'pre-evaluation' ? <GraduationCap aria-hidden="true" /> : <FileCheck2 aria-hidden="true" />}
-                        {services[id].title}
-                      </strong>
-                      <span id={id + '-description'}>{services[id].description}</span>
-                    </span>
-                  </label>
+                  <RadioOption key={id} id={id} name="service" value={id} checked={data.service === id} required
+                    aria-invalid={Boolean(errors.service)} aria-describedby={errors.service ? 'service-error' : undefined}
+                    onChange={() => chooseService(id)} description={services[id].description}
+                    heading={<>{id === 'pre-evaluation' ? <GraduationCap aria-hidden="true" /> : <FileCheck2 aria-hidden="true" />}{services[id].title}</>} />
                 ))}
               </div>
               {errors.service && <p className={s.fieldError} id="service-error">{errorText[errors.service]}</p>}

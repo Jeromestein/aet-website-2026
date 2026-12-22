@@ -6,6 +6,17 @@ import { FormInput, type FormInputProps } from '@/components/ui/form-input';
 import { FormSelect, type FormSelectProps } from '@/components/ui/form-select';
 import s from './application.module.css';
 
+export function Field({ id, label, requiredMark, className, optional, error, children }: {
+  id: string; label: string; requiredMark?: boolean; className?: string;
+  optional?: string; error?: string; children: ReactNode;
+}) {
+  return <div data-field-error={error ? true : undefined} className={[s.field, className].filter(Boolean).join(' ')}>
+    <label htmlFor={id}>{label}{requiredMark && <span className={s.requiredMark} aria-hidden="true">*</span>}{optional && <span>{optional}</span>}</label>
+    {children}
+    {error && <p className={s.fieldError} id={id + '-error'}>{error}</p>}
+  </div>;
+}
+
 export function RadioOption({ id, heading, description, 'aria-describedby': describedBy, ...props }:
   ComponentProps<typeof Radio> & { id: string; heading: ReactNode; description: string }) {
   return <label className={s.serviceOption}>

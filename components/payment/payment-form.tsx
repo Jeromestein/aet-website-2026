@@ -1,22 +1,41 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ComponentProps } from 'react';
 import { CreditCard } from 'lucide-react';
+import { ApplicationInput, ApplicationSelect, Field } from '@/components/application/form-fields';
+import { Checkbox } from '@/components/liquid-glass/controls/Checkbox';
+import { GlassButton } from '@/components/liquid-glass/glass-button';
 import type { Locale } from '@/i18n/routing';
-import { paymentOffices, paymentServices, type PaymentContent, type PaymentOffice } from '@/lib/payment';
+import { applicationCopy } from '@/lib/application/copy';
+import { paymentOffices, paymentServices, type PaymentContent, type PaymentOffice, type PaymentService } from '@/lib/payment';
 import { usePaymentOffice } from './office-selection';
 import { PaymentMethods } from './payment-methods';
+import '@/components/ui/glass-utilities.css';
+import fields from '@/components/application/application.module.css';
 import styles from '@/app/[locale]/payment/payment.module.css';
 
-const serviceValues = ['翻译公证', '学位评估', '美国口译', '其他服务'] as const;
+// The payment endpoint expects the same service values in all three languages.
+const serviceValues: Record<PaymentService, string> = {
+  certified: '翻译公证', evaluation: '学位评估', interpretation: '美国口译', other: '其他服务',
+};
 
-function Field({ id, name, label, type = 'text', required = false, ...inputProps }: {
-  id: string; name: string; label: string; type?: string; required?: boolean;
-  autoComplete?: string; inputMode?: 'decimal' | 'email' | 'tel'; min?: string; step?: string;
-}) {
-  return <div className={styles.field}>
-    <label htmlFor={id}>{label}{required && <span className={styles.asterisk} aria-hidden="true"> *</span>}</label>
-    <input id={id} name={name} type={type} required={required} {...inputProps} />
+function PaymentInput({ label, ...props }: ComponentProps<typeof ApplicationInput> & { id: string; label: string }) {
+  return <Field id={props.id} label={label} requiredMark={props.required}>
+    <ApplicationInput {...props} />
+  </Field>;
+}
+
+function PaymentTerms({ text, termsLink, privacyLink }: { text: string; termsLink: string; privacyLink: string }) {
+  const [checked, setChecked] = useState(false);
+  return <div className={styles.legal}>
+    <Checkbox id="pay-terms" name="terms" value="1" required checked={checked} onChange={setChecked} />
+    <div>
+      <label htmlFor="pay-terms">{text}</label>
+      <p>
+        <a href="/terms" target="_blank" rel="noopener noreferrer">{termsLink}</a>
+        <a href="/privacy" target="_blank" rel="noopener noreferrer">{privacyLink}</a>
+      </p>
+    </div>
   </div>;
 }
 
@@ -25,6 +44,7 @@ export function PaymentForm({ c, locale, stripeMode, stripeOffices, checkoutToke
   stripeOffices: PaymentOffice[]; checkoutToken: string;
 }) {
   const [preferredProvider, setProvider] = useState('paypal');
+  const [service, setService] = useState('');
   const { office, setOffice } = usePaymentOffice();
   const stripeAvailable = stripeMode !== 'disabled' && (office
     ? stripeOffices.some(entry => entry === office)
@@ -32,13 +52,16 @@ export function PaymentForm({ c, locale, stripeMode, stripeOffices, checkoutToke
   const provider = stripeAvailable ? preferredProvider : 'paypal';
   const stripe = provider === 'stripe';
   const f = stripeMode === 'live' ? { ...c.form, ...c.stripeLive } : c.form;
-  return <form className={styles.form} method="post" action="/api/payment/prepare" target="_blank" rel="noopener noreferrer">
+  const common = applicationCopy[locale];
+
+  return <form className={styles.form} data-application-glass="" method="post" action="/api/payment/prepare" target="_blank" rel="noopener noreferrer">
     <p className={styles.formIntro}>{f.intro}</p>
-      <div className={`${styles.field} ${styles.officeField}`}><label htmlFor="pay-office">{f.office}<span className={styles.asterisk} aria-hidden="true"> *</span></label>
-        <select id="pay-office" name="office" value={office} onChange={event => setOffice(event.target.value as PaymentOffice | '')} required><option value=""></option>
-          {paymentOffices.map(office => <option key={office} value={office}>{c.offices[office]}</option>)}
-        </select>
-      </div>
+    <div className={fields.officeSection}>
+      <ApplicationSelect id="pay-office" name="office" className={fields.officeSelect} required
+        label={<>{f.office}<span className={fields.requiredMark} aria-hidden="true"> *</span></>}
+        value={office} placeholder={common.select} onChange={value => setOffice(value as PaymentOffice | '')}
+        options={paymentOffices.map(value => ({ value, label: c.offices[value] }))} />
+    </div>
     <PaymentMethods legend={f.provider} name="provider" selected={provider} onChange={setProvider}
       options={[
         { value: 'paypal', title: 'PayPal', description: f.paypalDescription },
@@ -46,43 +69,47 @@ export function PaymentForm({ c, locale, stripeMode, stripeOffices, checkoutToke
       ]} />
     {office && !stripeAvailable && stripeMode !== 'disabled' && <p className={styles.formIntro} role="status">{f.stripeOfficeUnavailable}</p>}
     {stripe && <p id="stripe-payment-notice" className={styles.paymentNotice} role="status">{f.stripeNotice}</p>}
-    <div className={styles.fieldsThree}>
-      <Field id="pay-name" name="custname" label={f.name} autoComplete="name" required />
-      <Field id="pay-email" name="email" label={f.email} type="email" autoComplete="email" required />
-      <Field id="pay-phone" name="phone" label={f.phone} type="tel" autoComplete="tel" />
+    <div className={`${styles.fieldsThree} ${fields.compactFields}`}>
+      <PaymentInput id="pay-name" name="custname" label={f.name} autoComplete="name" required />
+      <PaymentInput id="pay-email" name="email" label={f.email} type="email" autoComplete="email" placeholder={common.emailPlaceholder} required />
+      <PaymentInput id="pay-phone" name="phone" label={f.phone} type="tel" autoComplete="tel" placeholder={common.phonePlaceholder} />
     </div>
-    <details className={styles.addressDetails}><summary>{f.addressGroup}</summary>
+    <details className={styles.addressDetails}>
+      <summary>{f.addressGroup}</summary>
       <div className={styles.fieldsTwo}>
-        <Field id="pay-address" name="address" label={f.address} autoComplete="address-line1" />
-        <Field id="pay-address2" name="address2" label={f.address2} autoComplete="address-line2" />
+        <PaymentInput id="pay-address" name="address" label={f.address} autoComplete="address-line1" />
+        <PaymentInput id="pay-address2" name="address2" label={f.address2} autoComplete="address-line2" />
       </div>
       <div className={styles.fieldsThree}>
-        <Field id="pay-city" name="city" label={f.city} autoComplete="address-level2" />
-        <Field id="pay-state" name="state" label={f.state} autoComplete="address-level1" />
-        <Field id="pay-zip" name="zipcode" label={f.zip} autoComplete="postal-code" />
+        <PaymentInput id="pay-city" name="city" label={f.city} autoComplete="address-level2" />
+        <PaymentInput id="pay-state" name="state" label={f.state} autoComplete="address-level1" />
+        <PaymentInput id="pay-zip" name="zipcode" label={f.zip} autoComplete="postal-code" />
       </div>
     </details>
     <div className={styles.fieldsTwo}>
-      <div className={styles.field}><label htmlFor="pay-service">{f.service}<span className={styles.asterisk} aria-hidden="true"> *</span></label>
-        <select id="pay-service" name="service" defaultValue="" required><option value=""></option>
-          {paymentServices.map((service, i) => <option key={service} value={serviceValues[i]}>{c.services[service]}</option>)}
-        </select>
-      </div>
-      <Field id="pay-service-other" name="service2" label={f.serviceOther} />
-      <div className={styles.field}><label htmlFor="pay-amount">{f.amount}<span className={styles.asterisk} aria-hidden="true"> *</span></label>
-        <div className={styles.amountInput}><span aria-hidden="true">$</span><input id="pay-amount" name="amount" aria-describedby="pay-amount-help" type="number" min={stripe ? "0.50" : "0.01"} max={stripe ? "999999.99" : undefined} step="0.01" inputMode="decimal" required /></div>
-        <small id="pay-amount-help">{stripe ? f.stripeAmountHelp : f.amountHelp}</small>
-      </div>
+      <Field id="pay-service" label={f.service} requiredMark>
+        <ApplicationSelect id="pay-service" name="service" className={fields.officeSelect} required value={service} onChange={setService}
+          placeholder={common.select} options={paymentServices.map(key => ({ value: serviceValues[key], label: c.services[key] }))} />
+      </Field>
+      <PaymentInput id="pay-service-other" name="service2" label={f.serviceOther} />
+      <Field id="pay-amount" label={f.amount} requiredMark>
+        <ApplicationInput id="pay-amount" name="amount" aria-describedby="pay-amount-help" type="number"
+          start={<span aria-hidden="true">$</span>} min={stripe ? '0.50' : '0.01'} max={stripe ? '999999.99' : undefined}
+          step="0.01" inputMode="decimal" required />
+        <p className={fields.hint} id="pay-amount-help">{stripe ? f.stripeAmountHelp : f.amountHelp}</p>
+      </Field>
     </div>
-    <div className={styles.legal}>
-      <input key={`${provider}-${office}-${stripeMode}`} id="pay-terms" type="checkbox" name="terms" value="1" required />
-      <div><label htmlFor="pay-terms">{stripe ? f.stripeTerms : f.terms}</label><p><a href="/terms" target="_blank" rel="noopener noreferrer">{f.termsLink} </a><a href="/privacy" target="_blank" rel="noopener noreferrer">{f.privacyLink} </a></p></div>
-    </div>
+    <PaymentTerms key={`${provider}-${office}-${stripeMode}`} text={stripe ? f.stripeTerms : f.terms}
+      termsLink={f.termsLink} privacyLink={f.privacyLink} />
     <input type="hidden" name="payment_mode" value={stripeMode} />
     <input type="hidden" name="checkout_token" value={checkoutToken} />
     <input type="hidden" name="website" value="AET 2026 online payment" />
     <input type="hidden" name="infotype" value="online payment" />
     <input type="hidden" name="locale" value={locale} />
-    <div className={styles.submitRow}><button type="submit" className="button primary"><CreditCard size={19} aria-hidden="true" />{stripe ? f.stripeSubmit : f.submit}</button><small>{stripe ? f.stripeNewTab : f.newTab}</small></div>
+    <div className={styles.submitRow}>
+      <GlassButton type="submit" size="lg" material="tinted" pull={false} className="primary"
+        icon={<CreditCard aria-hidden="true" />} iconPosition="start">{stripe ? f.stripeSubmit : f.submit}</GlassButton>
+      <small>{stripe ? f.stripeNewTab : f.newTab}</small>
+    </div>
   </form>;
 }

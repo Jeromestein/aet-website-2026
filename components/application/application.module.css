@@ -70,9 +70,9 @@ fieldset > .sectionHint { margin-top: 0; }
 .field select:hover, .field textarea:hover { border-color: #91aabd; }
 .field select:focus, .field textarea:focus { outline: none; border-color: var(--action-blue); box-shadow: 0 0 0 3px #eaf2f8; }
 
-.field .formSelect { width: 100%; min-width: 0; }
-.formSelect button { height: auto; min-height: 48px; border-style: solid; font-family: inherit; text-align: start; padding-block: 8px; }
-.formSelect button > span { min-width: 0; overflow-wrap: anywhere; }
+.field .formSelect, .field .officeSelect { width: 100%; min-width: 0; }
+.formSelect button, .field .officeSelect button { height: auto; min-height: 48px; border-style: solid; font-family: inherit; text-align: start; padding-block: 8px; }
+.formSelect button > span, .officeSelect button > span { min-width: 0; overflow-wrap: anywhere; }
 .hint { font-size: 12px; color: var(--muted); margin: 7px 0 0; }
 .cutoffNote { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
 .notesHelp { margin-top: 12px; color: var(--muted); font-size: 13px; line-height: 1.8; }
@@ -99,7 +99,7 @@ fieldset > .sectionHint { margin-top: 0; }
 }
 .officeSection { margin: 0; padding: 0; border: 0; min-width: 0; }
 .officeSection .officeSelect { width: 100%; min-width: 0; }
-.officeSelect > :first-child { font-size: 17px; font-weight: 600; color: var(--ink); }
+.officeSection .officeSelect > :first-child { font-size: 17px; font-weight: 600; color: var(--ink); }
 .officeSelect button {
   background: linear-gradient(165deg, #fff, #f3f8fc);
   border-radius: 999px;
@@ -346,7 +346,7 @@ fieldset > .sectionHint { margin-top: 0; }
   .stepTrack { max-width: none; }
 }
 @media (max-width: 560px) {
-  .main { padding: 32px 0 48px; }
+  .main { padding: 32px 0 48px; overflow-x: clip; }
   .shell { width: calc(100% - 32px); }
   .introduction { margin-bottom: 22px; }
   .introduction h1 { font-size: 32px; }
