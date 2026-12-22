@@ -3,6 +3,9 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import Script from 'next/script';
+import { Analytics } from '@vercel/analytics/next';
+import { isAdsMarketingPage } from '@/lib/openai-ads';
+import { filterWebAnalytics } from '@/lib/web-analytics';
 
 const id = 'G-7SF10M7GBE';
 export function SiteAnalytics() {
@@ -13,6 +16,7 @@ export function SiteAnalytics() {
   }, [privatePage]);
   if (privatePage) return null;
   return <>
+    {isAdsMarketingPage(pathname) && <Analytics beforeSend={filterWebAnalytics} />}
     <Script id="google-analytics" strategy="afterInteractive">{`
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}

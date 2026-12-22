@@ -372,6 +372,12 @@ Deployment is intentionally left to the owner.
 
 ## Analytics
 
+The shared `SiteAnalytics` component mounts `@vercel/analytics/next` on public
+marketing pages, including the English blog. The `beforeSend` filter checks
+the event path against `isAdsMarketingPage` again and removes the entire query
+string (including UTM parameters) and fragment from the page URL. Local
+development logs views without sending them to Vercel.
+
 Microsoft Clarity project `zn1wqr7nk9` loads in the document head on the
 same public marketing routes listed by `isAdsMarketingPage`. Links from those
 pages into payment or customer workflows use full document navigation, which

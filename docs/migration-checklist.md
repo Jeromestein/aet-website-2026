@@ -112,6 +112,10 @@ preserves migration history and acceptance evidence.
 
 ## Guarded integration into main
 
+- [x] Verify [Vercel Web Analytics](development.md#analytics) locally on the
+  localized homepage and English blog, including URL filtering and status exclusion.
+- [ ] After deployment, confirm one Vercel page view per public navigation
+  and no view for customer status or payment pages.
 - [x] Share the shipping disclosure across the three service pages and Payment.
   Verify both groups, six rates, localized labels, native keyboard controls and
   existing fragment links locally on desktop and mobile in English, Chinese and Spanish.
