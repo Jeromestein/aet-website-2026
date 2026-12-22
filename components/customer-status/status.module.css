@@ -102,6 +102,33 @@
 }
 
 .sectionHeading .refreshPayment { margin-inline-start: auto; }
+.paymentChoices > div { gap: 12px; margin-top: 6px; }
+.paymentChoices > div > label {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  transition: background-color 150ms, border-color 150ms, box-shadow 150ms;
+}
+.paymentChoices label:has(input[value="zelle"]), .zelleAction { --action-blue: #137347; }
+.paymentChoices label strong { color: var(--action-blue); }
+.paymentChoices:not(:disabled) label:hover:has(input:not(:checked)) {
+  border-color: color-mix(in srgb, var(--action-blue) 50%, white);
+  background: color-mix(in srgb, var(--action-blue) 4%, white);
+}
+.paymentChoices > div > label:has(input:checked) {
+  border-color: var(--action-blue);
+  box-shadow: inset 0 0 0 1px var(--action-blue);
+  background: color-mix(in srgb, var(--action-blue) 8%, white);
+}
+/* Keep the action in place when Zelle omits the card fee. */
+.paymentChoices:has(label + label) + .feeLines {
+  grid-template-rows: repeat(3, minmax(1lh, auto));
+}
+.portal.zelleAction:hover { background: #0d5936; }
+@media (prefers-reduced-motion: reduce) {
+  .paymentChoices > div > label { transition: none; }
+}
 .paymentContact { display: inline-block; color: var(--action-blue); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
 .paymentContact:focus-visible { outline: 2px solid var(--focus-border); outline-offset: 3px; }
 .zellePanel strong { overflow-wrap: anywhere; }

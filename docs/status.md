@@ -198,7 +198,9 @@ historical tariff. An estimate never becomes a balance due. Historical files
 use their original office folders. [Order payments](legacy-status-payment.md)
 share the payment selector and office-specific Zelle instructions with the
 standalone Payment page. Status fixes the amount and handling office to the
-application. Current Stripe settlement stays in place. Historical Stripe and
+application. Switching between online payment and Zelle bank transfer keeps
+the action button aligned as the fee breakdown changes.
+Current Stripe settlement stays in place. Historical Stripe and
 Zelle and current Zelle require Production opt-in. Historical orders retain
 their existing portal until cutover. Reported transfers block new checkout
 until the office confirms or dismisses the report in CRM. Desktop and mobile

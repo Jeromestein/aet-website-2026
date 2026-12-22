@@ -369,6 +369,7 @@ export function OrderPayment({ record, locale, expired, now, onRefreshPayment }:
                   <PaymentMethods<'stripe' | 'zelle'>
                     legend={t.paymentIntro}
                     name="payment-method"
+                    className={s.paymentChoices}
                     disabled={!!busy}
                     selected={stripe ? 'stripe' : 'zelle'}
                     onChange={(value) => {
@@ -379,7 +380,7 @@ export function OrderPayment({ record, locale, expired, now, onRefreshPayment }:
                     }}
                     options={[
                       ...(card ? [{ value: 'stripe' as const, title: t.online, description: m.card }] : []),
-                      ...(zelle ? [{ value: 'zelle' as const, title: 'Zelle', description: m.manual }] : []),
+                      ...(zelle ? [{ value: 'zelle' as const, title: t.zelle, description: m.manual, color: '#137347' }] : []),
                     ]}
                   />
                 )
@@ -397,7 +398,7 @@ export function OrderPayment({ record, locale, expired, now, onRefreshPayment }:
                   <ZelleInstructions locale={locale} office={key} order={recipient} />
                   <button
                     type="button"
-                    className={s.portal}
+                    className={`${s.portal} ${s.zelleAction}`}
                     disabled={!!busy}
                     aria-busy={!!busy}
                     onClick={() => void act('reportZelle')}
@@ -408,7 +409,7 @@ export function OrderPayment({ record, locale, expired, now, onRefreshPayment }:
               ) : (
                 <button
                   type="button"
-                  className={s.portal}
+                  className={stripe ? s.portal : `${s.portal} ${s.zelleAction}`}
                   disabled={!!busy}
                   aria-busy={!!busy}
                   onClick={() => void act(stripe ? 'stripe' : 'zelle')}

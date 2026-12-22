@@ -286,6 +286,8 @@ These checks do not activate hosted Production.
   synthetic pre-evaluation results. Keep file refresh and eligible cancellation
   available after removing the page-level refresh and lookup buttons.
 - [x] Check the shared Payment and Status controls on desktop and mobile.
+  Check that the Status action stays aligned when switching between online
+  payment and Zelle bank transfer.
   Verify office selection, localized Zelle instructions, transfer reporting,
   CRM confirmation and dismissal, Stripe switching, retries, refund ordering
   and duplicate-payment guards with synthetic data and disposable PostgreSQL.

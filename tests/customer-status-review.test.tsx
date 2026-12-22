@@ -9,11 +9,12 @@ import { selectEvaluationService } from '@/lib/application/evaluation';
 import { intakeQuote } from '@/lib/application/intake';
 import messages from '@/messages/en.json';
 import { checkoutTotal } from '@/lib/application/checkout-pricing';
+import type { Locale } from '@/i18n/routing';
 
-function render(record: CustomerStatus) {
+function render(record: CustomerStatus, locale: Locale = 'en') {
   return renderToStaticMarkup(
-    <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-      <StatusSections record={record} locale="en" expired={record.payment==='expired'} onRefreshPayment={async()=>{}}/>
+    <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
+      <StatusSections record={record} locale={locale} expired={record.payment==='expired'} onRefreshPayment={async()=>{}}/>
     </NextIntlClientProvider>
   );
 }
@@ -88,6 +89,11 @@ it('uses the same order payment controls and blocks both methods during office r
     const ready = render(app);
     expect(ready).toContain('value="stripe"');
     expect(ready).toContain('value="zelle"');
+    expect(ready).toContain('Zelle bank transfer');
+    const chinese = render(app, 'zh');
+    expect(chinese).toContain('在线付款');
+    expect(chinese).toContain('Zelle 银行转账');
+    expect(render(app, 'es')).toContain('Transferencia bancaria con Zelle');
     const reported = render({ ...app, payment: 'pending', zelle: { state: 'reported', memo } });
     expect(reported).toContain('Awaiting office confirmation');
     expect(reported).toContain(memo);

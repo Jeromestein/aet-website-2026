@@ -135,6 +135,11 @@ production payment link or an invented deadline. Clearly label test payments;
 keep staff notes and unreleased reports private. Implementation scope comes from
 [current status](../status.md), not the older intake-only milestone.
 
+On Status, use blue for online payment and green for Zelle bank transfer.
+Pair each color with a label, icon and radio control. When both methods are
+available, leave one row of space below the Zelle total so the action stays
+at the same height when the card fee disappears.
+
 Use the same uploaded-file list, drop zone, queue and upload action on customer
 Status and the pre-evaluation result page. Each flow displays its own accepted
 formats and limits. Ready pre-evaluation files link to the authorized download.

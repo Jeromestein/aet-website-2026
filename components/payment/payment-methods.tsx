@@ -5,7 +5,7 @@ import { RadioOption } from '@/components/application/form-fields';
 import fields from '@/components/application/application.module.css';
 import styles from '@/app/[locale]/payment/payment.module.css';
 
-type Option<T> = { value: T; title: string; description: string; describedBy?: string };
+type Option<T> = { value: T; title: string; description: string; describedBy?: string; color?: string };
 
 export function PaymentMethods<T extends string>({
   legend,
@@ -13,6 +13,7 @@ export function PaymentMethods<T extends string>({
   options,
   selected,
   disabled,
+  className,
   onChange,
 }: {
   legend: string;
@@ -20,10 +21,11 @@ export function PaymentMethods<T extends string>({
   options: Option<T>[];
   selected: T;
   disabled?: boolean;
+  className?: string;
   onChange: (value: T) => void;
 }) {
   return (
-    <fieldset className={styles.providers} disabled={disabled}>
+    <fieldset className={[styles.providers, className].filter(Boolean).join(' ')} disabled={disabled}>
       <legend>{legend}</legend>
       <div className={fields.serviceList}>
         {options.map((option) => {
@@ -34,6 +36,7 @@ export function PaymentMethods<T extends string>({
               id={name + '-' + option.value}
               name={name}
               value={option.value}
+              color={option.color}
               checked={selected === option.value}
               onChange={() => onChange(option.value)}
               heading={<><Icon aria-hidden="true" />{option.title}</>}
