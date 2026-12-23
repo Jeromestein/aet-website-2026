@@ -20,7 +20,9 @@ preserves migration history and acceptance evidence.
 - [x] Verify one processing fee locally for both application types, including
   office-adjusted quotes. New online pre-evaluations total USD 19.88.
   Earlier orders retain their saved totals, including USD 18.85.
-- [ ] Verify both fee breakdowns and the matching Stripe totals on Preview before rollout.
+- [x] Verify the [pre-evaluation fee breakdown](archive/preeval-preview-2026-12-22.md)
+  and matching USD 19.88 Stripe Sandbox total on Preview.
+- [ ] Verify the formal evaluation fee breakdown and matching Stripe total on Preview before rollout.
 
 ## Pre-evaluation readiness and results
 
@@ -37,8 +39,13 @@ preserves migration history and acceptance evidence.
   requesting payment, publishing a result or queuing a new result email.
 - [x] Show the active CRM request on Status with its original line breaks and a
   link to Documents. Verify that internal notes and superseded requests stay private.
-- [ ] Repeat the four cases on Preview with controlled delivery and Stripe test
-  payments. Refresh the [local CRM Live reader](../scripts/database/crm-local-current.sql)
+- [x] Verify [two document-based assessments on Preview](archive/preeval-preview-2026-12-22.md)
+  through payment, release, repeat lookup and controlled email delivery.
+- [x] [Compare GPT-6.1 Sol, GPT-6.2 Sol and GPT-6.3 Astra](archive/preeval-models-2026-12-22.md)
+  on the same two redacted samples, including timing, cost and title consistency.
+- [ ] Test early checkout, supplemental uploads, inconclusive assessments and
+  CRM requests on Preview with controlled delivery and Stripe test payments.
+  Refresh the [local CRM Live reader](../scripts/database/crm-local-current.sql)
   during owner rollout to mirror the review flag and previous release.
 
 ## CRM application status editing

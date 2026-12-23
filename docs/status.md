@@ -140,10 +140,10 @@ retains matching turnaround times across report types. Desktop and mobile
 checks passed locally. See the [remaining suggestions](migration-checklist.md#credential-evaluation-ideas-for-review).
 
 The Evaluation page and new online pre-evaluations share a USD 19.00 price.
-A USD 0.88 processing fee
-brings the total to USD 19.88. Formal checkout applies one processing fee to
-the latest confirmed service subtotal. Existing orders keep their saved
-amounts. Hosted acceptance is pending.
+Two [Preview checkouts](archive/preeval-preview-2026-12-22.md) confirmed a
+USD 0.88 processing fee and a USD 19.88 total. Formal checkout applies one
+processing fee to the latest confirmed service subtotal. Its Preview pricing
+check remains open. Existing orders keep their saved amounts.
 
 The local pre-evaluation flow now requires a valid assessment for the current
 submission before opening or reusing Checkout. Inconclusive assessments enter
@@ -152,7 +152,15 @@ distinguishes review from an explicit request and shows the active message
 to the applicant. A supplemental upload preserves the last paid, released
 result until the replacement is published. Full and partial refunds hide both
 versions. Desktop and mobile checks used synthetic records. Isolated PostgreSQL
-tests used simulated providers. [Hosted checks remain open](migration-checklist.md#pre-evaluation-readiness-and-results).
+tests used simulated providers. On Preview, two document-based assessments
+passed payment, release and email checks. Both matched the reference degree
+levels and fields but omitted an institutional recognition qualification.
+The [four hosted edge cases](migration-checklist.md#pre-evaluation-readiness-and-results)
+remain open.
+
+The [local comparison of GPT-6.1 Sol, GPT-6.2 Sol and GPT-6.3 Astra](archive/preeval-models-2026-12-22.md)
+kept the same prompt and low reasoning effort across 12 calls. The December 22
+Preview acceptance used `gpt-6.1-sol`. No hosted settings changed during the comparison.
 
 The staff email gallery and CRM Tools link now require `EMAIL_PREVIEW_ENABLED=true`;
 Production enables the gallery for staff. Preview keeps it closed. See
