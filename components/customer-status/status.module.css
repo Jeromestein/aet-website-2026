@@ -72,7 +72,6 @@
 }
 
 
-.requirementsDisclosure { margin-bottom: 28px; }
 
 .uploadReceipt, .uploadReceipt strong, .uploadReceipt > div {
   display: flex;
@@ -107,7 +106,6 @@
 }
 .uploadReceipt button:hover { background: var(--blue); }
 .uploadReceipt + .sectionHeading { margin-bottom: 10px; }
-.uploadReceipt ~ .requirementsDisclosure { margin: 12px 0 0; }
 .uploadLater { margin-top: 10px; text-align: center; }
 .uploadLater a {
   display: inline-flex;

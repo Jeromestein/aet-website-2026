@@ -271,10 +271,6 @@ export function GeneralApplication({ locale, initialService, production = false 
   const termsField = data.service === 'evaluation' ? 'evaluationTerms' : 'preevaluationTerms';
   const applicationNotices = data.service === 'evaluation' ? [
     { value: 'before-apply', label: c.beforeApply, body: c.beforeApplyDescription, closeLabel: c.closeNotice },
-    // Exam document requirements are already visible beside the notes field on this step.
-    licensure && step === 1
-      ? { value: 'verification', label: ec.verificationNotice, body: ec.licensureVerification, closeLabel: c.closeNotice }
-      : { value: 'documents', label: ec.documentsNotice, body: ec.documentRequirements, closeLabel: c.closeNotice },
   ] : [
     { value: 'documents', label: c.documentsNotice, body: c.uploadLater, closeLabel: c.closeNotice },
   ];
@@ -419,7 +415,8 @@ export function GeneralApplication({ locale, initialService, production = false 
                 </CompactAction>}
               </section>
               {data.service === 'evaluation' && <>
-                <EvaluationServices locale={locale} value={data.evaluationRequest} educations={data.educations} errors={errors} onChange={updateEvaluation} />
+                <EvaluationServices locale={locale} value={data.evaluationRequest} educations={data.educations}
+                  licensure={licensure} errors={errors} onChange={updateEvaluation} />
                 <ReportDeliveryFields locale={locale} value={data.evaluationDelivery} errors={errors} onChange={updateDelivery} />
                 {select('purpose', c.purpose, c.purposeSelect, evaluationPurposeOptions(c))}
               </>}
@@ -449,7 +446,7 @@ export function GeneralApplication({ locale, initialService, production = false 
               delivery={data.service === 'evaluation' && <DeliveryReview locale={locale} value={data.evaluationDelivery} email={data.email} />}
               fees={data.service === 'evaluation' && <EvaluationFees locale={locale} value={data.evaluationRequest} delivery={data.evaluationDelivery} educations={data.educations} />}
             />
-            {data.service === 'evaluation' && <DocumentChecklist locale={locale} context="application"
+            {data.service === 'evaluation' && <DocumentChecklist locale={locale} context="application" licensure={licensure}
               request={data.evaluationRequest} educations={data.educations} />}
             {data.service === 'pre-evaluation' && <section className={s.reviewSection}>
               <h3>{pc.total}</h3><PreevaluationFees locale={locale} /><p className={s.sectionHint}>{pc.note}</p>

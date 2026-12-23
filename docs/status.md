@@ -134,10 +134,14 @@ The local Credential Evaluation form and submission API require the evaluee's
 date of birth. It remains optional for Pre-Evaluation. Service Details, Review
 and formal Status share a [localized checklist](../lib/document-requirements/resolve-requirements.ts)
 for selected qualifications. Numbered lists follow the selected report type.
-One verification notice covers each selected study location once, using
-[specific guidance](../lib/document-requirements/countries.ts) for 206 locations
-and office confirmation for the rest. Historical records without saved education
-links show only report-level guidance. Document Credential Translation is an
+One [Documents and Verification notice](../components/document-requirements/checklist.tsx)
+combines original and official electronic record requirements with guidance
+for each selected study location. It uses [specific guidance](../lib/document-requirements/countries.ts)
+for 206 locations and office confirmation for the rest. The form and Review
+explain when paid degree verification is allowed. The Status uploader shows
+the review and acceptance reminder in the same notice.
+Historical records without saved education links retain general requirements
+without assigning a country. Document Credential Translation is an
 optional, separately quoted word-for-word translation of academic credentials.
 **Licensure / Exam Eligibility** adds exam-specific guidance to the optional
 notes field. Review, the receipt and Status share the localized purpose labels.

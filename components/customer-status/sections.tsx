@@ -9,7 +9,6 @@ import type {Locale} from '@/i18n/routing';
 import type {CustomerStatus} from '@/lib/customer-status/model';
 import {sectionsCopy} from '@/lib/customer-status/sections-copy';
 import { OrderPayment } from './order-payment';
-import { GlassNotices } from '@/components/liquid-glass/glass-notices';
 import { StatusSection } from './status-section';
 import { UploadReceipt, UploadLater } from './upload-receipt';
 import s from './status.module.css';
@@ -50,9 +49,6 @@ export function StatusSections({record,locale,serviceLabel,expired,now=Date.now(
    <div className={s.sectionHeading}><DocumentsIcon size={24}/><h2 id="documents-heading">{documentsTitle}{record.office&&<> · {record.office}</>}</h2></div>
    <DocumentChecklist locale={locale} context="status" readOnly={readOnlyLive} uploadArrival={justSubmitted}
     request={record.details?.request} educations={record.educations} />
-   <div data-status-glass="" className={s.requirementsDisclosure}>
-    <GlassNotices items={[{ value: 'official-records', label: t.requirementsLabel, title: t.licensure, body: t.licensureNote, closeLabel: t.closeRequirements }]} />
-   </div>
    {record.localTest
     ? <FileManager embedded {...uploadProps} local={record}/>
     : record.documents?.state==='ready'

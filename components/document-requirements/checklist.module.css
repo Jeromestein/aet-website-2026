@@ -56,6 +56,8 @@
 .files li > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-width: 0; padding-top: 1px; }
 .files strong, .methods dt { font-weight: 600; }
 .files span { color: #48617a; }
+.guidance > p + p, .guidance > dl + p { margin-top: 12px; }
+.guidance > dl + p { border-top: 1px solid rgb(73 56 24 / 18%); padding-top: 12px; }
 .methods, .methods dd { margin: 0; }
 .methods > div + div { margin-top: 12px; border-top: 1px solid rgb(73 56 24 / 18%); }
 .methods dt { margin-top: 10px; color: var(--ink); }

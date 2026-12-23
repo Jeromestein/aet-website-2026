@@ -19,8 +19,9 @@ import { ApplicationSelect } from './form-fields';
 import { FeeHeading, FeeTotal } from './review-fees';
 import s from './application.module.css';
 
-export function EvaluationServices({ locale, value, educations, errors, onChange }: {
-  locale: Locale; value: EvaluationRequest; educations: EducationDraft[]; errors: FormErrors; onChange: (value: EvaluationRequest) => void;
+export function EvaluationServices({ locale, value, educations, licensure, errors, onChange }: {
+  locale: Locale; value: EvaluationRequest; educations: EducationDraft[]; licensure?: boolean;
+  errors: FormErrors; onChange: (value: EvaluationRequest) => void;
 }) {
   const c = evaluationCopy[locale];
   const common = applicationCopy[locale];
@@ -85,7 +86,7 @@ export function EvaluationServices({ locale, value, educations, errors, onChange
         <div className={s.serviceSubtotal}><span>{c.serviceTotal}</span><strong>{line?.totalCents != null ? formatMoney(line.totalCents / 100, locale) : '—'}</strong></div>
       </div>;
     })}
-    <DocumentChecklist locale={locale} context="application" request={value} educations={educations} />
+    <DocumentChecklist locale={locale} context="application" licensure={licensure} request={value} educations={educations} />
     <div className={s.evaluationExtras}>
       <label className={s.extraChoice}><Checkbox checked={value.translation} onChange={translation => onChange({ ...value, translation })} /><span><strong>{c.translation}</strong><small>{c.translationHint}</small></span></label>
     </div>

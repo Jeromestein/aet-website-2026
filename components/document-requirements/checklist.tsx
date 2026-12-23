@@ -13,6 +13,7 @@ type Props = {
   request?: EvaluationRequest;
   educations: readonly EducationDraft[];
   context: 'application' | 'status';
+  licensure?: boolean;
   readOnly?: boolean;
   uploadArrival?: boolean;
 };
@@ -31,14 +32,40 @@ function RequiredFiles({ transcript, translation }: Partial<Pick<Requirement, 't
   </ol>;
 }
 
-export function DocumentChecklist({ locale, request, educations, context, readOnly, uploadArrival }: Props) {
+function RequirementsNotice({ locale, context, licensure, records }: Pick<Props, 'locale' | 'context' | 'licensure'> & { records: Requirement[] }) {
   const t = useTranslations('documentChecklist');
-  const records = resolveRequirements(request, educations, context);
-  if (!records.length) return null;
-  if (!records[0].report) return <p>{t('unknown')}</p>;
-
   const countries = new Map(records.flatMap(record =>
     record.verification ? [[record.country, record.verification] as const] : []));
+  const reminder = context === 'status' ? t('notice.review')
+    : licensure ? t('notice.licensureVerification') : t('notice.paidVerification');
+
+  return <GlassNotices items={[{
+    value: 'credential-verification',
+    label: t('notice.title'),
+    closeLabel: applicationCopy[locale].closeNotice,
+    body: <div className={s.guidance}>
+      <p>{t('notice.originals')}</p>
+      <p>{t('notice.confirm')}</p>
+      {countries.size > 0 && <dl className={s.methods}>
+        {Array.from(countries, ([code, method]) => <div key={code}>
+          <dt>{countryLabel(code, locale)}</dt>
+          <dd>{t(`verification.${method}`)}</dd>
+        </div>)}
+      </dl>}
+      <p>{reminder}</p>
+    </div>,
+  }]} />;
+}
+
+export function DocumentChecklist({ locale, request, educations, context, licensure, readOnly, uploadArrival }: Props) {
+  const t = useTranslations('documentChecklist');
+  const records = resolveRequirements(request, educations, context);
+  const notice = <RequirementsNotice locale={locale} context={context} licensure={licensure} records={records} />;
+  if (!records[0]?.report) return <div className={s.checklist}>
+    {context === 'status' && <p>{t('unknown')}</p>}
+    {notice}
+  </div>;
+
   const multiple = records.length > 1;
   const heading = context === 'application'
     ? <h3 className={s.title}>{t('title')}</h3>
@@ -67,20 +94,6 @@ export function DocumentChecklist({ locale, request, educations, context, readOn
         {checklist}
       </details>
     </> : <>{multiple && heading}{checklist}</>}
-    {countries.size > 0 && <GlassNotices items={[{
-      value: 'credential-verification',
-      label: t('verificationLabel'),
-      title: t('verificationTitle'),
-      closeLabel: applicationCopy[locale].closeNotice,
-      body: <>
-        <p>{t('confirm')}</p>
-        <dl className={s.methods}>
-          {Array.from(countries, ([code, method]) => <div key={code}>
-            <dt>{countryLabel(code, locale)}</dt>
-            <dd>{t(`verification.${method}`)}</dd>
-          </div>)}
-        </dl>
-      </>,
-    }]} />}
+    {notice}
   </div>;
 }

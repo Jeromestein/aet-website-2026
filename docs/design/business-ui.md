@@ -89,9 +89,13 @@ service introduction on the official homepage. Reserve glass surfaces for contro
   requires a transcript. Keep translation guidance conditional on document
   language. Offer **Document Credential Translation** separately as an optional
   word-for-word English translation of academic credentials, quoted after review.
-- Use one yellow `GlassNotices` pill for credential verification. List each
-  selected study country or territory once. Where no specific guidance exists,
-  ask the applicant to confirm delivery requirements with their AET office.
+- Share one yellow **Documents and Verification** pill across Service Details,
+  Review and Status. Place it directly after the checklist. Explain originals,
+  official electronic records and delivery first, then list each selected study
+  country or territory once. Keep the general guidance available when no
+  qualification is linked. In the form and Review, explain when applicants
+  may choose paid degree verification. On Status, explain possible delays
+  and the receiving organization's decision on accepting the report.
   On initial upload for multiple qualifications, show the common files and let
   applicants expand the details. Never infer receipt or approval from this list.
 - Place Report & delivery next. Default to PDF-only; offer PDF plus one mailed
@@ -104,12 +108,12 @@ service introduction on the official homepage. Reserve glass surfaces for contro
 - Keep Additional requirements optional. For **Licensure / Exam Eligibility**,
   ask for the licensing board (e.g., CSLB) or exam and any report requirements.
   Show the reminder about originals or official electronic records sent directly
-  by the issuing school under the field. Reserve the second amber notice for
-  the conditional paid degree verification option. Keep the applicant's notes
-  when switching purposes.
+  by the issuing school under the field. In the shared pill, say that paid
+  degree verification requires permission from the licensing board or exam
+  authority. Keep the applicant's notes when switching purposes.
 - Keep the standard example and guidance for other purposes. Show the full
-  acceptance notice for every formal evaluation. Review always includes the
-  full post-submission document notice and conditional verification option.
+  acceptance notice separately under **Read Before You Apply** for every
+  formal evaluation. Keep **After Confirmation** separate in Review.
   Sample PDFs stay beside service options. These rules apply to formal evaluation only.
 
 ### Drafts and submission feedback

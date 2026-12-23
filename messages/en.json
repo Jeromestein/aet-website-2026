@@ -605,11 +605,16 @@
       "literal": "Only for non-English documents. Include a copy of the original and a word-for-word translation.",
       "officialEnglish": "Only for non-English documents. Include a copy of the original and either the school’s official English version or a certified, word-for-word English translation."
     },
-    "verificationLabel": "View credential verification details",
-    "verificationTitle": "Credential Verification",
-    "confirm": "Check with your AET office before ordering verification or mailing originals.",
+    "notice": {
+      "title": "Documents and Verification",
+      "originals": "Depending on your evaluation purpose and the recipient’s requirements, AET may need originals or official electronic records sent directly by the issuing institution. Scans and photos cannot replace those records when required.",
+      "confirm": "Confirm the requirements and delivery method with your AET office before arranging verification, mailing originals or requesting electronic delivery.",
+      "paidVerification": "If your evaluation requirements allow it, you may choose paid degree verification as an alternative.",
+      "licensureVerification": "You may choose paid degree verification only if the licensing board or exam authority allows it.",
+      "review": "AET may need to verify records before completing your evaluation. Missing records can delay it. Providing all documents does not guarantee that the recipient will accept the report."
+    },
     "verification": {
-      "general": "Ask your AET office whether your school needs to send records directly and which delivery methods it accepts.",
+      "general": "Your school may need to send records directly using a delivery method accepted by your AET office.",
       "legalization": "AET may request records sent directly by the school. Some recipients also require legalization or an apostille.",
       "platform": "Your school may be able to send official records through an approved digital platform, by institutional email or in a sealed envelope.",
       "board": "An examination board may need to verify secondary credentials. For higher education, the school may need to send records electronically or in a sealed envelope.",

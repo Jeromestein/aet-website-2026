@@ -605,11 +605,16 @@
       "literal": "Solo para documentos que no estén en inglés. Adjunte una copia del original y una traducción literal.",
       "officialEnglish": "Si el documento no está en inglés, adjunte una copia del original y la versión oficial en inglés de su institución o una traducción literal certificada al inglés."
     },
-    "verificationLabel": "Ver cómo se verifican los estudios",
-    "verificationTitle": "Verificación de estudios",
-    "confirm": "Consulte con su oficina de AET antes de solicitar una verificación o enviar originales por correo.",
+    "notice": {
+      "title": "Documentos y verificación",
+      "originals": "Según el propósito de la evaluación y los requisitos del destinatario, AET puede pedir originales o registros electrónicos oficiales enviados directamente por la institución emisora. En ese caso, las copias escaneadas o las fotos no los sustituyen.",
+      "confirm": "Confirme los requisitos y el método de entrega con su oficina de AET antes de solicitar una verificación, enviar originales por correo o pedir el envío electrónico.",
+      "paidVerification": "Si los requisitos de su evaluación lo permiten, puede pagar para que se verifique su título como alternativa.",
+      "licensureVerification": "Solo puede pagar para que se verifique su título si lo permite la entidad responsable de la licencia o del examen.",
+      "review": "AET puede necesitar verificar los documentos antes de completar la evaluación. Si falta algún documento, la evaluación puede demorarse. Presentar todos los documentos no garantiza que el destinatario acepte el informe."
+    },
     "verification": {
-      "general": "Consulte con su oficina de AET si su institución debe enviar los documentos directamente y qué métodos de envío se aceptan.",
+      "general": "Es posible que su institución deba enviar los documentos directamente por un medio aceptado por su oficina de AET.",
       "legalization": "AET podría solicitar el envío directo por parte de la institución. Algunos destinatarios también exigen legalización o apostilla.",
       "platform": "Su institución podría enviar los documentos por una plataforma digital autorizada, por correo electrónico institucional o en un sobre sellado.",
       "board": "La junta examinadora podría tener que verificar los estudios secundarios. Para estudios superiores, la institución podría tener que enviar los documentos por vía electrónica o en un sobre sellado.",

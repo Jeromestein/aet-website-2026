@@ -108,14 +108,15 @@ preserves migration history and acceptance evidence.
 - [x] Verify the numbered formal checklist locally in EN/ZH/ES for Service
   Details, Review and Status. Cover report changes, certificate alternatives,
   course-only transcripts, the word-for-word translation option, exclusions,
-  repeated countries, mixed specific and general verification guidance, and
-  the multi-qualification upload disclosure on desktop and mobile with synthetic data.
-- [x] Check the formal application reminder in Service Details and Review locally,
-  including originals, school-issued electronic records and the conditional
-  paid verification option. Verify English, Chinese and Spanish on mobile.
+  repeated countries and mixed specific and general verification guidance.
+  Check the multi-qualification upload disclosure with synthetic data.
+- [x] Verify one combined documents and verification notice in Service Details,
+  Review and Status in EN/ZH/ES on desktop and mobile. Check originals, official
+  electronic records, the conditions for paid verification including licensure,
+  and the separate applicant acceptance reminder.
 - [x] Add applicant acceptance checks, no acceptance guarantee and general
-  original/official electronic record requirements to Terms of Use; align both
-  Status notices in EN/ZH/ES without naming states.
+  original and official electronic record requirements to Terms of Use. Align
+  Status guidance in EN/ZH/ES without naming states.
 - [x] Verify legacy notice expand/collapse and desktop/mobile wrapping through
   an isolated local component preview without customer data.
 - [x] Verify the new website `/terms` in the local browser with the development

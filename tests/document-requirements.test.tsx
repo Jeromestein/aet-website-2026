@@ -83,6 +83,21 @@ describe('formal document checklist', () => {
   });
 
   for (const locale of ['en', 'zh', 'es'] as const) {
+    it(`keeps one general Status notice without inventing countries for an unlinked record in ${locale}`, () => {
+      const copy = messages[locale].documentChecklist;
+      const html = renderToStaticMarkup(
+        <NextIntlClientProvider locale={locale} messages={messages[locale]} timeZone="UTC">
+          <DocumentChecklist locale={locale} context="status" educations={educations} readOnly />
+        </NextIntlClientProvider>,
+      );
+      expect(html).toContain(copy.unknown);
+      expect(html.match(/data-glass-accordion-item=/g)).toHaveLength(1);
+      expect(html).toContain(copy.notice.originals);
+      expect(html).toContain(copy.notice.review);
+      expect(html).not.toContain('<dt>');
+      expect(html).not.toContain(copy.upload);
+    });
+
     it(`shows Egypt and Anguilla once each, including the general guidance in ${locale}`, () => {
       const copy = messages[locale].documentChecklist;
       const schools = ['EG', 'AI', 'EG', 'CN'].map(country => ({ ...educations[0], country }));
@@ -107,13 +122,17 @@ describe('formal document checklist', () => {
     it(`follows the existing service selection and keeps the translation add-on separate in ${locale}`, () => {
       const copy = messages[locale].documentChecklist;
       const addon = evaluationCopy[locale];
-      const render = (value: ReturnType<typeof emptyEvaluationRequest>) => renderToStaticMarkup(
+      const render = (value: ReturnType<typeof emptyEvaluationRequest>, licensure = false) => renderToStaticMarkup(
         <NextIntlClientProvider locale={locale} messages={messages[locale]} timeZone="UTC">
-          <EvaluationServices locale={locale} value={value} errors={{}} educations={[educations[1]]} onChange={() => {}} />
+          <EvaluationServices locale={locale} value={value} licensure={licensure} errors={{}} educations={[educations[1]]} onChange={() => {}} />
         </NextIntlClientProvider>,
       );
       const empty = emptyEvaluationRequest();
-      expect(render(empty)).not.toContain(copy.title);
+      const unselected = render(empty);
+      expect(unselected).not.toContain(copy.title);
+      expect(unselected).toContain(copy.notice.originals);
+      expect(unselected).not.toContain(copy.verification.india);
+      expect(unselected).not.toContain(copy.unknown);
       expect(savedTranslationLabel(locale, empty, 'legacy')).toBe('legacy');
       const document = selectEvaluationService(empty, 'document', 1);
       const course = selectEvaluationService(document, 'course', 1);
@@ -126,8 +145,13 @@ describe('formal document checklist', () => {
         expect(list.includes(copy.transcript.statements)).toBe(value === course);
         expect(list).toContain(copy.translationTitle);
         expect(html).toContain('data-glass-accordion-item="credential-verification"');
-        expect(html).toContain(copy.verificationLabel);
-        expect(html.indexOf(addon.translation)).toBeGreaterThan(html.indexOf(copy.verificationLabel));
+        expect(html).toContain(copy.notice.title);
+        expect(html.indexOf(addon.translation)).toBeGreaterThan(html.indexOf(copy.notice.title));
+        const exam = render(value, true);
+        expect(exam.match(/data-glass-accordion-item=/g)).toHaveLength(1);
+        expect(exam).toContain(copy.verification.india);
+        expect(exam).toContain(copy.notice.licensureVerification);
+        expect(exam).not.toContain(copy.notice.paidVerification);
         expect(html).toContain(addon.translationHint);
         expect(savedTranslationLabel(locale, value, 'legacy')).toBe(addon.translation);
       }
@@ -161,10 +185,18 @@ describe('formal document checklist', () => {
           expect(html).toContain(copy.translation.certified);
           expect(html).toContain('CHSI/CSSD');
           expect(html).not.toContain(copy.verification.platform);
+          expect(html.match(/data-glass-accordion-item=/g)).toHaveLength(1);
+          expect(html).toContain(copy.notice.title);
+          expect(html).toContain(copy.notice.originals);
+          expect(html).toContain(copy.notice.confirm);
+          expect(html.indexOf(copy.notice.originals)).toBeLessThan(html.indexOf(copy.verification.china));
+          expect(html.includes(copy.notice.paidVerification)).toBe(view === 'application');
+          expect(html.includes(copy.notice.review)).toBe(view !== 'application');
+          expect(html).not.toContain(copy.notice.licensureVerification);
           if (view !== 'application') {
             const heading = html.indexOf('id="documents-heading"');
             const checklist = html.indexOf(copy.certificate);
-            const verification = html.indexOf(copy.verificationLabel);
+            const verification = html.indexOf(copy.notice.title);
             const picker = html.indexOf('data-choose-files');
             expect(heading).toBeGreaterThan(-1);
             expect(checklist).toBeGreaterThan(heading);
