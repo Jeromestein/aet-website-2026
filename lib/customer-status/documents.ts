@@ -7,7 +7,7 @@ import { contextFor } from '@/lib/dropbox/application';
 export function statusDocumentContext(record: CustomerStatus, submittedAt = record.submitted) {
   return contextFor({ id: record.id, office: record.office,
     first_name: record.evaluee.first, middle_name: record.evaluee.middle, last_name: record.evaluee.last,
-    submitted_at: submittedAt, status: record.status }, 'evaluation');
+    submitted_at: submittedAt, status: record.status }, record.portalUrl ? 'legacy-formal' : 'evaluation');
 }
 
 /** Called only after the existing status endpoint has looked up its selected data source. */
@@ -15,7 +15,6 @@ export function withDocuments(record: CustomerStatus, submittedAt = record.submi
   try {
     requireEnabled();
     const context = statusDocumentContext(record, submittedAt);
-    if (record.portalUrl) context.legacyFormal = true;
     return { ...record, documents: {
       state: 'ready', token: seal(accountForOffice(context.office), 'access', context),
       canUpload: context.canUpload === true,

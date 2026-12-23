@@ -5,7 +5,7 @@ import { downloadBytes } from './download';
 import { startDocumentUpload, finishDocumentUpload } from '../preeval/ai-jobs';
 import { resolveStorage } from './storage';
 import { listFormalDocuments, readFormalDocument } from './formal-documents';
-import { applicationFolder, initialStorage, type DocumentIdentity } from './paths';
+import { applicationFolder, initialStorage, trimLegacyNameSpaces, type DocumentIdentity, type DocumentStorage } from './paths';
 import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes } from 'node:crypto';
 import { Dropbox, type files } from 'dropbox';
 import { accountForOffice, CHUNK_SIZE, DocumentError, HASH_BLOCK_SIZE, safeSegment, validateFile, type Account, type ApplicationKind, type FileEntry, type FilePage, type Office } from './shared';
@@ -194,6 +194,18 @@ function validateAIFile(context: ApplicationContext, name: string, size: number)
   if (!/\.(pdf|png|jpe?g)$/i.test(name)) throw new DocumentError('fileType', 415);
   if (size > 20 * 1024 * 1024) throw new DocumentError('tooLarge', 413);
 }
+// Match the listing's original-first lookup at commit time, including the LA archive copy.
+async function uploadDestination(context: ApplicationContext, storage: DocumentStorage, dbx: Dropbox) {
+  if (!context.legacyFormal || storage.reads.length < 2) return storage;
+  try {
+    const { result } = await dbx.filesGetMetadata({ path: storage.write.path });
+    if (result['.tag'] !== 'folder') throw new DocumentError('invalid');
+    return storage;
+  } catch (error) {
+    if (!errorSummary(error).startsWith('path/not_found')) throw error;
+    return initialStorage({ ...context, fullName: trimLegacyNameSpaces(context.fullName) });
+  }
+}
 export async function uploadSmall(context: ApplicationContext, file: File) {
   if(isCoreFormal(context)&&['cancelled','completed'].includes((await readFormal(context.id)).status))throw new DocumentError('readOnly',403);
   validateAIFile(context, file.name, file.size);
@@ -201,8 +213,9 @@ export async function uploadSmall(context: ApplicationContext, file: File) {
   if (file.size > CHUNK_SIZE) throw new DocumentError('tooLarge', 413);
   const bytes = Buffer.from(await file.arrayBuffer());
   checkHeader(file.name, bytes);
-  const storage = await resolveStorage(context);
-  const dbx = await clientForOffice(storage.write.office);
+  const locations = await resolveStorage(context);
+  const dbx = await clientForOffice(locations.write.office);
+  const storage = await uploadDestination(context, locations, dbx);
   const attempt = await startAIUpload(context, file.name);
   const result = await commitAIUpload(context, attempt, async () => {
     try {
@@ -271,8 +284,9 @@ export async function continueUpload(context: ApplicationContext, data: Record<s
   }
   if (data.action !== 'finish' || upload.offset !== upload.size) throw new DocumentError('sequence', 409);
   // Re-resolve moved folders only at commit, never switch accounts mid-session.
-  const storage = await resolveStorage(context);
-  if (accountForOffice(storage.write.office) !== accountForOffice(writeOffice)) throw new DocumentError('access', 403);
+  const locations = await resolveStorage(context);
+  if (accountForOffice(locations.write.office) !== accountForOffice(writeOffice)) throw new DocumentError('access', 403);
+  const storage = await uploadDestination(context, locations, dbx);
   const result = await commitAIUpload(context, upload.aiAttempt, async () => {
     let saved;
     try {
@@ -313,8 +327,9 @@ export async function listFiles(context: ApplicationContext, cursor?: string | n
       if (!upstream && errorSummary(error).startsWith('path/not_found')) { index++; continue; }
       throw error;
     }
+    // For legacy formal records the second spelling is only a fallback on path/not_found.
     const next = result.has_more ? { binding, index, cursor: result.cursor }
-      : index + 1 < storage.reads.length ? { binding, index: index + 1, cursor: null } : null;
+      : !context.legacyFormal && index + 1 < storage.reads.length ? { binding, index: index + 1, cursor: null } : null;
     return { files: result.entries.filter((entry): entry is files.FileMetadataReference => entry['.tag'] === 'file').map(fileEntry),
       nextCursor: next ? seal(accountForOffice(context.office), 'cursor', next) : null };
   }

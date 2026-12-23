@@ -9,6 +9,11 @@ export type Location = { office: Office; path: string };
 export type DocumentStorage = { write: Location; reads: Location[]; archivePath: string | null };
 const environmentRoot = () => productionMode() ? 'AET2026' : 'WebsitesDev';
 
+// Strip only trailing ASCII spaces. Tabs and other control characters must still fail validation.
+export function trimLegacyNameSpaces(name: string) {
+  return name.replace(/ +$/, '');
+}
+
 export function officeFolder(office: Office) {
   if (accountForOffice(office) === 'AET_App_East') return '/AET/Boston';
   return `/Team Files/${environmentRoot()}/${office}`;
@@ -35,6 +40,10 @@ export function applicationFolder(context: DocumentIdentity) {
 export function initialStorage(context: DocumentIdentity): DocumentStorage {
   const write = { office: context.office, path: applicationFolder(context) };
   const reads = [write];
+  if (context.legacyFormal && context.fullName.endsWith(' ')) {
+    const fullName = trimLegacyNameSpaces(context.fullName);
+    reads.push({ office: context.office, path: applicationFolder({ ...context, fullName }) });
+  }
   if (context.kind === 'pre-evaluation' && context.legacyFolderKey) {
     const root = context.legacyPreEvaluation ? '/Team Files/WebsitesDev/Miami' : officeFolder('Miami');
     reads.push({ office: 'Miami', path: `${root}/${safeSegment(`${context.fullName} - ${context.legacyFolderKey}`)}` });

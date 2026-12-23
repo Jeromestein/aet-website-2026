@@ -229,8 +229,9 @@ Historical and current formal IDs use the same Status review for contact,
 evaluee, education, services, delivery, fees and documents. The Production
 reader checks the current application first. Only a missing ID outside explicit
 Preview can use the historical lookup. Saved quotes take precedence over the
-historical tariff. An estimate never becomes a balance due. Historical files
-use their original office folders. [Order payments](legacy-status-payment.md)
+historical tariff. An estimate never becomes a balance due. CRM and Status
+support [both historical folder spellings](dropbox.md#historical-formal-documents-in-crm)
+when an evaluee name ends in spaces. [Order payments](legacy-status-payment.md)
 share the payment selector and office-specific Zelle instructions with the
 standalone Payment page. Status fixes the amount and handling office to the
 application. Switching between online payment and Zelle bank transfer keeps

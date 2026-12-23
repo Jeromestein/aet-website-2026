@@ -13,6 +13,13 @@ separate Live reader. The [server](../lib/crm/documents-server.ts) derives
 the folder from the authorized record. A missing office requires resolution.
 This path never reconciles the current index or registers a new location.
 
+For historical formal applications, CRM and Status preserve trailing spaces
+in the evaluee name before ` - <application ID>`. Only when Dropbox reports
+the original folder missing do they try the same office and ID with trailing
+ASCII spaces removed from the name. An empty folder remains authoritative.
+Status uses the same rule for uploads and Los Angeles archive copies.
+Neither reader searches for moved files.
+
 The first Documents visit requests a folder page. The drawer reuses loaded
 pages until the case or version changes, a manual refresh or return from
 a preview. The encrypted preview reference binds the staff member, folder,

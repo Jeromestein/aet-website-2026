@@ -27,8 +27,9 @@ import {
 type Kind = 'formal' | 'preeval';
 type HistorySource = { office: string; updated_at: string };
 type Source = 'live' | 'preview' | HistorySource;
-type Preview = { staff: string; folder: string; file: string };
+type Preview = { staff: string; folder: string; file: string; listedParent?: string };
 const previewPurpose = (kind: Kind) => `crm-${kind}-preview`;
+const parentFolder = (path: string) => path.slice(0, path.lastIndexOf('/')).toLowerCase();
 
 async function historyIdentity(
   kind: Kind,
@@ -65,10 +66,9 @@ async function staffDocumentContext(kind: Kind, id: string, source: Source) {
     // Pre-evaluation authorization uses Unassigned. Miami is only its historic storage location.
     context = contextFor(
       { ...row, submitted_at: timestamp(row.submitted_at), created_at: timestamp(row.created_at) },
-      kind === 'formal' ? 'evaluation' : 'pre-evaluation',
+      kind === 'formal' ? 'legacy-formal' : 'pre-evaluation',
     );
-    if (kind === 'formal') context.legacyFormal = true;
-    else context.legacyPreEvaluation = true;
+    if (kind === 'preeval') context.legacyPreEvaluation = true;
   }
   requireEnabled();
   context.canUpload = false;
@@ -83,12 +83,16 @@ export async function staffDocuments(kind: Kind, id: string, source: Source, cur
   const account = accountForOffice(context.office);
   return {
     nextCursor: page.nextCursor,
-    files: page.files.map(({ id, name, size, uploadedAt }) => ({
+    files: page.files.map(({ id, name, size, uploadedAt, pathDisplay }) => ({
       id,
       name,
       size,
       uploadedAt,
-      preview: seal<Preview>(account, previewPurpose(kind), { staff: staffId, folder, file: id }),
+      preview: seal<Preview>(account, previewPurpose(kind), {
+        staff: staffId, folder, file: id,
+        // A preview must stay in the spelling that actually supplied this file.
+        listedParent: context.legacyFormal && context.fullName.endsWith(' ') ? parentFolder(pathDisplay) : undefined,
+      }),
     })),
   };
 }
@@ -109,8 +113,9 @@ export async function historicalDocumentPreview(kind: Kind, id: string, source: 
   if (result['.tag'] !== 'file' || result.id !== data.file || !result.path_display) {
     throw new AppError('document_unavailable', 404);
   }
-  const parent = result.path_display.slice(0, result.path_display.lastIndexOf('/')).toLowerCase();
-  if (!initialStorage(context).reads.some(({ path }) => path.toLowerCase() === parent)) {
+  const parent = parentFolder(result.path_display);
+  if ((data.listedParent !== undefined && data.listedParent !== parent) ||
+      !initialStorage(context).reads.some(({ path }) => path.toLowerCase() === parent)) {
     throw new AppError('document_unavailable', 404);
   }
   return dropboxPreviewUrl(result.path_display);

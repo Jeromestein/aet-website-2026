@@ -2,6 +2,7 @@ import {formalCore,formalLegacy} from '../application-core/formal-store';
 import 'server-only';
 import { accountForOffice, DocumentError, safeSegment, type ApplicationKind, type Office } from './shared';
 import { folderPath, seal, type ApplicationContext } from './server';
+import { trimLegacyNameSpaces } from './paths';
 
 async function lookup(applicationId: unknown, kind: unknown) {
   if (typeof applicationId !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(applicationId) ||
@@ -32,12 +33,18 @@ async function lookup(applicationId: unknown, kind: unknown) {
   return row;
 }
 
-export function contextFor(row: Record<string, string | null>, kind: ApplicationKind) {
+export function contextFor(row: Record<string, string | null>, source: ApplicationKind | 'legacy-formal') {
+  const legacyFormal = source === 'legacy-formal';
+  const kind = legacyFormal ? 'evaluation' : source;
   const fullName = [row.first_name, row.middle_name, row.last_name].filter(Boolean).join(' ');
+  // The old portal kept these spaces inside the folder name, before " - UUID".
+  // Validate the name and let folderPath validate the entire original segment.
+  safeSegment(legacyFormal ? trimLegacyNameSpaces(fullName) : fullName);
   const context: ApplicationContext = {
     id: safeSegment(row.id), kind,
     office: kind === 'evaluation' ? row.office as Office : 'Miami',
-    fullName: safeSegment(fullName),
+    fullName,
+    ...(legacyFormal ? { legacyFormal: true } : {}),
     folderKey: safeSegment(row.id),
     // Unregistered legacy records can still read their historical email folder.
     // New applications pin an ID-only location in their creation transaction.
