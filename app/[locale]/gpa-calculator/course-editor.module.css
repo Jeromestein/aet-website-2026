@@ -9,15 +9,57 @@
   font-size: clamp(1.85rem, 3.4vw, 2.5rem);
   letter-spacing: -.035em;
 }
-.scale { font-size: .875rem; line-height: 1.65; color: var(--muted); }
-.scale summary {
-  width: fit-content;
-  padding: 11px 0;
+.scale {
+  --inset: clamp(14px, 3vw, 24px);
+  margin: 16px 0 22px;
+  /* Offscreen glass keeps its previous canvas size until it re-enters the viewport. */
+  overflow: clip;
+  overflow-clip-margin: 10px;
+}
+.scale .scaleTile { padding-inline: 0; border: 0; }
+.scale h3, .scale dl, .scale dd { margin: 0; }
+.scale .scaleTrigger {
+  align-items: center;
+  min-height: 52px;
+  padding-inline: var(--inset);
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
   color: var(--action-blue);
+  font-size: .9375rem;
+}
+.scaleTrigger span { display: inline-flex; align-items: center; gap: 10px; }
+.scaleTrigger > svg { margin-top: 0; }
+.scale .scaleTrigger:hover { color: var(--ink); text-decoration: none; }
+.scale .scaleTrigger:focus-visible { outline-offset: -4px; }
+.scale .scaleBody {
+  padding: 0 var(--inset) 18px;
+  font-size: .875rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.gradeGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-inline: calc(-1 * var(--inset));
+  padding-block: 8px 22px;
+}
+.gradeGroup { padding-inline: var(--inset); }
+.gradeGroup + .gradeGroup { border-left: 1px solid var(--line); }
+.gradeGroup dl { display: grid; gap: 6px; }
+.gradeGroup dl > div, .gradeLabels { display: flex; justify-content: space-between; gap: 6px; }
+.gradeLabels {
+  margin-bottom: 8px;
+  font-size: .8125rem;
+  color: var(--muted);
   font-weight: 600;
 }
-.scale p { margin: 0 0 10px; }
-.scale span { display: inline-block; margin-right: 16px; font-variant-numeric: tabular-nums; }
+.scale dt { font-weight: 600; }
+.gradeGroup dd { color: var(--action-blue); }
+.gradeRules { display: grid; gap: 7px; }
+.gradeRules > div { display: grid; grid-template-columns: 5.5em 1fr; gap: 10px; }
+.gradeRules dd { color: var(--muted); text-wrap: pretty; }
 .summary dl {
   display: grid;
   grid-template-columns: 1.5fr 1fr 1fr 1fr;
@@ -154,6 +196,10 @@
 }
 
 @media (max-width: 640px) {
+  .gradeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gradeGroup:nth-child(odd) { border-left: none; }
+  .gradeGroup:nth-child(n+3) { padding-top: 16px; }
+  .gradeGroup:nth-child(n+3) .gradeLabels { display: none; }
   .notice { flex-direction: column; align-items: flex-start; }
 }
 

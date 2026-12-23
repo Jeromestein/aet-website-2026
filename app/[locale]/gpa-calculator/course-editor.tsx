@@ -1,10 +1,13 @@
 'use client';
 
 import { useRef } from 'react';
-import { Check, Plus, X } from 'lucide-react';
+import { Check, Plus, Table2, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { DEFAULT_SCALE, GRADE_POINTS } from '@/lib/crm/gpa';
+import { DEFAULT_SCALE, GRADE_POINTS, SCALE_GRADES } from '@/lib/crm/gpa';
 import { assessCourse, courseSummary, gradeFromText, type Course } from '@/lib/gpa/courses';
+import {
+  GlassAccordion, GlassAccordionContent, GlassAccordionItem, GlassAccordionTrigger,
+} from '@/components/liquid-glass/glass-accordion';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import styles from './course-editor.module.css';
 
@@ -18,6 +21,39 @@ type Props = {
 };
 
 const fields = ['name', 'credits', 'grade', 'mapped', 'points'] as const;
+const scaleOptics = { borderAlpha: 0 };
+const gradeGroups = ['A', 'B', 'C', 'D'].map(letter =>
+  SCALE_GRADES.filter(grade => grade.startsWith(letter)));
+
+function GradingScale({ format }: { format: (value: number, digits: number) => string }) {
+  const t = useTranslations('gpa');
+  return <GlassAccordion variant="tiles" tempo="quick" bounce={false} optics={scaleOptics} className={styles.scale}>
+    <GlassAccordionItem value="scale" className={styles.scaleTile}>
+      <GlassAccordionTrigger className={styles.scaleTrigger}>
+        <span><Table2 size={18} aria-hidden="true" />{t('scale')}</span>
+      </GlassAccordionTrigger>
+      <GlassAccordionContent className={styles.scaleBody}>
+        <div className={styles.gradeGrid}>
+          {gradeGroups.map(grades => <div key={grades[0]} className={styles.gradeGroup}>
+            <div className={styles.gradeLabels} aria-hidden="true">
+              <span>{t('scaleGrade')}</span><span>{t('points')}</span>
+            </div>
+            <dl>
+              {grades.map(grade => <div key={grade}>
+                <dt>{grade}</dt><dd>{format(DEFAULT_SCALE[grade], 2)}</dd>
+              </div>)}
+            </dl>
+          </div>)}
+        </div>
+        <dl className={styles.gradeRules}>
+          <div><dt>F / WF</dt><dd>{t('zeroGrade', { points: format(DEFAULT_SCALE.F, 2) })}</dd></div>
+          <div><dt>P / CR / T</dt><dd>{t('creditOnly')}</dd></div>
+          <div><dt>{t('exclude')}</dt><dd>{t('excludedCredits')}</dd></div>
+        </dl>
+      </GlassAccordionContent>
+    </GlassAccordionItem>
+  </GlassAccordion>;
+}
 
 export function CourseEditor({ files, pending, onChange, onAdd, onConfirm }: Props) {
   const editor = useRef<HTMLElement>(null);
@@ -41,13 +77,10 @@ export function CourseEditor({ files, pending, onChange, onAdd, onConfirm }: Pro
   return <section ref={editor} className={styles.editor} aria-labelledby="course-title">
     <div className={styles.heading}>
       <h2 id="course-title" tabIndex={-1}>{t('courseTitle')}</h2>
-      <details className={styles.scale}>
-        <summary>{t('scale')}</summary>
-        <p>{t('formula')}</p>
-        <p>{Object.entries(DEFAULT_SCALE).map(([grade, points]) => <span key={grade}>{grade} {format(points, 2)}</span>)}</p>
-      </details>
+      <GradingScale format={format} />
     </div>
-    <div role="status" className={styles.summary}>
+    {/* The summary and course rows move with the accordion, so omit them from its glass backdrop. */}
+    <div role="status" data-glass-skip="" className={styles.summary}>
       <dl>
         <div><dt>{t('estimate')}</dt><dd>{format(summary.gpa, 2)} <small>/ {format(DEFAULT_SCALE['A+'], 2)}</small></dd></div>
         <div><dt>{t('courseCount')}</dt><dd>{rows.length}</dd></div>
@@ -80,7 +113,7 @@ export function CourseEditor({ files, pending, onChange, onAdd, onConfirm }: Pro
     </div>
     {files.map(entry => {
       const { file, rows } = entry;
-      return <div key={JSON.stringify([file.name, file.size, file.lastModified])} className={styles.group}>
+      return <div key={JSON.stringify([file.name, file.size, file.lastModified])} data-glass-skip="" className={styles.group}>
         {files.length > 1 && <h3><bdi>{file.name}</bdi></h3>}
         <table aria-label={t('table', { name: file.name })}>
           <thead><tr>

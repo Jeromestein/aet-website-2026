@@ -80,6 +80,8 @@ preserves migration history and acceptance evidence.
   Verify in all three languages that confirming each incomplete file includes
   valid flagged courses in the estimate. Check keyboard navigation, optional
   row confirmation, and correction of missing credits using simulated results.
+- [x] Verify the AET grading accordion in all three languages on desktop and
+  mobile. Check keyboard controls, grade points, credit rules and column dividers.
 
 ## CRM application history
 

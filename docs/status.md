@@ -98,7 +98,9 @@ browser. Unresolved grades, missing fields and incomplete files hold the result
 for review. Users confirm each incomplete file beside its missing-course warning
 above the tables. The estimate includes highlighted courses with valid data even
 when AI flags them for review. A shortcut jumps to the first missing field or
-flagged course. The pilot remains limited to local and configured Preview environments.
+flagged course. Course Review includes a Liquid Glass accordion with the AET
+grade-to-point scale and credit rules. The pilot remains
+limited to local and configured Preview environments.
 
 Only active staff signed in as `tech@meiyugroup.org` can open **Test** or access
 its staff APIs. Production directs Test to the dedicated Preview CRM after login.
