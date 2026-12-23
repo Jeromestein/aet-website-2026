@@ -50,7 +50,7 @@
 .fields { padding: 30px 34px 28px; border: 0; min-width: 0; margin: 0; }
 .srOnly, .stepFocus { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .section { border: 0; margin: 0 0 30px; padding: 0; min-width: 0; }
-.section h3, .sectionLegend, .reviewHeading :is(h2, h3) { font-size: 17px; font-weight: 600; line-height: 1.5; margin: 0 0 16px; padding: 0; }
+.section > h3, .evaluationHeading h3, .sectionLegend, .reviewHeading :is(h2, h3) { font-size: 17px; font-weight: 600; line-height: 1.5; margin: 0 0 16px; padding: 0; }
 .sectionLegend { float: left; width: 100%; margin-bottom: 6px; }
 .sectionLegend + * { clear: both; }
 .sectionHint { color: var(--muted); font-size: 14px; margin: -6px 0 18px; }
@@ -185,10 +185,10 @@ fieldset > .sectionHint { margin-top: 0; }
 .qualificationChoices > .fieldError { color: #a83d2c; }
 .serviceSubtotal { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 15px 0; margin-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 .serviceSubtotal strong { font-size: 19px; font-weight: 600; color: var(--ink); }
-.evaluationExtras { margin-top: 12px; }
-.extraChoice { display: flex; align-items: flex-start; gap: 11px; cursor: pointer; }
-.extraChoice strong { display: block; font-size: 14px; font-weight: 600; }
-.extraChoice small { display: block; color: var(--muted); margin-top: 5px; font-size: 12px; line-height: 1.75; }
+.evaluationExtras { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.extraChoice { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; cursor: pointer; font-size: 15px; line-height: 1.6; }
+.extraChoice strong { display: block; font-weight: 600; }
+.extraChoice small { display: block; color: var(--muted); margin-top: 3px; font-size: 14px; }
 .mailingAddress { min-width: 0; margin: 0 0 22px; padding: 18px 20px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
 .mailingAddress legend { display: flex; align-items: center; gap: 7px; padding: 0 7px; color: var(--action-blue); font-size: 14px; font-weight: 600; }
 .mailingAddress > p { font-size: 13px; }
@@ -209,7 +209,7 @@ fieldset > .sectionHint { margin-top: 0; }
 .feeBreakdown { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
 .feeBreakdown > div { display: flex; justify-content: space-between; gap: 16px; margin-top: 5px; }
 .feeBreakdown dd { margin: 0; white-space: nowrap; }
-.pendingFees li { display: flex; justify-content: space-between; gap: 14px; font-size: 13px; padding-top: 14px; }
+.pendingFees li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; font-size: 13px; padding-top: 14px; }
 .pendingFees strong { color: #856027; font-size: 12px; flex-shrink: 0; font-weight: 500; }
 .quoteTotal { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding-top: 18px; margin-top: 18px; border-top: 1px solid #ccdeea; }
 .quoteTotal > span { font-size: 13px; color: var(--muted); }

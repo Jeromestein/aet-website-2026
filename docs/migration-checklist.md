@@ -105,6 +105,11 @@ preserves migration history and acceptance evidence.
 
 ## Terms and document requirements
 
+- [x] Verify the numbered formal checklist locally in EN/ZH/ES for Service
+  Details, Review and Status. Cover report changes, certificate alternatives,
+  course-only transcripts, the word-for-word translation option, exclusions,
+  repeated countries, mixed specific and general verification guidance, and
+  the multi-qualification upload disclosure on desktop and mobile with synthetic data.
 - [x] Check the formal application reminder in Service Details and Review locally,
   including originals, school-issued electronic records and the conditional
   paid verification option. Verify English, Chinese and Spanish on mobile.

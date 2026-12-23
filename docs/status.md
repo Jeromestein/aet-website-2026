@@ -131,8 +131,14 @@ after nearby scrolling stops. CRM menus expand from the trigger and settle into
 place. Reduced motion skips the reflection fade and menu bounce.
 
 The local Credential Evaluation form and submission API require the evaluee's
-date of birth. It remains optional for Pre-Evaluation. The formal application
-explains possible document requirements in Service Details and Review.
+date of birth. It remains optional for Pre-Evaluation. Service Details, Review
+and formal Status share a [localized checklist](../lib/document-requirements/resolve-requirements.ts)
+for selected qualifications. Numbered lists follow the selected report type.
+One verification notice covers each selected study location once, using
+[specific guidance](../lib/document-requirements/countries.ts) for 206 locations
+and office confirmation for the rest. Historical records without saved education
+links show only report-level guidance. Document Credential Translation is an
+optional, separately quoted word-for-word translation of academic credentials.
 **Licensure / Exam Eligibility** adds exam-specific guidance to the optional
 notes field. Review, the receipt and Status share the localized purpose labels.
 It selects all qualifications by default, preserves manual exclusions and

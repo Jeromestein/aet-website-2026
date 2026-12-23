@@ -581,6 +581,49 @@
     "id": "ID de solicitud",
     "placeholder": "Ingrese o pegue su ID de solicitud"
   },
+  "documentChecklist": {
+    "title": "Documentos que debe preparar",
+    "upload": "Suba copias escaneadas legibles de estos documentos.",
+    "multi": "Suba copias legibles de estos documentos para cada titulación.",
+    "expand": "Documentos y traducciones por titulación ({count})",
+    "qualification": "Titulación {number}",
+    "certificate": "Diploma o título",
+    "certificateHint": "Basta con uno de los dos.",
+    "unknown": "Consulte con la oficina de AET que tramita su solicitud para confirmar qué documentos necesita.",
+    "transcript": {
+      "standard": "Certificado oficial de notas",
+      "marks": "Certificados oficiales de notas (Mark Sheets)",
+      "record": "Récord de notas oficial",
+      "statements": "Certificados de notas de cada año o semestre (Statements of Marks)",
+      "records": "Certificado oficial de notas (Transcript of Records)",
+      "supplement": "Certificado de notas completo (suplemento al título con asignaturas, horas o créditos y calificaciones)"
+    },
+    "translationTitle": "Traducción certificada al inglés",
+    "englishVersionTitle": "Versión oficial en inglés o traducción certificada",
+    "translation": {
+      "certified": "Solo para documentos que no estén en inglés. Adjunte una copia del original junto con la traducción.",
+      "literal": "Solo para documentos que no estén en inglés. Adjunte una copia del original y una traducción literal.",
+      "officialEnglish": "Si el documento no está en inglés, adjunte una copia del original y la versión oficial en inglés de su institución o una traducción literal certificada al inglés."
+    },
+    "verificationLabel": "Ver cómo se verifican los estudios",
+    "verificationTitle": "Verificación de estudios",
+    "confirm": "Consulte con su oficina de AET antes de solicitar una verificación o enviar originales por correo.",
+    "verification": {
+      "general": "Consulte con su oficina de AET si su institución debe enviar los documentos directamente y qué métodos de envío se aceptan.",
+      "legalization": "AET podría solicitar el envío directo por parte de la institución. Algunos destinatarios también exigen legalización o apostilla.",
+      "platform": "Su institución podría enviar los documentos por una plataforma digital autorizada, por correo electrónico institucional o en un sobre sellado.",
+      "board": "La junta examinadora podría tener que verificar los estudios secundarios. Para estudios superiores, la institución podría tener que enviar los documentos por vía electrónica o en un sobre sellado.",
+      "bangladesh": "La universidad podría tener que enviar los documentos directamente en un sobre cerrado con firma y sello en la solapa.",
+      "china": "AET podría solicitar el envío directo de un informe de verificación a través de CHSI/CSSD.",
+      "dominicanRepublic": "El destinatario podría exigir la legalización por el MESCYT y el MIREX o una apostilla.",
+      "india": "La universidad examinadora o una institución autónoma podría tener que verificar los documentos. Algunos programas permiten el envío digital.",
+      "korea": "AET podría solicitar un certificado electrónico verificable del gobierno o de su institución con el código de verificación, si lo tiene.",
+      "nigeria": "Los resultados de WASSCE o NECO podrían requerir verificación en línea. Las universidades podrían tener que enviar los documentos directamente.",
+      "pakistan": "Los estudios superiores podrían requerir la certificación electrónica de HEC. Para secundaria, la verificación podría corresponder a IBCC o a la junta examinadora.",
+      "philippines": "Una vez que reciba el ID de solicitud, su institución podría tener que enviar los documentos directamente.",
+      "russia": "Incluya ambas caras de cada documento. El destinatario podría exigir una apostilla, una legalización o la confirmación directa de la institución."
+    }
+  },
   "documents": {
     "recoveryTitle": "Cargas sin finalizar",
     "recoveryHelp": "Vuelva a cargar el archivo original o abandone la carga pendiente antes de elegir otro archivo. Se detendrá ese intento; los archivos guardados se conservarán.",
@@ -611,7 +654,6 @@
     "copyId": "Copiar ID de solicitud",
     "copied": "ID copiado",
     "copyFailed": "Seleccione el ID para copiarlo manualmente.",
-    "requiredForEvaluation": "Suba copias escaneadas de sus títulos y expedientes académicos. Incluya traducciones oficiales o certificadas al inglés si son necesarias.",
     "uploadLater": "Subiré los documentos más tarde",
     "resumeUpload": "Puede volver con el ID de solicitud o el enlace del correo de confirmación.",
     "rules": "PDF, JPG, PNG, DOC y DOCX. Hasta 50 MB por archivo y 20 archivos por lote. Los archivos de más de 3 MB se suben en partes.",

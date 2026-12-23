@@ -3,6 +3,7 @@ import {useTranslations} from 'next-intl';
 import {UploadedFileRow, UploadedFilesPanel} from '@/components/documents/upload-panel';
 import fileStyles from '@/components/documents/documents.module.css';
 import {FileManager} from '@/components/documents/file-manager';
+import { DocumentChecklist } from '@/components/document-requirements/checklist';
 import {Upload,Files,ArrowRight} from 'lucide-react';
 import type {Locale} from '@/i18n/routing';
 import type {CustomerStatus} from '@/lib/customer-status/model';
@@ -47,10 +48,8 @@ export function StatusSections({record,locale,serviceLabel,expired,now=Date.now(
   <StatusSection aria-labelledby="documents-heading" id={justSubmitted ? 'status-upload' : undefined} tabIndex={justSubmitted ? -1 : undefined}>
    {justSubmitted && <UploadReceipt id={record.id} />}
    <div className={s.sectionHeading}><DocumentsIcon size={24}/><h2 id="documents-heading">{documentsTitle}{record.office&&<> · {record.office}</>}</h2></div>
-   {justSubmitted ? <p>{documents('requiredForEvaluation')}</p> : <>
-    {!readOnlyLive && <p>{t.intro}</p>}
-    <div className={s.requirements}><strong>{t.requirements}</strong><ul><li>{t.degrees}</li><li>{t.translations}</li></ul></div>
-   </>}
+   <DocumentChecklist locale={locale} context="status" readOnly={readOnlyLive} uploadArrival={justSubmitted}
+    request={record.details?.request} educations={record.educations} />
    <div data-status-glass="" className={s.requirementsDisclosure}>
     <GlassNotices items={[{ value: 'official-records', label: t.requirementsLabel, title: t.licensure, body: t.licensureNote, closeLabel: t.closeRequirements }]} />
    </div>

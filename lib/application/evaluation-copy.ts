@@ -1,4 +1,5 @@
 import type { Locale } from '@/i18n/routing';
+import type { EvaluationRequest } from './evaluation';
 
 const en = {
   title: 'Choose Your Evaluation Service', hint: 'Choose one evaluation service, then select a processing time.', sampleReport: 'View Evaluation Sample', sampleShort: 'Sample PDF',
@@ -11,7 +12,8 @@ const en = {
   licensureVerification: 'You may choose paid degree verification only if the licensing board or exam authority allows it.',
   documentRequirements: 'Depending on your evaluation requirements, AET may ask you to provide original documents or have your school send official electronic records directly to AET. If your evaluation allows it, you may choose to pay for degree verification instead.',
   additional: 'Each additional qualification: {amount}', count: '{count} qualification(s)',
-  translation: 'I also need document translation', translationHint: 'Translation is quoted separately after we review your documents.',
+  translation: 'Document Credential Translation',
+  translationHint: 'Optional word-for-word English translation of your academic credentials. AET will quote the fee separately after reviewing your documents.',
   selectionError: 'Choose one evaluation service.', tierError: 'Choose an available processing time.', educationError: 'Select at least one of the education records above.',
   selectedServices: 'Selected services', fees: 'Fee Estimate', subtotal: 'Estimated subtotal (USD)',
   feeScope: 'Includes the selected evaluation, report and shipping. Payment processing fees are not included.',
@@ -31,7 +33,8 @@ const zh: EvaluationCopy = {
   verificationNotice: '学位验证',
   licensureVerification: '如果发证机构或考试主管机构允许，您可以选择付费验证学位。',
   documentRequirements: '根据您的评估要求，AET 可能需要您提供原件，或由您的学校直接发送官方电子记录。如果您的评估要求允许，您也可以选择付费验证学位。',
-  translation: '同时需要文件翻译', translationHint: '翻译费用将在审阅文件后单独报价。',
+  translation: '学历文件逐字翻译',
+  translationHint: '选填。AET 将您的学历文件逐字译成英文，审阅材料后单独报价。',
   selectionError: '请选择一种评估服务。', tierError: '请选择可用的办理时效。', educationError: '请至少选择一项上方填写的学历。',
   selectedServices: '已选服务', fees: '费用预估', subtotal: '费用预估小计（美元）',
   feeScope: '包含已选评估、报告及邮寄费用，不含支付手续费。', pending: '另有服务待报价，尚未计入小计。', awaitingQuote: '待报价',
@@ -48,7 +51,8 @@ const es: EvaluationCopy = {
   verificationNotice: 'Verificación del título',
   licensureVerification: 'Si la entidad responsable de la licencia o del examen lo permite, puedes pagar para que se verifique tu título.',
   documentRequirements: 'Según los requisitos de su evaluación, AET podría pedirle que presente documentos originales o que su institución educativa envíe registros electrónicos oficiales directamente a AET. Si su evaluación lo permite, puede optar por pagar por la verificación de su título como alternativa.',
-  translation: 'También necesito traducción de documentos', translationHint: 'La traducción se cotiza por separado tras revisar los documentos.',
+  translation: 'Traducción literal de documentos académicos',
+  translationHint: 'Servicio opcional de traducción al inglés, palabra por palabra. AET le enviará una cotización por separado tras revisar sus documentos.',
   selectionError: 'Elija un servicio de evaluación.', tierError: 'Seleccione un plazo disponible.', educationError: 'Seleccione al menos una de las titulaciones anteriores.',
   selectedServices: 'Servicios seleccionados', fees: 'Estimación de tarifas', subtotal: 'Subtotal estimado (USD)',
   feeScope: 'Incluye la evaluación, el informe y el envío seleccionados. No incluye comisiones de pago.', pending: 'Hay servicios pendientes de cotización que no están incluidos en el subtotal.', awaitingQuote: 'Pendiente de cotización',
@@ -56,3 +60,10 @@ const es: EvaluationCopy = {
   baseFee: 'Tarifa base', additionalFees: 'Titulaciones adicionales', serviceTotal: 'Subtotal del servicio', linkedEducation: 'Titulaciones incluidas', reviewTitle: 'Servicios y tarifas',
 };
 export const evaluationCopy: Record<Locale, EvaluationCopy> = { en, zh, es };
+
+// Historical orders can include translation without a credential evaluation.
+export function savedTranslationLabel(locale: Locale, request: EvaluationRequest | undefined, fallback: string) {
+  return request?.services.document.selected || request?.services.course.selected
+    ? evaluationCopy[locale].translation
+    : fallback;
+}

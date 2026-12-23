@@ -1,6 +1,7 @@
 'use client';
 
 import { CompactAction } from '@/components/ui/compact-action';
+import { DocumentChecklist } from '@/components/document-requirements/checklist';
 import { Checkbox, Radio } from '@/components/liquid-glass/controls/Checkbox';
 import { useTranslations } from 'next-intl';
 import { getPathname } from '@/i18n/navigation';
@@ -84,6 +85,7 @@ export function EvaluationServices({ locale, value, educations, errors, onChange
         <div className={s.serviceSubtotal}><span>{c.serviceTotal}</span><strong>{line?.totalCents != null ? formatMoney(line.totalCents / 100, locale) : '—'}</strong></div>
       </div>;
     })}
+    <DocumentChecklist locale={locale} context="application" request={value} educations={educations} />
     <div className={s.evaluationExtras}>
       <label className={s.extraChoice}><Checkbox checked={value.translation} onChange={translation => onChange({ ...value, translation })} /><span><strong>{c.translation}</strong><small>{c.translationHint}</small></span></label>
     </div>

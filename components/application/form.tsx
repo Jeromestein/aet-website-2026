@@ -36,6 +36,7 @@ import { ApplicationDatePicker } from './application-date-picker';
 import { ApplicationSubmitButton, type SubmitPhase } from './submit-button';
 import { playSubmitTransition } from './submit-transition';
 import { ApplicationInput, ApplicationSelect, Field, RadioOption } from './form-fields';
+import { DocumentChecklist } from '@/components/document-requirements/checklist';
 import s from './application.module.css';
 import { sectionsCopy } from '@/lib/customer-status/sections-copy';
 import { intakeCopy } from '@/lib/application/intake-copy';
@@ -448,6 +449,8 @@ export function GeneralApplication({ locale, initialService, production = false 
               delivery={data.service === 'evaluation' && <DeliveryReview locale={locale} value={data.evaluationDelivery} email={data.email} />}
               fees={data.service === 'evaluation' && <EvaluationFees locale={locale} value={data.evaluationRequest} delivery={data.evaluationDelivery} educations={data.educations} />}
             />
+            {data.service === 'evaluation' && <DocumentChecklist locale={locale} context="application"
+              request={data.evaluationRequest} educations={data.educations} />}
             {data.service === 'pre-evaluation' && <section className={s.reviewSection}>
               <h3>{pc.total}</h3><PreevaluationFees locale={locale} /><p className={s.sectionHint}>{pc.note}</p>
             </section>}

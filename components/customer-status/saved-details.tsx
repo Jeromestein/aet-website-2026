@@ -8,7 +8,7 @@ import {Mail} from 'lucide-react';
 import type {Locale} from '@/i18n/routing';
 import type {CustomerStatus} from '@/lib/customer-status/model';
 import {intakeCopy} from '@/lib/application/intake-copy';
-import {evaluationCopy} from '@/lib/application/evaluation-copy';
+import {evaluationCopy, savedTranslationLabel} from '@/lib/application/evaluation-copy';
 import {evaluationReports,shipping} from '@/lib/pricing';
 import {formatTurnaround} from '@/lib/pricing-format';
 import { FeeHeading, FeeTotal } from '@/components/application/review-fees';
@@ -37,6 +37,7 @@ export function SavedQuote({locale,quote,confirmed,originalAmount=null,request,e
 }) {
  const p=useTranslations('pricing'),ec=evaluationCopy[locale],t=intakeCopy[locale];
  const fees=useTranslations('evaluationWorkflow');
+ const navigation=useTranslations('navigation');
  const exactEstimate=quote.min===quote.max && !quote.needsQuote;
  const adjustment=confirmed?.kind==='adjusted' && exactEstimate ? confirmed.total-quote.min : null;
  const money=(value:number,signed=false)=>new Intl.NumberFormat(locale,{style:'currency',currency:'USD',signDisplay:signed?'exceptZero':'auto'}).format(value/100);
@@ -69,7 +70,7 @@ export function SavedQuote({locale,quote,confirmed,originalAmount=null,request,e
     amount={confirmed ? money(confirmed.total) : range(quote.min,quote.max)} />
   {originalAmount !== null && <FeeTotal label={fees('confirmedTotal')} amount={money(originalAmount)} />}
   {confirmed?.explanation && <p className={s.feeExplanation}>{confirmed.explanation}</p>}
-  {request && <p>{ec.feeScope}</p>}{request?.translation&&<p>{ec.translation}{!confirmed&&originalAmount===null&&<> · {ec.awaitingQuote}</>}</p>}{quote.needsQuote&&!confirmed&&originalAmount===null&&<p>{t.pending}</p>}
+  {request && <p>{ec.feeScope}</p>}{request?.translation&&<p>{savedTranslationLabel(locale, request, navigation('translation'))}{!confirmed&&originalAmount===null&&<> · {ec.awaitingQuote}</>}</p>}{quote.needsQuote&&!confirmed&&originalAmount===null&&<p>{t.pending}</p>}
  </div>;
 }
 

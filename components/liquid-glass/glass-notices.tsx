@@ -1,9 +1,10 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { GlassAccordion, GlassAccordionClose, GlassAccordionContent, GlassAccordionItem, GlassAccordionList, GlassAccordionTrigger } from './glass-accordion';
 import s from './glass-notices.module.css';
 
-type Notice = { value: string; label: string; title?: string; body: string; closeLabel: string };
+type Notice = { value: string; label: string; title?: string; body: ReactNode; closeLabel: string };
 
 export function GlassNotices({ items }: { items: Notice[] }) {
   return (
@@ -18,7 +19,7 @@ export function GlassNotices({ items }: { items: Notice[] }) {
                 <h3>{title}</h3>
                 <GlassAccordionClose className={s.close} aria-label={closeLabel} />
               </div>
-              <p className={s.body}>{body}</p>
+              {typeof body === 'string' ? <p className={s.body}>{body}</p> : <div className={s.body}>{body}</div>}
             </GlassAccordionContent>
           </GlassAccordionItem>
         ))}

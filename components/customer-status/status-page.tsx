@@ -15,6 +15,7 @@ import { FormalWorkflow } from './formal-workflow';
 import '@/components/ui/glass-utilities.css';
 import s from './status.module.css';
 import { intakeCopy } from '@/lib/application/intake-copy';
+import { savedTranslationLabel } from '@/lib/application/evaluation-copy';
 import { StatusSections } from './sections';
 const PreEvaluationResult = dynamic(() => import('../preeval/customer').then(module => module.ApplicationResult));
 type PreEvaluationLookup = (LocalPreEvaluationStatus & {readOnlyApplication: ReadOnlyPreEvaluation})
@@ -90,7 +91,7 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
  }, [uploadId]);
  const remaining=record?.deadline?Math.max(0,Math.floor((new Date(record.deadline).getTime()-now)/1000)):0;
  const serviceLabel = record?.services.split(', ').map(name => {
-  if (name === 'Translation') return navigation('translation');
+  if (name === 'Translation') return savedTranslationLabel(locale, record.details?.request, navigation('translation'));
   if (name === 'Customized Evaluation') return {en:name, zh:'定制评估', es:'Evaluación personalizada'}[locale];
   const key = ({'Course by Course':'course', 'Document by Document':'document', 'Expert Opinion Letter':'expert',
     'Position Evaluation':'position'} as Record<string,string>)[name];

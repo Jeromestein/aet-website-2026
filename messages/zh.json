@@ -581,6 +581,49 @@
     "id": "申请编号",
     "placeholder": "输入或粘贴申请编号"
   },
+  "documentChecklist": {
+    "title": "需要准备的材料",
+    "upload": "请上传以下材料的清晰扫描件。",
+    "multi": "请为每项学历上传以下材料的清晰扫描件。",
+    "expand": "查看 {count} 项学历各自的材料和翻译要求",
+    "qualification": "学历 {number}",
+    "certificate": "毕业证或学位证",
+    "certificateHint": "任选其一",
+    "unknown": "请向办理您申请的 AET 办公室确认本次评估所需的材料。",
+    "transcript": {
+      "standard": "官方成绩单",
+      "marks": "官方成绩单（Mark Sheets）",
+      "record": "官方成绩单（récord de notas）",
+      "statements": "各学年或各学期的成绩单（Statements of Marks）",
+      "records": "官方成绩单（Transcript of Records）",
+      "supplement": "完整成绩单（文凭附录，列明课程、学时或学分及成绩）"
+    },
+    "translationTitle": "认证英文译件",
+    "englishVersionTitle": "学校官方英文版或认证英文译件",
+    "translation": {
+      "certified": "仅非英文材料需要，请同时提供原文和译件。",
+      "literal": "仅非英文材料需要，请同时提供原文和逐字译件。",
+      "officialEnglish": "仅非英文材料需要，请在原文后附上学校出具的英文版或经认证的逐字英译件。"
+    },
+    "verificationLabel": "查看学历核验说明",
+    "verificationTitle": "学历核验说明",
+    "confirm": "请先向负责您申请的 AET 办公室确认，再办理核验或邮寄原件。",
+    "verification": {
+      "general": "请向 AET 办公室确认是否需要学校直接发送材料，以及可接受的递送方式。",
+      "legalization": "AET 可能要求学校直接发送官方材料。部分接收机构还可能要求领事认证或附加证明书（Apostille）。",
+      "platform": "学校可视要求通过认可的电子平台、学校官方邮箱或密封信封直接发送材料。",
+      "board": "中学学历可能需要考试委员会核验。高等教育材料可能需要由学校通过电子渠道或密封信封直接发送。",
+      "bangladesh": "大学可能需要直接寄送密封材料，并在信封封口处签字盖章。",
+      "china": "AET 可能需要您通过学信网（CHSI/CSSD）直接发送验证报告。",
+      "dominicanRepublic": "接收机构可能要求经 MESCYT 和 MIREX 认证，或办理附加证明书（Apostille）。",
+      "india": "材料可能需要由主考大学或自治学院核验。部分项目支持电子递送。",
+      "korea": "AET 可能需要学校或政府签发的可核验电子证书。如有验证码，请一并保留。",
+      "nigeria": "WASSCE 或 NECO 考试成绩可能需要在线核验。大学材料可能需要由学校直接发送。",
+      "pakistan": "高等教育材料可能需要通过 HEC 电子认证。中学学历可能需要由 IBCC 或考试委员会核验。",
+      "philippines": "取得申请编号后，您可能需要请学校直接发送官方材料。",
+      "russia": "请提供材料的正反面。接收机构可能要求附加证明书（Apostille）、认证或学校直接核实。"
+    }
+  },
   "documents": {
     "recoveryTitle": "未完成的上传",
     "recoveryHelp": "您可以重传原文件，或先放弃未完成的上传，再选择替换文件。放弃会停止该次上传，已保存的文件会保留。",
@@ -611,7 +654,6 @@
     "copyId": "复制申请编号",
     "copied": "编号已复制",
     "copyFailed": "请选中申请编号并手动复制。",
-    "requiredForEvaluation": "请上传学位证书和成绩单的扫描件。如需英文翻译，请一并上传官方或经认证的译件。",
     "uploadLater": "稍后上传",
     "resumeUpload": "您可以通过申请编号或确认邮件中的链接返回此页补交材料。",
     "rules": "支持 PDF、JPG、PNG、DOC 和 DOCX。每个文件不超过 50 MB，每批最多 20 个文件。超过 3 MB 的文件将分片上传。",

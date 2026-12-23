@@ -82,6 +82,18 @@ service introduction on the official homepage. Reserve glass surfaces for contro
   Sidebar/review estimates must agree, include
   selected report/shipping charges and exclude payment-processing fees. Show the
   service subtotal, processing fee and amount due together before Stripe Checkout.
+- Use the existing service selection to display a numbered, pale-blue list
+  for each included qualification. Show it before the optional translation
+  service, after fees in Review and above the Status uploader. Each qualification
+  requires a diploma **or** a degree certificate. Only Course-by-Course also
+  requires a transcript. Keep translation guidance conditional on document
+  language. Offer **Document Credential Translation** separately as an optional
+  word-for-word English translation of academic credentials, quoted after review.
+- Use one yellow `GlassNotices` pill for credential verification. List each
+  selected study country or territory once. Where no specific guidance exists,
+  ask the applicant to confirm delivery requirements with their AET office.
+  On initial upload for multiple qualifications, show the common files and let
+  applicants expand the details. Never infer receipt or approval from this list.
 - Place Report & delivery next. Default to PDF-only; offer PDF plus one mailed
   paper report and optional extra copies. Use shared report/shipping fees and
   preserve additional-copy price ranges. Required for paper: recipient, country,

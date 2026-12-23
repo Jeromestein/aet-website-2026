@@ -581,6 +581,49 @@
     "id": "Application ID",
     "placeholder": "Enter or paste your application ID"
   },
+  "documentChecklist": {
+    "title": "Documents to Prepare",
+    "upload": "Upload clear scans of these documents.",
+    "multi": "For each qualification, upload clear scans of the following documents.",
+    "expand": "Documents and translations by qualification ({count})",
+    "qualification": "Qualification {number}",
+    "certificate": "Diploma or degree certificate",
+    "certificateHint": "Either one is sufficient.",
+    "unknown": "Check with your AET office to confirm which documents your evaluation requires.",
+    "transcript": {
+      "standard": "Official transcript",
+      "marks": "Official mark sheets",
+      "record": "Official transcript (récord de notas)",
+      "statements": "Statements of marks for every year or semester",
+      "records": "Official transcript of records",
+      "supplement": "Complete transcript (diploma supplement with courses, hours or credits, and grades)"
+    },
+    "translationTitle": "Certified English translation",
+    "englishVersionTitle": "Official English version or certified translation",
+    "translation": {
+      "certified": "Only for non-English documents. Include a copy of the original with the translation.",
+      "literal": "Only for non-English documents. Include a copy of the original and a word-for-word translation.",
+      "officialEnglish": "Only for non-English documents. Include a copy of the original and either the school’s official English version or a certified, word-for-word English translation."
+    },
+    "verificationLabel": "View credential verification details",
+    "verificationTitle": "Credential Verification",
+    "confirm": "Check with your AET office before ordering verification or mailing originals.",
+    "verification": {
+      "general": "Ask your AET office whether your school needs to send records directly and which delivery methods it accepts.",
+      "legalization": "AET may request records sent directly by the school. Some recipients also require legalization or an apostille.",
+      "platform": "Your school may be able to send official records through an approved digital platform, by institutional email or in a sealed envelope.",
+      "board": "An examination board may need to verify secondary credentials. For higher education, the school may need to send records electronically or in a sealed envelope.",
+      "bangladesh": "Your university may need to mail records directly in an envelope signed and stamped across the flap.",
+      "china": "AET may request a verification report sent directly through CHSI/CSSD.",
+      "dominicanRepublic": "The recipient may require legalization through MESCYT and MIREX or an apostille.",
+      "india": "The examining university or an autonomous college may need to verify your records. Some programs support digital delivery.",
+      "korea": "AET may request a verifiable electronic certificate from the school or government, including the verification code if issued.",
+      "nigeria": "WASSCE or NECO results may need online verification. Universities may need to send records directly.",
+      "pakistan": "HEC may need to verify higher education records electronically. IBCC or an examination board may need to verify secondary records.",
+      "philippines": "Your school may need to send records directly after you receive your application ID.",
+      "russia": "Include both sides of each document. The recipient may request an apostille, legalization or confirmation from the school."
+    }
+  },
   "documents": {
     "recoveryTitle": "Unfinished Uploads",
     "recoveryHelp": "Retry the original file, or abandon an unfinished upload before selecting its replacement. Abandoning stops that attempt; saved files are kept.",
@@ -611,7 +654,6 @@
     "copyId": "Copy application ID",
     "copied": "ID copied",
     "copyFailed": "Select the ID to copy it manually.",
-    "requiredForEvaluation": "Upload scans of your degree certificates and transcripts. Include official or certified English translations if needed.",
     "uploadLater": "I’ll upload my documents later",
     "resumeUpload": "You can return with your application ID or the link in your confirmation email.",
     "rules": "PDF, JPG, PNG, DOC and DOCX. Up to 50 MB per file and 20 files per batch. Files over 3 MB are uploaded in chunks.",
