@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { isCountryCode } from '@/lib/legacy-application/countries';
 import { emptyEvaluationRequest, evaluationRequestSchema, migrateEvaluationRequest, validateEvaluationRequest, type EvaluationError } from './evaluation';
 import { deliverySchema, emptyDelivery, validateDelivery, type DeliveryError } from './delivery';
+import { isEvaluationPurpose } from './purpose';
 
 export const selectableServices = ['pre-evaluation', 'evaluation'] as const;
 export const serviceIds = [...selectableServices, 'translation'] as const;
@@ -30,7 +31,7 @@ export const dataSchema = z.object({
 });
 export type ApplicationDraft = z.infer<typeof dataSchema>;
 export type EducationDraft = ApplicationDraft['educations'][number];
-export type FormErrors = Record<string, 'required' | 'email' | 'phone' | 'date' | 'dateOrder' | 'country' | 'languages' | 'office' | 'pronouns' | 'birthDate' | EvaluationError | DeliveryError>;
+export type FormErrors = Record<string, 'required' | 'email' | 'phone' | 'date' | 'dateOrder' | 'country' | 'languages' | 'office' | 'pronouns' | 'birthDate' | 'invalid_purpose' | EvaluationError | DeliveryError>;
 export const emptyEducation = (): EducationDraft => ({ school: '', country: '', degree: '', start: '', end: '' });
 export const initialDraft = (service: ServiceId | '' = ''): ApplicationDraft => ({
   contactName: '', email: '', phone: '', service, office: '',
@@ -78,7 +79,7 @@ export function validateStep(data: ApplicationDraft, step: number): FormErrors {
         if (!errors[path('start')] && !errors[path('end')] && education.start > education.end) errors[path('end')] = 'dateOrder';
       });
       if (data.service === 'evaluation') {
-        required('purpose', data.purpose);
+        if (!isEvaluationPurpose(data.purpose)) errors.purpose = 'invalid_purpose';
         Object.assign(errors, validateEvaluationRequest(data.evaluationRequest, data.educations.length));
         Object.assign(errors, validateDelivery(data.evaluationDelivery));
       }

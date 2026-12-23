@@ -89,12 +89,16 @@ service introduction on the official homepage. Reserve glass surfaces for contro
   Apartment/suite is optional. Filter shipping by country and clear incompatible
   methods. Switching to PDF clears mailing charges but retains the draft address.
   Review shows report format, complete address, shipping and copy count.
-- Under formal evaluation Additional requirements, retain the legacy notes
-  example, request guidance and full acceptance notice in restrained amber.
-  In Service Details and Review, explain that after submission AET may require
-  originals or official electronic records sent directly by the school.
-  Mention paid degree verification only as an option for eligible evaluations.
-  Sample PDFs stay beside service options; other services do not inherit this guidance.
+- Keep Additional requirements optional. For **Licensure / Exam Eligibility**,
+  ask for the licensing board (e.g., CSLB) or exam and any report requirements.
+  Show the reminder about originals or official electronic records sent directly
+  by the issuing school under the field. Reserve the second amber notice for
+  the conditional paid degree verification option. Keep the applicant's notes
+  when switching purposes.
+- Keep the standard example and guidance for other purposes. Show the full
+  acceptance notice for every formal evaluation. Review always includes the
+  full post-submission document notice and conditional verification option.
+  Sample PDFs stay beside service options. These rules apply to formal evaluation only.
 
 ### Drafts and submission feedback
 

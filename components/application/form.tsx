@@ -8,6 +8,7 @@ import receiptLayout from './receipt-actions.module.css';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, CircleHelp, ClipboardCheck, FileCheck2, GraduationCap, Info, Phone, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
 import { applicationCopy } from '@/lib/application/copy';
+import { evaluationPurposeLabel, evaluationPurposeOptions } from '@/lib/application/purpose';
 import { evaluationCopy } from '@/lib/application/evaluation-copy';
 import { addEvaluationEducation, removeEvaluationEducation, type EvaluationRequest } from '@/lib/application/evaluation';
 import { EvaluationServices, EvaluationFees } from './evaluation-services';
@@ -99,9 +100,11 @@ export function GeneralApplication({ locale, initialService, production = false 
   const serviceHelpLabel = c.serviceIntroduction + ' · ' + c.sampleNewTab;
   const officeNames: Record<string, string> = { miami: c.miami, boston: c.boston, la: c.la, sf: c.sf, nyc: c.nyc };
   const pronounNames: Record<string, string> = { mr: c.pronounsMr, ms: c.pronounsMs, mx: c.pronounsMx };
-  const purposes = [{ value: 'uscis', label: c.purposeUscis }, { value: 'education', label: c.purposeEducation }, { value: 'employment', label: c.purposeEmployment }, { value: 'other', label: c.purposeOther }];
+  const licensure = data.service === 'evaluation' && data.purpose === 'licensure';
+  const notesPlaceholder = licensure ? c.licensureNotesPlaceholder
+    : data.service === 'evaluation' ? c.evaluationNotesPlaceholder : c.notesPlaceholder;
   const translations = [{ value: 'certified', label: c.certified }, { value: 'general', label: c.general }, { value: 'technical', label: c.technical }, { value: 'unsure', label: c.unsure }];
-  const errorText = { required: c.required, email: c.invalidEmail, phone: c.invalidPhone, date: c.invalidDate, dateOrder: c.invalidOrder, country: c.invalidCountry, languages: c.invalidLanguages, office: c.invalidOffice, pronouns: c.invalidPronouns, birthDate: c.invalidBirthDate, evaluationSelection: ec.selectionError, evaluationTier: ec.tierError, evaluationEducation: ec.educationError, shipping: dc.shippingError, postal: dc.postalError, copies: dc.copiesError };
+  const errorText = { required: c.required, email: c.invalidEmail, phone: c.invalidPhone, date: c.invalidDate, dateOrder: c.invalidOrder, country: c.invalidCountry, languages: c.invalidLanguages, office: c.invalidOffice, pronouns: c.invalidPronouns, birthDate: c.invalidBirthDate, invalid_purpose: c.purposeSelect, evaluationSelection: ec.selectionError, evaluationTier: ec.tierError, evaluationEducation: ec.educationError, shipping: dc.shippingError, postal: dc.postalError, copies: dc.copiesError };
 
   useEffect(() => {
     try {
@@ -267,7 +270,10 @@ export function GeneralApplication({ locale, initialService, production = false 
   const termsField = data.service === 'evaluation' ? 'evaluationTerms' : 'preevaluationTerms';
   const applicationNotices = data.service === 'evaluation' ? [
     { value: 'before-apply', label: c.beforeApply, body: c.beforeApplyDescription, closeLabel: c.closeNotice },
-    { value: 'documents', label: ec.documentsNotice, body: ec.documentRequirements, closeLabel: c.closeNotice },
+    // Exam document requirements are already visible beside the notes field on this step.
+    licensure && step === 1
+      ? { value: 'verification', label: ec.verificationNotice, body: ec.licensureVerification, closeLabel: c.closeNotice }
+      : { value: 'documents', label: ec.documentsNotice, body: ec.documentRequirements, closeLabel: c.closeNotice },
   ] : [
     { value: 'documents', label: c.documentsNotice, body: c.uploadLater, closeLabel: c.closeNotice },
   ];
@@ -414,13 +420,16 @@ export function GeneralApplication({ locale, initialService, production = false 
               {data.service === 'evaluation' && <>
                 <EvaluationServices locale={locale} value={data.evaluationRequest} educations={data.educations} errors={errors} onChange={updateEvaluation} />
                 <ReportDeliveryFields locale={locale} value={data.evaluationDelivery} errors={errors} onChange={updateDelivery} />
-                {select('purpose', c.purpose, c.purposeSelect, purposes)}
+                {select('purpose', c.purpose, c.purposeSelect, evaluationPurposeOptions(c))}
               </>}
               {data.service === 'pre-evaluation' && <p className={s.inlineNote}><Info size={17} aria-hidden="true" />{c.preevalNote}</p>}
             </>}
             <Field id="notes" label={c.notes} optional={c.optional}>
-              <textarea id="notes" name="notes" rows={4} maxLength={3000} placeholder={data.service === 'evaluation' ? c.evaluationNotesPlaceholder : c.notesPlaceholder} aria-describedby={data.service === 'evaluation' ? 'evaluation-notes-help' : undefined} value={data.notes} onChange={event => update('notes', event.target.value)} />
-              {data.service === 'evaluation' && <div id="evaluation-notes-help" className={s.notesHelp}><p>{c.evaluationNotesDescription}</p><p>{c.evaluationNotesHint}</p></div>}
+              <textarea id="notes" name="notes" rows={4} maxLength={3000} placeholder={notesPlaceholder} aria-describedby={data.service === 'evaluation' ? 'evaluation-notes-help' : undefined} value={data.notes} onChange={event => update('notes', event.target.value)} />
+              {data.service === 'evaluation' && <div id="evaluation-notes-help" className={s.notesHelp} aria-live="polite">
+                <p>{licensure ? c.licensureNotesDescription : c.evaluationNotesDescription}</p>
+                <p>{licensure ? ec.examDocuments : c.evaluationNotesHint}</p>
+              </div>}
             </Field>
             <GlassNotices items={applicationNotices} />
           </>}
@@ -433,7 +442,7 @@ export function GeneralApplication({ locale, initialService, production = false 
               ] : [
                 [c.serviceLabel, data.service && services[data.service].title], [c.pronouns, pronounNames[data.pronouns]],
                 [evaluationLabels('fullName'), [data.firstName, data.middleName, data.lastName].filter(Boolean).join(' ')], [c.dateOfBirth, data.dateOfBirth],
-                data.service === 'pre-evaluation' ? [pc.country, countryLabel(data.residenceCountry, locale)] : [c.purpose, purposes.find(item => item.value === data.purpose)?.label],
+                data.service === 'pre-evaluation' ? [pc.country, countryLabel(data.residenceCountry, locale)] : [c.purpose, evaluationPurposeLabel(data.purpose, c)],
               ]}
               education={data.service === 'translation' ? [] : activeEducations} notes={data.notes}
               delivery={data.service === 'evaluation' && <DeliveryReview locale={locale} value={data.evaluationDelivery} email={data.email} />}

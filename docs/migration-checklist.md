@@ -264,6 +264,9 @@ These checks do not activate hosted Production.
   of birth for formal evaluations only.
 - [x] Verify shared turnaround times, default selection of all qualifications
   including new entries, manual exclusions and draft recovery locally.
+- [x] Verify Licensure / Exam Eligibility in the unified formal application
+  locally. Check optional notes, exam document guidance, purpose changes and
+  Review on desktop and mobile, plus persistence and localized Status labels.
 - [x] Save credential intake, notify the test recipient, expose Status/uploads and CRM.
 - [x] Verify [Dropbox uploads, indexed lists, refresh, staff links and downloads](archive/dropbox-indexed-preview-2026-12-21.md)
   on isolated Preview with synthetic credential records.
@@ -447,8 +450,7 @@ These proposals are pending a product decision. Keep the current
 - Compare the current three steps with four shorter steps for contact,
   education, services and review. Consider collapsible completed education
   records on phones.
-- Ask about purpose earlier, consider professional licensing as an option and
-  offer guidance based on the receiving organization's requirements.
+- Consider asking about purpose earlier and tailoring guidance for other purposes.
 - Focus the first invalid field. Let Review edits open the relevant section and
   return directly to Review. Highlight any qualifications excluded by the applicant.
 - Display the handling office's time zone alongside the expedited cutoff.

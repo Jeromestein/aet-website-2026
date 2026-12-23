@@ -7,7 +7,6 @@ import type { Quote } from '../evaluation-application/domain';
 export const TEST_RECIPIENT = 'errplusone@gmail.com';
 export const intakeSchema = z.object({requestId:z.uuid(),locale:z.enum(['en','zh','es']),data:dataSchema.strict()}).strict().superRefine(({data},ctx)=>{
   if(data.service!=='evaluation') ctx.addIssue({code:'custom',path:['data','service'],message:'unsupported_service'});
-  if(!['uscis','education','employment','other'].includes(data.purpose)) ctx.addIssue({code:'custom',path:['data','purpose'],message:'invalid_purpose'});
   for(const [path,message] of Object.entries({...validateStep(data,0),...validateStep(data,1),...validateStep(data,2)})) ctx.addIssue({code:'custom',path:['data',...path.split('.')],message});
 });
 export function normalizeIntake(raw: ApplicationDraft): ApplicationDraft {
