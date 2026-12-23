@@ -10,6 +10,14 @@ export const GRADE_POINTS = { ...DEFAULT_SCALE, WF: DEFAULT_SCALE.F, P: 0, CR: 0
 export type Grade = keyof typeof GRADE_POINTS;
 const aliases: Record<string, string> = { FAIL: 'F', PASS: 'P', CREDIT: 'CR' };
 const creditOnly = new Set<Grade>(['P', 'CR', 'T']);
+export function normalizeGrade(value: string): Grade | null {
+  const raw = value.trim().toUpperCase();
+  const grade = Object.hasOwn(aliases, raw) ? aliases[raw] : raw;
+  return Object.hasOwn(GRADE_POINTS, grade) ? grade as Grade : null;
+}
+export function countsForGPA(grade: Grade) {
+  return !creditOnly.has(grade);
+}
 export type GPAResult = {
   finalGPA: number;
   totalCredits: number;
@@ -36,9 +44,8 @@ export function calculateGPA(input: string, overrides: Partial<Record<ScaleGrade
     if (!line.trim()) return;
     let parts = line.trim().split('\t');
     if (parts.length !== 3) parts = line.trim().split(/\s+/);
-    const rawGrade = parts.at(-1)!.trim().toUpperCase();
-    const grade = (Object.hasOwn(aliases, rawGrade) ? aliases[rawGrade] : rawGrade) as Grade;
-    if (parts.length < 3 || !Object.hasOwn(GRADE_POINTS, grade)) {
+    const grade = normalizeGrade(parts.at(-1)!);
+    if (parts.length < 3 || !grade) {
       issues.push({ line: index + 1, message: 'Use Course name, Credits, then a supported letter grade, separated by tabs or spaces.' });
       return;
     }
@@ -53,7 +60,7 @@ export function calculateGPA(input: string, overrides: Partial<Record<ScaleGrade
       return;
     }
     totalCredits += credits;
-    if (!creditOnly.has(grade)) { gpaCredits += credits; totalPoints += credits * points[grade]; }
+    if (countsForGPA(grade)) { gpaCredits += credits; totalPoints += credits * points[grade]; }
     distribution[grade].count++;
     distribution[grade].credits += credits;
     courseCount++;

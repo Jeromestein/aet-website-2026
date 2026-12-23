@@ -11,7 +11,7 @@ function flatten(messages, prefix = "") {
   }));
 }
 const base = flatten(english);
-const argumentsFor = (message) => [...message.matchAll(/\{([\w]+)\}/g)].map((match) => match[1]).sort();
+const argumentsFor = (message) => [...message.matchAll(/\{(\w+)(?:\}|,\s*plural,)/g)].map((match) => match[1]).sort();
 for (const locale of ["en", "zh", "es"]) {
   const messages = await read(`../messages/${locale}.json`);
   const flat = flatten(messages);
@@ -20,7 +20,7 @@ for (const locale of ["en", "zh", "es"]) {
   for (const [key, value] of Object.entries(flat)) {
     assert.ok(value.trim(), `${locale}.${key}: empty translation`);
     assert.deepEqual(argumentsFor(value), argumentsFor(base[key]), `${locale}.${key}: interpolation arguments differ`);
-    const values = Object.fromEntries(argumentsFor(value).map((name) => [name, "test"]));
+    const values = Object.fromEntries(argumentsFor(value).map((name) => [name, name === "count" ? 2 : "test"]));
     assert.ok(t(key, values).length, `${locale}.${key}: invalid message`);
   }
   console.log(`${locale}: ${Object.keys(flat).length} complete, valid messages`);

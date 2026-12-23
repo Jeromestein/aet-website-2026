@@ -67,6 +67,20 @@ preserves migration history and acceptance evidence.
 - [ ] Check Payment Status [P5](crm-parity-checklist.md#4-payment-status) on designated records. Actual refunds stay with the payment provider.
 - [ ] Complete [shared hosted checks V2b and V3b](crm-parity-checklist.md#shared-acceptance-checks) for the four controls.
 
+## Public GPA calculator pilot
+
+- [x] Verify the English, Chinese and Spanish upload page locally on desktop
+  and mobile. Check PDF, JPEG, PNG and XLSX uploads, drag and drop, removal,
+  invalid files, duplicate selection and retry after a network interruption.
+  Keep Production closed independently of the application release.
+- [x] Exercise OpenAI extraction locally with synthetic PDF, JPEG, PNG and
+  XLSX files. Verify desktop and mobile editing, source grading legends,
+  missing credits, file removal, combined totals and AET GPA recalculation.
+- [x] Check the missing-course warning and confirmation on desktop and mobile.
+  Verify in all three languages that confirming each incomplete file includes
+  valid flagged courses in the estimate. Check keyboard navigation, optional
+  row confirmation, and correction of missing credits using simulated results.
+
 ## CRM application history
 
 - [x] Move GPA Calculator to `/admin/gpa-calculator`. Verify same-tab sidebar

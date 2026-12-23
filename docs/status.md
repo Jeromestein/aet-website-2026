@@ -89,6 +89,17 @@ Calculate GPA sits below the input. Staff can edit grade points for the current
 page and restore the AET defaults without clearing courses. Existing results
 update with the scale. The displayed and copied text share the original 14-row
 GPA Summary format, including grades with zero courses.
+
+The customer GPA pilot at `/gpa-calculator` supports editable course lists and
+an unofficial AET GPA estimate. After upload confirmation, the server checks
+the file and sends it to OpenAI for structured extraction. It does not persist
+transcripts or create applications. Corrections and recalculation stay in the
+browser. Unresolved grades, missing fields and incomplete files hold the result
+for review. Users confirm each incomplete file beside its missing-course warning
+above the tables. The estimate includes highlighted courses with valid data even
+when AI flags them for review. A shortcut jumps to the first missing field or
+flagged course. The pilot remains limited to local and configured Preview environments.
+
 Only active staff signed in as `tech@meiyugroup.org` can open **Test** or access
 its staff APIs. Production directs Test to the dedicated Preview CRM after login.
 Local Test list loading is blocked by the missing legacy Preview relation

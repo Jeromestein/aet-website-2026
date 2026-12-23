@@ -10,7 +10,7 @@ import { filterWebAnalytics } from '@/lib/web-analytics';
 const id = 'G-7SF10M7GBE';
 export function SiteAnalytics() {
   const pathname = usePathname();
-  const privatePage = /\/(?:status|documents)\/?$/.test(pathname);
+  const privatePage = /\/(?:status|documents)\/?$/.test(pathname) || /^\/(?:(?:en|zh|es)\/)?gpa-calculator\/?$/.test(pathname);
   useEffect(() => {
     Object.assign(window, { [`ga-disable-${id}`]: privatePage });
   }, [privatePage]);
