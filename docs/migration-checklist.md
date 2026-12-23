@@ -347,6 +347,11 @@ These checks do not activate hosted Production.
 - [ ] After both journeys pass, review the release diff and rollback procedure,
   then switch both public evaluation buttons together with owner approval.
   Keep translation and unresolved historical links on the old site.
+- [ ] At public launch, remind the owner to replace the old AET App's evaluation
+  application and Status pages on `app.americantranslationservice.com` with a
+  short migration notice. Link applicants to [Apply](https://www.americantranslationservice.com/application)
+  or [Check Status](https://www.americantranslationservice.com/status) as appropriate.
+  Preserve the original `applicationId` in the Status link when present.
 
 ### Legacy formal Status links
 
