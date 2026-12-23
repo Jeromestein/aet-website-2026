@@ -1,0 +1,148 @@
+{
+  "01": {
+    "graded_credits_by_grade": {
+      "B": 10.25,
+      "C": 45
+    }
+  },
+  "03-1": {
+    "graded_credits_by_grade": {
+      "A": 52,
+      "B": 45.5,
+      "C": 30
+    }
+  },
+  "03-2": {
+    "graded_credits_by_grade": {
+      "A": 14,
+      "B": 13,
+      "C": 3
+    }
+  },
+  "06-1": {
+    "graded_credits_by_grade": {
+      "A": 95.25,
+      "B": 40,
+      "C-": 2
+    }
+  },
+  "06-2": {
+    "graded_credits_by_grade": {
+      "A": 21,
+      "B": 1
+    }
+  },
+  "09": {
+    "graded_credits_by_grade": {
+      "A": 37.73,
+      "B": 79.8
+    }
+  },
+  "10": {
+    "graded_credits_by_grade": {
+      "A": 98,
+      "B": 64,
+      "C": 24
+    }
+  },
+  "11-1": {
+    "graded_credits_by_grade": {
+      "A": 5,
+      "B": 5.25,
+      "C": 1.25
+    }
+  },
+  "11-2": {
+    "graded_credits_by_grade": {
+      "A": 3,
+      "A-": 6,
+      "B+": 6,
+      "B": 3,
+      "B-": 5,
+      "C": 7,
+      "F": 15
+    }
+  },
+  "12": {
+    "graded_credits_by_grade": {
+      "B+": 42.5,
+      "B": 57.5,
+      "C": 15,
+      "D": 5
+    }
+  },
+  "13": {
+    "graded_credits_by_grade": {
+      "A": 6.75,
+      "B": 30,
+      "C": 24.75
+    }
+  },
+  "16-1": {
+    "graded_credits_by_grade": {
+      "A+": 42,
+      "A": 33,
+      "A-": 15
+    },
+    "grade_point_overrides": {
+      "A+": 4.0
+    }
+  },
+  "16-2": {
+    "graded_credits_by_grade": {
+      "A+": 1,
+      "A": 24,
+      "A-": 13,
+      "B+": 48,
+      "B": 11,
+      "B-": 19
+    }
+  },
+  "19": {
+    "graded_credits_by_grade": {
+      "A": 120
+    }
+  },
+  "22-1": {
+    "graded_credits_by_grade": {
+      "A": 30
+    }
+  },
+  "22-2": {
+    "graded_credits_by_grade": {
+      "A-": 33.5
+    }
+  },
+  "23": {
+    "graded_credits_by_grade": {
+      "A": 75,
+      "A-": 52.5,
+      "B": 15,
+      "C": 7.5
+    }
+  },
+  "28-1": {
+    "graded_credits_by_grade": {
+      "A": 69,
+      "A-": 27,
+      "B+": 6,
+      "B": 23,
+      "C+": 10,
+      "C": 9
+    }
+  },
+  "28-2": {
+    "graded_credits_by_grade": {
+      "A": 15,
+      "A-": 5,
+      "B+": 17,
+      "B": 33,
+      "B-": 7,
+      "C+": 13,
+      "C": 37,
+      "C-": 10,
+      "D": 12,
+      "F": 2
+    }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "inputs": "original_private_transcripts_before_redaction",
+  "run_id": "2026-12-23T22-13-28Z",
+  "calculator": {
+    "commit": "f29316d8ccf40d46ef936a6cc49e1a14539bc79b",
+    "configured_model": "gpt-6.1-sol",
+    "analysis_mode": "single_pass"
+  },
+  "summary": {
+    "samples": 19,
+    "gpa_returned": 2,
+    "match": 2,
+    "mismatch": 0,
+    "no_gpa": 17,
+    "exact_match_pct": 10.53,
+    "coverage_pct": 10.53,
+    "both_gpa_and_credits_match": 2
+  },
+  "outcomes": {
+    "01": {
+      "status": "no_gpa",
+      "gpa": null,
+      "gpa_credits": null
+    },
+    "03-1": {
+      "status": "no_gpa",
+      "gpa": null,
+      "gpa_credits": null
+    },
+    "03-2": {
+      "status": "no_gpa",
+      "gpa": null,
+      "gpa_credits": null
+    },
+    "06-1": {
+      "status": "no_gpa",
+      "gpa": null,
+      "gpa_credits": null
+    },
+    "06-2": {
+      "status": "match",
+      "gpa": 3.95,
+      "gpa_credits": 22
+    },
+    "09": {
+      "status": "no_gpa",
+      "gpa": null,
+      "gpa_credits": null
+    },
+    "10": {
+      "status": "no_gpa",
+      "gpa": null,
+      "gpa_credits": null
+    },
+    "11-1": {
+      "status": "no_gpa",
+      "gpa": null,
+      "gpa_credits": null
+    },
+    "11-2": {
+      "status": "no_gpa",
+      "gpa": null,
+      "gpa_credits": null
+    },
+    "12": {
+      "status": "no_gpa",
+      "gpa": null,
+      "gpa_credits": null
+    },
+    "13": {
+      "status": "no_gpa",
+      "gpa": null,
+      "gpa_credits": null
+    },
+    "16-1": {
+      "status": "no_gpa",
+      "gpa": null,
+      "gpa_credits": null
+    },
+    "16-2": {
+      "status": "no_gpa",
+      "gpa": null,
+      "gpa_credits": null
+    },
+    "19": {
+      "status": "no_gpa",
+      "gpa": null,
+      "gpa_credits": null
+    },
+    "22-1": {
+      "status": "no_gpa",
+      "gpa": null,
+      "gpa_credits": null
+    },
+    "22-2": {
+      "status": "no_gpa",
+      "gpa": null,
+      "gpa_credits": null
+    },
+    "23": {
+      "status": "no_gpa",
+      "gpa": null,
+      "gpa_credits": null
+    },
+    "28-1": {
+      "status": "match",
+      "gpa": 3.51,
+      "gpa_credits": 144
+    },
+    "28-2": {
+      "status": "no_gpa",
+      "gpa": null,
+      "gpa_credits": null
+    }
+  }
+}
