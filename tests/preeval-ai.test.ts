@@ -21,6 +21,18 @@ const reply = (overrides: object = {}) => Response.json({ status: 'completed', i
   output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(providerOutput) }] }], ...overrides });
 afterEach(() => vi.unstubAllEnvs());
 describe('Direct GPT file analysis', () => {
+  it.each([
+    [undefined, 'gpt-6.1-sol'],
+    ['  ', 'gpt-6.1-sol'],
+    [' gpt-6.2-sol ', 'gpt-6.2-sol'],
+    ['gpt-6.3-astra', 'gpt-6.3-astra'],
+  ] as const)('maps PREEVAL_OPENAI_MODEL=%j to request model %s', async (override, expected) => {
+    config();
+    vi.stubEnv('PREEVAL_OPENAI_MODEL', override);
+    const fetcher = vi.fn().mockResolvedValue(reply());
+    await analyzeDocuments(academic, [doc], fetcher);
+    expect(JSON.parse(fetcher.mock.calls[0][1].body).model).toBe(expected);
+  });
   it('sends identified page PDF and image bytes, no tools, and no stored response', () => {
     const body = responseBody('test-model', academic, [{ ...doc, id: 'page-001', documentId: 'document-1', page: 1 }, { ...doc, id: 'page-002', documentId: 'document-2', page: 1, mime: 'image/png' }]);
     expect(body.store).toBe(false); expect(body.tools).toEqual([]);
