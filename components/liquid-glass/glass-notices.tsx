@@ -12,10 +12,11 @@ export function GlassNotices({ items }: { items: Notice[] }) {
         {items.map(({ value, label, title = label, body, closeLabel }) => (
           <GlassAccordionItem key={value} value={value} className={s.pill}>
             <GlassAccordionTrigger className={s.trigger}>{label}</GlassAccordionTrigger>
-            <GlassAccordionContent>
+            {/* Keep the close button mounted until focus returns to the pill, even with reduced motion. */}
+            <GlassAccordionContent keepMounted>
               <div className={s.header}>
                 <h3>{title}</h3>
-                <GlassAccordionClose aria-label={closeLabel} />
+                <GlassAccordionClose className={s.close} aria-label={closeLabel} />
               </div>
               <p className={s.body}>{body}</p>
             </GlassAccordionContent>

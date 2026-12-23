@@ -20,6 +20,7 @@
 // and @ui-sdk/react. COPY VERBATIM. MIT.
 
 import { Button } from '@ui-sdk/react/button'
+import { X } from 'lucide-react'
 import { Children, cloneElement, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 
 import type { GlassTempo } from './engine'
@@ -107,6 +108,19 @@ export function GlassButton({
 
 export function GlassIconButton({ className = '', ...props }: GlassButtonProps) {
   return <GlassButton {...props} pull={false} className={`relative size-9! border-solid px-0! after:absolute after:-inset-1 [&_svg]:size-5! ${className}`} />
+}
+
+/** A 44px close target on the parent glass, with a 36px layout footprint. */
+export function GlassCloseButton({ children, ...props }: { children?: ReactNode } & Omit<ComponentProps<typeof Button>, 'children' | 'render' | 'className'>) {
+  return (
+    <Button
+      type="button"
+      className="-m-1 inline-flex size-11 shrink-0 cursor-pointer appearance-none items-center justify-center rounded-sm border-0 bg-transparent p-0 text-inherit opacity-80 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[#3291FF] active:opacity-60"
+      {...props}
+    >
+      {children ?? <X aria-hidden="true" size={20} strokeWidth={2.5} />}
+    </Button>
+  )
 }
 
 export default GlassButton

@@ -161,6 +161,13 @@ preserves migration history and acceptance evidence.
 - [x] Reuse the Status ID field and lookup button on Documents. Verify all three
   languages on mobile and desktop, including the pending state, retry and
   separate document checks with simulated responses.
+- [x] Check the mobile summary close icon over the green and red actions.
+  Verify the 44px target, outside taps, keyboard dismissal, focus return and
+  reduced motion on the summary and the Status guide with a simulated record.
+- [x] Keep yellow notices inline and reuse the popover close button. Check
+  first-line alignment for short and wrapped titles on mobile and desktop.
+  Verify that tapping the close icon or pressing Escape returns focus to the
+  original pill, including with reduced motion enabled.
 - [x] Reuse Application controls on Payment and the same radio options on Status.
   Check desktop and mobile layouts, native form values, required fields, amount
   limits, office synchronization and consent reset when the office or provider changes.
