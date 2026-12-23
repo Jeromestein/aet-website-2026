@@ -10,6 +10,7 @@ import {sectionsCopy} from '@/lib/customer-status/sections-copy';
 import { OrderPayment } from './order-payment';
 import { GlassNotices } from '@/components/liquid-glass/glass-notices';
 import { StatusSection } from './status-section';
+import { UploadReceipt, UploadLater } from './upload-receipt';
 import s from './status.module.css';
 import { FormalWorkflow } from './formal-workflow';
 import { SavedServiceDetails, ConfirmationEmail } from './saved-details';
@@ -19,11 +20,14 @@ import { DeliveryReview } from '@/components/application/report-delivery';
 import { applicationCopy } from '@/lib/application/copy';
 import { evaluationPurposeLabel } from '@/lib/application/purpose';
 import { countryLabel } from '@/lib/legacy-application/countries';
-export function StatusSections({record,locale,serviceLabel,expired,now=Date.now(),returnCheck,onRefreshPayment}:{record:CustomerStatus;locale:Locale;serviceLabel?:string;expired:boolean;now?:number;returnCheck?:'idle'|'checking'|'error';onRefreshPayment:()=>Promise<void>}) {
+export function StatusSections({record,locale,serviceLabel,expired,now=Date.now(),returnCheck,onRefreshPayment,uploadArrival=false}:{record:CustomerStatus;locale:Locale;serviceLabel?:string;expired:boolean;now?:number;returnCheck?:'idle'|'checking'|'error';onRefreshPayment:()=>Promise<void>;uploadArrival?:boolean}) {
  const t=sectionsCopy[locale];
  const documents=useTranslations('documents');
  const portal = record.portalUrl;
  const readOnlyLive = record.source === 'live' && record.workflow?.readOnly && !record.localTest;
+ const justSubmitted = uploadArrival && record.source === 'preview' && !!record.email && record.status === 'submitted'
+   && (!record.workflow?.readOnly || !!record.localTest);
+ const uploadProps = justSubmitted ? {uploadLater: <UploadLater/>} : {uploadPanelId:'status-upload'};
  const DocumentsIcon = readOnlyLive ? Files : Upload;
  const documentsTitle = readOnlyLive
    ? {en:'Supporting documents',zh:'申请材料',es:'Documentos de respaldo'}[locale] : t.upload;
@@ -40,17 +44,20 @@ export function StatusSections({record,locale,serviceLabel,expired,now=Date.now(
  ];
  return <>
   {record.workflow?.report && <FormalWorkflow record={record} locale={locale} part="report"/>}
-  <StatusSection aria-labelledby="documents-heading">
+  <StatusSection aria-labelledby="documents-heading" id={justSubmitted ? 'status-upload' : undefined} tabIndex={justSubmitted ? -1 : undefined}>
+   {justSubmitted && <UploadReceipt id={record.id} />}
    <div className={s.sectionHeading}><DocumentsIcon size={24}/><h2 id="documents-heading">{documentsTitle}{record.office&&<> · {record.office}</>}</h2></div>
-   {!readOnlyLive && <p>{t.intro}</p>}
-   <div className={s.requirements}><strong>{t.requirements}</strong><ul><li>{t.degrees}</li><li>{t.translations}</li></ul></div>
+   {justSubmitted ? <p>{documents('requiredForEvaluation')}</p> : <>
+    {!readOnlyLive && <p>{t.intro}</p>}
+    <div className={s.requirements}><strong>{t.requirements}</strong><ul><li>{t.degrees}</li><li>{t.translations}</li></ul></div>
+   </>}
    <div data-status-glass="" className={s.requirementsDisclosure}>
     <GlassNotices items={[{ value: 'official-records', label: t.requirementsLabel, title: t.licensure, body: t.licensureNote, closeLabel: t.closeRequirements }]} />
    </div>
    {record.localTest
-    ? <FileManager embedded uploadPanelId="status-upload" local={record}/>
+    ? <FileManager embedded {...uploadProps} local={record}/>
     : record.documents?.state==='ready'
-    ? <FileManager embedded uploadPanelId="status-upload" key={record.documents.token} token={record.documents.token} canUpload={record.documents.canUpload}/>
+    ? <FileManager embedded {...uploadProps} key={record.documents.token} token={record.documents.token} canUpload={record.documents.canUpload}/>
     : record.documents?.state === 'indexed'
     ? <UploadedFilesPanel disabled={false} onRefresh={() => location.reload()}>
        {record.documents.files.length ? <ul className={fileStyles.files}>{record.documents.files.map(file =>
@@ -58,6 +65,7 @@ export function StatusSections({record,locale,serviceLabel,expired,now=Date.now(
          : <p>{documents('empty')}</p>}
       </UploadedFilesPanel>
     : <><p className={s.sectionNotice} role="status">{documents('errors.unavailable')}</p>
+       {justSubmitted && <UploadLater/>}
        {portal && <a className={s.portal} href={portal} target="_blank" rel="noreferrer">{t.refresh}<ArrowRight size={17}/></a>}</>}
 
   </StatusSection>

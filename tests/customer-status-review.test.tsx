@@ -6,19 +6,50 @@ import { StatusSections } from '@/components/customer-status/sections';
 import { IntakeSummary } from '@/components/application/intake-receipt';
 import { projectStatus, projectIntakeStatus, type CustomerStatus } from '@/lib/customer-status/model';
 import { initialDraft } from '@/lib/application/model';
+import { submissionDestination } from '@/lib/application/submission';
 import { selectEvaluationService } from '@/lib/application/evaluation';
 import { intakeQuote, type IntakeReceipt } from '@/lib/application/intake';
 import messages from '@/messages/en.json';
 import { checkoutTotal } from '@/lib/application/checkout-pricing';
 import type { Locale } from '@/i18n/routing';
 
-function render(record: CustomerStatus, locale: Locale = 'en') {
+function render(record: CustomerStatus, locale: Locale = 'en', uploadArrival = false) {
   return renderToStaticMarkup(
     <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
-      <StatusSections record={record} locale={locale} expired={record.payment==='expired'} onRefreshPayment={async()=>{}}/>
+      <StatusSections record={record} locale={locale} uploadArrival={uploadArrival} expired={record.payment==='expired'} onRefreshPayment={async()=>{}}/>
     </NextIntlClientProvider>
   );
 }
+
+it('opens the saved formal application at its uploader without changing other links', () => {
+  const id = '11111111-1111-4111-8111-111111111111';
+  for (const [locale, prefix] of [['en',''],['zh','/zh'],['es','/es']] as const) {
+    expect(submissionDestination({service:'evaluation',id},locale))
+      .toBe(prefix + '/status?source=preview&applicationId=' + id + '#status-upload');
+    expect(submissionDestination({service:'pre-evaluation',id},locale))
+      .toBe(prefix + '/status?applicationId=' + id + '#documents');
+  }
+});
+
+it('offers a non-submitting way back to the summary only on arrival for a new formal application', () => {
+  const data = initialDraft('evaluation');
+  data.evaluationRequest = selectEvaluationService(data.evaluationRequest,'document',1);
+  const record = projectIntakeStatus({id:'synthetic-id',locale:'en',status:'submitted',createdAt:'',data,
+    quote:intakeQuote(data),email:{state:'queued',recipient:'test@example.invalid',attempts:0},statusPath:'/status'});
+  record.documents = {state:'ready',canUpload:true,token:'test'};
+  const html = render(record, 'en', true);
+  expect(html.match(/id="status-upload"/g)).toHaveLength(1);
+  for (const term of ['Application saved','synthetic-id','Copy application ID','Choose files',
+      'href="#status-summary-heading"','I’ll upload my documents later','Payment']) expect(html).toContain(term);
+  expect(html.indexOf('Choose files')).toBeLessThan(html.indexOf('Uploaded Files'));
+  expect(html).not.toContain('Upload complete');
+  expect(render(record)).not.toContain('href="#status-summary-heading"');
+  expect(render({...record,status:'reviewing'},'en',true)).not.toContain('href="#status-summary-heading"');
+  expect(render({...record,email:undefined},'en',true)).not.toContain('Application saved');
+  const unavailable = render({...record,documents:{state:'unavailable'}},'en',true);
+  expect(unavailable).toContain('href="#status-summary-heading"');
+  expect(unavailable).not.toContain('Choose files');
+});
 
 it('shows the localized licensure purpose in the receipt and Status', () => {
   const data = {...initialDraft('evaluation'), purpose:'licensure', notes:'CSLB application'};

@@ -40,7 +40,8 @@ export function UploadedFileRow({ name, size, uploadedAt, state }: {
   </li>;
 }
 
-export function FileDropzone({ accept, disabled, onSelect, rules }: {
+export function FileDropzone({ accept, disabled, onSelect, rules, primary = false }: {
+  primary?: boolean;
   accept: string; disabled: boolean; onSelect: (files: FileList) => void; rules: ReactNode;
 }) {
   const t = useTranslations('documents');
@@ -55,7 +56,8 @@ export function FileDropzone({ accept, disabled, onSelect, rules }: {
       onDrop={event => { event.preventDefault(); setDragging(false); if (!disabled) onSelect(event.dataTransfer.files); }}>
       <p>{t('drop')}</p>
       <GlassButton type="button" size="md" icon={<UploadCloud />} iconPosition="start"
-        className={styles.chooseButton} aria-describedby={rulesId} disabled={disabled}
+        data-choose-files="" material={primary ? 'tinted' : 'clear'}
+        className={primary ? `${styles.chooseButton} ${styles.choosePrimary}` : styles.chooseButton} aria-describedby={rulesId} disabled={disabled}
         onClick={() => input.current?.click()}>{t('choose')}</GlassButton>
       <input hidden ref={input} type="file" multiple accept={accept} disabled={disabled}
         aria-describedby={rulesId} aria-label={t('choose')} onChange={event => {
@@ -67,24 +69,28 @@ export function FileDropzone({ accept, disabled, onSelect, rules }: {
 }
 
 type UploadPanelProps = {
-  id?: string; localTest?: boolean;
+  id?: string; localTest?: boolean; uploadLater?: ReactNode;
   accept: string; disabled: boolean; rules: ReactNode; onSelect: (files: FileList) => void;
   children: ReactNode; canSubmit: boolean; uploading: boolean; onUpload: () => void; completed: number;
 };
 
-export function UploadPanel({ id, localTest, accept, disabled, rules, onSelect, children, canSubmit, uploading, onUpload, completed }: UploadPanelProps) {
+export function UploadPanel({ id, localTest, accept, disabled, rules, onSelect, children, canSubmit, uploading, onUpload, completed, uploadLater }: UploadPanelProps) {
   const t = useTranslations('documents');
   const titleId = useId();
-  return <section id={id} tabIndex={id ? -1 : undefined} className={styles.panel} aria-labelledby={titleId}>
-    <h2 id={titleId}>{t('uploadTitle')}</h2>
-    <FileDropzone {...{accept, disabled, rules, onSelect}} />
+  const offerLater = !!uploadLater && !disabled && !canSubmit && !completed;
+  return <section id={id} tabIndex={id ? -1 : undefined} className={uploadLater ? `${styles.panel} ${styles.firstUpload}` : styles.panel}
+    aria-labelledby={uploadLater ? undefined : titleId} aria-label={uploadLater ? t('uploadTitle') : undefined}>
+    {!uploadLater && <h2 id={titleId}>{t('uploadTitle')}</h2>}
+    <FileDropzone {...{accept, disabled, rules, onSelect}} primary={offerLater} />
     {completed > 0 && <div className={styles.successBanner} role="status"><CircleCheck size={26} aria-hidden="true"/>
       <div><strong>{t('complete')}</strong><p>{t(localTest ? 'localComplete' : 'completeDetail', {count:completed})}</p></div></div>}
     {children}
-    <button type="button" className={`${styles.primary} ${completed ? styles.completeButton : ''}`} disabled={disabled || !canSubmit} onClick={onUpload}>
-      {completed > 0 && <Check size={19} aria-hidden="true"/>}{uploading ? t('uploading') : completed ? t('complete') : t('upload')}
-    </button>
-    {!completed && <p className={styles.note}>{t('keepOpen')}</p>}
+    {offerLater ? uploadLater : <>
+      <button type="button" className={`${styles.primary} ${completed ? styles.completeButton : ''}`} disabled={disabled || !canSubmit} onClick={onUpload}>
+        {completed > 0 && <Check size={19} aria-hidden="true"/>}{uploading ? t('uploading') : completed ? t('complete') : t('upload')}
+      </button>
+      {!completed && <p className={styles.note}>{t('keepOpen')}</p>}
+    </>}
     {!localTest && <aside className={styles.uploadHelp}>
       <Info size={17} aria-hidden="true"/>
       <div><p>{t('retryHelp')}</p><div className={styles.contacts}>

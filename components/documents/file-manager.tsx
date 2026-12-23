@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ApplicationIdField, LookupButton, LookupField } from '@/components/ui/application-lookup';
 import { FormInput } from '@/components/ui/form-input';
@@ -51,6 +51,7 @@ function delay(ms: number, signal: AbortSignal) {
 type LocalStatus = Pick<CustomerStatus, 'id' | 'source' | 'documents' | 'localTest'> | LocalPreEvaluationStatus;
 type ManagerProps = {
   embedded?: boolean; uploadPanelId?: string; canUpload?: boolean;
+  uploadLater?: ReactNode;
   showPreviewLink?: boolean; onBusyChange?: (busy: boolean) => void;
 } & ({ token: string; local?: never } | { local: LocalStatus; token?: never });
 
@@ -74,7 +75,7 @@ function changeLocalFiles(record: LocalStatus, file?: File, signal?: AbortSignal
 }
 
 /** showPreviewLink is for a trusted staff host, not a customer-controlled URL flag. */
-export function FileManager({ token, local, canUpload = true, showPreviewLink = false, onBusyChange, embedded = false, uploadPanelId }: ManagerProps) {
+export function FileManager({ token, local, canUpload = true, showPreviewLink = false, onBusyChange, embedded = false, uploadPanelId, uploadLater }: ManagerProps) {
   const t = useTranslations('documents');
   const preEvaluation = local && 'kind' in local;
   const p = preEvaluationCopy(useLocale());
@@ -311,8 +312,7 @@ export function FileManager({ token, local, canUpload = true, showPreviewLink = 
     update(row.id, { status: 'cancelled' });
   }
   const allSaved = !busy && !recoveryBusy && !recoveryPending && !batchError && queue.length > 0 && queue.every(row => row.status === 'success');
-  return <div className={embedded ? `${styles.manager} ${styles.embedded}` : styles.manager} aria-busy={busy}>
-    <UploadedFilesPanel disabled={listBusy || !!local && (busy || recoveryBusy)} onRefresh={() => { void refresh(undefined, true); setRecoveryRevision(value => value + 1); }}>
+  const savedFiles = <UploadedFilesPanel disabled={listBusy || !!local && (busy || recoveryBusy)} onRefresh={() => { void refresh(undefined, true); setRecoveryRevision(value => value + 1); }}>
       {listBusy && <p role="status">{t('loading')}</p>}
       {listError && <p className={styles.error} role="alert">{t(`errors.${listError}`)}</p>}
       {!listBusy && !listError && !files.length && !(preEvaluation && local.readOnlyApplication.files === null) && <p>{t('empty')}</p>}
@@ -323,12 +323,15 @@ export function FileManager({ token, local, canUpload = true, showPreviewLink = 
       {local && files.some(file => file.test) &&
         <button type="button" disabled={busy || recoveryBusy || listBusy} onClick={clearTests}>{t('clearLocal')}</button>}
       {nextCursor && <button type="button" disabled={listBusy} onClick={() => void refresh(nextCursor)}>{t('more')}</button>}
-    </UploadedFilesPanel>
+    </UploadedFilesPanel>;
+  return <div className={embedded ? `${styles.manager} ${styles.embedded}` : styles.manager} aria-busy={busy}>
+    {!uploadLater && savedFiles}
     {canUpload && !local && <UploadRecovery endpoint="/api/dropbox/upload-recovery" completeEndpoint="/api/dropbox/upload-batch" token={token}
       revision={recoveryRevision} disabled={busy || recoveryBusy} onList={value => { recovery.current = value; setRecoveryPending(value.pending); }} onBusyChange={value => { setRecoveryBusy(value); onBusyChange?.(value); }}
       onAbandon={name => setQueue(previous => previous.filter(row => row.file.name !== name || !['failed', 'cancelled'].includes(row.status)))}
       onChange={() => { setBatchError(null); void refresh(); }} />}
     {canUpload ? <UploadPanel id={uploadPanelId} localTest={!!local} accept={preEvaluation ? '.pdf,.jpg,.jpeg,.png' : ACCEPTED_FILES} disabled={busy || recoveryBusy} onSelect={select}
+      uploadLater={!files.length ? uploadLater : undefined}
       rules={preEvaluation
         ? <><span>PDF · JPG · PNG</span><span>{p.uploadLimits}</span><span>{p.document_total_size_limit}</span><span>{t('localFiles')}</span></>
         : <><span>PDF · JPG · PNG · DOC(X)</span><span>{t('limits')}</span><span>{local ? t('localFiles') : t('chunks')}</span></>}
@@ -342,6 +345,7 @@ export function FileManager({ token, local, canUpload = true, showPreviewLink = 
         {row.archiveFailed && <p className={styles.warning} role="status">{t('archiveFailed')}</p>}
       </UploadQueueRow>)}</ul>}
     </UploadPanel> : <p className={styles.panel} role="status">{t('errors.readOnly')}</p>}
+    {uploadLater && savedFiles}
   </div>;
 }
 

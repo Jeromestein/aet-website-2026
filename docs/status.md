@@ -139,6 +139,11 @@ It selects all qualifications by default, preserves manual exclusions and
 retains matching turnaround times across report types. Desktop and mobile
 checks passed locally. See the [remaining suggestions](migration-checklist.md#credential-evaluation-ideas-for-review).
 
+On Preview, submitting a formal evaluation opens the upload section of the
+saved application's Status page. Applicants can copy their ID, upload documents
+or return to the summary and upload later using the ID or confirmation link.
+Pre-evaluation retains its existing document step.
+
 The Evaluation page and new online pre-evaluations share a USD 19.00 price.
 Two [Preview checkouts](archive/preeval-preview-2026-12-22.md) confirmed a
 USD 0.88 processing fee and a USD 19.88 total. Formal checkout applies one

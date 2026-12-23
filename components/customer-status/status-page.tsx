@@ -39,6 +39,7 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
  const navigation = useTranslations('navigation');
  const t = statusCopy[locale]; const [id,setId] = useState(initialId); const [record,setRecord] = useState<CustomerStatus|null>(null);
  const [preEvaluation,setPreEvaluation] = useState<PreEvaluationLookup|null>(null);
+ const [uploadArrival, setUploadArrival] = useState(false);
  const [lookup,setLookup] = useState<'initial'|'manual'|'idle'>(initialId ? 'initial' : 'idle');
  const [error,setError] = useState(''); const [now,setNow] = useState(0);
  const checkedReturn = useRef<'new'|'checking'|'done'>('new');
@@ -57,7 +58,10 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
    const data = await readStatus(parsed.data.applicationId,preview,controller.signal);
    if(!controller.signal.aborted) {
     if ('kind' in data) setPreEvaluation(data);
-    else {setRecord(data);setNow(Date.now());}
+    else {
+     setUploadArrival(location.hash === '#status-upload' && !updateUrl);
+     setRecord(data);setNow(Date.now());
+    }
    }
   } catch(e) {
    if (!controller.signal.aborted) {
@@ -71,16 +75,18 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
  }
  useEffect(()=>{setId(initialId); if(initialId) void check(initialId); return ()=>active.current?.abort();},[initialId,locale,preview]);
  useEffect(()=>{if(!record?.deadline || record.payment !== 'pending')return;const end=Date.parse(record.deadline);if(end<=Date.now())return;const timer=setInterval(()=>{const time=Date.now();setNow(time);if(time>=end)clearInterval(timer);},1000);return ()=>clearInterval(timer);},[record?.deadline,record?.payment]);
- const uploadId = record?.localTest || (record?.documents?.state === 'ready' && record.documents.canUpload) ? record.id : undefined;
+ const uploadId = uploadArrival ? record?.id : undefined;
  const lastUploadAnchor = useRef('');
  useEffect(() => {
   if (!uploadId || location.hash !== '#status-upload' || lastUploadAnchor.current === uploadId) return;
   const panel = document.getElementById('status-upload');
   if (!panel) return;
   lastUploadAnchor.current = uploadId;
-  const chooseFile = panel.querySelector<HTMLButtonElement>('button:not(:disabled)');
-  (chooseFile ?? panel).focus({preventScroll: true});
+  const chooser = panel.querySelector<HTMLButtonElement>('[data-choose-files]:not(:disabled)');
+  (chooser ?? panel).focus({preventScroll: true});
   panel.scrollIntoView({block: 'start', behavior: 'instant'});
+  // Keep the two choices above the floating guide on short screens.
+  panel.querySelector('a[href="#status-summary-heading"]')?.scrollIntoView({block:'nearest', behavior:'instant'});
  }, [uploadId]);
  const remaining=record?.deadline?Math.max(0,Math.floor((new Date(record.deadline).getTime()-now)/1000)):0;
  const serviceLabel = record?.services.split(', ').map(name => {
@@ -193,6 +199,6 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
       </StatusFacts>
       {record.completion&&<div className={s.estimate}><strong>{t.due}: {record.completion.dueDate}</strong><p>{t.estimate}</p></div>}
     </StatusSummary>
-     <StatusSections now={now} returnCheck={returnCheck} serviceLabel={serviceLabel} expired={windowState==='expired'} key={record.source+record.id} record={record} locale={locale} onRefreshPayment={returnCheck==='error' ? verifyReturn : refreshPayment}/>
+     <StatusSections uploadArrival={uploadArrival} now={now} returnCheck={returnCheck} serviceLabel={serviceLabel} expired={windowState==='expired'} key={record.source+record.id} record={record} locale={locale} onRefreshPayment={returnCheck==='error' ? verifyReturn : refreshPayment}/>
  </StatusLayout>;
 }

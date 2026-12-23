@@ -275,6 +275,8 @@ These checks do not activate hosted Production.
   locally. Check optional notes, exam document guidance, purpose changes and
   Review on desktop and mobile, plus persistence and localized Status labels.
 - [x] Save credential intake, notify the test recipient, expose Status/uploads and CRM.
+- [x] Verify the formal submission flow on Preview, including the Status upload
+  section, copyable ID, option to upload later, reopening by ID and a saved PDF.
 - [x] Verify [Dropbox uploads, indexed lists, refresh, staff links and downloads](archive/dropbox-indexed-preview-2026-12-21.md)
   on isolated Preview with synthetic credential records.
 - [ ] Verify file rendering inside a signed-in Dropbox office account.
@@ -451,9 +453,7 @@ payments; they do not require additional tracking tables or scheduled jobs.
 These proposals are pending a product decision. Keep the current
 [service and office rules](design/business-ui.md#evaluation-services-and-delivery).
 
-- Make Upload documents the primary receipt action, link to the Status upload
-  area and offer a copyable application ID, a document checklist and a later
-  upload option. Review whether Status should repeat the paid verification note.
+- Review whether Status should repeat the paid verification note.
 - Compare the current three steps with four shorter steps for contact,
   education, services and review. Consider collapsible completed education
   records on phones.

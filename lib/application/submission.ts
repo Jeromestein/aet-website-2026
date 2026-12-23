@@ -1,10 +1,18 @@
 import { z } from 'zod';
 import { DRAFT_KEY } from './model';
+import { statusPath } from './intake';
+import { resultPath } from '../preeval/domain';
 
 export type ConnectedService = 'evaluation' | 'pre-evaluation';
 export type SubmittedApplication = { id: string; service: ConnectedService };
 export type SubmissionAttempt = { requestId: string; payload: string; result?: SubmittedApplication };
 export const submissionKey = (service: ConnectedService) => DRAFT_KEY + '-submission-' + service;
+
+export function submissionDestination({ id, service }: SubmittedApplication, locale: string) {
+  return service === 'pre-evaluation'
+    ? resultPath(locale, id) + '#documents'
+    : statusPath(id, locale) + '#status-upload';
+}
 
 export function restoreSubmissionAttempt(raw: string | null, service: ConnectedService): SubmissionAttempt | null {
   try {

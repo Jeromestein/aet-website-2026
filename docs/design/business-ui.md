@@ -117,6 +117,12 @@ available retry. Customer access uses the ID/confirmation link, not a new accoun
 Read test-recipient policy and enabled service scope from the intake guide; do not
 duplicate changing provider configuration in design rules.
 
+After a successful formal evaluation submission, open the existing Status page
+at `#status-upload`. Show the saved ID with a copy action, focus the file picker
+and keep the document checklist nearby. Offer **Upload later** before file
+selection. It returns to the same application's summary and keeps payment
+available. Pre-evaluation continues to use its own document step.
+
 ## Customer access policy
 
 - Do not introduce customer session cookies, one-use email-link exchange, or

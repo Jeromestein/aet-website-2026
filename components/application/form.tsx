@@ -37,11 +37,11 @@ import { ApplicationSubmitButton, type SubmitPhase } from './submit-button';
 import { playSubmitTransition } from './submit-transition';
 import { ApplicationInput, ApplicationSelect, Field, RadioOption } from './form-fields';
 import s from './application.module.css';
-import { statusPath } from '@/lib/application/intake';
+import { sectionsCopy } from '@/lib/customer-status/sections-copy';
 import { intakeCopy } from '@/lib/application/intake-copy';
 import { copy as preevaluationCopy } from '@/lib/preeval/copy';
-import { BASE_CENTS, FEE_CENTS, TOTAL_CENTS, resultPath } from '@/lib/preeval/domain';
-import { submissionKey, restoreSubmissionAttempt, type SubmissionAttempt, type SubmittedApplication, type ConnectedService } from '@/lib/application/submission';
+import { BASE_CENTS, FEE_CENTS, TOTAL_CENTS } from '@/lib/preeval/domain';
+import { submissionDestination, submissionKey, restoreSubmissionAttempt, type SubmissionAttempt, type SubmittedApplication, type ConnectedService } from '@/lib/application/submission';
 
 const irvinePhone = getOffice('la').phones[0];
 
@@ -210,7 +210,7 @@ export function GeneralApplication({ locale, initialService, production = false 
       submitLock.current = false;
       window.scrollTo({ top: 0, behavior: 'instant' });
       heading.current?.focus({ preventScroll: true });
-      if (service === 'pre-evaluation') router.push(resultPath(locale, receipt.id) + '#documents');
+      router.push(submissionDestination(receipt, locale));
     };
 
     const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
@@ -252,16 +252,16 @@ export function GeneralApplication({ locale, initialService, production = false 
 
   if(submitted) {
     const preeval = submitted.service === 'pre-evaluation';
-    const destination = preeval ? resultPath(locale, submitted.id) + '#documents' : statusPath(submitted.id, locale);
+    const destination = submissionDestination(submitted, locale);
     return <div className={s.shell}>
       <section className={s.receipt}>
         <p className={s.eyebrow}>{preeval ? pc.eyebrow : production ? ic.status : ic.test}</p>
         <h1 ref={heading} tabIndex={-1}>{ic.saved}</h1>
         <p>{ic.id}: <strong>{submitted.id}</strong></p>
         <p>{preeval ? pc.savedHint : ic.note}</p>
-        {!preeval && !production && <><p>{ic.pilotNote}</p><p>{ic.next}</p></>}
+        {!preeval && !production && <p>{ic.pilotNote}</p>}
         <div className={receiptLayout.actions}>
-          <a className={s.primary} href={destination}>{preeval ? c.submit : ic.open}<ArrowRight size={18}/></a>
+          <a className={s.primary} href={destination}>{preeval ? c.submit : sectionsCopy[locale].upload}<ArrowRight size={18}/></a>
           <button type="button" className={s.secondary} onClick={reset}>{ic.newApplication}</button>
         </div>
       </section>

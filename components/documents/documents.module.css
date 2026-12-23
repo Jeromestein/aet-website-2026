@@ -58,6 +58,8 @@ main:has(.access) { overflow-x: clip; }
 .dropzone { padding: 23px; border: 1px dashed var(--focus-border, #91abc4); background: var(--blue); }
 .dropzone p { margin: 8px 0 14px; color: var(--ink); font-size: 15px; font-weight: 500; }
 .dropzone .chooseButton { border: 0; border-radius: 999px; color: var(--ink); }
+.dropzone .choosePrimary { background: var(--orange); color: white; padding-inline: 24px; }
+.dropzone .choosePrimary:hover { background: var(--orange-hover); }
 .dropzone input[hidden] { display: none; }
 .panel .primary { background: var(--orange); border-color: var(--orange); color: #fff; }
 .panel .primary:hover:not(:disabled) { background: var(--orange-hover); border-color: var(--orange-hover); }
@@ -93,6 +95,9 @@ main:has(.access) { overflow-x: clip; }
   .rules { gap: 4px 8px; }
 
   .rules span:first-child { width: 100%; }
+  .embedded > .firstUpload { margin-top: 16px; }
+  .firstUpload .dropzone { padding: 14px 10px; }
+  .firstUpload .dropzone p { display: none; }
 
   .contacts { flex-direction: column; }
   .successBanner { padding: 13px; }

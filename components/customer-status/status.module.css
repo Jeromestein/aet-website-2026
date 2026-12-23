@@ -74,6 +74,57 @@
 
 .requirementsDisclosure { margin-bottom: 28px; }
 
+.uploadReceipt, .uploadReceipt strong, .uploadReceipt > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.uploadReceipt {
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin-bottom: 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.uploadReceipt strong { color: #166534; font-size: 15px; margin-inline-end: 8px; }
+.uploadReceipt > div { min-width: 0; }
+.uploadReceipt > span:empty { display: none; }
+@media (max-width: 600px) {
+  .uploadReceipt { margin-bottom: 8px; }
+  .uploadReceipt > div { width: 100%; font-size: 12px; }
+}
+.receiptId { overflow-wrap: anywhere; user-select: all; color: var(--ink); }
+.uploadReceipt button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  color: var(--action-blue);
+  cursor: pointer;
+}
+.uploadReceipt button:hover { background: var(--blue); }
+.uploadReceipt + .sectionHeading { margin-bottom: 10px; }
+.uploadReceipt ~ .requirementsDisclosure { margin: 12px 0 0; }
+.uploadLater { margin-top: 10px; text-align: center; }
+.uploadLater a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--action-blue);
+  text-underline-offset: 4px;
+}
+.uploadLater a:hover { color: var(--ink); }
+@media (max-width: 850px) {
+  .uploadLater a { scroll-margin-bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+.uploadReceipt button:focus-visible, .uploadLater a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.card .uploadLater p { font-size: 13px; }
+
 
 .guideDock .guideTrigger { font-family: inherit; color: var(--ink); }
 .guideTrigger:not([data-glass-ready]) {
