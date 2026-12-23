@@ -119,6 +119,10 @@ total together. The English desktop and Chinese mobile layouts passed local chec
 See the [Preview CRM](https://aet-main-preview-meiyutechs-projects.vercel.app/admin/CRM?source=preview).
 
 The local [application form design update](archive/application-liquid-glass-2026-12-10.md) covers the first two steps. Application and Status share input styling, sidebar tint, the 850px layout switch and the mobile popover. Application and CRM share compact actions. See the [Liquid Glass README](../components/ui/README.md) for component choices, scoped styles and update checks.
+Application and Status share the same close button across mobile popovers
+and inline yellow notices. The icon sits directly on the panel with a 44px
+touch target and a visible keyboard focus outline. In notices it aligns
+with the first line of the title.
 Date and month pickers support wheel input with reduced motion enabled.
 Shared glass controls reuse background snapshots during distant pointer movement
 and omit unused WebGL depth and stencil buffers.

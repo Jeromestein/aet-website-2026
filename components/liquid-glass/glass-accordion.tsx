@@ -45,7 +45,7 @@ import { Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTri
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 
 import { getGlassEngine, type GlassTempo } from './engine'
-import { GlassIconButton, type GlassButtonProps } from './glass-button'
+import { GlassCloseButton, GlassIconButton, type GlassButtonProps } from './glass-button'
 import { GlassLayer, lightGlass, useGlassTempo, type GlassOptics } from './glass-layer'
 
 export { createAccordionController }
@@ -77,8 +77,10 @@ export type GlassAccordionTriggerProps = { children?: ReactNode; className?: str
 
 export type GlassAccordionContentProps = { children?: ReactNode; className?: string } & Omit<ComponentProps<typeof AccordionPanel>, 'children' | 'className' | 'render'>
 
-/** The up, down and close buttons. `children` replaces the icon. */
+/** The up and down buttons. `children` replaces the icon. */
 export type GlassAccordionControlProps = { children?: ReactNode; className?: string } & Omit<GlassButtonProps, 'children' | 'className' | 'disabled' | 'focusableWhenDisabled' | 'asChild'>
+
+type GlassAccordionCloseProps = { className?: string } & Omit<ComponentProps<typeof GlassCloseButton>, 'disabled' | 'focusableWhenDisabled'>
 
 /**
  * The pills' motion, taken from Chánh Đại's Apple Accordion (chanhdai.com/components/apple-accordion,
@@ -125,7 +127,7 @@ const CORNER = 18
  * black on a dark page), a 10.25 px frost that lets 11% of the sharp page through and is a
  * little heavier at the rim, a bend that stays close to the edge, and a 0.3 px line: black at
  * 8% on light glass, white at 79% on dark. No light of its own: a pill, a card and a tile are
- * surfaces. (The up, down and close buttons are the kit's GlassButton, with its own glass.)
+ * surfaces. Only the up and down controls have their own glass.
  */
 const TINT = 0.6
 const BLUR = 10.25
@@ -795,14 +797,15 @@ export function GlassAccordionContent({ children, className = '', ...rest }: Gla
   )
 }
 
-/**
- * An up, down or close button: the kit's own GlassButton, as a 36 px disc. It is there only
- * while a card is open: the span around it fades and grows it in, and carries your classes.
- */
-function Control({ children, className = '', shown, disabled, ...rest }: GlassAccordionControlProps & { shown: boolean; disabled?: boolean }) {
+/** The wrapper animates the control and carries its placement classes. */
+function Control({ button: Button = GlassIconButton, children, className = '', shown, disabled, ...rest }: GlassAccordionControlProps & {
+  button?: typeof GlassIconButton | typeof GlassCloseButton
+  shown: boolean
+  disabled?: boolean
+}) {
   return (
     <span data-shown={shown ? '' : undefined} className={`${CONTROL} ${className}`}>
-      <GlassIconButton
+      <Button
         data-glass-accordion-control=""
         inert={!shown}
         disabled={disabled}
@@ -811,7 +814,7 @@ function Control({ children, className = '', shown, disabled, ...rest }: GlassAc
         {...rest}
       >
         {children}
-      </GlassIconButton>
+      </Button>
     </span>
   )
 }
@@ -845,10 +848,11 @@ export function GlassAccordionNext({ children, onClick, ...rest }: GlassAccordio
 }
 
 /** Closes the open card, and focus returns to its pill. */
-export function GlassAccordionClose({ children, onClick, ...rest }: GlassAccordionControlProps) {
+export function GlassAccordionClose({ onClick, ...rest }: GlassAccordionCloseProps) {
   const steps = useContext(StepsContext)
   return (
     <Control
+      button={GlassCloseButton}
       aria-label="Close"
       shown={!!steps?.open}
       onClick={(event, details) => {
@@ -858,9 +862,7 @@ export function GlassAccordionClose({ children, onClick, ...rest }: GlassAccordi
         onClick?.(event, details)
       }}
       {...rest}
-    >
-      {children ?? icon('M18 6 6 18M6 6l12 12')}
-    </Control>
+    />
   )
 }
 
