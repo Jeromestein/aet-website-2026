@@ -132,7 +132,9 @@ place. Reduced motion skips the reflection fade and menu bounce.
 
 The local Credential Evaluation form and submission API require the evaluee's
 date of birth. It remains optional for Pre-Evaluation. The formal application
-now explains possible document requirements in Service Details and Review.
+explains possible document requirements in Service Details and Review.
+**Licensure / Exam Eligibility** adds exam-specific guidance to the optional
+notes field. Review, the receipt and Status share the localized purpose labels.
 It selects all qualifications by default, preserves manual exclusions and
 retains matching turnaround times across report types. Desktop and mobile
 checks passed locally. See the [remaining suggestions](migration-checklist.md#credential-evaluation-ideas-for-review).

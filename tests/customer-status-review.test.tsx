@@ -3,10 +3,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import { ZelleInstructions } from '@/components/payment/zelle-offices';
 import { StatusSections } from '@/components/customer-status/sections';
+import { IntakeSummary } from '@/components/application/intake-receipt';
 import { projectStatus, projectIntakeStatus, type CustomerStatus } from '@/lib/customer-status/model';
 import { initialDraft } from '@/lib/application/model';
 import { selectEvaluationService } from '@/lib/application/evaluation';
-import { intakeQuote } from '@/lib/application/intake';
+import { intakeQuote, type IntakeReceipt } from '@/lib/application/intake';
 import messages from '@/messages/en.json';
 import { checkoutTotal } from '@/lib/application/checkout-pricing';
 import type { Locale } from '@/i18n/routing';
@@ -18,6 +19,28 @@ function render(record: CustomerStatus, locale: Locale = 'en') {
     </NextIntlClientProvider>
   );
 }
+
+it('shows the localized licensure purpose in the receipt and Status', () => {
+  const data = {...initialDraft('evaluation'), purpose:'licensure', notes:'CSLB application'};
+  data.evaluationRequest = selectEvaluationService(data.evaluationRequest,'document',1);
+  const receipt: IntakeReceipt = {id:'new',locale:'en',createdAt:'2026-12-20T12:00:00Z',status:'submitted',data,
+    quote:intakeQuote(data),email:{recipient:'test@example.invalid',state:'sent',attempts:1},statusPath:'/status'};
+  const current = projectIntakeStatus(receipt);
+  for (const [locale, label] of [
+    ['en','Licensure / Exam Eligibility'], ['zh','执照申请／考试资格'], ['es','Licencia / Acceso al examen'],
+  ] as const) {
+    const summary = renderToStaticMarkup(
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
+        <IntakeSummary record={receipt} locale={locale}/>
+      </NextIntlClientProvider>
+    );
+    for (const html of [summary, render(current, locale)]) {
+      expect(html).toContain(label);
+      expect(html).toContain(data.notes);
+      expect(html).not.toContain('evaluation-licensure');
+    }
+  }
+});
 
 it('renders the same full review for historical and unified applications', () => {
   const data = {...initialDraft('evaluation'), contactName:'Client Example', email:'client@example.invalid',

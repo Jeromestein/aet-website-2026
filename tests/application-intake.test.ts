@@ -1,5 +1,7 @@
 import { describe,it,expect } from 'vitest';
-import { initialDraft } from '../lib/application/model';
+import { initialDraft, restoreDraft, validateStep } from '../lib/application/model';
+import { applicationCopy } from '../lib/application/copy';
+import { evaluationPurposeOptions } from '../lib/application/purpose';
 import { selectEvaluationService } from '../lib/application/evaluation';
 import { intakeSchema,intakeQuote,intakeFingerprint,normalizeIntake,TEST_RECIPIENT,statusPath } from '../lib/application/intake';
 import { confirmationEmail } from '../lib/application/intake-template';
@@ -20,6 +22,28 @@ describe('credential intake contract',()=>{
    expect(intakeSchema.safeParse({...f,data:{...f.data,preevaluationTerms:true,evaluationTerms}}).success).toBe(false);
  });
  it('accepts a valid birth date, international phone and other purpose',()=>expect(intakeSchema.safeParse(fixture()).success).toBe(true));
+ it('accepts every displayed purpose without requiring notes or changing the quote',()=>{
+   const f=fixture();
+   const values=evaluationPurposeOptions(applicationCopy.en).map(option=>option.value);
+   expect(values).toEqual(['uscis','education','employment','licensure','other']);
+   for(const purpose of values){
+     const data={...f.data,purpose};
+     expect(validateStep(data,1)).toEqual({});
+     expect(intakeSchema.parse({...f,data}).data.purpose).toBe(purpose);
+     expect(intakeQuote(data)).toEqual(intakeQuote(f.data));
+   }
+ });
+ it('restores licensure notes at review and requires reselection for unknown purposes',()=>{
+   const f=fixture(), data={...f.data,purpose:'licensure',notes:'CSLB application'};
+   const saved={version:1,updatedAt:Date.now(),step:2,data};
+   expect(restoreDraft(JSON.stringify(saved))).toMatchObject({step:2,data:{purpose:'licensure',notes:data.notes}});
+   for(const purpose of ['','evaluation-licensure','unlisted']){
+     const invalid={...data,purpose};
+     expect(restoreDraft(JSON.stringify({...saved,data:invalid}))).toMatchObject({step:1,data:{notes:data.notes}});
+     expect(intakeSchema.safeParse({...f,data:invalid}).error?.issues).toContainEqual(
+       expect.objectContaining({path:['data','purpose'],message:'invalid_purpose'}));
+   }
+ });
  it.each([undefined, '', '2001-02-29', '9999-01-01'])('rejects a missing or invalid formal birth date (%s)', dateOfBirth=>{
    const f=fixture();
    const result=intakeSchema.safeParse({...f,data:{...f.data,dateOfBirth}});

@@ -215,12 +215,13 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
   const workspace=await projectWorkspaceRecords(sql(),formalRecords(sql()),{view:'formal',q:a.id},{email:'staff@example.invalid',offices:['Miami'],include_unassigned:false},true);expect(workspace.total).toBe(1);expect(workspace.rows[0].amount).toBe(r.total);
   const other=await projectWorkspaceRecords(sql(),formalRecords(sql()),{q:a.id},{email:'staff@example.invalid',offices:['Boston'],include_unassigned:false},true);expect(other.total).toBe(0);
  });
- it('submits a new v2 intake and delivers one English confirmation without an emails table',async()=>{
-  const data={...initialDraft('evaluation'),evaluationTerms:true, dateOfBirth:'1994-06-12',contactName:'Synthetic New Intake',email:'synthetic@example.invalid',phone:'+1 617 555 0100',office:'miami',pronouns:'mx',firstName:'Synthetic',lastName:'Intake',purpose:'education',educations:input().data.educations};
+ it.each(['education','licensure'])('submits a new v2 intake for %s and delivers one English confirmation without an emails table',async purpose=>{
+  const data={...initialDraft('evaluation'),evaluationTerms:true, dateOfBirth:'1994-06-12',contactName:'Synthetic New Intake',email:'synthetic@example.invalid',phone:'+1 617 555 0100',office:'miami',pronouns:'mx',firstName:'Synthetic',lastName:'Intake',purpose,notes:purpose==='licensure'?'CSLB application':'',educations:input().data.educations};
   data.evaluationRequest=selectEvaluationService(data.evaluationRequest,'document',1);
   const raw={requestId:randomUUID(),locale:'zh',data};const created=await saveIntake(raw);expect((await saveIntake(raw)).id).toBe(created.id);
   const receipt=await readIntake(created.id);expect(receipt.data.contactName).toBe(data.contactName);expect(receipt.locale).toBe('zh');expect(receipt.workflowEnabled).toBe(true);
-  expect(await readLocalPreviewStatus(created.id)).toMatchObject({id:created.id,client:{name:data.contactName},
+  expect(receipt.data).toMatchObject({purpose,notes:data.notes});
+  expect(await readLocalPreviewStatus(created.id)).toMatchObject({id:created.id,client:{name:data.contactName,purpose:'evaluation-'+purpose,notes:data.notes},
     educations:[{school:data.educations[0].school}],details:{quote:receipt.quote},documents:{state:'indexed', files:[]},
     workflow:{readOnly:true,canPay:false,report:null}});
   const status=await lookupStatus(new Request('https://aet-test.vercel.app/api/customer-status',{method:'POST',

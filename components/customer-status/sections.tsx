@@ -17,6 +17,7 @@ import { ApplicationReviewTemplate } from '@/components/application/review-templ
 import { FeeTotal } from '@/components/application/review-fees';
 import { DeliveryReview } from '@/components/application/report-delivery';
 import { applicationCopy } from '@/lib/application/copy';
+import { evaluationPurposeLabel } from '@/lib/application/purpose';
 import { countryLabel } from '@/lib/legacy-application/countries';
 export function StatusSections({record,locale,serviceLabel,expired,now=Date.now(),returnCheck,onRefreshPayment}:{record:CustomerStatus;locale:Locale;serviceLabel?:string;expired:boolean;now?:number;returnCheck?:'idle'|'checking'|'error';onRefreshPayment:()=>Promise<void>}) {
  const t=sectionsCopy[locale];
@@ -31,7 +32,6 @@ export function StatusSections({record,locale,serviceLabel,expired,now=Date.now(
  const c = applicationCopy[locale];
  const missing = {en:'Not provided',zh:'未提供',es:'No proporcionado'}[locale];
  const emptyEducation = {en:'No education information provided.',zh:'未提供教育信息。',es:'No se proporcionó información académica.'}[locale];
- const purposeLabels: Record<string, string> = { other: c.purposeOther, education: c.purposeEducation, employment: c.purposeEmployment, uscis: c.purposeUscis };
  const pronounLabels: Record<string, string> = { mr: c.pronounsMr, ms: c.pronounsMs, mx: c.pronounsMx };
  const { client, evaluee } = record;
  const legacyContact: [string, string][] = [
@@ -87,7 +87,7 @@ export function StatusSections({record,locale,serviceLabel,expired,now=Date.now(
       [c.serviceLabel, serviceLabel || record.services || c.evaluation],
       [c.pronouns, pronounLabels[evaluee.pronouns] || evaluee.pronouns],
       [c.personHeading, [evaluee.first, evaluee.middle, evaluee.last].filter(Boolean).join(' ')],
-      [c.dateOfBirth, evaluee.birth], [c.purpose, purposeLabels[client.purpose.replace(/^evaluation-/, '')] || client.purpose],
+      [c.dateOfBirth, evaluee.birth], [c.purpose, evaluationPurposeLabel(client.purpose, c)],
     ]}
     education={record.educations} emptyEducation={emptyEducation} notes={client.notes}
     delivery={record.details?.delivery

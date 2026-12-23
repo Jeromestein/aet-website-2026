@@ -7,6 +7,7 @@ import type { Locale } from '@/i18n/routing';
 import type { IntakeReceipt } from '@/lib/application/intake';
 import { intakeCopy } from '@/lib/application/intake-copy';
 import { applicationCopy } from '@/lib/application/copy';
+import { evaluationPurposeLabel } from '@/lib/application/purpose';
 import { evaluationCopy } from '@/lib/application/evaluation-copy';
 import { deliveryCopy } from '@/lib/application/delivery-copy';
 import { evaluationReports,shipping } from '@/lib/pricing';
@@ -24,7 +25,7 @@ export function IntakeSummary({record,locale}:{record:IntakeReceipt;locale:Local
  return <section className={s.receipt}>
   <p className={s.eyebrow}>{t.test}</p><h2><FileCheck2 size={24}/> {t.saved}</h2><p>{t.next}</p>
   <dl className={s.reviewGrid}>{row(t.id,record.id)}{row(t.status,t.submitted)}{row(t.created,new Date(record.createdAt).toLocaleString(locale))}</dl>
-  <section className={s.reviewSection}><h3>{c.contactHeading}</h3><dl className={s.reviewGrid}>{row(c.contactName,data.contactName)}{row(c.email,data.email)}{row(c.phone,data.phone)}{row(c.personHeading,[data.pronouns,data.firstName,data.middleName,data.lastName].filter(Boolean).join(' '))}{row(c.dateOfBirth,data.dateOfBirth)}{row(c.purpose,({uscis:c.purposeUscis,education:c.purposeEducation,employment:c.purposeEmployment,other:c.purposeOther} as Record<string,string>)[data.purpose])}</dl></section>
+  <section className={s.reviewSection}><h3>{c.contactHeading}</h3><dl className={s.reviewGrid}>{row(c.contactName,data.contactName)}{row(c.email,data.email)}{row(c.phone,data.phone)}{row(c.personHeading,[data.pronouns,data.firstName,data.middleName,data.lastName].filter(Boolean).join(' '))}{row(c.dateOfBirth,data.dateOfBirth)}{row(c.purpose,evaluationPurposeLabel(data.purpose,c))}</dl></section>
   <section className={s.reviewSection}><h3>{c.educationHeading}</h3>{data.educations.map((e,index)=><div className={s.reviewEducation} key={index}><div><strong>{index+1}. {e.degree}</strong><p>{e.school} · {e.country}</p><small>{e.start} — {e.end}</small></div></div>)}</section>
   <section className={s.reviewSection}><h3>{ec.reviewTitle}</h3>{(['document','course'] as const).filter(id=>data.evaluationRequest.services[id].selected).map(id=>{const choice=data.evaluationRequest.services[id];return <div key={id}><strong>{names[id]}</strong><p>{formatTurnaround(record.quote.lines.find(line=>line.id===id)?.turnaround || {kind:'notApplicable'}, p)}</p><p>{ec.linkedEducation}: {choice.educationIndexes.map(i=>data.educations[i].degree).join(', ')}</p></div>;})}
   <dl className={s.receiptFees}>{record.quote.lines.map((line,i)=><div key={i}><dt>{lineName(line.id)}{line.quantity>1?' × '+line.quantity:''}</dt><dd>{range(line.min,line.max)}</dd></div>)}<div><dt><strong>{t.total}</strong></dt><dd><strong>{range(record.quote.min,record.quote.max)}</strong></dd></div></dl><p>{ec.feeScope}</p>{data.evaluationRequest.translation&&<p>{ec.translation} · {ec.awaitingQuote}</p>}{record.quote.needsQuote&&<p>{t.pending}</p>}</section>
