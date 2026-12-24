@@ -207,7 +207,7 @@ Production enables the gallery for staff. Preview keeps it closed. See
 ## Credential evaluation advertising
 
 The [English landing page](../content/evaluation/README.md#english-google-ads-page)
-at `/ads/credential-evaluation` has a dedicated header with an unlinked AET logo,
+at `/fce-google/` has a dedicated header with an unlinked AET logo,
 the Irvine phone number and Apply Now. It retains the shared footer, routes all
 calls to Irvine and links in-page applications to the existing formal portal.
 It accepts campaign parameters without locale redirects

@@ -457,9 +457,10 @@ These checks do not activate hosted Production.
 ## Credential evaluation advertising
 
 - [x] Verify the [Google Ads page](../content/evaluation/README.md#english-google-ads-page)
-  locally on desktop and mobile. Check the unlinked header logo, Irvine call
-  link and Apply Now, shared footer, campaign parameters, in-page phone and
-  application links, both price tables, map, mobile card controls and FAQ toggles.
+  locally on desktop and mobile. Confirm `/fce-google/` loads directly and the
+  old URL redirects with campaign parameters. Check the unlinked logo, Irvine
+  phone links, Apply Now, shared footer, in-page applications, both price tables,
+  map, mobile card controls and FAQ toggles.
 
 ## AICE calendar — separate frontend preview
 
