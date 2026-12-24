@@ -7,9 +7,10 @@ pre-evaluation and formal credential evaluation with `APPLICATIONS_ENABLED=true`
 Signed-out English and Chinese visitors saw both choices. The public website
 Apply buttons still lead to the legacy portal.
 
-The local migration branch routes 32 online application links across 13 pages
-through [one selector](../lib/public-application.ts). Local and Preview use the
-new form. Production public cutover requires `PUBLIC_EVALUATION_LINKS_ENABLED=true`
+The local migration branch routes desktop and mobile Apply Now, the campaign
+header and 39 in-page actions across 16 pages through [one selector](../lib/public-application.ts).
+Local and Preview open the localized form with the requested service selected.
+Production public cutover requires `PUBLIC_EVALUATION_LINKS_ENABLED=true`
 after acceptance. Historical formal CRM links and new fee updates open Status
 with the original ID. The customer page retains historical file and fee handling
 and offers office contact when online payment is unavailable. These changes
@@ -234,7 +235,7 @@ Production enables the gallery for staff. Preview keeps it closed. See
 The [English landing page](../content/evaluation/README.md#english-google-ads-page)
 at `/fce-google/` has a dedicated header with an unlinked AET logo,
 the Irvine phone number and Apply Now. It retains the shared footer, routes all
-calls to Irvine and links in-page applications to the existing formal portal.
+calls to Irvine and opens the formal or preliminary service through the public link setting.
 It accepts campaign parameters without locale redirects
 and uses `noindex, follow`. [Local checks](migration-checklist.md#credential-evaluation-advertising)
 passed. Deployment and Google Ads activation remain separate.

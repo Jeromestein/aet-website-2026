@@ -1,0 +1,44 @@
+import { createTranslator, NextIntlClientProvider } from 'next-intl';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, expect, it, vi } from 'vitest';
+import Home from '@/app/[locale]/page';
+import en from '@/messages/en.json';
+import es from '@/messages/es.json';
+import zh from '@/messages/zh.json';
+
+vi.mock('server-only', () => ({}));
+const translations = vi.hoisted(() => vi.fn());
+vi.mock('next-intl/server', () => ({ getTranslations: translations, setRequestLocale: vi.fn() }));
+vi.mock('@/i18n/navigation', () => ({
+  getPathname: ({ href }: { href: string }) => href,
+  usePathname: () => '/',
+}));
+vi.mock('@/components/language-switcher', () => ({ LanguageSwitcher: () => null, LanguageOptions: () => null }));
+afterEach(() => vi.unstubAllEnvs());
+
+it.each(['en', 'zh', 'es'] as const)('keeps desktop, mobile and hero Apply links in sync with the form in %s', async locale => {
+  const messages = { en, zh, es }[locale];
+  translations.mockResolvedValue(createTranslator({ locale, messages }));
+  const prefix = locale === 'en' ? '' : '/' + locale;
+  for (const enabled of [false, true]) {
+    vi.stubEnv('VERCEL_ENV', 'production');
+    vi.stubEnv('PUBLIC_EVALUATION_LINKS_ENABLED', String(enabled));
+    const page = await Home({ params: Promise.resolve({ locale }) });
+    const html = renderToStaticMarkup(
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">{page}</NextIntlClientProvider>,
+    );
+    const formal = enabled ? prefix + '/application?service=evaluation'
+      : 'https://app.americantranslationservice.com/credential-evaluation-application';
+    const pre = enabled ? prefix + '/application?service=pre-evaluation'
+      : 'https://app.americantranslationservice.com/degree-equivalency-tool';
+    const anchors = [...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)];
+    const destinations = (label: string) => anchors
+      .filter(([, , body]) => body.replace(/<[^>]*>/g, '').trim() === label)
+      .map(([, href]) => href);
+    expect(destinations(messages.navigation.apply)).toEqual([formal, formal]);
+    expect(destinations(messages.home.hero.apply)).toEqual([formal]);
+    expect(destinations(messages.home.process.action)).toEqual([formal, formal]);
+    expect(destinations(messages.home.preEvaluation.action)).toEqual([pre]);
+    expect(html).toContain('id="process"');
+  }
+});

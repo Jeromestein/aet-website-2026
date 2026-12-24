@@ -330,9 +330,10 @@ with the original ID. This also keeps a Preview or local record on its own host.
 pre-evaluation service on the localized `/application` page. In Vercel Production
 the default remains the legacy portal until owner approval. Set
 `PUBLIC_EVALUATION_LINKS_ENABLED=true` for the approved deployment, including
-prerendered pages. Check both services, the Google Ads landing page, Blog,
-Institutions and the formal click event. Local and Preview links always use
-the new form. Keep translation links and in-page process anchors unchanged.
+prerendered pages. Check the desktop and mobile headers, homepage Hero, About,
+Evaluation, Institutions, Google Ads landing page, Blog and formal click event.
+Local and Preview links always use the new form. Apply buttons open the selected
+service directly. Preserve translation links and section anchors for instructions.
 
 The public link setting does not enable applications, payments or employee
 access. During maintenance, `/status` retains the ID in the browser URL and

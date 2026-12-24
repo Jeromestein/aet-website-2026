@@ -1,6 +1,7 @@
 import { graph, organizationSchema } from '@/lib/structured-data';
 import { StructuredData } from '@/components/structured-data';
 import { pageMetadata } from '@/lib/seo';
+import { publicApplicationHref } from '@/lib/public-application';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { hasLocale } from 'next-intl';
@@ -33,7 +34,7 @@ export default async function AboutPage({ params }: Props) {
 
   return <ServicePage path={'/about'} locale={locale} title={c.title} label={t('footer.about')} eyebrow={c.eyebrow}
     nav={Object.entries(c.sections).map(([id, label]) => ({ id, label }))}
-    actions={[{ label: t('home.hero.apply'), href: getPathname({ locale, href: '/apply' }) },
+    actions={[{ label: t('home.hero.apply'), href: publicApplicationHref(locale, 'evaluation') },
       { label: t('home.contact'), href: contact }]}>
     <StructuredData data={graph([organizationSchema()])} />
     <p className={styles.intro}>{c.intro}</p>

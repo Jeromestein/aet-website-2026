@@ -386,9 +386,10 @@ These checks do not activate hosted Production.
 - [ ] Complete one controlled Production formal evaluation from the direct link.
   Verify staff review, supporting documents, final quote, live payment, applicant
   emails and customer download of the PDF published by the assigned office.
-- [x] Prepare and verify the local link migration across 13 pages. The 26 formal
-  and six pre-evaluation anchors include all three site languages, five campaign
-  actions and three Blog articles. Check the formal click measurement rule and
+- [x] Verify direct Apply links in the shared desktop and mobile headers, the
+  campaign header and 16 page bodies (32 formal and seven pre-evaluation links).
+  Cover Home, About, Evaluation and Institutions in all three languages, the
+  campaign page and three Blog articles. Check the formal click measurement rule and
   the separate closed-page notice, including Status with an original ID.
 - [ ] After both journeys pass, review the diff and [rollback procedure](development.md#application-domains-and-staff-urls).
   With owner approval, verify the www application origin and direct access, then

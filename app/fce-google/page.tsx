@@ -63,7 +63,7 @@ async function CampaignHeader() {
         <a className={styles.phone} href={dial} aria-label={`Call our Irvine office at ${number}`}>
           <Phone size={18} aria-hidden="true" />{number}
         </a>
-        <a className={navigation.application} href="/#process">{t('apply')}</a>
+        <a className={navigation.application} href={apply}>{t('apply')}</a>
       </div>
     </div>
   </header>;
@@ -110,7 +110,7 @@ function Hero({ rush, standard }: { rush: string; standard: string }) {
         <p className={styles.description}>Get your foreign degree, diploma, and transcripts evaluated for U.S. degree equivalency — for USCIS, employment, or college admission.</p>
         <ul>{benefits.map(text => <li key={text}><Check size={20} strokeWidth={4} aria-hidden="true" />{text}</li>)}</ul>
         <Actions estimate />
-        <p className={styles.pre}>Not sure what you need? <a href="/evaluation#price">Get a pre-evaluation for {formatMoney(TOTAL_CENTS / 100, 'en')}</a> and see your U.S. equivalency first.</p>
+        <p className={styles.pre}>Not sure what you need? <a href={publicApplicationHref('en', 'pre-evaluation')}>Get a pre-evaluation for {formatMoney(TOTAL_CENTS / 100, 'en')}</a> and see your U.S. equivalency first.</p>
       </div>
       <SampleReport rush={rush} />
     </div>
