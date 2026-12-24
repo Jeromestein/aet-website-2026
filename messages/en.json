@@ -10,7 +10,17 @@
     "add": "Add files",
     "privacy": "OpenAI reads your transcript and may look up public grading rules using school and program details. AET doesn’t keep a copy.",
     "sources": "Conversion sources ({count})",
-    "sourceHint": "These sources informed the review. Check the linked rules for your program and year. Estimates are unofficial.",
+    "rules": {
+      "ucan-earth-sciences": "Earth Sciences and Georesources. Multiply each course’s plan units by 0.4 and round to the nearest 0.25. Grades 19–20 A, 17–18 B+, 14–16 B, 10–13 C, 0–9 F.",
+      "matamoros-mechatronics": "Mechatronics Engineering. 2 local credits = 1 US semester credit. AC earns credit outside GPA. Grades 90–100 A, 80–89 B, 70–79 C, 0–69 F.",
+      "matamoros-industrial": "Industrial Management. 2 local credits = 1 US semester credit. AC earns credit outside GPA. Grades 90–100 A, 80–89 B, 70–79 C, 0–69 F.",
+      "havana-medicine": "Medicine. Standard courses 3, selected biomedical courses 4, PE and defense 1, vertical internship 12, state exam 0. Excelente A, Bien B, Regular C, Mal F.",
+      "glasgow-scqf": "4 SCQF credits = 1 US semester credit. Use the local column only. Schedule A grades A1–A5 → A, B1–B3 → B+, C1–C3 → B, D1–D3 → C, E1–E3 → D, F through H → F.",
+      "toronto-weight": "1.00 course weight = 6 US semester credits. Keep printed letters. Ungraded transfer and advanced standing count toward credit only.",
+      "yangon-political-science": "Political Science. 4 institutional units = 3 US semester credits. Grades 5 → A, 4 → B, 3 → C, 1–2 → F.",
+      "spicer-semester": "One Spicer semester hour = one US semester credit. Count every graded attempt."
+    },
+    "sourceHint": "Check that these rules apply to your program and year. Estimates are unofficial.",
     "research": "Looking up grading rules…",
     "adjudication": "Checking conversions…",
     "scope": "Before uploading, remove personal information such as your student ID.",

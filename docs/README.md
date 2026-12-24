@@ -22,6 +22,7 @@ not additional active task lists.
 | --- | --- |
 | [Database rehearsal](database-rehearsal.md) | Disposable PostgreSQL setup, historical-copy backfill and pre-evaluation physical-drop regression |
 | [Pre-evaluation](pre-evaluation-local.md) | Current setup and execution; dated acceptance is below the setup sections |
+| [GPA credit comparisons](gpa-credit-knowledge.md) | Reviewed AET rules, source decisions, scope and unresolved cases |
 | [Credential intake acceptance](credential-intake-testing.md) | New `/application` persistence, Status and confirmation email |
 | [Formal evaluation pilot](evaluation-application.md) | Earlier separate local workflow; not proof of v2 intake fulfillment |
 | [Staff authentication and CRM](staff-auth.md) | Password login, office grants, live records and migration switches |

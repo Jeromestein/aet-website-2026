@@ -112,16 +112,18 @@ export function CourseEditor({ files, summary, pending, onChange, onAdd, onConfi
         </div>
       ))}
     </div>
-    {files.map(entry => {
+    {files.map((entry, index) => {
       const { file, rows } = entry;
+      const sourceId = 'gpa-source-' + index + '-';
       return <div key={JSON.stringify([file.name, file.size, file.lastModified])} data-glass-skip="" className={styles.group}>
         {files.length > 1 && <h3><bdi>{file.name}</bdi></h3>}
         {!!entry.sources?.length && <details className={styles.references}>
           <summary>{t('sources', { count: entry.sources.length })}</summary>
           <p>{t('sourceHint')}</p>
-          <ol>{entry.sources.map((source, i) => <li key={i}>
-            <a href={source.url} target="_blank" rel="noreferrer noopener">{source.title}</a>
-            <p>{source.finding}</p>
+          <ol>{entry.sources.map((source, i) => <li key={i} id={sourceId + (i + 1)}>
+            {source.url ? <a href={source.url} target="_blank" rel="noreferrer noopener">{source.title}</a>
+              : <strong>{source.title}</strong>}
+            <p>{'rule' in source && t.has(`rules.${source.rule}`) ? t(`rules.${source.rule}`) : source.finding}</p>
           </li>)}</ol>
         </details>}
         <table aria-label={t('table', { name: file.name })}>
@@ -130,7 +132,7 @@ export function CourseEditor({ files, summary, pending, onChange, onAdd, onConfi
             <th scope="col" aria-label={t('actions')} />
           </tr></thead>
           <tbody>
-            {rows.map((row, index) => <CourseLine key={row.id} row={row} number={index + 1} sources={entry.sources}
+            {rows.map((row, index) => <CourseLine key={row.id} row={row} number={index + 1} sources={entry.sources} sourceId={sourceId}
               change={changes => onChange(file, rows.map(r => r.id === row.id ? { ...r, ...changes } : r))}
               remove={() => onChange(file, rows.filter(r => r.id !== row.id))} />)}
           </tbody>
@@ -144,8 +146,9 @@ export function CourseEditor({ files, summary, pending, onChange, onAdd, onConfi
   </section>;
 }
 
-function CourseLine({ row, number, sources, change, remove }: {
+function CourseLine({ row, number, sources, sourceId, change, remove }: {
   sources?: Extraction['sources'];
+  sourceId: string;
   row: Course; number: number; change: (changes: Partial<Course>) => void; remove: () => void;
 }) {
   const t = useTranslations('gpa');
@@ -154,6 +157,13 @@ function CourseLine({ row, number, sources, change, remove }: {
   const fieldLabel = (key: typeof fields[number]) => t('rowLabel', { number, field: t(key) });
   function citation(id: number) {
     const source = sources?.[id - 1];
+    if (source && !source.url) {
+      return <a href={'#' + sourceId + id} className={styles.cite} aria-label={source.title} title={source.title}
+        onClick={() => {
+          const details = document.getElementById(sourceId + id)?.closest('details');
+          if (details) details.open = true;
+        }}>[{id}]</a>;
+    }
     return source && <a href={source.url} title={source.title} className={styles.cite}
       target="_blank" rel="noreferrer noopener" aria-label={source.title}>[{id}]</a>;
   }

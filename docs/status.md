@@ -108,13 +108,16 @@ flagged course. Course Review includes a Liquid Glass accordion with the AET
 grade-to-point scale and credit rules. The pilot remains
 limited to local and configured Preview environments.
 
-The pilot uses the [AET GPA review skill](../.agents/skills/aet-gpa-review/SKILL.md)
-to research unresolved grades or unit conversions when public academic context
-is available. A separate file review proposes source-linked rules. The program
+The pilot checks the [AET credit catalog](gpa-credit-knowledge.md) before
+public research. A unique scope match applies to the original course units
+and links to an editable, highlighted estimate. Without a match, the pilot
+uses the [AET GPA review skill](../.agents/skills/aet-gpa-review/SKILL.md)
+to research unresolved conversions when public academic context is available.
+A separate file review proposes source-linked rules. The program
 evaluator applies conversions and the editable worksheet uses the same weighted
 calculation. Referenced estimates remain highlighted. Historical scales and
 repeat comparisons remain [offline](../scripts/gpa/evaluate.ts).
-See the [paired research benchmark](archive/gpa-research-benchmark-2026-12-24.md)
+See the [credit catalog benchmark](archive/gpa-knowledge-benchmark-2026-12-24.md)
 for accuracy, coverage and cost limitations.
 
 One Liquid Glass progress bar replaces the upload button during analysis. It

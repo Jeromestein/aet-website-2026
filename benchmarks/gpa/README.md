@@ -22,16 +22,26 @@ measure transcript extraction accuracy.
 
 The first command makes paid API calls. It uses the local AI configuration
 and a fresh run label. The second works offline. Pass additional labels
-separated by spaces for comparisons. For a resumed run, join disjoint parts
-from the same revision with a comma. Only a local busy response with zero
-provider requests can be replaced. The scorer rejects duplicate predictions.
+separated by spaces for comparisons. For a resumed run, join parts with
+matching source hashes and settings with a comma. A local busy response
+before any request can be skipped. A failed initial request without an
+HTTP response can be retried under a new label. The scorer includes both
+attempts' elapsed time, reports unpriced calls and rejects duplicate predictions.
 
 ```sh
 node --env-file=.env.local --import ./scripts/register-server-only.mjs --import tsx scripts/gpa/benchmark.ts trial-01
 node scripts/gpa/score.mjs trial-01
 ```
 
-Set `GPA_RESEARCH_ENABLED=false` to test the current document-only path.
+For a partial run, append only the desired sample IDs after a new run label.
+Keep first-attempt results and disclose all retries. See the
+[credit catalog comparison](../../docs/archive/gpa-knowledge-benchmark-2026-12-24.md).
+
+Set `GPA_KNOWLEDGE_ENABLED=false` to bypass the local credit catalog.
+Set `GPA_RESEARCH_ENABLED=false` as well for a file-only run. The scorer
+counts files with an actual matched policy separately from web searches.
+The runner records which academic fields were available as booleans. It
+does not save the extracted institution, program, or curriculum year.
 The runner saves timing, token usage, search counts, file digests and anonymous
 summary metrics. It omits transcripts, prompts, research text and raw responses.
 See the [December 24 comparison](../../docs/archive/gpa-research-benchmark-2026-12-24.md)

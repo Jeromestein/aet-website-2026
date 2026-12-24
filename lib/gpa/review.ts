@@ -16,6 +16,8 @@ const course = z.object({
 export const publicContext = z.object({
   country: z.string().max(2).nullable(),
   institution: z.string().max(120).nullable(),
+  program: z.string().max(140).nullable().optional(),
+  creditColumn: z.enum(['credit_with_ects','weight','credit','semester','hours','none','unknown']).optional(),
   year: z.number().int().nullable(),
   level: z.enum(['secondary','undergraduate','graduate','professional','unknown']),
   discipline: z.enum(['business','education','sciences','health','medicine','engineering','law','arts','humanities','other']),
@@ -45,7 +47,7 @@ export type Reading = z.infer<typeof transcript>;
 type Row = Reading['courses'][number];
 export type Extraction = {
   complete: boolean;
-  sources?: import('./research').Source[];
+  sources?: (import('./research').Source | import('./credit-knowledge').LocalSource)[];
   courses: (Row & { gradeSource?: number; creditSource?: number; originalCredits?: string | null; creditBasis?: string })[];
 };
 

@@ -46,7 +46,7 @@ export const evaluationInput = z.object({
 type Input = z.infer<typeof evaluationInput>;
 type Attempt = { row: number; credits: number; letter: Grade; repeatGroup?: string };
 
-function convert(units: number, rule: Input['creditRules'][number]) {
+export function convertCredits(units: number, rule: Pick<Input['creditRules'][number], 'from' | 'to' | 'roundTo'>) {
   const value = units * rule.to / rule.from;
   if (!rule.roundTo) return value;
   const steps = value / Number(rule.roundTo);
@@ -75,7 +75,7 @@ export function evaluateProgram(data: unknown) {
       return { ...original, excluded: course.excludeReason };
     }
     const rule = course.rule ? rules.get(course.rule) : undefined;
-    const credits = rule && course.units !== null ? convert(course.units, rule) : null;
+    const credits = rule && course.units !== null ? convertCredits(course.units, rule) : null;
     if (credits === null || !Number.isFinite(credits) || credits > 9999 ||
       (credits === 0 && course.units !== 0)) flag('check_credit_weight');
 

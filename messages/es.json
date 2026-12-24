@@ -10,7 +10,17 @@
     "add": "Añadir archivos",
     "privacy": "OpenAI lee tu expediente y puede consultar normas públicas con datos de tu institución y programa. AET no guarda una copia.",
     "sources": "Fuentes de conversión ({count})",
-    "sourceHint": "Comprueba que las normas enlazadas correspondan a tu programa y año. El cálculo es orientativo.",
+    "rules": {
+      "ucan-earth-sciences": "Ciencias de la Tierra y Georrecursos. Multiplica las unidades de cada asignatura por 0,4 y redondea al múltiplo de 0,25 más cercano. Notas 19–20 A, 17–18 B+, 14–16 B, 10–13 C, 0–9 F.",
+      "matamoros-mechatronics": "Ingeniería Mecatrónica. 2 créditos locales = 1 crédito semestral de EE. UU. AC suma créditos y se excluye del GPA. Notas 90–100 A, 80–89 B, 70–79 C, 0–69 F.",
+      "matamoros-industrial": "Administración Industrial. 2 créditos locales = 1 crédito semestral de EE. UU. AC suma créditos y se excluye del GPA. Notas 90–100 A, 80–89 B, 70–79 C, 0–69 F.",
+      "havana-medicine": "Medicina. Asignaturas regulares 3, biomédicas seleccionadas 4, educación física y defensa 1, internado vertical 12, examen estatal 0. Excelente A, Bien B, Regular C, Mal F.",
+      "glasgow-scqf": "4 créditos SCQF = 1 crédito semestral de EE. UU. Usa solo la columna local. Escala A de Glasgow. A1–A5 → A, B1–B3 → B+, C1–C3 → B, D1–D3 → C, E1–E3 → D, de F a H → F.",
+      "toronto-weight": "Una asignatura de peso 1,00 equivale a 6 créditos semestrales de EE. UU. Se conservan las letras originales. Las convalidaciones sin nota solo suman créditos.",
+      "yangon-political-science": "Ciencias Políticas. 4 unidades locales = 3 créditos semestrales de EE. UU. Notas 5 → A, 4 → B, 3 → C, 1–2 → F.",
+      "spicer-semester": "Una hora semestral de Spicer equivale a un crédito semestral de EE. UU. Se incluyen todos los intentos con nota."
+    },
+    "sourceHint": "Comprueba que estas normas correspondan a tu programa y año. El cálculo es orientativo.",
     "research": "Consultando escalas de notas…",
     "adjudication": "Verificando conversiones…",
     "scope": "Oculta tus datos personales, como el número de estudiante, antes de subir el archivo.",

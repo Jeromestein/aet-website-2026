@@ -90,6 +90,8 @@ preserves migration history and acceptance evidence.
 - [x] Connect public reference lookup and the evaluator within the three-call
   limit. Verify source links and editable results on desktop and mobile and
   [compare the same 19 inputs](archive/gpa-research-benchmark-2026-12-24.md).
+- [x] Check scoped AET comparisons before public research. Verify local citations,
+  manual credit edits and [redacted benchmark coverage](archive/gpa-knowledge-benchmark-2026-12-24.md).
 - [ ] Measure course-level recall and manual corrections against verified
   course rows. The current benchmark provides aggregate grades and credits.
 - [x] Verify that one estimated percentage bar replaces the GPA upload button,

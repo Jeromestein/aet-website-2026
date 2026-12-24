@@ -7,7 +7,12 @@ const { samples } = json('benchmarks/gpa/benchmark.json');
 const sum = (rows, f) => rows.reduce((n, row) => n + f(row), 0);
 
 // Standard USD per million tokens on 2026-12-24. See the paired run report.
-function estimate({ model, status, usage, searches, tier }) {
+function missingResponse(call) {
+  return !call.status && !call.usage && ['TypeError', 'TimeoutError', 'AbortError'].includes(call.code);
+}
+
+function estimate({ model, status, usage, searches, tier, code }) {
+  if (missingResponse({ status, usage, code })) return 0; // Reported separately as unpriced.
   const rate = { 'gpt-6.1-sol': 2, 'gpt-6.3-astra': 8 }[model];
   assert(rate && status === 200 && tier === 'default' && usage && Number.isInteger(searches),
     'Missing usage or unsupported pricing. Check the run before reporting cost.');
@@ -25,16 +30,27 @@ function score(labels) {
     return '.local/gpa-benchmark/results/' + label;
   });
   const fingerprint = dir => {
-    const { head, files } = json(dir + '/run.json');
-    return [head, Object.values(files).sort()];
+    const { head, files, knowledge, research } = json(dir + '/run.json');
+    const hashes = Object.entries(files).map(([name, hash]) =>
+      [name.replace(/^\.local\/gpa-benchmark\/snapshot-[^/]+\//, ''), hash]).sort();
+    // Unrelated commits can advance HEAD during a run. Require identical
+    // extractor, policy, skill and calculation sources for resumed cases.
+    return [knowledge == null ? head : null, hashes, knowledge, research];
   };
   for (const dir of directories.slice(1)) assert.deepEqual(fingerprint(dir), fingerprint(directories[0]));
   const rows = samples.map(({ sample_id: id, pdf_sha256, gpa: target, gpa_credits }) => {
-    const runs = directories.map(dir => dir + '/' + id + '.json').filter(existsSync).map(json)
+    const attempts = directories.map(dir => dir + '/' + id + '.json').filter(existsSync).map(json)
       .filter(r => !(r.calls.length === 0 && r.result.failure === 'busy'));
-    assert.equal(runs.length, 1, 'Expected one attempt for ' + id);
-    const [{ id: saved, digest, ms, result, calls }] = runs;
-    assert(saved === id && digest === pdf_sha256 && calls.length >= 1 && calls.length <= 3);
+    assert(attempts.length, 'Missing attempt for ' + id);
+    for (const run of attempts) {
+      assert(run.id === id && run.digest === pdf_sha256 && run.calls.length >= 1 && run.calls.length <= 3);
+    }
+    const retries = attempts.slice(0, -1);
+    assert(retries.every(r => r.result.failure && r.calls.length === 1 && missingResponse(r.calls[0])),
+      'Duplicate predictions for ' + id);
+    const result = attempts.at(-1).result;
+    const ms = sum(attempts, r => r.ms);
+    const calls = attempts.flatMap(r => r.calls);
     const gpa = result.gpa == null ? null : Math.round((result.gpa + Number.EPSILON) * 100) / 100;
     const exact = gpa === target;
     const both = exact && result.gpaCredits != null && Math.abs(result.gpaCredits - gpa_credits) < 1e-6;
@@ -49,17 +65,26 @@ function score(labels) {
   }));
   const times = rows.map(r => r.ms).sort((a, b) => a - b);
   const fields = ['credits', 'mapped', 'grade', 'name'];
+  const profiled = rows.flatMap(row => row.calls.filter(c => c.profile));
   const summary = {
     files: rows.length, returned: count(r => r.gpa !== null), exact: count(r => r.exact), both: count(r => r.both),
     withinPointOne: count(r => r.gpa !== null && Math.abs(r.gpa - r.target) <= 0.1000001),
-    calls: calls.length, searches: sum(calls, c => c.searches), stages,
+    calls: calls.length, unpricedCalls: calls.filter(missingResponse).length,
+    searches: sum(calls, c => c.searches ?? 0), stages,
+    matchedPolicies: count(r => r.result.localRules?.length > 0),
+    contextCoverage: profiled.length ? {
+      files: profiled.length,
+      ...Object.fromEntries(['institution', 'program', 'year'].map(field =>
+        [field, profiled.filter(call => call.profile[field]).length])),
+    } : null,
     meanSeconds: total(r => r.ms) / rows.length / 1000, medianSeconds: times[Math.floor(rows.length / 2)] / 1000,
     totalUSD: total(r => r.usd), meanUSD: total(r => r.usd) / rows.length,
     incomplete: count(r => r.result.complete === false), failed: count(r => r.result.failure),
     missing: Object.fromEntries(fields.map(k => [k, total(r => r.result.missing?.[k] ?? 0)])),
     ...Object.fromEntries(['rows','invalidCount','gradeReferences','creditReferences'].map(k => [k, total(r => r.result[k] ?? 0)])),
   };
-  return { labels, summary, cases: rows.map(({ calls, ...row }) => ({ ...row, searches: sum(calls, c => c.searches) })) };
+  return { labels, summary, cases: rows.map(({ calls, ...row }) => ({ ...row,
+    unpricedCalls: calls.filter(missingResponse).length, searches: sum(calls, c => c.searches ?? 0) })) };
 }
 
 const labels = process.argv.slice(2);

@@ -11,7 +11,9 @@ const root = 'benchmarks/gpa';
 const samples = z.object({ samples: z.array(z.object({
   sample_id: z.string().regex(/^\d{2}(-\d+)?$/), pdf_sha256: z.string(), pdf_path: z.string(),
 })).length(19) }).parse(JSON.parse(readFileSync(root + '/benchmark.json', 'utf8'))).samples;
-const queue = samples.map(({ sample_id: id, pdf_sha256: digest, pdf_path }) => {
+const selected = new Set(process.argv.slice(3));
+if ([...selected].some(id => !samples.some(row => row.sample_id === id))) throw new Error('Unknown sample');
+const queue = samples.filter(row => !selected.size || selected.has(row.sample_id)).map(({ sample_id: id, pdf_sha256: digest, pdf_path }) => {
   if (pdf_path !== 'transcripts/' + id + '.pdf') throw new Error('Unexpected input path');
   const bytes = readFileSync(root + '/' + pdf_path);
   if (sha(bytes) !== digest) throw new Error('Input mismatch for ' + id);
@@ -21,6 +23,7 @@ const queue = samples.map(({ sample_id: id, pdf_sha256: digest, pdf_path }) => {
 type Call = {
   stage: string; model: string; status?: number; ms?: number; code?: string;
   usage?: unknown; tier?: string; searches?: number; tools?: number; sourceCount?: number;
+  profile?: { institution: boolean; program: boolean; year: boolean };
 };
 const context = new AsyncLocalStorage<Call[]>();
 const send = globalThis.fetch;
@@ -38,6 +41,14 @@ globalThis.fetch = async (url, options) => {
     const response = await send(url, options);
     call.status = response.status;
     const data = await response.clone().json().catch(() => null);
+    if (call.stage === 'transcript' && data?.status === 'completed') {
+      const message = data.output.find((x: {type: string}) => x.type === 'message');
+      const text = message?.content.find((x: {type: string}) => x.type === 'output_text')?.text;
+      try {
+        const profile = JSON.parse(text).context;
+        call.profile = { institution: !!profile?.institution, program: !!profile?.program, year: !!profile?.year };
+      } catch { /* Leave response validation to the extractor. */ }
+    }
     call.usage = data?.usage;
     call.tier = data?.service_tier;
     call.code = data?.error?.code ?? data?.error?.type ?? data?.incomplete_details?.reason ?? data?.status;
@@ -62,7 +73,9 @@ async function main() {
   mkdirSync(folder, { recursive: true, mode: 0o700 });
   const save = (id: string, data: unknown) => writeFileSync(folder + '/' + id + '.json', JSON.stringify(data, null, 2), { flag: 'wx', mode: 0o600 });
   save('run', { start: new Date(), head: execFileSync('git', ['rev-parse','HEAD']).toString().trim(),
-    files: Object.fromEntries(['extract','review','research','courses','evaluate','grade-key','totals'].map(s => 'lib/gpa/' + s + '.ts')
+    selected: queue.map(item => item.id),
+    knowledge: process.env.GPA_KNOWLEDGE_ENABLED !== 'false', research: process.env.GPA_RESEARCH_ENABLED !== 'false',
+    files: Object.fromEntries(['extract','review','research','courses','evaluate','grade-key','totals','credit-knowledge'].map(s => 'lib/gpa/' + s + '.ts')
       .concat(['.agents/skills/aet-gpa-review/SKILL.md','lib/crm/gpa.ts']).filter(f => existsSync(f)).map(f => [f,sha(readFileSync(f))])) });
   let stop = false;
   async function worker() {
@@ -85,6 +98,7 @@ async function main() {
           const missing = Object.fromEntries((['credits','mapped','grade','name'] as const)
             .map(k => [k,checks.filter(c => c.missing[k]).length]));
           return { ...summary, rows: rows.length, complete: result.complete, missing,
+            localRules: result.sources?.flatMap(source => 'rule' in source ? [source.rule] : []) ?? [],
             sources: result.sources?.length ?? 0, gradeReferences: rows.filter(r => r.gradeSource).length,
             creditReferences: rows.filter(r => r.creditSource).length };
         } catch (e) {

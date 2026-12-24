@@ -131,6 +131,7 @@
 .references summary { color: var(--action-blue); font-weight: 600; padding: 10px 0; cursor: pointer; }
 .references p { margin: 4px 0 12px; }
 .references ol { padding-inline-start: 1.4em; }
+.references li { scroll-margin-top: 8rem; }
 .references a, .cite { color: var(--action-blue); text-decoration: underline; text-underline-offset: 3px; }
 .cite { font-weight: 600; }
 .group h3 { font-size: 1.0625rem; margin: 0 0 16px; letter-spacing: normal; }
