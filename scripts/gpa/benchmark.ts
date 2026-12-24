@@ -107,6 +107,7 @@ async function main() {
             .map(k => [k,checks.filter(c => c.missing[k]).length]));
           return { ...summary, rows: rows.length, complete: result.complete, missing,
             localRules: result.sources?.flatMap(source => 'rule' in source ? [source.rule] : []) ?? [],
+            creditsFromPlan: rows.filter(r => r.creditSource && r.creditBasis?.endsWith(':plan')).length,
             sources: result.sources?.length ?? 0, gradeReferences: rows.filter(r => r.gradeSource).length,
             creditReferences: rows.filter(r => r.creditSource).length };
         } catch (e) {

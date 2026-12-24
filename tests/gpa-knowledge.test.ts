@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { applyCreditKnowledge } from '@/lib/gpa/credit-knowledge';
 import { researchQuery } from '@/lib/gpa/research';
 import { courseRow, courseSummary } from '@/lib/gpa/courses';
-import type { Reading } from '@/lib/gpa/review';
+import { reviewAudit, type Reading } from '@/lib/gpa/review';
 
 vi.mock('server-only', () => ({}));
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
@@ -17,7 +17,7 @@ function row(grade: string, credits: string | null = '20', name = 'Art') {
 }
 
 type Profile = NonNullable<Reading['context']>;
-function read(context: Partial<Profile> = {}, courses = [row('E1'), row('C2')]): Reading {
+function read(context: Partial<Profile> = {}, courses: Reading['courses'] = [row('E1'), row('C2')]): Reading {
   return { context: { ...glasgow, ...context }, complete: true, courses };
 }
 
@@ -63,12 +63,50 @@ describe('scoped AET comparisons', () => {
     expect(applyCreditKnowledge(read(p, [row('14','3', 'Física')]))).toBeNull();
   });
 
+  it('accepts degree wrappers and known punctuation but rejects other schools, years and tracks', () => {
+    const p = { institution: 'Universidade Católica de Angola (UCAN)', country: 'AO', year: 2023,
+      program: 'Licenciatura em Ciências da Terra e Geo‑Recursos', creditColumn: 'none',
+      unit: 'unknown', scale: '20' } as const;
+    const courses = ['Mineralogia', 'Geologia Estratigráfica', 'Mineralogia II'].map(n => row('16', null, n));
+    const input = read(p, courses);
+    const result = applyCreditKnowledge(input)!;
+    expect(result.courses.map(c => c.credits)).toEqual(['2.75','2.5',null]);
+    expect(result.courses[0]).toMatchObject({ originalCredits: null, creditSource: 1,
+      creditBasis: 'ucan-earth-sciences:plan', review: true });
+    expect(reviewAudit(input, result).issues).toEqual([{ row: 3, fields: ['credits'], needsReview: false }]);
+    for (const change of [{ institution: 'UCAN' }, { year: 2021 }, { level: 'graduate' as const },
+      { program: p.program + ' II' }, { program: 'Master in Ciências da Terra e Geo-Recursos' }]) {
+      expect(applyCreditKnowledge(read({ ...p, ...change }, courses))).toBeNull();
+    }
+  });
+
+  it('completes only blank base-course weights and refuses a conflicting printed attempted total', () => {
+    const p = { country: 'MX', institution: 'TecNM Campus Matamoros', year: 2016,
+      program: 'Ingeniería en Mecatrónica', creditColumn: 'credit', scale: '100' } as const;
+    const courses = [row('80',null,'Calculo Diferencial'), row('90','4','Control'), row('75','0','Dinámica')];
+    const original = { ...read(p, courses), printedCredits: '9' };
+    const result = applyCreditKnowledge(original)!;
+    expect(result.courses.map(c => c.credits)).toEqual(['2.5','2','0']);
+    expect(result.courses[1].creditBasis).toBe('matamoros-mechatronics');
+    expect(original.courses[0].credits).toBeNull();
+    expect(reviewAudit(original, result)).toMatchObject({ complete: true, issues: [], creditGap: null });
+    const mismatch = applyCreditKnowledge({ ...original, printedCredits: '10' })!;
+    expect(mismatch.complete).toBe(false);
+    expect(mismatch.courses[0].credits).toBeNull();
+    const unknown = [row('80',null,'Especialidad'), row('90','?','Control')];
+    expect(applyCreditKnowledge(read(p, unknown))!.courses.map(c => c.credits)).toEqual([null,null]);
+  });
+
   it('distinguishes academic courses, PE, vertical internship and state exam', () => {
     const p = { institution: 'University of Medical Sciences of Havana', country: 'CU', year: 2018,
       program: 'Medicina', creditColumn: 'none', unit: 'unknown', scale: '5' } as const;
     const input = read(p, ['Pediatría','Farmacología II','Educación Física IV',
       'Ortopedia y Traumatología','Examen Estatal','Unknown'].map(name => row('Bien',null,name)));
     expect(applyCreditKnowledge(input)?.courses.map(c => c.credits)).toEqual(['3','4','1','12','0',null]);
+    const aliases = ['Introducción Medicina General Integral', 'Metodología de la Investig. y Estadística',
+      'Interno Vertical Ortopedia y Traumatología', 'Metodología de la Investig. II'];
+    expect(applyCreditKnowledge(read(p, aliases.map(n => row('Bien',null,n))))?.courses.map(c => c.credits))
+      .toEqual(['3','3','12',null]);
   });
 
   it('keeps ungraded transfer credit outside GPA without overriding current A+ points', () => {
@@ -102,6 +140,9 @@ describe('scoped AET comparisons', () => {
     expect(result.courses[0]).toMatchObject({ credits: '2.25', letter: 'B' });
     expect(result.courses[1]).toMatchObject({ credits: '3', letter: null });
     expect(applyCreditKnowledge(read({ ...p, program: 'Architecture' }))).toBeNull();
+    const wrapped = { ...p, program: 'Undergraduate studies in Political Science' };
+    expect(applyCreditKnowledge(read(wrapped, input.courses))?.courses).toEqual(result.courses);
+    expect(applyCreditKnowledge(read({ ...wrapped, program: wrapped.program + ' and Law' }))).toBeNull();
   });
 
   it('reconciles a document repair before converting and never converts twice', async () => {

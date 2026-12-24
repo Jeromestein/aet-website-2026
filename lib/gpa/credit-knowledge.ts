@@ -26,7 +26,30 @@ type Policy = {
 
 function key(s: string) {
   return s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
-    .replace(/[.,:()\s–—-]+/g, ' ').trim();
+    .replace(/[.,:()\s‐‑–—-]+/g, ' ').trim();
+}
+
+// Strip a degree wrapper only at the matching level. Preserve every subject,
+// campus and specialization qualifier. Never match by substring or edit distance.
+function programKey(name: string, level: Profile['level']) {
+  const title = key(name);
+  if (level === 'undergraduate') {
+    return title.replace(/^(?:undergraduate (?:study|studies|program) in|bachelor(?: of (?:arts|science))? in|licenciatura em) /, '');
+  }
+  if (level === 'graduate') return title.replace(/^(?:master(?: of science)? in|maestria en) /, '');
+  return title;
+}
+
+function curriculum(groups: [number, string[]][]) {
+  const weights = new Map<string, number>();
+  for (const [units, names] of groups) {
+    for (const name of names) {
+      const title = key(name);
+      if (weights.has(title)) throw new Error('Duplicate curriculum entry: ' + name);
+      weights.set(title, units);
+    }
+  }
+  return (title: string) => weights.get(key(title));
 }
 
 function interval(bands: [number, Grade][], maximum: number) {
@@ -38,7 +61,8 @@ function interval(bands: [number, Grade][], maximum: number) {
 
 const mexicanGrade = interval([[90,'A'], [80,'B'], [70,'C'], [0,'F']], 100);
 const matamoros = {
-  school: ['Instituto Tecnológico de Matamoros', 'Matamoros Institute of Technology'],
+  school: ['Instituto Tecnológico de Matamoros', 'Matamoros Institute of Technology',
+    'Tecnológico Nacional de México Campus Matamoros', 'TecNM Campus Matamoros'],
   country: 'MX', columns: ['credit'] as Policy['columns'], from: 2, to: 1,
   grade: (mark: string): Grade | undefined => mark === 'AC' ? 'P' : mexicanGrade(mark),
   description: '2 local credits = 1 US semester credit. AC earns credit outside GPA. 90–100 A, 80–89 B, 70–79 C, 0–69 F.',
@@ -46,13 +70,32 @@ const matamoros = {
 
 // Only names with an established curriculum weight are eligible. Unknown
 // courses remain empty even when most courses in the plan have one weight.
-const earthScience = new Map<number, string[]>([
+const earthScience = curriculum([
   [5, ['Língua Inglesa','Ética I','Geologia Marinha']],
-  [6, ['Geomorfologia']],
+  [6, ['Geomorfologia','Geologia Estratigráfica']],
   [7, ['Matemática I','Física','Introdução às Ciências da Terra','Química Geral com Elementos de Orgânica',
     'Língua Portuguesa','Matemática II e Estatística','Língua Inglesa Técnica',
     'Informática e Análise de Dados Geológicos','Paleontologia','Geografia Física',
-    'Sedimentologia','Petrografia','Geofísica','Geologia','Estratigrafia','Geoquímica','Geologia do Petróleo']],
+    'Hidrogeologia','Ética II','Mineralogia','Sedimentologia','Petrografia','Geofísica','Geologia',
+    'Geoquímica','Geologia do Petróleo','Geologia de Petróleo']],
+]);
+
+// SEP IMCT-2010-229, pp. 3-4. The specialization total is not a course weight.
+const mechatronics = curriculum([
+  [3, ['Formulación y Evaluación de Proyectos']],
+  [4, ['Administración y Contabilidad','Análisis de Fluidos','Dibujo Asistido por Computadora',
+    'Dinámica','Estadística y Control de Calidad','Estática','Fundamentos de Investigación',
+    'Fundamentos de Termodinámica','Métodos Numéricos','Metrología y Normalización','Procesos de Fabricación',
+    'Química','Taller de Ética','Taller de Investigación I','Taller de Investigación II']],
+  [5, ['Álgebra Lineal','Cálculo Diferencial','Cálculo Integral','Cálculo Vectorial',
+    'Ciencia e Ingeniería de Materiales','Controladores Lógicos Programables','Desarrollo Sustentable',
+    'Dinámica de Sistemas','Diseño de Elementos Mecánicos','Ecuaciones Diferenciales','Electromagnetismo',
+    'Electrónica Digital','Instrumentación','Mantenimiento','Manufactura Avanzada','Máquinas Eléctricas',
+    'Mecanismos','Microcontroladores','Programación Básica','Robótica','Vibraciones Mecánicas',
+    'Actividades Complementarias']],
+  [6, ['Análisis de Circuitos Eléctricos','Circuitos Hidráulicos y Neumáticos','Control','Electrónica Analógica',
+    'Electrónica de Potencia Aplicada','Mecánica de Materiales','Programación Avanzada']],
+  [10, ['Servicio Social','Residencia Profesional']],
 ]);
 
 const standardMedicine = new Set([
@@ -64,7 +107,10 @@ const standardMedicine = new Set([
 ]);
 
 function havana(title: string) {
-  const name = key(title);
+  const name = key(title)
+    .replace(/^introduccion (?:a )?medicina general integral$/, 'introduccion a la medicina general integral')
+    .replace(/^metodologia de la investig y estadistica$/, 'metodologia de la investigacion y estadistica')
+    .replace(/^interno vertical /, 'internado vertical ');
   if (name === 'examen estatal') return 0;
   if (/^(internado vertical )?ortopedia y traumatologia$/.test(name)) return 12;
   if (/^(educacion fisica|preparacion para la defensa) (i{1,3}|iv)$/.test(name)) return 1;
@@ -75,15 +121,16 @@ function havana(title: string) {
 const policies: Policy[] = [
   {
     id: 'ucan-earth-sciences', country: 'AO', years: [2022,2024],
-    school: ['Universidade Católica de Angola','Catholic University of Angola'],
-    programs: ['Ciências da Terra e Geo-Recursos','Earth Sciences and Georesources'],
+    school: ['Universidade Católica de Angola','Catholic University of Angola','Universidade Católica de Angola (UCAN)'],
+    programs: ['Ciências da Terra e Geo-Recursos','Ciência da Terra e Geo-Recursos','Earth Sciences and Georesources'],
     levels: ['undergraduate'], columns: ['credit','none'], from: 40, to: 16, roundTo: '0.25',
-    plan: name => [...earthScience].find(([,list]) => list.some(x => key(x) === key(name)))?.[0],
+    plan: earthScience,
     grade: interval([[19,'A'], [17,'B+'], [14,'B'], [10,'C'], [0,'F']], 20),
     description: 'Earth Sciences and Georesources. IRMAT plan units × 16/40, rounded per course to 0.25. 19–20 A, 17–18 B+, 14–16 B, 10–13 C, 0–9 F.',
   },
   { ...matamoros, id: 'matamoros-mechatronics', years: [2014,2018], levels: ['undergraduate'],
-    programs: ['Ingeniería Mecatrónica','Mechatronics Engineering'] },
+    programs: ['Ingeniería Mecatrónica','Ingeniería en Mecatrónica','Mechatronics Engineering'],
+    plan: mechatronics },
   { ...matamoros, id: 'matamoros-industrial', years: [2019,2021], levels: ['graduate'],
     programs: ['Maestría en Administración Industrial','Administración Industrial','Industrial Management'] },
   {
@@ -131,9 +178,9 @@ const policies: Policy[] = [
 
 function matches(p: Profile, r: Policy, reading: Reading) {
   if (!p.institution || !r.school.some(s => key(s) === key(p.institution!))) return false;
-  if (p.country && r.country !== p.country) return false;
+  if (p.country && r.country !== p.country.toUpperCase()) return false;
   if (!r.levels.includes(p.level) || !r.columns.includes(p.creditColumn)) return false;
-  if (r.programs && !r.programs.some(s => key(s) === key(p.program ?? ''))) return false;
+  if (r.programs && !r.programs.some(s => programKey(s, p.level) === programKey(p.program ?? '', p.level))) return false;
   if (p.year != null && (p.year < r.years[0] || p.year > r.years[1])) return false;
   if (r.id === 'glasgow-scqf') {
     // The dual column and subdivided Schedule A symbols can identify this
@@ -155,19 +202,28 @@ export function applyCreditKnowledge(reading: Reading): Extraction | null {
     rule: rule.id, title: 'AET · ' + rule.school[0] + ' (' + rule.years.join('–') + ')',
     finding: rule.description,
   };
-  const courses = reading.courses.map(row => {
-    const raw = parseGradePoints(row.credits ?? '');
-    const units = p.creditColumn === 'none' && !row.credits?.trim() ? rule.plan?.(row.name ?? '') : raw;
-    const credit = units === undefined ? NaN : convertCredits(units, rule);
+  // Reconcile original units before conversion. Never replace a printed value,
+  // including zero, or derive a missing weight from a total.
+  const projected = reading.courses.map(row => {
+    if (row.credits?.trim()) return row;
+    const weight = rule.plan?.(row.name ?? '');
+    return weight == null ? row : { ...row, credits: String(weight) };
+  });
+  const checks = audit({ ...reading, courses: projected });
+  const courses = reading.courses.map((row, index) => {
+    const inferred = row !== projected[index];
+    const units = parseGradePoints((checks.creditGap ? row : projected[index]).credits ?? '');
+    const credit = convertCredits(units, rule);
     const mark = row.grade?.trim() ?? '';
     const mapped = !reading.printedKey?.length && !row.letter && !row.evidence && !gradeFromText(mark)
       ? rule.grade?.(mark.toUpperCase()) : undefined;
     const usable = Number.isFinite(credit) && credit <= 9999 && (credit > 0 || units === 0);
     return { ...row, review: true,
       ...(mapped ? { letter: mapped, evidence: rule.id, gradeSource: 1 } : {}),
-      ...(usable ? { originalCredits: row.credits, credits: String(credit), creditSource: 1, creditBasis: rule.id }
+      ...(usable ? { originalCredits: row.credits, credits: String(credit), creditSource: 1,
+        creditBasis: inferred ? rule.id + ':plan' : rule.id }
         : { credits: null }),
     };
   });
-  return { courses, complete: audit(reading).complete, sources: [source] };
+  return { courses, complete: checks.complete, sources: [source] };
 }

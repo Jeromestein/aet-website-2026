@@ -7,13 +7,24 @@ import { gradeFromText } from './courses';
 import { evaluateProgram } from './evaluate';
 import { applyPrintedKey, applyReview, audit, corrections, type Extraction, type Reading } from './review';
 
+const pendingMark = /^(?:IP|NG|W|INC|INCOMPLETE|IN PROGRESS|WITHDRAWN|NO GRADE)$/i;
+
 // The search request is a separate conversation. Never send a file, a course,
 // an earned grade, a filename, prior response IDs or raw OCR to the search tool.
 export function researchQuery(reading: Reading) {
   const p = reading.context;
   if (!p || process.env.GPA_RESEARCH_ENABLED === 'false') return null;
   const issues = audit(reading).issues;
-  const grades = !reading.printedKey?.length && issues.some(i => i.fields.includes('mapped'));
+  // A catalog cannot supply a student's missing mark or resolve an unfinished
+  // rotation. Re-read the document instead of searching for those values.
+  const marks = reading.courses.map(c => c.grade?.trim() ?? '');
+  if (!marks.some(mark => mark && !pendingMark.test(mark))) return null;
+  const grades = !reading.printedKey?.length && issues.some(i => {
+    const mark = marks[i.row - 1];
+    return i.fields.includes('mapped') && mark && !pendingMark.test(mark);
+  });
+  if (!grades && issues.some(i => i.fields.includes('mapped') && pendingMark.test(marks[i.row - 1])) &&
+    !issues.some(i => i.fields.includes('credits'))) return null;
   const credits = issues.some(i => i.fields.includes('credits')) || ['local','ects','hours'].includes(p.unit);
   if (!grades && !credits) return null;
   const country = p.country && /^[A-Z]{2}$/.test(p.country) && !['XX','ZZ'].includes(p.country)
@@ -142,7 +153,7 @@ export function adjudicate(reading: Reading, sources: Source[], value: unknown):
   }));
   const ledger = fixed.courses.map((row, index) => {
     const matches = grades.filter(rule => row.grade && rule.originals.includes(row.grade.trim()));
-    const unresolved = /^(IP|NG|W|INC|INCOMPLETE|IN PROGRESS|WITHDRAWN|NO GRADE)$/i.test(row.grade?.trim() ?? '');
+    const unresolved = pendingMark.test(row.grade?.trim() ?? '');
     const gradeRule = !unresolved && matches.length === 1 && !reading.printedKey?.length &&
       !row.letter && !row.evidence && !gradeFromText(row.grade ?? '') ? matches[0] : undefined;
     const rules = weights.filter(rule => rule.rows.includes(index + 1));

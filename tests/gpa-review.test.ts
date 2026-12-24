@@ -48,6 +48,61 @@ describe('transcript review loop', () => {
     expect(body(0).text.format.schema.required).toContain('printedCredits');
   });
 
+  it('ignores repairs to catalog-resolved rows, including when another course still lacks a weight', async () => {
+    const context = { institution: 'Instituto Tecnológico de Matamoros', country: 'MX', year: 2018,
+      level: 'undergraduate', program: 'Ingeniería Mecatrónica', unit: 'local', creditColumn: 'credit',
+      discipline: 'engineering', scale: '100' };
+    const base = { ...missing, name: 'Cálculo Integral', grade: '80' };
+    const other = { ...missing, name: 'Specialization', grade: '75' };
+    provider.mockResolvedValueOnce(answer({ complete: true, courses: [base, other], context }))
+      .mockResolvedValueOnce(answer({ ...noChanges, repairs: [
+        { row: 1, source, course: { ...base, credits: '100' } },
+        { row: 2, source: 'page 1 row 2', course: { ...other, credits: '6' } },
+      ] }));
+    const { result, passes } = await analyze();
+    const review = JSON.parse(body(1).input[0].content[1].text);
+    expect(review.issues).toEqual([{ row: 2, fields: ['credits'], needsReview: false }]);
+    expect(review.courses).toEqual([base, other]);
+    expect(result.courses.map(c => c.credits)).toEqual(['2.5', '3']);
+    expect(passes).toBe(2);
+  });
+
+  it('retains a verified curriculum weight if a speculative rename would drop it', async () => {
+    const context = { institution: 'University of Medical Sciences of Havana', country: 'CU', year: 2019,
+      level: 'professional', program: 'Medicina', unit: 'unknown', creditColumn: 'none',
+      discipline: 'medicine', scale: '5' };
+    const first = { ...missing, review: true, name: 'Cirugía', grade: 'Bien' };
+    provider.mockResolvedValueOnce(answer({ complete: true, courses: [first], context }))
+      .mockResolvedValueOnce(answer({ ...noChanges, repairs: [
+        { row: 1, source, course: { ...first, name: 'Cirugía II', review: false } },
+      ] }));
+    const { result, passes } = await analyze();
+    expect(result.courses[0]).toMatchObject({ name: 'Cirugía', credits: '3', review: true });
+    expect(passes).toBe(2);
+  });
+
+  it('preserves repeats and weighted results across equivalent headings and row order', async () => {
+    const programs = ['Ciências da Terra e Geo-Recursos', 'Licenciatura em Ciências da Terra e Geo‑Recursos',
+      'EARTH SCIENCES AND GEORESOURCES'];
+    const schools = ['Universidade Católica de Angola (UCAN)', 'Catholic University of Angola'];
+    const courses = [{ ...missing, name: 'Mineralogia', grade: '15' }, { ...missing, name: 'ÉTICA I', grade: '10' },
+      { ...missing, name: 'Mineralogia', grade: '8' }];
+    for (const program of programs) {
+      for (const institution of schools) {
+        const context = { country: 'AO', unit: 'unknown', year: 2023, level: 'undergraduate', creditColumn: 'none',
+          discipline: 'sciences', scale: '20', program, institution };
+        for (const order of [courses, [...courses].reverse()]) {
+          provider.mockResolvedValueOnce(answer({ context, courses: order, complete: true }));
+          const { result, passes } = await analyze();
+          const summary = courseSummary(result.courses.map((r, i) => courseRow(i, r)), !result.complete);
+          expect(summary).toMatchObject({ gpaCredits: 7.5, gpa: 12.25 / 7.5, reviewCount: 3 });
+          expect(passes).toBe(1);
+        }
+      }
+    }
+    expect(provider).toHaveBeenCalledTimes(12);
+  });
+
   it('uses a single printed key for numeric rows without another model call or cross-file reuse', async () => {
     const numeric = { ...course, grade: '82' };
     const reading = { complete: true, courses: [numeric, { ...numeric, grade: '90' }] };
@@ -230,5 +285,25 @@ describe('review acceptance', () => {
   it('rechecks totals as soon as the missing weight becomes readable', () => {
     const reading = { ...clean, courses: [missing], printedCredits: '6' };
     expect(audit(repair(reading, course))).toMatchObject({ complete: false, creditGap: 3 });
+  });
+
+  it('requires a second confirmation, both printed controls and no issues to clear coverage alone', () => {
+    const reading = { ...clean, complete: false, printedAttempts: 1, printedCredits: '3' };
+    expect(applyReview(reading, noChanges)).toEqual({ ...reading, complete: true });
+    expect(applyReview(reading, { ...noChanges, complete: false })).toBe(reading);
+    for (const partial of [{ printedAttempts: null }, { printedCredits: null }, { printedCredits: '6' },
+      { printedAttempts: 2 }, { courses: [flagged] }]) {
+      const original = { ...reading, ...partial };
+      expect(applyReview(original, noChanges)).toBe(original);
+    }
+  });
+
+  it('prevents repairs and inserts from inventing a missing credit column', () => {
+    const context = { institution: null, country: null, year: null, level: 'undergraduate', unit: 'unknown',
+      discipline: 'arts', scale: 'letters', creditColumn: 'none' } as const;
+    const reading = { complete: false, courses: [missing], context };
+    const next = applyReview(reading, { ...noChanges, repairs: [{ row: 1, source, course }],
+      additions: [{ afterRow: 1, source: 'p2 row 1', course: { ...course, name: 'Another course' } }] });
+    expect(next.courses.map(c => c.credits)).toEqual([null,null]);
   });
 });

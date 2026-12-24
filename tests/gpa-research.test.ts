@@ -22,6 +22,15 @@ const summary = (result: ReturnType<typeof adjudicate>) =>
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
 describe('public GPA references', () => {
+  it('skips public search for entirely absent marks and isolated unfinished rotations', () => {
+    for (const grade of [null, ' ', 'IP', 'NG', 'In progress']) {
+      expect(researchQuery({ ...reading, courses: [{ ...row, grade, credits: null }] })).toBeNull();
+    }
+    const pending = { ...row, grade: 'W' };
+    expect(researchQuery({ ...reading, courses: [{ ...row, grade: 'A' }, pending] })).toBeNull();
+    expect(researchQuery({ ...reading, courses: [row, pending] })).toMatchObject({ grades: true });
+  });
+
   it('restricts the web request to academic context without grades, files or course data', () => {
     const query = researchQuery(reading)!;
     expect(query).toMatchObject({ country: 'United Kingdom', institution: 'Example University', credits: true, grades: true });

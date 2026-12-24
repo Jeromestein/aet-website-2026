@@ -96,6 +96,20 @@ export function audit(reading: Reading) {
   return { issues, countGap, creditGap, complete };
 }
 
+// Review only gaps left after deterministic conversion. Compare document
+// totals in original units and keep the reader's uncertainty flags separate
+// from the UI review flags on every catalog-based estimate.
+export function reviewAudit(reading: Reading, local: Extraction | null) {
+  const raw = audit(reading);
+  if (!local) return raw;
+  const issues = raw.issues.flatMap(issue => {
+    const remaining = check(local.courses[issue.row - 1]).fields;
+    const fields = issue.fields.filter(field => remaining.includes(field));
+    return fields.length || issue.needsReview ? [{ ...issue, fields }] : [];
+  });
+  return { ...raw, complete: raw.complete && local.complete, issues };
+}
+
 function repair(original: Row, proposal: Row) {
   const before = check(original);
   if (!before.needsReview && !before.fields.length) return original;
@@ -123,10 +137,13 @@ export function applyReview(reading: Reading, edits: z.infer<typeof corrections>
   const before = audit(reading);
   const rows = [...reading.courses];
   const touched = new Set<number>();
+  // A document-only repair may not manufacture a column. Verified weights
+  // are applied separately and always keep a citation.
+  const noColumn = reading.context?.creditColumn === 'none' && reading.courses.every(c => !c.credits?.trim());
   for (const { row, course } of edits.repairs) {
     if (row > rows.length || touched.has(row)) return reading;
     touched.add(row);
-    rows[row - 1] = repair(rows[row - 1], course);
+    rows[row - 1] = repair(rows[row - 1], noColumn ? { ...course, credits: rows[row - 1].credits } : course);
   }
 
   const additions = edits.additions;
@@ -141,14 +158,18 @@ export function applyReview(reading: Reading, edits: z.infer<typeof corrections>
     }
     // Insert backwards so anchors never move, including repeated attempts.
     for (const { afterRow, course } of [...additions].reverse().sort((a, b) => b.afterRow - a.afterRow)) {
-      rows.splice(afterRow, 0, course);
+      rows.splice(afterRow, 0, noColumn ? { ...course, credits: null } : course);
     }
   }
   const changed = rows.some((row, i) => row !== reading.courses[i]);
-  if (!changed) return reading;
+  // A second reading can resolve a coverage flag without inserting a fake
+  // row only when both independent printed controls reconcile exactly.
+  const reconciled = !reading.complete && edits.complete && before.countGap === 0 &&
+    before.creditGap === 0 && !before.issues.length;
+  if (!changed && !reconciled) return reading;
   const next = {
     ...reading, courses: rows,
-    complete: edits.complete && (reading.complete || additions.length > 0),
+    complete: edits.complete && (reading.complete || additions.length > 0 || reconciled),
   };
   const after = audit(next);
   if (before.creditGap !== null && (after.creditGap === null ||

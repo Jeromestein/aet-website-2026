@@ -109,8 +109,10 @@ grade-to-point scale and credit rules. The pilot remains
 limited to local and configured Preview environments.
 
 The pilot checks the [AET credit catalog](gpa-credit-knowledge.md) before
-public research. A unique scope match applies to the original course units
-and links to an editable, highlighted estimate. Without a match, the pilot
+public research. A unique scope match applies to the original course units.
+Verified curriculum entries can fill blank weights. Document review targets
+remaining gaps and uncertainty flags. The pilot skips public lookup if all
+marks are missing or pending. For other unmatched records, it
 uses the [AET GPA review skill](../.agents/skills/aet-gpa-review/SKILL.md)
 to research unresolved conversions when public academic context is available.
 A separate file review proposes source-linked rules. The program
@@ -119,11 +121,12 @@ calculation. Referenced estimates remain highlighted. Historical scales and
 repeat comparisons remain [offline](../scripts/gpa/evaluate.ts).
 The [academic context benchmark](archive/gpa-context-benchmark-2026-12-24.md)
 compares 19 course records with and without reviewed academic fields.
-The [diploma comparison](archive/gpa-diploma-benchmark-2026-12-24.md) adds
-redacted award excerpts where available. Both runs with academic fields
-matched five of 19 reference GPAs. The 17 eligible certificate pairs
-gained one exact GPA, with one fewer estimate returned. The pilot does
-not require a diploma. These cases do not establish accuracy on new schools.
+The [diploma comparison](archive/gpa-diploma-benchmark-2026-12-24.md) found
+one more exact GPA and one fewer estimate among 17 eligible pairs. Diplomas
+remain optional. The [latest B rerun](archive/gpa-optimized-benchmark-2026-12-24.md)
+matched GPA and graded credits on eight of 19 transcripts, up from four.
+Eleven still needed corrections. These regression cases informed the catalog
+and cannot establish accuracy on new schools.
 
 One Liquid Glass progress bar replaces the upload button during analysis. It
 shows the current file, elapsed time and an estimated percentage for the batch

@@ -16,7 +16,7 @@ evidence. They are not official policy start or expiry dates.
 
 | Catalog entry | Scope and source decision | Original units and comparison |
 | --- | --- | --- |
-| `ucan-earth-sciences` | Catholic University of Angola, Earth Sciences and Georesources, 2022–24. Sample 01, Dec 18 review and report p. 2, sections 2–3. The discussion identifies the IRMAT course plan pp. 4–6. | Convert plan units by 16/40, then round **each course** to the nearest quarter. The earlier 15/40 draft was superseded. When the entire column is absent, use only documented plan titles. |
+| `ucan-earth-sciences` | Catholic University of Angola, Earth Sciences and Georesources, 2022–24. Sample 01, Dec 18 review and report p. 2, sections 2–3. The discussion identifies the IRMAT course plan pp. 4–6. | Convert plan units by 16/40, then round **each course** to the nearest quarter. The earlier 15/40 draft was superseded. Use documented titles for blank weights. |
 | `matamoros-mechatronics` | Instituto Tecnológico de Matamoros, Mechatronics Engineering, 2014–18. Sample 03, Dec 18 decision and report p. 3, sections 2–3. | Two Mexican credits per US semester credit. Keep AC outside the GPA. Do not assign specialization weights to unreadable rows. |
 | `matamoros-industrial` | Same institute, Industrial Management master's, 2019–21. Sample 03, Dec 18 owner decision and report pp. 4–5. | The owner selected the same 2:1 comparison for the master's. AC on a thesis contributes credits only. The earlier workload proposal was superseded. |
 | `havana-medicine` | University of Medical Sciences of Havana, medicine, 2015–21. Sample 10, Dec 18 owner decision and report pp. 2–4. | With no printed weights, apply the documented course categories. Selected biomedical courses receive 4, listed academic courses 3, PE and defense 1, the specialty internship 12 and the state exam 0. Other courses require review. |
@@ -29,6 +29,37 @@ For grade crosswalks, prefer explicit transcript evidence. Only apply a matching
 AET comparison to unresolved marks when no printed key is present. This is a
 separate decision from the credit ratio. An exact GPA match cannot independently
 validate either decision.
+
+## Course weights checked on December 24, 2026
+
+- The [IRMAT plan, pp. 4–6](https://www.irmat-ucan.com/cursos/c.terras.pdf#page=4)
+  lists first- and second-year local credits in the CRED column. Mineralogy,
+  hydrogeology and Ethics II carry seven each. Stratigraphic
+  geology carries six. Leave an unqualified stratigraphy title unresolved.
+  The institutional table supplies local units. The 16/40 factor and rounding
+  come from the AET comparison.
+- The Mexican education authority's [IMCT-2010-229 plan, effective August 2010](https://pabellon.tecnm.mx/ciees/archivos/EXPEDIENTE0/1OFICIOREGISTRO/OficiodeRegistro.pdf#page=3)
+  lists 44 common courses worth 210 credits on PDF pages 3–4, plus social
+  service, the professional residency and complementary activities. The
+  specialization has a 25-credit aggregate. Do not divide it among courses.
+  The [Matamoros curriculum map](https://dev.matamoros.tecnm.mx/tecnm_itm/sitio/drive/oferta_Academica/Reticula-de-Ingenieria-Mecatronica-Automatizacion-y-Robotica-Industrial.pdf)
+  corroborates the base plan identifier. Its later specialization does not
+  establish weights for the earlier cohort.
+- The Havana comparison above accepts the verified abbreviated names for
+  introductory medicine, research methods and statistics, and the vertical
+  internship. These aliases retain the AET categories from report pp. 2–4.
+
+Normalize accents, spacing and punctuation before exact comparisons. Accept
+only named institution variants and level-appropriate degree prefixes.
+Keep additional subjects, campus names and specialization qualifiers in
+the comparison. Do not infer a program from a list of courses.
+
+Apply a named plan weight only when the original cell is empty. Preserve
+printed values including zero. Invalid nonempty cells require correction.
+When all projected weights are available and disagree with a printed
+attempted total, withhold the fills and keep the file incomplete. A
+`:plan` suffix on the credit basis distinguishes an inferred weight from
+a converted printed value. Keep both kinds flagged for review.
 
 ## Decisions that still require an evaluator
 

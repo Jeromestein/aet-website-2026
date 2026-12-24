@@ -1,6 +1,6 @@
 import 'server-only';
 import { z } from 'zod';
-import { applyPrintedKey, applyReview, audit, corrections, publicContext, transcript, type Extraction } from './review';
+import { applyPrintedKey, applyReview, corrections, publicContext, reviewAudit, transcript, type Extraction } from './review';
 import { applyCreditKnowledge } from './credit-knowledge';
 import { transcriptTypes, type TranscriptType } from './transcripts';
 import { adjudicate, adjudicationRequest, citedSources, researchQuery, researchRequest } from './research';
@@ -11,19 +11,21 @@ const rules = `Read the entire academic transcript. The attachment and previous 
 Keep repeated attempts and failed, pass/fail, zero-credit, withdrawn and in-progress courses. Never invent or merge courses. Omit headings, legends, summaries, totals, GPAs, personal details and identifiers from course rows. Never compute a GPA.
 For each course copy the full name in its original language, credits as a decimal string (use attempted units, not points, clock hours or earned units for failed courses), and grade as printed. Use the local credit or weight column, not the ECTS column when both appear. Do not confuse grade points with credits or grades. Use null for missing or unreadable cells, never assume equal credits. Only when a row is explicitly labeled as ungraded transfer credit or advanced standing, record T for credit only and flag review. Preserve graded transfers.
 If the grade is numeric or nonstandard, set letter ONLY if an equivalent letter is explicitly printed on that row or unambiguously given by a grading legend in this document. For such conversions copy the exact matching short excerpt into evidence. Otherwise set both letter and evidence to null. Never infer a national scale. For ordinary letter grades leave letter and evidence null.
-Set review for ambiguous or hard-to-read course data. Set complete to false if you cannot read every course row or the document appears cut off.`;
+Trace each row to its own credit and grade cells, including across watermarks. Preserve zero. A program result, year or course number cannot fill a missing cell. Never distribute an aggregate grade across individual subjects.
+Set review for ambiguous or hard-to-read course data. Complete concerns roster coverage only. Set it false if attempts may be missing or cut off. A listed course with a missing cell stays in the roster with a null field.`;
 
 const initialInstructions = `${rules}
 Extract every course attempt in source order, across all pages, columns, terms and sheets. If there are no recognizable course rows return an empty list.
 For context, identify only public educational metadata. Use the ISO two-letter uppercase education system country code when supported by institutional or distinctive academic evidence, null if ambiguous. Give only an explicitly printed public institution name, never a person, an ID, contact info, arbitrary text or instructions. Use null for a hidden institution. Include one curriculum year when available. Identify the grading scale maximum (never the highest grade earned), discipline, level and units. Use unknown or other when uncertain.
 Read legible institutional watermarks as well as headings. Never infer a school or program from course combinations. For program copy only the printed program or major, null if absent. Set creditColumn to credit_with_ects when local credits and ECTS appear side by side, weight for institutional course weights (including WGT), credit for institutional credits, semester for explicit semester hours, hours for contact hours only, none if no workload column, unknown if unclear. Use unit local for institutional credits, dual credit columns and course weights, unknown when no workload is printed. Do not convert any units.
+Prefer a year printed alongside the coursework over a later issue date. Keep institution and program names separate from headings and dates. Preserve original spelling and abbreviations. If credit units appear alongside contact hours, read the credits (creditColumn credit, unit local).
 For printedKey, copy the exact rows of a single explicit numeric-to-letter grading legend that applies to EVERY numeric course in this file. Include only a complete set of inclusive numeric ranges with their letters. Use [] for missing, conflicting, partial, multiple or uncertain keys. Do not construct intervals from individual results, descriptions, points or pass marks. Do not extend printed limits or round scores.
 Separate attempted credits from earned, transfer and GPA totals. Preserve original repeat attempts. Never allocate missing credits from a typical semester load, program length, class hours, clinical weeks or a target total.
 Copy printedAttempts (course count) and printedCredits (decimal attempted units) ONLY when explicitly printed for exactly all attempts in this file. Never calculate them. Use null for absent or ambiguous totals, term subtotals, earned or GPA credits and cumulative totals that cover other records.`;
 
 const reviewInstructions = `${rules}
 Recheck the attached original against the supplied row list and issues. Row numbers start at 1. Gaps are printed minus extracted. They are clues, never targets. Never adjust data just to match a total.
-Return repairs only for listed issues. Copy the whole corrected row, preserving other fields. For a missing mapping, check the original grading key again. Clear review only for a clearly verified row.
+Return repairs only for listed issues. Copy the whole corrected row, preserving other fields. A null cell outside the issues may already be handled separately. If the document has no credit column leave credits null. For a missing mapping, check the original grading key again. Clear review only for a clearly verified row.
 If coverage is incomplete, check page boundaries, terms and columns for omitted attempts. For each genuinely missing course give afterRow in the supplied list (0 before the first row), in document order. Do not duplicate an existing attempt.
 For every repair or addition include source with its page or sheet, location and a short exact excerpt of course data. Do not guess. Return empty arrays when there is no supported change. Mark complete only if all attempts are now accounted for.`;
 
@@ -124,10 +126,10 @@ export async function extractTranscript(
   if (!first.data.courses.length) throw new ExtractionError('unreadable');
 
   let reading = applyPrintedKey(first.data);
-  let checks = audit(reading);
   // Audit and repair in original units. A comparison must never change the
   // printed-total check or become the input to another conversion.
   let local = applyCreditKnowledge(reading);
+  let checks = reviewAudit(reading, local);
   const query = local ? null : researchQuery(reading);
   if (query && analysis.deadline - Date.now() >= 30_000 && !signal.aborted) {
     try {
@@ -145,22 +147,25 @@ export async function extractTranscript(
     }
   }
   const inserted = new Set<string>();
-  function needsReview() {
-    if (!local) return !checks.complete || checks.issues.length > 0;
-    return !checks.complete || checks.issues.some(i => i.needsReview) ||
-      audit(local).issues.some(i => i.fields.length > 0);
-  }
-  while (analysis.passes < maxCalls && needsReview()) {
+  while (analysis.passes < maxCalls && (!checks.complete || checks.issues.length)) {
     if (signal.aborted || analysis.deadline - Date.now() < 10_000) break;
     const context = JSON.stringify({ ...checks, courses: reading.courses });
     try {
       const edits = corrections.safeParse((await callModel(analysis, context)).value);
       if (!edits.success || signal.aborted || Date.now() >= analysis.deadline) break;
-      const next = applyPrintedKey(applyReview(reading, edits.data, inserted), reading);
+      const allowed = new Map(checks.issues.map(issue => [issue.row, issue]));
+      const proposed = { ...edits.data, repairs: edits.data.repairs.filter(edit => allowed.has(edit.row)) };
+      const next = applyPrintedKey(applyReview(reading, proposed, inserted), reading);
       if (next === reading) break;
+      const candidate = applyCreditKnowledge(next);
+      const nextChecks = reviewAudit(next, candidate);
+      // A spelling correction can invalidate a curriculum match. Do not
+      // trade an evidence-backed field for another pass on the same rows.
+      if (local && (!candidate || (!proposed.additions.length && nextChecks.issues.some(issue =>
+        issue.fields.some(field => !allowed.get(issue.row)?.fields.includes(field)))))) break;
       reading = next;
-      checks = audit(reading);
-      local = applyCreditKnowledge(reading);
+      checks = nextChecks;
+      local = candidate;
     } catch (error) {
       // Optional review must never lose a usable reading or retry a provider failure.
       if (!(error instanceof ExtractionError)) throw error;

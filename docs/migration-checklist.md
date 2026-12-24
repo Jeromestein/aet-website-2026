@@ -96,6 +96,8 @@ preserves migration history and acceptance evidence.
   on all 19 cases, preserving the grade references and original course images.
 - [x] Compare [diploma excerpts against the academic baseline](archive/gpa-diploma-benchmark-2026-12-24.md)
   on 17 eligible programs and report two unchanged inputs separately.
+- [x] Verify scoped program aliases, missing curriculum weights and review
+  safeguards on the [same 19 group B transcripts](archive/gpa-optimized-benchmark-2026-12-24.md).
 - [ ] Measure course-level recall and manual corrections against verified
   course rows. The current benchmark provides aggregate grades and credits.
 - [x] Verify that one estimated percentage bar replaces the GPA upload button,
