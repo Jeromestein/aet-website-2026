@@ -1,15 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { startTransition, useEffect, useRef, useState } from 'react';
 import { CircleCheck, FileImage, FileSpreadsheet, FileText, LockKeyhole, Plus, Upload, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import '@/components/ui/glass-utilities.css';
 import { formatFileSize } from '@/lib/dropbox/shared';
 import { acceptedFiles, MAX_FILES, MAX_MB, selectTranscripts, transcriptTypes } from '@/lib/gpa/transcripts';
-import { courseRow, type Course } from '@/lib/gpa/courses';
-import type { Extraction } from '@/lib/gpa/extract';
+import { courseRow, courseSummary, type Course } from '@/lib/gpa/courses';
+import { analyzeTranscript, type Progress } from '@/lib/gpa/upload-client';
 import { CourseEditor } from './course-editor';
+import { AnalysisProgress, FileActivity } from './analysis-progress';
 import styles from './gpa.module.css';
 
 type Selection = ReturnType<typeof selectTranscripts>;
@@ -34,11 +35,15 @@ export function TranscriptUpload() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [errors, setErrors] = useState<Selection['errors']>([]);
   const [dragging, setDragging] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<Progress | null>(null);
+  const busy = progress !== null;
   const hasFiles = entries.length > 0;
   const full = entries.length >= MAX_FILES;
   const pending = entries.filter(entry => ['ready', 'failed', 'busy', 'unavailable'].includes(entry.status));
   const extracted = entries.filter(entry => entry.status === 'uploaded');
+  const allRead = hasFiles && extracted.length === entries.length;
+  const summary = courseSummary(extracted.flatMap(entry => entry.rows), !allRead || extracted.some(entry => !entry.complete));
+  const reviewCount = summary.invalidCount + summary.reviewCount;
   const courseId = useRef(0);
   const showResults = useRef(false);
   const limits = { count: MAX_FILES, size: MAX_MB };
@@ -48,9 +53,16 @@ export function TranscriptUpload() {
     if (busy || !showResults.current) return;
     showResults.current = false;
     if (!extracted.length || extracted.length !== entries.length) return;
-    const title = document.getElementById('course-title');
-    title?.focus({ preventScroll: true });
-    title?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const focusResults = () => {
+      const title = document.getElementById('course-title');
+      title?.focus({ preventScroll: true });
+      title?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth' });
+    };
+    if (reducedMotion) return focusResults();
+    // Let the bar finish filling before scrolling the result into view.
+    const timer = window.setTimeout(focusResults, 500);
+    return () => window.clearTimeout(timer);
   }, [busy, entries.length, extracted.length]);
 
   function select(files: FileList) {
@@ -71,36 +83,61 @@ export function TranscriptUpload() {
     const controller = new AbortController();
     request.current = controller;
     showResults.current = true;
-    setBusy(true);
     setErrors([]);
     try {
-      for (const item of pending) {
+      for (const [index, item] of pending.entries()) {
         if (controller.signal.aborted) break;
+        const current = { index: index + 1, count: pending.length };
+        setProgress({ ...current, phase: 'sending' });
         update(item.file, { status: 'uploading' });
         try {
-          const response = await fetch('/api/gpa-calculator/upload', {
-            method: 'POST', body: item.file, headers: { 'Content-Type': item.type, 'X-GPA-Action': 'extract' },
-            signal: AbortSignal.any([controller.signal, AbortSignal.timeout(170_000)]),
-          });
-          const result = await response.json();
-          if (!response.ok) {
-            const status = ['busy', 'unavailable', 'unreadable', 'incomplete'].includes(result.error)
-              ? result.error : [400, 413, 415, 422].includes(response.status) ? 'invalid' : 'failed';
-            update(item.file, { status });
+          const analysis = await analyzeTranscript(item.file, item.type, controller.signal,
+            transfer => setProgress({ ...current, ...transfer }));
+          if (controller.signal.aborted) break;
+          if (analysis.status !== 'uploaded') {
+            update(item.file, { status: analysis.status });
             continue;
           }
-          if (result.size !== item.file.size || result.type !== item.type || !result.courses?.length) throw new Error();
-          const { courses, complete } = result as Extraction;
-          update(item.file, { status: 'uploaded', complete, rows: courses.map(row => courseRow(++courseId.current, row)) });
+          const { courses, complete } = analysis.result;
+          const rows = courses.map(row => courseRow(++courseId.current, row));
+          if (current.index === current.count) {
+            // Keep feedback responsive while React checks the rows and renders a long table.
+            setProgress({ ...current, phase: 'checking' });
+            startTransition(() => update(item.file, { status: 'uploaded', complete, rows }));
+          } else {
+            update(item.file, { status: 'uploaded', complete, rows });
+          }
         } catch {
           if (!controller.signal.aborted) update(item.file, { status: 'failed' });
         }
       }
     } finally {
       request.current = null;
-      setBusy(false);
+      if (!controller.signal.aborted) startTransition(() => setProgress(null));
     }
   }
+
+  const fileList = hasFiles && <ul className={styles.list} aria-live="polite">
+    {entries.map(({ file, type, status }) => {
+      const Icon = type === transcriptTypes.xlsx ? FileSpreadsheet : type === transcriptTypes.pdf ? FileText : FileImage;
+      return <li key={JSON.stringify([file.name, file.size, file.lastModified])} data-state={status}>
+        <Icon className={styles.fileIcon} size={23} aria-hidden="true" />
+        <div className={styles.details}>
+          <strong><bdi>{file.name}</bdi></strong>
+          {(!busy || entries.length > 1) && <span>{formatFileSize(file.size, locale)}</span>}
+        </div>
+        <span className={styles.status}>
+          {status === 'uploaded' && <CircleCheck size={17} aria-hidden="true" />}
+          {status === 'uploading' && progress ? <FileActivity progress={progress} /> : t(status)}
+        </span>
+        {!busy && <button type="button" className={styles.remove}
+          aria-label={t('remove', { name: file.name })} onClick={() => {
+            setEntries(current => current.filter(item => item.file !== file));
+            setErrors([]);
+          }}><X size={19} aria-hidden="true" /></button>}
+      </li>;
+    })}
+  </ul>;
 
   return <section className={styles.upload} data-status-glass="" aria-labelledby="transcript-title">
     <input ref={picker} hidden type="file" multiple accept={acceptedFiles} disabled={busy || full}
@@ -136,38 +173,20 @@ export function TranscriptUpload() {
     {errors.length > 0 && <ul className={styles.errors} role="alert">
       {errors.map(({ name, reason }, i) => <li key={i}><bdi>{name}</bdi> — {t(reason, limits)}</li>)}
     </ul>}
-    {hasFiles && <ul className={styles.list} aria-live="polite">
-      {entries.map(({ file, type, status }) => {
-        const Icon = type === transcriptTypes.xlsx ? FileSpreadsheet : type === transcriptTypes.pdf ? FileText : FileImage;
-        return <li key={JSON.stringify([file.name, file.size, file.lastModified])} data-state={status}>
-          <Icon className={styles.fileIcon} size={23} aria-hidden="true" />
-          <div className={styles.details}>
-            <strong><bdi>{file.name}</bdi></strong>
-            <span>{formatFileSize(file.size, locale)}</span>
-          </div>
-          <span className={styles.status}>
-            {status === 'uploaded' && <CircleCheck size={17} aria-hidden="true" />}
-            {t(status)}
-          </span>
-          <button type="button" className={styles.remove} disabled={busy}
-            aria-label={t('remove', { name: file.name })} onClick={() => {
-              setEntries(current => current.filter(item => item.file !== file));
-              setErrors([]);
-            }}><X size={19} aria-hidden="true" /></button>
-        </li>;
-      })}
-    </ul>}
-    {(busy || pending.length > 0) && <div className={styles.actions}>
+    {busy || allRead ? <AnalysisProgress progress={progress} reviewCount={reviewCount}
+      needsReview={summary.gpa === null || reviewCount > 0}>{fileList}</AnalysisProgress> : fileList}
+    {!busy && pending.length > 0 && <div className={styles.actions}>
       <p id="upload-scope">{t('scope')}</p>
-      <GlassButton size="lg" pull={false} material="tinted" className={styles.primary}
-        icon={<Upload />} iconPosition="start" disabled={busy} onClick={upload} aria-describedby="upload-scope transcript-privacy">
-        {t(busy ? 'uploading' : pending.some(item => item.status === 'ready') ? 'upload' : 'retry')}
+      <GlassButton size="lg" pull={false} material="tinted" className={styles.primary} tempo="quick"
+        icon={<Upload aria-hidden="true" />} iconPosition="start" onClick={upload}
+        aria-describedby="upload-scope transcript-privacy">
+        {t(pending.some(item => item.status === 'ready') ? 'upload' : 'retry')}
       </GlassButton>
     </div>}
     <p className={styles.privacy} id="transcript-privacy">
       <LockKeyhole size={15} aria-hidden="true" />{t('privacy')}
     </p>
-    {extracted.length > 0 && <CourseEditor files={extracted} pending={extracted.length !== entries.length}
+    {extracted.length > 0 && <CourseEditor files={extracted} pending={!allRead} summary={summary}
       onChange={(file, rows) => update(file, { rows })}
       onAdd={entry => update(entry.file, { rows: [...entry.rows, courseRow(++courseId.current)] })}
       onConfirm={file => update(file, { complete: true })} />}

@@ -4,7 +4,7 @@ import { useRef } from 'react';
 import { Check, Plus, Table2, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { DEFAULT_SCALE, GRADE_POINTS, SCALE_GRADES } from '@/lib/crm/gpa';
-import { assessCourse, courseSummary, gradeFromText, type Course } from '@/lib/gpa/courses';
+import { assessCourse, gradeFromText, type courseSummary, type Course } from '@/lib/gpa/courses';
 import {
   GlassAccordion, GlassAccordionContent, GlassAccordionItem, GlassAccordionTrigger,
 } from '@/components/liquid-glass/glass-accordion';
@@ -14,6 +14,7 @@ import styles from './course-editor.module.css';
 type CourseFile = { file: File; rows: Course[]; complete: boolean };
 type Props = {
   files: CourseFile[];
+  summary: ReturnType<typeof courseSummary>;
   pending: boolean;
   onChange: (file: File, rows: Course[]) => void;
   onAdd: (entry: CourseFile) => void;
@@ -55,13 +56,12 @@ function GradingScale({ format }: { format: (value: number, digits: number) => s
   </GlassAccordion>;
 }
 
-export function CourseEditor({ files, pending, onChange, onAdd, onConfirm }: Props) {
+export function CourseEditor({ files, summary, pending, onChange, onAdd, onConfirm }: Props) {
   const editor = useRef<HTMLElement>(null);
   const t = useTranslations('gpa');
   const locale = useLocale();
-  const rows = files.flatMap(entry => entry.rows);
+  const courseCount = files.reduce((count, file) => count + file.rows.length, 0);
   const incompleteFiles = files.filter(entry => !entry.complete);
-  const summary = courseSummary(rows, pending || incompleteFiles.length > 0);
   const hasIssues = summary.invalidCount > 0 || (summary.gpa !== null && summary.reviewCount > 0);
   const format = (value: number | null, digits = 0) => value === null ? '—' :
     value.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits || 3 });
@@ -83,7 +83,7 @@ export function CourseEditor({ files, pending, onChange, onAdd, onConfirm }: Pro
     <div role="status" data-glass-skip="" className={styles.summary}>
       <dl>
         <div><dt>{t('estimate')}</dt><dd>{format(summary.gpa, 2)} <small>/ {format(DEFAULT_SCALE['A+'], 2)}</small></dd></div>
-        <div><dt>{t('courseCount')}</dt><dd>{rows.length}</dd></div>
+        <div><dt>{t('courseCount')}</dt><dd>{courseCount}</dd></div>
         <div><dt>{t('totalCredits')}</dt><dd>{format(summary.totalCredits)}</dd></div>
         <div><dt>{t('gpaCredits')}</dt><dd>{format(summary.gpaCredits)}</dd></div>
       </dl>
@@ -96,7 +96,7 @@ export function CourseEditor({ files, pending, onChange, onAdd, onConfirm }: Pro
             {t(summary.invalidCount ? 'findField' : 'findCourse')}
           </button>
         </div> : <p data-warning={!summary.ready}>
-          {!rows.length ? t('emptyTable') : summary.gpa === null ? t('noGraded') : t('reviewHint')}
+          {!courseCount ? t('emptyTable') : summary.gpa === null ? t('noGraded') : t('reviewHint')}
         </p>
       )}
       {incompleteFiles.map(({ file, rows }, index) => (

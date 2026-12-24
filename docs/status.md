@@ -102,6 +102,12 @@ flagged course. Course Review includes a Liquid Glass accordion with the AET
 grade-to-point scale and credit rules. The pilot remains
 limited to local and configured Preview environments.
 
+One Liquid Glass progress bar replaces the upload button during analysis. It
+shows the current file, elapsed time and an estimated percentage for the batch
+based on bytes sent, time spent reading and streamed review rounds. It reaches
+100% once every file has returned course rows. The indicator then shows whether
+the GPA is ready or courses need review and updates as users edit the list.
+
 Only active staff signed in as `tech@meiyugroup.org` can open **Test** or access
 its staff APIs. Production directs Test to the dedicated Preview CRM after login.
 Local Test list loading is blocked by the missing legacy Preview relation

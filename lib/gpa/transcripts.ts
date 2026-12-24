@@ -1,6 +1,7 @@
 export const MAX_FILES = 5;
 export const MAX_MB = 4;
 export const MAX_BYTES = MAX_MB * 1024 * 1024;
+export const progressFormat = 'application/x-ndjson';
 
 export const transcriptTypes = {
   pdf: 'application/pdf',
