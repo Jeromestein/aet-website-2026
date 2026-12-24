@@ -2,7 +2,7 @@ import type { Extraction } from './extract';
 import { progressFormat, type TranscriptType } from './transcripts';
 
 export type Transfer = { phase: 'sending'; percent?: number } | { phase: 'reading' } |
-  { phase: 'checking'; round?: number };
+  { phase: 'checking'; round?: number; stage?: 'research' | 'adjudication' };
 export type Progress = { index: number; count: number } & Transfer;
 
 // Each file gets an equal share of the batch. Leave room for optional reviews
@@ -63,9 +63,10 @@ export function analyzeTranscript(
         const line = text.slice(offset, end);
         offset = end + 1;
         try {
-          const { pass } = JSON.parse(line);
+          const { pass, stage } = JSON.parse(line);
           if (pass === 1) startReading();
-          else if (Number.isInteger(pass) && pass > 1) onProgress({ phase: 'checking', round: pass - 1 });
+          else if (Number.isInteger(pass) && pass > 1) onProgress({ phase: 'checking', round: pass - 1,
+            ...(stage === 'research' || stage === 'adjudication' ? { stage } : {}) });
         } catch { /* Only the final record determines success. */ }
       }
     };

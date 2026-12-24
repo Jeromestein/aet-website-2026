@@ -9,6 +9,7 @@ import { formatFileSize } from '@/lib/dropbox/shared';
 import { acceptedFiles, MAX_FILES, MAX_MB, selectTranscripts, transcriptTypes } from '@/lib/gpa/transcripts';
 import { courseRow, courseSummary, type Course } from '@/lib/gpa/courses';
 import { analyzeTranscript, type Progress } from '@/lib/gpa/upload-client';
+import type { Extraction } from '@/lib/gpa/extract';
 import { CourseEditor } from './course-editor';
 import { AnalysisProgress, FileActivity } from './analysis-progress';
 import styles from './gpa.module.css';
@@ -18,6 +19,7 @@ type Entry = Selection['accepted'][number] & {
   status: 'ready' | 'uploading' | 'uploaded' | 'invalid' | 'failed' | 'busy' | 'unavailable' | 'unreadable' | 'incomplete';
   rows: Course[];
   complete: boolean;
+  sources?: Extraction['sources'];
 };
 
 function TranscriptIcon() {
@@ -74,7 +76,7 @@ export function TranscriptUpload() {
     }))]);
   }
 
-  function update(file: File, changes: Partial<Pick<Entry, 'status' | 'rows' | 'complete'>>) {
+  function update(file: File, changes: Partial<Pick<Entry, 'status' | 'rows' | 'complete' | 'sources'>>) {
     setEntries(current => current.map(entry => entry.file === file ? { ...entry, ...changes } : entry));
   }
 
@@ -98,14 +100,14 @@ export function TranscriptUpload() {
             update(item.file, { status: analysis.status });
             continue;
           }
-          const { courses, complete } = analysis.result;
+          const { courses, complete, sources } = analysis.result;
           const rows = courses.map(row => courseRow(++courseId.current, row));
           if (current.index === current.count) {
             // Keep feedback responsive while React checks the rows and renders a long table.
             setProgress({ ...current, phase: 'checking' });
-            startTransition(() => update(item.file, { status: 'uploaded', complete, rows }));
+            startTransition(() => update(item.file, { status: 'uploaded', complete, rows, sources }));
           } else {
-            update(item.file, { status: 'uploaded', complete, rows });
+            update(item.file, { status: 'uploaded', complete, rows, sources });
           }
         } catch {
           if (!controller.signal.aborted) update(item.file, { status: 'failed' });

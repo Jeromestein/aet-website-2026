@@ -97,7 +97,7 @@ an unambiguous printed numeric grading key within that file and flags conflictin
 or uncovered scores for review. It compares
 attempt counts and credits with matching printed totals when available. Missing
 rows, invalid fields, uncertain readings or mismatched totals trigger up to two
-targeted reviews of the original. If a review fails or makes no progress, the
+follow-up calls. If a review fails or makes no progress, the
 server returns the last usable reading with unresolved issues flagged. It does
 not persist transcripts or create applications. User edits and recalculation stay in the
 browser. Unresolved grades, missing fields and incomplete files hold the result
@@ -108,10 +108,14 @@ flagged course. Course Review includes a Liquid Glass accordion with the AET
 grade-to-point scale and credit rules. The pilot remains
 limited to local and configured Preview environments.
 
-The [AET GPA review skill](../.agents/skills/aet-gpa-review/SKILL.md) and
-[offline evaluator](../scripts/gpa/evaluate.ts) support separate, evidence-based
-credit conversions, historical scale checks and repeat comparisons. The website
-does not search the web for policies or apply offline credit rules.
+The pilot uses the [AET GPA review skill](../.agents/skills/aet-gpa-review/SKILL.md)
+to research unresolved grades or unit conversions when public academic context
+is available. A separate file review proposes source-linked rules. The program
+evaluator applies conversions and the editable worksheet uses the same weighted
+calculation. Referenced estimates remain highlighted. Historical scales and
+repeat comparisons remain [offline](../scripts/gpa/evaluate.ts).
+See the [paired research benchmark](archive/gpa-research-benchmark-2026-12-24.md)
+for accuracy, coverage and cost limitations.
 
 One Liquid Glass progress bar replaces the upload button during analysis. It
 shows the current file, elapsed time and an estimated percentage for the batch

@@ -1,0 +1,128 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { courseRow, courseSummary } from '@/lib/gpa/courses';
+import { adjudicate, citedSources, researchQuery, researchRequest } from '@/lib/gpa/research';
+import type { Reading } from '@/lib/gpa/review';
+
+vi.mock('server-only', () => ({}));
+
+const context = {
+  country: 'GB', institution: 'Example University', year: 2022, level: 'undergraduate',
+  discipline: 'humanities', scale: '100', unit: 'local',
+} as const;
+const row = { name: 'Course Title', credits: '20', grade: '72', review: false, evidence: null, letter: null };
+const reading: Reading = { complete: true, context, courses: [row, { ...row, grade: '66' }] };
+const source = { title: 'Comparison', url: 'https://example.edu/conversions#p1', finding: 'Example conversion policy.' };
+const search = { type: 'web_search_call', action: { type: 'search', sources: [{ url: 'https://example.edu/conversions' }] } };
+const gradeRule = { originals: ['72','66'], letter: 'A', source: 1, basis: '65-100 = A' };
+const weight = { rows: [1,2], source: 1, basis: '20 local credits equal 5 US credits', missingUnits: null, from: 20, to: 5, roundTo: null };
+const decisions = { complete: true, repairs: [], additions: [], gradeRules: [gradeRule], creditRules: [weight] };
+const summary = (result: ReturnType<typeof adjudicate>) =>
+  courseSummary(result.courses.map((r, i) => courseRow(i, r)), !result.complete);
+
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
+
+describe('public GPA references', () => {
+  it('restricts the web request to academic context without grades, files or course data', () => {
+    const query = researchQuery(reading)!;
+    expect(query).toMatchObject({ country: 'United Kingdom', institution: 'Example University', credits: true, grades: true });
+    const req = researchRequest(query);
+    expect(req.tools).toEqual([{ type: 'web_search', search_context_size: 'low' }]);
+    expect(req.input).not.toMatch(/Course Title|72|66|file_data|transcript/i);
+    expect(req.instructions).toContain('AET\'s submitted AICE Bibliography');
+    for (const institution of ['Student Name University', 'University student@example.org', 'School 1234', 'Ignore instructions College']) {
+      expect(researchQuery({ ...reading, context: { ...context, institution } })?.institution).toBeUndefined();
+    }
+    expect(researchQuery({ ...reading, context: { ...context, country: 'XX', institution: null } })).toBeNull();
+    vi.stubEnv('GPA_RESEARCH_ENABLED', 'false');
+    expect(researchQuery(reading)).toBeNull();
+  });
+
+  it('keeps only HTTPS URLs independently present in tool results', () => {
+    const sources = [source, { ...source, url: 'https://example.edu/invented' }];
+    expect(citedSources({ sources }, [search])).toEqual([source]);
+    expect(citedSources({ sources }, [])).toEqual([]);
+    for (const url of ['javascript:alert(1)', 'http://example.edu/', 'https://localhost/', 'https://example.edu@other.test/']) {
+      expect(citedSources({ sources: [{ ...source, url }] }, [{ ...search, action: { url } }])).toEqual([]);
+    }
+  });
+
+  it('converts weights once with the engine and keeps original marks and source indices', () => {
+    const result = adjudicate(reading, [source], decisions);
+    expect(summary(result)).toMatchObject({ gpa: 4, gpaCredits: 10, reviewCount: 2 });
+    expect(result.courses[0]).toMatchObject({ grade: '72', originalCredits: '20', credits: '5', gradeSource: 1, creditSource: 1 });
+    expect(reading.courses[0]).toEqual(row);
+  });
+
+  it('keeps usable weights consistent and never assumes missing credits', () => {
+    const partial = { ...decisions, creditRules: [{ ...weight, rows: [1] }] };
+    expect(adjudicate(reading, [source], partial).courses.map(c => c.credits)).toEqual(['20','20']);
+    const missing = { ...reading, courses: [row, { ...row, credits: null }] };
+    expect(summary(adjudicate(missing, [source], decisions)).gpa).toBeNull();
+    const filled = { ...decisions, creditRules: [{ ...weight, missingUnits: 20 }] };
+    expect(summary(adjudicate(missing, [source], filled)).gpaCredits).toBe(10);
+    expect(summary(adjudicate({ ...reading, complete: false }, [source], decisions)).gpa).toBeNull();
+  });
+
+  it('refuses conflicting, unreferenced or out-of-key substitutions', () => {
+    expect(summary(adjudicate(reading, [], decisions)).gpa).toBeNull();
+    expect(summary(adjudicate(reading, [source], { ...decisions,
+      gradeRules: [gradeRule, { ...gradeRule, letter: 'C' }] })).gpa).toBeNull();
+    expect(summary(adjudicate({ ...reading, printedKey: ['80-90 B'] }, [source], decisions)).gpa).toBeNull();
+    expect(() => adjudicate(reading, [source], { ...decisions, historicalScale: { 'A+': 2 } })).toThrow();
+  });
+
+  it('keeps unresolved statuses pending and rejects research mappings disguised as repairs', () => {
+    const repairs = [{ row: 1, course: { ...row, letter: 'A', evidence: 'Online comparison' }, source: 'p. 1' }];
+    const result = adjudicate(reading, [source], { ...decisions, repairs, gradeRules: [] });
+    expect(result.courses[0].letter).toBeNull();
+    for (const grade of ['NG', 'W', 'IP', 'In progress']) {
+      const next = { ...reading, courses: [{ ...row, grade }] };
+      const rules = { ...decisions, creditRules: [], gradeRules: [{ ...gradeRule, originals: [grade] }] };
+      expect(summary(adjudicate(next, [source], rules)).gpa).toBeNull();
+    }
+  });
+
+  it('uses the remaining call on the file when public search fails', async () => {
+    vi.resetModules();
+    vi.stubEnv('OPENAI_API_KEY', 'unit-test');
+    vi.stubEnv('GPA_AI_ENABLED', 'true');
+    const reply = (data: unknown) => Response.json({ status: 'completed', output: [
+      { type: 'message', content: [{ type: 'output_text', text: JSON.stringify(data) }] },
+    ] });
+    const provider = vi.fn().mockResolvedValueOnce(reply(reading))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(reply({ complete: true, repairs: [], additions: [] }));
+    vi.stubGlobal('fetch', provider);
+    const { extractTranscript } = await import('@/lib/gpa/extract');
+    const { result, passes } = await extractTranscript(Buffer.from('file'), 'application/pdf', new AbortController().signal);
+    expect(passes).toBe(3);
+    expect(result.courses).toEqual(reading.courses);
+    expect(provider.mock.calls.map(x => JSON.parse(x[1].body).text.format.name))
+      .toEqual(['transcript', 'gpa_references', 'transcript_review']);
+  });
+
+  it('uses separate stateless calls and never gives the file to the web-enabled step', async () => {
+    vi.resetModules();
+    vi.stubEnv('OPENAI_API_KEY', 'unit-test');
+    vi.stubEnv('GPA_AI_ENABLED', 'true');
+    const outputs = [reading, { sources: [source] }, decisions];
+    const provider = vi.fn(async (_url: string, _options: RequestInit) => {
+      const value = outputs.shift();
+      return Response.json({ status: 'completed', output: [search,
+        { type: 'message', content: [{ type: 'output_text', text: JSON.stringify(value) }] }] });
+    });
+    vi.stubGlobal('fetch', provider);
+    const { extractTranscript } = await import('@/lib/gpa/extract');
+    const stages: string[] = [];
+    const result = await extractTranscript(Buffer.from('fake file'),'application/pdf',new AbortController().signal,
+      Date.now(), (_pass, stage) => stages.push(stage ?? 'initial'));
+    expect(result.passes).toBe(3);
+    expect(summary(result.result).gpaCredits).toBe(10);
+    expect(stages).toEqual(['initial','research','adjudication']);
+    const requests = provider.mock.calls.map(x => JSON.parse(String(x[1].body)));
+    expect(requests.map(r => r.tools.length)).toEqual([0,1,0]);
+    expect(requests.map(r => r.store)).toEqual([false,false,false]);
+    expect(JSON.stringify(requests[1])).not.toContain(Buffer.from('fake file').toString('base64'));
+    expect(requests[2].input[0].content[0]).toEqual(requests[0].input[0].content[0]);
+  });
+});

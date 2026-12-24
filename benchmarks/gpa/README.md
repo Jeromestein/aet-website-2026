@@ -18,7 +18,27 @@ The test checks the file list, SHA-256 digests, PDF structure, upload selection
 and reference arithmetic. It requires no API key or private files. It does not
 measure transcript extraction accuracy.
 
-## Score a run
+## Run the pilot and score saved metrics
+
+The first command makes paid API calls. It uses the local AI configuration
+and a fresh run label. The second works offline. Pass additional labels
+separated by spaces for comparisons. For a resumed run, join disjoint parts
+from the same revision with a comma. Only a local busy response with zero
+provider requests can be replaced. The scorer rejects duplicate predictions.
+
+```sh
+node --env-file=.env.local --import ./scripts/register-server-only.mjs --import tsx scripts/gpa/benchmark.ts trial-01
+node scripts/gpa/score.mjs trial-01
+```
+
+Set `GPA_RESEARCH_ENABLED=false` to test the current document-only path.
+The runner saves timing, token usage, search counts, file digests and anonymous
+summary metrics. It omits transcripts, prompts, research text and raw responses.
+See the [December 24 comparison](../../docs/archive/gpa-research-benchmark-2026-12-24.md)
+for the price assumptions and limitations. Update rates before scoring other
+models or pricing tiers.
+
+## Scoring protocol
 
 1. Read `benchmark.json`. Resolve each `pdf_path` relative to that file.
    Keep `sample_id` as a string. Process one PDF at a time, including all pages.

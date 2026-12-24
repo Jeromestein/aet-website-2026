@@ -87,6 +87,9 @@ preserves migration history and acceptance evidence.
   [19 single-program transcripts](archive/gpa-benchmark-2026-12-23.md).
 - [x] Validate a file-specific printed grading key and the offline review
   calculator using [synthetic cases and grade subtotals](archive/gpa-review-2026-12-24.md).
+- [x] Connect public reference lookup and the evaluator within the three-call
+  limit. Verify source links and editable results on desktop and mobile and
+  [compare the same 19 inputs](archive/gpa-research-benchmark-2026-12-24.md).
 - [ ] Measure course-level recall and manual corrections against verified
   course rows. The current benchmark provides aggregate grades and credits.
 - [x] Verify that one estimated percentage bar replaces the GPA upload button,

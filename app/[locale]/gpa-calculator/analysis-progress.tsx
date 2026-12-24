@@ -49,7 +49,8 @@ export function AnalysisProgress({ progress, needsReview, reviewCount, children 
   const state = progress ? 'active' : needsReview ? 'review' : 'done';
   const outcome = reviewCount ? t('reviewCourses', { count: reviewCount }) : t(needsReview ? 'reviewNeeded' : 'gpaReady');
   const label = progress?.phase === 'checking' && progress.round
-    ? t('reviewRound', { round: progress.round }) : progress ? t(progress.phase) : outcome;
+    ? progress.stage ? t(progress.stage) : t('reviewRound', { round: progress.round })
+    : progress ? t(progress.phase) : outcome;
   return <GlassCard id="analysis-progress" className={styles.progress} data-progress={state} tint={0.58} blur={10}>
     {children}
     <div className={styles.progressHeading}>

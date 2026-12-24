@@ -1,0 +1,103 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { z } from 'zod';
+import { extractTranscript } from '../../lib/gpa/extract';
+import { assessCourse, courseRow, courseSummary } from '../../lib/gpa/courses';
+
+const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
+const root = 'benchmarks/gpa';
+const samples = z.object({ samples: z.array(z.object({
+  sample_id: z.string().regex(/^\d{2}(-\d+)?$/), pdf_sha256: z.string(), pdf_path: z.string(),
+})).length(19) }).parse(JSON.parse(readFileSync(root + '/benchmark.json', 'utf8'))).samples;
+const queue = samples.map(({ sample_id: id, pdf_sha256: digest, pdf_path }) => {
+  if (pdf_path !== 'transcripts/' + id + '.pdf') throw new Error('Unexpected input path');
+  const bytes = readFileSync(root + '/' + pdf_path);
+  if (sha(bytes) !== digest) throw new Error('Input mismatch for ' + id);
+  return { id, digest, bytes };
+});
+
+type Call = {
+  stage: string; model: string; status?: number; ms?: number; code?: string;
+  usage?: unknown; tier?: string; searches?: number; tools?: number; sourceCount?: number;
+};
+const context = new AsyncLocalStorage<Call[]>();
+const send = globalThis.fetch;
+let starts: number[] = [];
+globalThis.fetch = async (url, options) => {
+  const calls = context.getStore()!;
+  const body = JSON.parse(String(options?.body));
+  if (url !== 'https://api.openai.com/v1/responses' || body.store !== false || calls.length >= 3)
+    throw new Error('Unexpected benchmark call');
+  const call: Call = { stage: body.text?.format?.name ?? 'research', model: body.model };
+  calls.push(call);
+  starts.push(Date.now());
+  const start = performance.now();
+  try {
+    const response = await send(url, options);
+    call.status = response.status;
+    const data = await response.clone().json().catch(() => null);
+    call.usage = data?.usage;
+    call.tier = data?.service_tier;
+    call.code = data?.error?.code ?? data?.error?.type ?? data?.incomplete_details?.reason ?? data?.status;
+    const tools = (data?.output ?? []).filter((x: {type: string}) => x.type === 'web_search_call');
+    call.tools = tools.length;
+    call.searches = tools.filter((x: {action?: {type: string}}) => x.action?.type === 'search').length;
+    call.sourceCount = tools.reduce((n: number, x: {action?: {sources?: unknown[]}}) => n + (x.action?.sources?.length ?? 0), 0);
+    return response;
+  } catch (e) {
+    call.code = (e as Error).name;
+    throw e;
+  } finally {
+    call.ms = Math.round(performance.now() - start);
+  }
+};
+
+async function main() {
+  const label = process.argv[2];
+  if (!label || !/^[a-z0-9-]+$/.test(label)) throw new Error('Supply a new run name');
+  const folder = '.local/gpa-benchmark/results/' + label;
+  if (existsSync(folder)) throw new Error('Use a fresh run name');
+  mkdirSync(folder, { recursive: true, mode: 0o700 });
+  const save = (id: string, data: unknown) => writeFileSync(folder + '/' + id + '.json', JSON.stringify(data, null, 2), { flag: 'wx', mode: 0o600 });
+  save('run', { start: new Date(), head: execFileSync('git', ['rev-parse','HEAD']).toString().trim(),
+    files: Object.fromEntries(['extract','review','research','courses','evaluate','grade-key','totals'].map(s => 'lib/gpa/' + s + '.ts')
+      .concat(['.agents/skills/aet-gpa-review/SKILL.md','lib/crm/gpa.ts']).filter(f => existsSync(f)).map(f => [f,sha(readFileSync(f))])) });
+  let stop = false;
+  async function worker() {
+    while (!stop && queue.length) {
+      // Reserve two follow-ups for each of the three concurrent files.
+      starts = starts.filter(time => Date.now() - time < 60_000);
+      if (starts.length >= 9) {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        continue;
+      }
+      const { id, digest, bytes } = queue.shift()!;
+      const calls: Call[] = [];
+      const start = performance.now();
+      const result = await context.run(calls, async () => {
+        try {
+          const { result } = await extractTranscript(bytes, 'application/pdf', new AbortController().signal);
+          const rows = result.courses.map((r, i) => courseRow(i + 1, r));
+          const summary = courseSummary(rows, !result.complete);
+          const checks = rows.map(assessCourse);
+          const missing = Object.fromEntries((['credits','mapped','grade','name'] as const)
+            .map(k => [k,checks.filter(c => c.missing[k]).length]));
+          return { ...summary, rows: rows.length, complete: result.complete, missing,
+            sources: result.sources?.length ?? 0, gradeReferences: rows.filter(r => r.gradeSource).length,
+            creditReferences: rows.filter(r => r.creditSource).length };
+        } catch (e) {
+          return { failure: (e as {code?: string}).code ?? 'failed' };
+        }
+      });
+      const ms = Math.round(performance.now() - start);
+      save(id, { id, digest, ms, result, calls });
+      console.log(id, ms, calls.map(c => [c.stage, c.status, c.code, c.searches]), result);
+      if (!calls.length || calls.some(c => [400,401,403,404,429].includes(c.status ?? 0))) stop = true;
+    }
+  }
+  await Promise.all([worker(),worker(),worker()]);
+  if (stop || queue.length) process.exitCode = 1;
+}
+main().catch(error => { console.error(error.message); process.exitCode = 1; });

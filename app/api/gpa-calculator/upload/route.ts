@@ -37,7 +37,7 @@ function progressResponse(data: Buffer, type: TranscriptType, signal: AbortSigna
       }
       try {
         const { result, passes } = await extractTranscript(data, type,
-          AbortSignal.any([signal, cancellation.signal]), started, pass => send({ pass }));
+          AbortSignal.any([signal, cancellation.signal]), started, (pass, stage) => send({ pass, stage }));
         send({ type, size: data.length, ...result, passes });
       } catch (error) {
         send({ error: error instanceof ExtractionError ? error.code : 'failed' });

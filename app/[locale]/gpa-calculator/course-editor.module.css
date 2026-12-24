@@ -121,6 +121,18 @@
 }
 .jump:hover { color: var(--ink); }
 .group { margin-top: 28px; }
+.references {
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  font-size: .875rem;
+  line-height: 1.55;
+  margin: 0 0 20px;
+}
+.references summary { color: var(--action-blue); font-weight: 600; padding: 10px 0; cursor: pointer; }
+.references p { margin: 4px 0 12px; }
+.references ol { padding-inline-start: 1.4em; }
+.references a, .cite { color: var(--action-blue); text-decoration: underline; text-underline-offset: 3px; }
+.cite { font-weight: 600; }
 .group h3 { font-size: 1.0625rem; margin: 0 0 16px; letter-spacing: normal; }
 .editor table { table-layout: fixed; width: 100%; border-collapse: collapse; }
 .editor th { padding: 0 10px 6px; vertical-align: bottom; }
@@ -160,6 +172,7 @@
 .editor [data-review="true"] :is(input, select, textarea) { background-color: #fff5df; }
 .editor [aria-invalid="true"] { border-color: #bf7a34; background-color: #fff9ed; }
 .editor [data-excluded="true"] :is(input, textarea) { color: var(--muted); text-decoration: line-through; }
+.editor td .conversion { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .editor td small { display: block; color: var(--muted); margin: 5px 8px; }
 .editor .points { padding-left: 10px; line-height: 44px; font-variant-numeric: tabular-nums; }
 .remove, .confirm {

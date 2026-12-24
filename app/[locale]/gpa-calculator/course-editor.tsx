@@ -5,13 +5,14 @@ import { Check, Plus, Table2, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { DEFAULT_SCALE, GRADE_POINTS, SCALE_GRADES } from '@/lib/crm/gpa';
 import { assessCourse, gradeFromText, type courseSummary, type Course } from '@/lib/gpa/courses';
+import type { Extraction } from '@/lib/gpa/extract';
 import {
   GlassAccordion, GlassAccordionContent, GlassAccordionItem, GlassAccordionTrigger,
 } from '@/components/liquid-glass/glass-accordion';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import styles from './course-editor.module.css';
 
-type CourseFile = { file: File; rows: Course[]; complete: boolean };
+type CourseFile = { file: File; rows: Course[]; complete: boolean; sources?: Extraction['sources'] };
 type Props = {
   files: CourseFile[];
   summary: ReturnType<typeof courseSummary>;
@@ -115,13 +116,21 @@ export function CourseEditor({ files, summary, pending, onChange, onAdd, onConfi
       const { file, rows } = entry;
       return <div key={JSON.stringify([file.name, file.size, file.lastModified])} data-glass-skip="" className={styles.group}>
         {files.length > 1 && <h3><bdi>{file.name}</bdi></h3>}
+        {!!entry.sources?.length && <details className={styles.references}>
+          <summary>{t('sources', { count: entry.sources.length })}</summary>
+          <p>{t('sourceHint')}</p>
+          <ol>{entry.sources.map((source, i) => <li key={i}>
+            <a href={source.url} target="_blank" rel="noreferrer noopener">{source.title}</a>
+            <p>{source.finding}</p>
+          </li>)}</ol>
+        </details>}
         <table aria-label={t('table', { name: file.name })}>
           <thead><tr>
             {fields.map(key => <th scope="col" key={key}>{t(key)}</th>)}
             <th scope="col" aria-label={t('actions')} />
           </tr></thead>
           <tbody>
-            {rows.map((row, index) => <CourseLine key={row.id} row={row} number={index + 1}
+            {rows.map((row, index) => <CourseLine key={row.id} row={row} number={index + 1} sources={entry.sources}
               change={changes => onChange(file, rows.map(r => r.id === row.id ? { ...r, ...changes } : r))}
               remove={() => onChange(file, rows.filter(r => r.id !== row.id))} />)}
           </tbody>
@@ -135,34 +144,46 @@ export function CourseEditor({ files, summary, pending, onChange, onAdd, onConfi
   </section>;
 }
 
-function CourseLine({ row, number, change, remove }: {
+function CourseLine({ row, number, sources, change, remove }: {
+  sources?: Extraction['sources'];
   row: Course; number: number; change: (changes: Partial<Course>) => void; remove: () => void;
 }) {
   const t = useTranslations('gpa');
   const { points, missing, excluded, needsReview, invalid } = assessCourse(row);
   const locale = useLocale();
   const fieldLabel = (key: typeof fields[number]) => t('rowLabel', { number, field: t(key) });
+  function citation(id: number) {
+    const source = sources?.[id - 1];
+    return source && <a href={source.url} title={source.title} className={styles.cite}
+      target="_blank" rel="noreferrer noopener" aria-label={source.title}>[{id}]</a>;
+  }
   return <tr data-excluded={excluded} data-review={needsReview && !invalid}>
     <td>
       <label><span>{t('name')}</span>
         <textarea rows={1} aria-label={fieldLabel('name')} aria-invalid={missing.name} value={row.name} maxLength={300}
           onChange={event => change({ name: event.target.value })} />
       </label>
-      {row.evidence && <small>{t('legend', { text: row.evidence })}</small>}
+      {row.evidence && !row.gradeSource && <small>{t('legend', { text: row.evidence })}</small>}
+      {(row.gradeSource || row.creditSource) && <small className={styles.conversion}>
+        {row.gradeSource && <span>{t('grade')} {row.grade} → {row.mapped} {citation(row.gradeSource)}</span>}
+        {row.creditSource && <span>{t('credits')} {row.originalCredits && <>{row.originalCredits} → </>}
+          {row.credits} {citation(row.creditSource)}</span>}
+      </small>}
       {needsReview && !invalid && <button type="button" className={styles.confirm}
         onClick={() => change({ review: false })}><Check size={16} aria-hidden="true" />{t('confirmRow')}</button>}
     </td>
     <td><label><span>{t('credits')}</span>
       <input aria-label={fieldLabel('credits')} aria-invalid={missing.credits} value={row.credits}
-        inputMode="decimal" maxLength={24} onChange={event => change({ credits: event.target.value })} />
+        inputMode="decimal" maxLength={24} onChange={event => change({ credits: event.target.value,
+          creditSource: undefined, creditBasis: undefined, originalCredits: undefined })} />
     </label></td>
     <td><label><span>{t('grade')}</span>
       <input aria-label={fieldLabel('grade')} aria-invalid={missing.grade} value={row.grade} maxLength={48}
-        onChange={event => change({ grade: event.target.value, mapped: gradeFromText(event.target.value) ?? '', evidence: '' })} />
+        onChange={event => change({ grade: event.target.value, mapped: gradeFromText(event.target.value) ?? '', evidence: '', gradeSource: undefined })} />
     </label></td>
     <td><label><span>{t('mapped')}</span>
       <select aria-label={fieldLabel('mapped')} aria-invalid={missing.mapped} value={row.mapped}
-        onChange={event => change({ mapped: event.target.value as Course['mapped'], evidence: '' })}>
+        onChange={event => change({ mapped: event.target.value as Course['mapped'], evidence: '', gradeSource: undefined })}>
         <option value="">{t('selectGrade')}</option>
         {Object.keys(GRADE_POINTS).map(grade => <option key={grade}>{grade}</option>)}
         <option value="exclude">{t('exclude')}</option>

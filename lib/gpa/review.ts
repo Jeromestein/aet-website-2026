@@ -13,7 +13,18 @@ const course = z.object({
   review: z.boolean(),
 }).strict();
 
+export const publicContext = z.object({
+  country: z.string().max(2).nullable(),
+  institution: z.string().max(120).nullable(),
+  year: z.number().int().nullable(),
+  level: z.enum(['secondary','undergraduate','graduate','professional','unknown']),
+  discipline: z.enum(['business','education','sciences','health','medicine','engineering','law','arts','humanities','other']),
+  scale: z.enum(['100','30','20','10','7','5','4','letters','descriptive','unknown']),
+  unit: z.enum(['semester','carnegie','ects','local','hours','unknown']),
+}).strict();
+
 export const transcript = z.object({
+  context: publicContext.optional(),
   complete: z.boolean(),
   courses: z.array(course).max(maxRows),
   printedAttempts: z.number().int().positive().nullable().optional(),
@@ -30,9 +41,13 @@ export const corrections = z.object({
   additions: z.array(change.extend({ afterRow: z.number().int().nonnegative() })).max(maxRows),
 }).strict();
 
-type Reading = z.infer<typeof transcript>;
+export type Reading = z.infer<typeof transcript>;
 type Row = Reading['courses'][number];
-export type Extraction = Pick<Reading, 'complete' | 'courses'>;
+export type Extraction = {
+  complete: boolean;
+  sources?: import('./research').Source[];
+  courses: (Row & { gradeSource?: number; creditSource?: number; originalCredits?: string | null; creditBasis?: string })[];
+};
 
 // A key applies to one uploaded document only. A contradictory row needs
 // review even if the model supplied a letter and a plausible-looking excerpt.

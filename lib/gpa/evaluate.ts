@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { weightedTotals } from './totals';
 import { countsForGPA, GRADE_POINTS, SCALE_GRADES, type Grade } from '@/lib/crm/gpa';
 import { gradeFromText } from './courses';
 import { matchGrade, numericGrade, parseGradeKey } from './grade-key';
@@ -95,14 +96,7 @@ export function evaluateProgram(data: unknown) {
   const points = (t: Attempt) => scale[t.letter];
   function summarize(list: Attempt[]) {
     if (issues.length || !list.length) return null;
-    let totalCredits = 0, gpaCredits = 0, qualityPoints = 0;
-    for (const t of list) {
-      totalCredits += t.credits;
-      if (!countsForGPA(t.letter)) continue;
-      gpaCredits += t.credits;
-      qualityPoints += t.credits * points(t);
-    }
-    return { totalCredits, gpaCredits, qualityPoints, gpa: gpaCredits > 0 ? qualityPoints / gpaCredits : null };
+    return weightedTotals(list, scale);
   }
 
   const allAttempts = summarize(attempts);

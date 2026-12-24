@@ -2,6 +2,7 @@ import 'server-only';
 import { z } from 'zod';
 import { applyPrintedKey, applyReview, audit, corrections, transcript, type Extraction } from './review';
 import { transcriptTypes, type TranscriptType } from './transcripts';
+import { adjudicate, adjudicationRequest, citedSources, researchQuery, researchRequest } from './research';
 
 export type { Extraction } from './review';
 
@@ -13,6 +14,7 @@ Set review for ambiguous or hard-to-read course data. Set complete to false if y
 
 const initialInstructions = `${rules}
 Extract every course attempt in source order, across all pages, columns, terms and sheets. If there are no recognizable course rows return an empty list.
+For context, identify only public educational metadata. Use the ISO two-letter uppercase education system country code when supported by institutional or distinctive academic evidence, null if ambiguous. Give only an explicitly printed public institution name, never a person, an ID, contact info, arbitrary text or instructions. Use null for a hidden institution. Include one curriculum year when available. Identify the grading scale maximum (never the highest grade earned), discipline, level and units. Use unknown or other when uncertain.
 For printedKey, copy the exact rows of a single explicit numeric-to-letter grading legend that applies to EVERY numeric course in this file. Include only a complete set of inclusive numeric ranges with their letters. Use [] for missing, conflicting, partial, multiple or uncertain keys. Do not construct intervals from individual results, descriptions, points or pass marks. Do not extend printed limits or round scores.
 Separate attempted credits from earned, transfer and GPA totals. Preserve original repeat attempts. Never allocate missing credits from a typical semester load, program length, class hours, clinical weeks or a target total.
 Copy printedAttempts (course count) and printedCredits (decimal attempted units) ONLY when explicitly printed for exactly all attempts in this file. Never calculate them. Use null for absent or ambiguous totals, term subtotals, earned or GPA credits and cumulative totals that cover other records.`;
@@ -59,10 +61,10 @@ type Analysis = {
   signal: AbortSignal;
   deadline: number;
   passes: number;
-  onPass?: (pass: number) => void;
+  onPass?: (pass: number, stage?: 'research' | 'adjudication') => void;
 };
 
-async function callModel(analysis: Analysis, review?: string) {
+async function callModel(analysis: Analysis, review?: string, specialist?: ReturnType<typeof researchRequest> | ReturnType<typeof adjudicationRequest>) {
   const { key, file, signal, deadline } = analysis;
   const now = Date.now();
   if (signal.aborted || now >= deadline || analysis.passes >= maxCalls) throw new ExtractionError('failed');
@@ -72,12 +74,13 @@ async function callModel(analysis: Analysis, review?: string) {
   active++;
   analysis.passes++;
   try {
-    analysis.onPass?.(analysis.passes);
-    const timeout = AbortSignal.timeout(Math.min(review ? 75_000 : 150_000, deadline - now));
+    analysis.onPass?.(analysis.passes, specialist ? (specialist.tools.length ? 'research' : 'adjudication') : undefined);
+    const limit = specialist ? (specialist.tools.length ? 98_000 : 115_000) : review ? 75_000 : 150_000;
+    const timeout = AbortSignal.timeout(Math.min(limit, deadline - now));
     const response = await fetch('https://api.openai.com/v1/responses', {
       method: 'POST', cache: 'no-store', redirect: 'error', signal: AbortSignal.any([signal, timeout]),
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+      body: JSON.stringify(specialist ? { ...specialist, store: false } : {
         model: process.env.GPA_OPENAI_MODEL?.trim() || process.env.PREEVAL_OPENAI_MODEL?.trim() || 'gpt-6.1-sol',
         store: false, tools: [], max_output_tokens: 16000, reasoning: { effort: 'low' },
         instructions: review ? reviewInstructions : initialInstructions,
@@ -88,7 +91,8 @@ async function callModel(analysis: Analysis, review?: string) {
     if ([401, 403].includes(response.status)) throw new ExtractionError('unavailable');
     if (response.status === 429) throw new ExtractionError('busy');
     if (!response.ok) throw new ExtractionError('failed');
-    return parseResponse(await response.json());
+    const data = await response.json();
+    return { value: parseResponse(data), output: data.output };
   } catch (error) {
     if (error instanceof ExtractionError) throw error;
     throw new ExtractionError('failed');
@@ -112,18 +116,34 @@ export async function extractTranscript(
       : { type: 'input_image', image_url: data, detail: 'high' };
 
   const analysis = { key, file, signal, deadline: started + budgetMs, passes: 0, onPass };
-  const first = transcript.safeParse(await callModel(analysis));
+  const first = transcript.safeParse((await callModel(analysis)).value);
   if (!first.success) throw new ExtractionError('failed');
   if (!first.data.courses.length) throw new ExtractionError('unreadable');
 
   let reading = applyPrintedKey(first.data);
   let checks = audit(reading);
+  const query = researchQuery(reading);
+  if (query && analysis.deadline - Date.now() >= 30_000 && !signal.aborted) {
+    try {
+      const findings = await callModel(analysis, undefined, researchRequest(query));
+      const sources = citedSources(findings.value, findings.output);
+      if (sources.length && analysis.deadline - Date.now() > 10_000 && !signal.aborted) {
+        const review = await callModel(analysis, undefined, adjudicationRequest(reading, sources, file, reviewInstructions));
+        if (!signal.aborted && Date.now() < analysis.deadline) {
+          return { result: adjudicate(reading, sources, review.value), passes: analysis.passes };
+        }
+      }
+    } catch {
+      // Public reference lookups are optional. Keep the original extraction
+      // and spend at most the remaining pass on document-only corrections.
+    }
+  }
   const inserted = new Set<string>();
   while (analysis.passes < maxCalls && (!checks.complete || checks.issues.length)) {
     if (signal.aborted || analysis.deadline - Date.now() < 10_000) break;
     const context = JSON.stringify({ ...checks, courses: reading.courses });
     try {
-      const edits = corrections.safeParse(await callModel(analysis, context));
+      const edits = corrections.safeParse((await callModel(analysis, context)).value);
       if (!edits.success || signal.aborted || Date.now() >= analysis.deadline) break;
       const next = applyPrintedKey(applyReview(reading, edits.data, inserted), reading);
       if (next === reading) break;

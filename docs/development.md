@@ -112,6 +112,7 @@ script reads either naming scheme and writes the new database keys going forward
 | `APPLICATION_TEST_EMAIL` | Controlled recipient for application mail and test Checkout on the six-table local/Preview runtime. Both services use the saved applicant email in Production. |
 | `PREEVAL_AI_ENABLED`, `PREEVAL_OPENAI_MODEL` | Optional pre-evaluation AI capability and model override. Missing switch means off; the current model default is `gpt-6.1-sol`. The API key is required when AI is enabled. |
 | `GPA_AI_ENABLED`, `GPA_OPENAI_MODEL` | The GPA pilot uses `OPENAI_API_KEY`. Local development falls back to the pre-evaluation switch when the GPA switch is absent. Configured Vercel Preview requires explicit `GPA_AI_ENABLED=true`. The model defaults to the pre-evaluation model setting, then `gpt-6.1-sol`. Production stays closed. |
+| `GPA_RESEARCH_ENABLED`, `GPA_RESEARCH_MODEL` | Within the AI pilot, set `GPA_RESEARCH_ENABLED=false` for document-only analysis. Otherwise eligible cases can use public search and a separate conversion review, both defaulting to `gpt-6.3-astra` with high reasoning effort. |
 | `PREEVAL_EMAIL_ENABLED` | Optional pre-evaluation Preview/Production mail opt-in; dispatch also requires an application ID. It does not control newer formal-intake confirmation mail, and the older local-database dispatcher bypasses this flag. |
 | `PREEVAL_STRIPE_MODE`, `PREEVAL_STRIPE_LIVE_WEBHOOK_SECRET` | Application payment mode and the main account's live webhook secret. Test is the default. Live requires the configured main/Production deployment. See [Boston formal payments](#boston-formal-payments) for the second account. |
 | `PREEVAL_STRIPE_TEST_ENABLED` | Set to `true` to allow test Stripe calls for both services in the six-table Preview. The standalone Payment page has its own mode. |
@@ -120,11 +121,21 @@ script reads either naming scheme and writes the new database keys going forward
 
 Each GPA analysis request handles one file. The initial read and up to two
 reviews share a 240-second budget from request start. The browser allows 270
-seconds and the function allows 300. Each pass resends the original file and
-counts toward the per-process limit of 15 model calls per minute with three
+seconds and the function allows 300. Every pass counts toward the
+per-process limit of 15 model calls per minute with three
 concurrent calls. The JSON response reports the count in `X-GPA-Passes`.
 The interactive upload stream includes `passes` in its final result. Neither
 mode stores files for later use. A manual retry starts a new request.
+
+File-bearing calls have tools disabled. Only the second call can search,
+using a separate request with a filtered institution or country and structured
+academic context. No file, course list, earned grades or prior response ID enter
+that request. The server reads the scope and evidence sections of
+`.agents/skills/aet-gpa-review/SKILL.md` at runtime. Keep this file available to
+the upload function. The third call checks the evidence against the original
+file. Unavailable research falls back to the document reading and any remaining
+review budget. The three-call cap covers Responses requests. Hosted search
+actions within a request can incur additional cost.
 
 Local values may intentionally differ from the safe template: `APP_ENV=local`
 can use `APPLICATION_DATABASE_MODE=cloud-preview` for a localhost server backed

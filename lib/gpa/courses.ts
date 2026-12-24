@@ -1,4 +1,5 @@
 import { countsForGPA, GRADE_POINTS, normalizeGrade, parseGradePoints, type Grade } from '@/lib/crm/gpa';
+import { weightedTotals } from './totals';
 import type { Extraction } from './extract';
 
 export type Course = {
@@ -9,6 +10,10 @@ export type Course = {
   mapped: Grade | 'exclude' | '';
   evidence: string;
   review: boolean;
+  gradeSource?: number;
+  creditSource?: number;
+  creditBasis?: string;
+  originalCredits?: string | null;
 };
 
 export function gradeFromText(text: string): Grade | null {
@@ -26,6 +31,8 @@ export function courseRow(id: number, input?: Extraction['courses'][number]): Co
   return {
     id, name: input?.name?.trim() ?? '', credits: input?.credits?.trim() ?? '', grade,
     mapped: direct ?? mapped ?? '', evidence: !direct && mapped ? evidence : '',
+    gradeSource: input?.gradeSource, creditSource: input?.creditSource,
+    creditBasis: input?.creditBasis, originalCredits: input?.originalCredits,
     review: !!input?.review || !!(direct && mapped && direct !== mapped),
   };
 }
@@ -46,23 +53,21 @@ export function assessCourse(row: Course) {
 }
 
 export function courseSummary(rows: Course[], incomplete: boolean) {
-  let totalCredits = 0, gpaCredits = 0, weighted = 0, invalidCount = 0, reviewCount = 0;
+  const attempts: { credits: number; letter: Grade }[] = [];
+  let invalidCount = 0, reviewCount = 0;
   for (const row of rows) {
-    const { credits, points, invalid, needsReview, excluded } = assessCourse(row);
-    if (excluded) continue;
+    const { credits, invalid, needsReview } = assessCourse(row);
+    if (row.mapped === 'exclude') continue;
     if (invalid) { invalidCount++; continue; }
     // Uncertain but usable values belong in the estimate, including their credits.
     if (needsReview) reviewCount++;
-    totalCredits += credits;
-    if (points !== null) {
-      weighted += credits * points;
-      gpaCredits += credits;
-    }
+    if (row.mapped) attempts.push({ credits, letter: row.mapped });
   }
+  const { totalCredits, gpaCredits, gpa } = weightedTotals(attempts);
   const ready = !incomplete && !invalidCount && rows.length > 0;
   return {
     invalidCount, reviewCount, ready,
     totalCredits: ready ? totalCredits : null, gpaCredits: ready ? gpaCredits : null,
-    gpa: ready && gpaCredits > 0 ? weighted / gpaCredits : null,
+    gpa: ready ? gpa : null,
   };
 }

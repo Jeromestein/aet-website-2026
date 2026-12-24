@@ -1,0 +1,67 @@
+// Score saved metrics offline. This process has no extractor or model access.
+import { readFileSync, existsSync } from 'node:fs';
+import assert from 'node:assert/strict';
+
+const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
+const { samples } = json('benchmarks/gpa/benchmark.json');
+const sum = (rows, f) => rows.reduce((n, row) => n + f(row), 0);
+
+// Standard USD per million tokens on 2026-12-24. See the paired run report.
+function estimate({ model, status, usage, searches, tier }) {
+  const rate = { 'gpt-6.1-sol': 2, 'gpt-6.3-astra': 8 }[model];
+  assert(rate && status === 200 && tier === 'default' && usage && Number.isInteger(searches),
+    'Missing usage or unsupported pricing. Check the run before reporting cost.');
+  const { input_tokens: input, output_tokens: output, input_tokens_details: details } = usage;
+  const { cached_tokens: read, cache_write_tokens: write = 0 } = details;
+  const long = details.cache_write_tokens_details?.ttl_12h_tokens ?? 0;
+  const regular = input - write - read;
+  assert(regular >= 0 && write >= long && input <= 272000 && output >= 0);
+  return (regular + read * 0.05 + (write - long) * 1.25 + long * 2.5 + output * 5) * rate / 1e6 + searches * 0.01;
+}
+
+function score(labels) {
+  const directories = labels.split(',').map(label => {
+    assert(/^[a-z0-9-]+$/.test(label));
+    return '.local/gpa-benchmark/results/' + label;
+  });
+  const fingerprint = dir => {
+    const { head, files } = json(dir + '/run.json');
+    return [head, Object.values(files).sort()];
+  };
+  for (const dir of directories.slice(1)) assert.deepEqual(fingerprint(dir), fingerprint(directories[0]));
+  const rows = samples.map(({ sample_id: id, pdf_sha256, gpa: target, gpa_credits }) => {
+    const runs = directories.map(dir => dir + '/' + id + '.json').filter(existsSync).map(json)
+      .filter(r => !(r.calls.length === 0 && r.result.failure === 'busy'));
+    assert.equal(runs.length, 1, 'Expected one attempt for ' + id);
+    const [{ id: saved, digest, ms, result, calls }] = runs;
+    assert(saved === id && digest === pdf_sha256 && calls.length >= 1 && calls.length <= 3);
+    const gpa = result.gpa == null ? null : Math.round((result.gpa + Number.EPSILON) * 100) / 100;
+    const exact = gpa === target;
+    const both = exact && result.gpaCredits != null && Math.abs(result.gpaCredits - gpa_credits) < 1e-6;
+    return { id, target, gpa_credits, gpa, exact, both, ms, usd: sum(calls, estimate), result, calls };
+  });
+  const count = f => rows.filter(f).length;
+  const total = f => sum(rows, f);
+  const calls = rows.flatMap(r => r.calls);
+  const stages = Object.fromEntries([...new Set(calls.map(c => c.stage))].map(stage => {
+    const matches = calls.filter(c => c.stage === stage);
+    return [stage, { calls: matches.length, usd: sum(matches, estimate), seconds: sum(matches, c => c.ms) / 1000 }];
+  }));
+  const times = rows.map(r => r.ms).sort((a, b) => a - b);
+  const fields = ['credits', 'mapped', 'grade', 'name'];
+  const summary = {
+    files: rows.length, returned: count(r => r.gpa !== null), exact: count(r => r.exact), both: count(r => r.both),
+    withinPointOne: count(r => r.gpa !== null && Math.abs(r.gpa - r.target) <= 0.1000001),
+    calls: calls.length, searches: sum(calls, c => c.searches), stages,
+    meanSeconds: total(r => r.ms) / rows.length / 1000, medianSeconds: times[Math.floor(rows.length / 2)] / 1000,
+    totalUSD: total(r => r.usd), meanUSD: total(r => r.usd) / rows.length,
+    incomplete: count(r => r.result.complete === false), failed: count(r => r.result.failure),
+    missing: Object.fromEntries(fields.map(k => [k, total(r => r.result.missing?.[k] ?? 0)])),
+    ...Object.fromEntries(['rows','invalidCount','gradeReferences','creditReferences'].map(k => [k, total(r => r.result[k] ?? 0)])),
+  };
+  return { labels, summary, cases: rows.map(({ calls, ...row }) => ({ ...row, searches: sum(calls, c => c.searches) })) };
+}
+
+const labels = process.argv.slice(2);
+assert(labels.length, 'Supply one or more saved run names');
+console.log(JSON.stringify(labels.map(score), null, 2));
