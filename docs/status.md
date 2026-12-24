@@ -123,9 +123,13 @@ The [academic context benchmark](archive/gpa-context-benchmark-2026-12-24.md)
 compares 19 course records with and without reviewed academic fields.
 The [diploma comparison](archive/gpa-diploma-benchmark-2026-12-24.md) found
 one more exact GPA and one fewer estimate among 17 eligible pairs. Diplomas
-remain optional. The [latest B rerun](archive/gpa-optimized-benchmark-2026-12-24.md)
-matched GPA and graded credits on eight of 19 transcripts, up from four.
-Eleven still needed corrections. These regression cases informed the catalog
+remain optional. The pilot now reads transfer annotations and instructional
+hours separately, and handles pending rotations under a verified medical
+program rule. The [workload rerun](archive/gpa-workload-benchmark-2026-12-24.md)
+matched both GPA and graded credits on the same eight of 19 transcripts as
+the [previous run](archive/gpa-optimized-benchmark-2026-12-24.md). Three
+additional estimates disagreed with the references. Keep human review,
+especially for secondary credit units. These cases informed the catalog
 and cannot establish accuracy on new schools.
 
 One Liquid Glass progress bar replaces the upload button during analysis. It

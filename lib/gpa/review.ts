@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { GRADE_POINTS, parseGradePoints } from '@/lib/crm/gpa';
-import { assessCourse, courseRow } from './courses';
+import { assessCourse, courseRow, pendingMark } from './courses';
 import { matchGrade, numericGrade, parseGradeKey } from './grade-key';
 
 const maxRows = 250;
@@ -12,6 +12,15 @@ const course = z.object({
   evidence: z.string().max(120).nullable(),
   review: z.boolean(),
 }).strict();
+
+// Keep workload attached to a row across insertions. A repair can restore a
+// printed credit, but cannot provide or change the basis for an hour ratio.
+export const readingCourse = course.extend({
+  hours: z.array(z.object({
+    kind: z.enum(['academic','clock','theory','clinical']),
+    amount: z.number().positive().max(10000),
+  }).strict()).max(4).optional(),
+});
 
 export const publicContext = z.object({
   country: z.string().max(2).nullable(),
@@ -28,7 +37,9 @@ export const publicContext = z.object({
 export const transcript = z.object({
   context: publicContext.optional(),
   complete: z.boolean(),
-  courses: z.array(course).max(maxRows),
+  courses: z.array(readingCourse).max(maxRows),
+  hourKey: z.array(z.string().trim().min(1).max(180)).max(8).optional(),
+  academicHoursTotal: z.number().positive().nullable().optional(),
   printedAttempts: z.number().int().positive().nullable().optional(),
   printedCredits: z.string().max(24).nullable().optional(),
   printedKey: z.array(z.string().min(1).max(120)).max(40).optional(),
@@ -48,16 +59,46 @@ type Row = Reading['courses'][number];
 export type Extraction = {
   complete: boolean;
   sources?: (import('./research').Source | import('./credit-knowledge').LocalSource)[];
-  courses: (Row & { gradeSource?: number; creditSource?: number; originalCredits?: string | null; creditBasis?: string })[];
+  courses: (Row & { gradeSource?: number; creditSource?: number; originalCredits?: string | null; creditBasis?: string;
+    excludePending?: boolean })[];
 };
+
+const transferLabel = /^(?:ungraded )?(?:transfer credit(?:s)?(?:\s*[-–—:]\s*equivalent)?|advanced standing|credit transfer)$/i;
+
+function documentStatus(row: Row): Row {
+  const mark = row.grade?.trim() ?? '';
+  if (pendingMark.test(mark)) {
+    return row.letter || row.evidence ? { ...row, letter: null, evidence: null, review: true } : row;
+  }
+  // A continuation line can carry the transfer notation below a blank mark.
+  // A course title, blank cell or a grade-bearing transfer is never sufficient.
+  if (!row.letter && (!mark || transferLabel.test(mark)) && parseGradePoints(row.credits ?? '') > 0 &&
+    transferLabel.test(row.evidence?.trim() || mark)) {
+    return { ...row, grade: 'T', evidence: row.evidence || mark, review: true };
+  }
+  return row;
+}
+
+// A proposed missing mark needs a row excerpt. A board total, a scale or
+// another course cannot stand in for a reading of the blank grade cell.
+function supportsMark(proposed: Row, source: string) {
+  const mark = proposed.grade?.trim().toUpperCase();
+  if (!mark) return true;
+  if (mark === 'T' && /\b(?:transfer credit|advanced standing)\b/i.test(source)) return true;
+  if (/\b(?:board (?:exam|result)|aggregate|class average|overall|total marks)\b/i.test(source)) return false;
+  return source.toUpperCase().split(/[^\p{L}\p{N}+.,%−-]+/u).some(token => token.replace(/[.,]$/, '') === mark);
+}
 
 // A key applies to one uploaded document only. A contradictory row needs
 // review even if the model supplied a letter and a plausible-looking excerpt.
 export function applyPrintedKey(reading: Reading, previous?: Reading): Reading {
   const bands = reading.printedKey?.length ? parseGradeKey(reading.printedKey) : undefined;
   const unchanged = new Set(previous?.courses);
-  const courses = reading.courses.map(row => {
-    if (unchanged.has(row) || !row.grade || !numericGrade(row.grade)) return row;
+  const courses = reading.courses.map(input => {
+    if (unchanged.has(input)) return input;
+    const hourOnly = reading.context?.unit === 'hours' || reading.context?.creditColumn === 'hours';
+    const row = documentStatus(hourOnly && input.credits !== null ? { ...input, credits: null } : input);
+    if (!row.grade || !numericGrade(row.grade)) return row;
     // With no file-wide legend, validate a row-specific numeric excerpt
     // when possible. A direct printed equivalent can have other formats.
     const local = row.evidence ? parseGradeKey([row.evidence]) : null;
@@ -102,10 +143,11 @@ export function audit(reading: Reading) {
 export function reviewAudit(reading: Reading, local: Extraction | null) {
   const raw = audit(reading);
   if (!local) return raw;
-  const issues = raw.issues.flatMap(issue => {
-    const remaining = check(local.courses[issue.row - 1]).fields;
-    const fields = issue.fields.filter(field => remaining.includes(field));
-    return fields.length || issue.needsReview ? [{ ...issue, fields }] : [];
+  const flagged = new Set(raw.issues.filter(issue => issue.needsReview).map(issue => issue.row));
+  const issues = local.courses.flatMap((course, i) => {
+    const { fields } = check(course);
+    const needsReview = flagged.has(i + 1);
+    return fields.length || needsReview ? [{ row: i + 1, fields, needsReview }] : [];
   });
   return { ...raw, complete: raw.complete && local.complete, issues };
 }
@@ -113,6 +155,7 @@ export function reviewAudit(reading: Reading, local: Extraction | null) {
 function repair(original: Row, proposal: Row) {
   const before = check(original);
   if (!before.needsReview && !before.fields.length) return original;
+  if (pendingMark.test(original.grade?.trim() ?? '') && proposal.grade !== original.grade) return original;
   // Preserve known values on a row targeted solely for a missing field.
   // An absent conversion never authorizes replacing the printed numeric grade.
   if (original.name?.trim() && proposal.name !== original.name &&
@@ -139,11 +182,16 @@ export function applyReview(reading: Reading, edits: z.infer<typeof corrections>
   const touched = new Set<number>();
   // A document-only repair may not manufacture a column. Verified weights
   // are applied separately and always keep a citation.
-  const noColumn = reading.context?.creditColumn === 'none' && reading.courses.every(c => !c.credits?.trim());
-  for (const { row, course } of edits.repairs) {
+  const noColumn = reading.context?.creditColumn === 'hours' || reading.context?.unit === 'hours' ||
+    (reading.context?.creditColumn === 'none' && reading.courses.every(c => !c.credits?.trim()));
+  for (const { row, course, source } of edits.repairs) {
     if (row > rows.length || touched.has(row)) return reading;
     touched.add(row);
-    rows[row - 1] = repair(rows[row - 1], noColumn ? { ...course, credits: rows[row - 1].credits } : course);
+    const original = rows[row - 1];
+    const proposed = noColumn || original.hours?.length ? { ...course, credits: original.credits } : course;
+    const candidate = documentStatus(proposed);
+    if (!original.grade?.trim() && !supportsMark(candidate, source)) continue;
+    rows[row - 1] = repair(original, candidate);
   }
 
   const additions = edits.additions;

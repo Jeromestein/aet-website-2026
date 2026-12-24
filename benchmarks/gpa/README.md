@@ -104,7 +104,8 @@ node scripts/gpa/score.mjs trial-01 trial-02 trial-03
 
 For a partial run, append only the desired sample IDs after a new run label.
 Keep first-attempt results and disclose all retries. Never join retries across
-input variants. See the [B rerun after catalog and review changes](../../docs/archive/gpa-optimized-benchmark-2026-12-24.md),
+input variants. See the [B rerun for transfers and hours](../../docs/archive/gpa-workload-benchmark-2026-12-24.md),
+the [B rerun after catalog and review changes](../../docs/archive/gpa-optimized-benchmark-2026-12-24.md),
 the [diploma comparison](../../docs/archive/gpa-diploma-benchmark-2026-12-24.md),
 the [academic context comparison](../../docs/archive/gpa-context-benchmark-2026-12-24.md)
 and the [credit catalog comparison](../../docs/archive/gpa-knowledge-benchmark-2026-12-24.md).
@@ -114,6 +115,9 @@ Set `GPA_RESEARCH_ENABLED=false` as well for a file-only run. The scorer
 counts files with an actual matched policy separately from web searches.
 The per-file `creditsFromPlan` count records rows assigned a local curriculum
 weight. Older runs do not record this count. Absence means unknown.
+The workload runner also records counts of T rows, excluded rows, doubled
+core rotations converted and rows converted from hours. These counters
+can overlap. An unfinished core rotation is converted and excluded.
 The runner records which academic fields were available as booleans. It
 does not save the extracted institution, program, or curriculum year.
 The runner saves timing, token usage, search counts, file digests and anonymous

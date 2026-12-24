@@ -3,6 +3,7 @@ import { parseGradePoints, type Grade } from '@/lib/crm/gpa';
 import { gradeFromText } from './courses';
 import { convertCredits } from './evaluate';
 import { audit, type Extraction, type Reading } from './review';
+import { applyHourKey, reconcileAcademicHours, roundedAcademicCredit } from './workload';
 
 // AET comparisons for particular curricula. See docs/gpa-credit-knowledge.md
 // for decision history, report sections, exceptions and withheld rules.
@@ -25,7 +26,7 @@ type Policy = {
 };
 
 function key(s: string) {
-  return s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+  return s.normalize('NFKD').replace(/\p{M}/gu, '').replace(/[’‘]/g, "'").toLowerCase()
     .replace(/[.,:()\s‐‑–—-]+/g, ' ').trim();
 }
 
@@ -120,6 +121,13 @@ function havana(title: string) {
 
 const policies: Policy[] = [
   {
+    id: 'sgu-medicine', country: 'GD', years: [2014,2018],
+    school: ["St. George's University School of Medicine", "St. George's University", "Saint George's University School of Medicine"],
+    programs: ['Doctor of Medicine', 'MD', 'M.D.', 'Doctor of Medicine (M.D.)'],
+    levels: ['professional','graduate'], columns: ['credit','semester'], from: 1, to: 1,
+    description: 'Halve doubled core rotation credits. Keep basic sciences, primary care and electives at face value. Pending rotations do not count toward credits or GPA.',
+  },
+  {
     id: 'ucan-earth-sciences', country: 'AO', years: [2022,2024],
     school: ['Universidade Católica de Angola','Catholic University of Angola','Universidade Católica de Angola (UCAN)'],
     programs: ['Ciências da Terra e Geo-Recursos','Ciência da Terra e Geo-Recursos','Earth Sciences and Georesources'],
@@ -188,13 +196,42 @@ function matches(p: Profile, r: Policy, reading: Reading) {
     return p.unit === 'local' && reading.courses.some(c => /^[A-F][1-5]$/i.test(c.grade?.trim() ?? ''));
   }
   if (p.year == null) return false;
+  if (r.id === 'sgu-medicine') return p.country?.toUpperCase() === 'GD' &&
+    (p.unit === 'local' || p.unit === 'semester') && !!reading.hourKey?.some(text =>
+      /\bcredit values? (?:is |are )?doubled for core rotations?\b/i.test(text.replace(/\s+/g, ' ')));
   if (p.creditColumn === 'none') return p.unit === 'unknown' && reading.courses.every(c => !c.credits?.trim());
   return p.unit === (p.creditColumn === 'semester' ? 'semester' : 'local');
 }
 
+// Only the discipline hours can be reconciled on this undated annex. The
+// separate internship weeks and undimensioned papers/exams have no such key.
+function lawHours(reading: Reading, p: Profile): Extraction | null {
+  if (p.country?.toUpperCase() !== 'RU' || p.level !== 'undergraduate' || p.year != null ||
+    key(p.institution ?? '') !== key('Russian State University of Justice named after V.M. Lebedev') ||
+    key(p.program ?? '') !== key("Bachelor's program in Jurisprudence, Civil Law Division") ||
+    !reconcileAcademicHours(reading)) return null;
+  const grades = new Map<string, Grade>([['отлично','A'], ['хорошо','B'], ['удовлетворительно','C'],
+    ['неудовлетворительно','F'], ['зачтено','P']]);
+  const rule = 'civil-law-hours';
+  const courses = reading.courses.map(row => {
+    const hours = row.hours?.[0]?.amount;
+    const letter = !row.letter && !row.evidence && !reading.printedKey?.length && grades.get(key(row.grade ?? ''));
+    return { ...row, review: true,
+      ...(letter ? { letter, evidence: rule, gradeSource: 1 } : {}),
+      ...(hours ? { credits: String(roundedAcademicCredit(hours)), originalCredits: hours + ' h',
+        creditSource: 1, creditBasis: rule } : {}) };
+  });
+  return { complete: audit(reading).complete, courses, sources: [{ rule,
+    title: 'AET · ' + p.institution,
+    finding: 'Provisional comparison of academic hours only. Check the annex, year and separate practical requirements.' }] };
+}
+
 export function applyCreditKnowledge(reading: Reading): Extraction | null {
   const p = reading.context;
-  if (!p || process.env.GPA_KNOWLEDGE_ENABLED === 'false') return null;
+  if (!p) return null;
+  const printed = applyHourKey(reading);
+  if (printed || process.env.GPA_KNOWLEDGE_ENABLED === 'false') return printed;
+  if (p.unit === 'hours' || p.creditColumn === 'hours') return lawHours(reading, p);
   const candidates = policies.filter(r => matches(p, r, reading));
   if (candidates.length !== 1) return null;
   const rule = candidates[0];
@@ -213,15 +250,22 @@ export function applyCreditKnowledge(reading: Reading): Extraction | null {
   const courses = reading.courses.map((row, index) => {
     const inferred = row !== projected[index];
     const units = parseGradePoints((checks.creditGap ? row : projected[index]).credits ?? '');
-    const credit = convertCredits(units, rule);
+    const medicine = rule.id === 'sgu-medicine';
+    const name = key(row.name ?? '');
+    const core = medicine && (/\bcore (?:clerkship|rotation)\b/.test(name) ||
+      /\b(?:medicine|ob\/gyn|gynecology|surgery|psychiatry|pediatrics) core$/.test(name));
+    const unclear = medicine && !core && /\bcore\b/.test(name);
+    const credit = unclear ? NaN : convertCredits(units, core ? { from: 2, to: 1 } : rule);
     const mark = row.grade?.trim() ?? '';
+    const pending = medicine && /^(?:IP|IN[ -]PROGRESS|NG|NO (?:RECORDED )?GRADE)$/i.test(mark);
     const mapped = !reading.printedKey?.length && !row.letter && !row.evidence && !gradeFromText(mark)
       ? rule.grade?.(mark.toUpperCase()) : undefined;
     const usable = Number.isFinite(credit) && credit <= 9999 && (credit > 0 || units === 0);
     return { ...row, review: true,
+      ...(pending && row.name?.trim() && usable ? { excludePending: true } : {}),
       ...(mapped ? { letter: mapped, evidence: rule.id, gradeSource: 1 } : {}),
       ...(usable ? { originalCredits: row.credits, credits: String(credit), creditSource: 1,
-        creditBasis: inferred ? rule.id + ':plan' : rule.id }
+        creditBasis: inferred ? rule.id + ':plan' : core ? rule.id + ':core' : rule.id }
         : { credits: null }),
     };
   });

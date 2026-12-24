@@ -2,6 +2,8 @@ import { countsForGPA, GRADE_POINTS, normalizeGrade, parseGradePoints, type Grad
 import { weightedTotals } from './totals';
 import type { Extraction } from './extract';
 
+export const pendingMark = /^(?:IP|IPR|NG|W|INC|INCOMPLETE|IN[ -]PROGRESS|WITHDRAWN|NO (?:RECORDED )?GRADE)$/i;
+
 export type Course = {
   id: number;
   name: string;
@@ -27,10 +29,12 @@ export function courseRow(id: number, input?: Extraction['courses'][number]): Co
   const grade = input?.grade?.trim() ?? '';
   const direct = gradeFromText(grade);
   const evidence = input?.evidence?.trim() ?? '';
-  const mapped = grade && evidence && input?.letter ? normalizeGrade(input.letter) : null;
+  const pending = pendingMark.test(grade);
+  const mapped = grade && !pending && evidence && input?.letter ? normalizeGrade(input.letter) : null;
   return {
     id, name: input?.name?.trim() ?? '', credits: input?.credits?.trim() ?? '', grade,
-    mapped: direct ?? mapped ?? '', evidence: !direct && mapped ? evidence : '',
+    mapped: pending && input?.excludePending ? 'exclude' : direct ?? mapped ?? '',
+    evidence: !direct && mapped ? evidence : '',
     gradeSource: input?.gradeSource, creditSource: input?.creditSource,
     creditBasis: input?.creditBasis, originalCredits: input?.originalCredits,
     review: !!input?.review || !!(direct && mapped && direct !== mapped),

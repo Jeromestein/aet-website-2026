@@ -61,6 +61,42 @@ attempted total, withhold the fills and keep the file incomplete. A
 `:plan` suffix on the credit basis distinguishes an inferred weight from
 a converted printed value. Keep both kinds flagged for review.
 
+## Transfer, clinical and hour evidence checked December 24, 2026
+
+- **Transfer credit.** A blank grade with a positive weight and a row-level
+  transfer or advanced-standing label can carry T. An ordinary grade or a
+  failed attempt takes precedence. A course name containing “transfer” is
+  insufficient. See [the Toronto record, pp. 1–2](../benchmarks/gpa/academic/transcripts/16-1.pdf)
+  and AET report 16, p. 3. T contributes to total credits only. The website
+  retains the current AET A+ value, including when the report used 4.00.
+- **`sgu-medicine`.** For medical studies in Grenada in the 2014–18
+  comparison window, require the school, degree and the clause about
+  doubled core rotations on the [transcript key, p. 3](../benchmarks/gpa/academic/transcripts/16-2.pdf#page=3).
+  Compare with AET report 16, pp. 4–5. Divide recognized core weights by
+  two. Leave other printed units alone. Preserve each explicitly pending
+  IP or NG entry for editing and exclude it from both totals until a final
+  grade is provided. This decision cannot fill a blank or establish that
+  an unfinished rotation was completed. Check the final medical transcript.
+- **`printed-hours`.** Only an explicit equality to one US semester
+  credit on an hours-only record supports a document-specific rate.
+  A row may combine separately identified theory and clinical hours if
+  both have unique rates. Never combine a total with its components.
+  Ranges, weeks, unconfirmed ratios and duplicate kinds stay unresolved.
+  Course hours stay attached to the attempt through review.
+- **`civil-law-hours`.** The [Russian law annex, pp. 1–2](../benchmarks/gpa/academic/transcripts/09.pdf)
+  gives a discipline subtotal and an academic-hours heading. The
+  [historical Ministry order 1367, p. 6](https://www.mos.ru/upload/documents/oiv/pr_mo_1367_19_12_2013_r15.pdf#page=6)
+  describes 36 academic hours per Russian unit under federal standards.
+  It does not determine the US ratio or establish the applicable cohort.
+  AET report 09, pp. 3–4 supplies the provisional comparison of 72 hours
+  per US semester credit, the local mark crosswalk, and per-course rounding
+  to .00, .25, .33, .50, .66, .75 or the next integer. Require the exact named
+  institution, country, undergraduate Civil Law program, undated annex,
+  academic-hour heading and full reconciliation of the printed subtotal.
+  Use the sum of extracted hours for this check, never a stored target.
+  Confirm the year and authenticity before formal use. Leave internships,
+  examinations, papers and the thesis for an evaluator.
+
 ## Decisions that still require an evaluator
 
 These notes preserve conflicts and exceptions without activating them on uploads.
@@ -68,10 +104,8 @@ These notes preserve conflicts and exceptions without activating them on uploads
 | Evidence | Reason to keep manual |
 | --- | --- |
 | Sample 06, Dec 12 draft and report pp. 3–5 | Separate the bridge year, undergraduate work, doctoral coursework and thesis. The report's Chinese course category weights do not reconcile with its stated counts. Do not add an estimated thesis or assume equal weights. |
-| Sample 09, Dec 15 review and report pp. 3–4 | The Russian law annex requires source verification. The report used 72 academic hours per semester credit and mixed fractional rounding. Internship weeks, course papers, examinations and thesis were treated separately. Archive these decisions until the workload and exceptions are independently confirmed. |
 | Sample 11, Dec 12 draft and report pp. 2, 5 | Separate secondary Carnegie units and lower-division CEGEP work. The 1.5 comparison was subject to selected course adjustments and a program cap. A blanket multiplier would misstate both attempts and weights. |
 | Sample 14, Dec 12 draft and report p. 3 | The draft withheld individual weights. Later discipline and stage allocations are case-specific. No standard distribution across examinations is established. |
-| Sample 16, Dec 18 discussion and report p. 5 | Confirm basic medical science and clinical workload separately. Recognition alone cannot establish credit parity. Keep unfinished or ungraded rotations unresolved. |
 | Sample 19, Dec 12 discussion and report p. 3 | Documented semester credits were used 1:1. The report extended a truncated grading band. The pilot does not extend a printed band. |
 | Sample 22, Dec 12 draft and report p. 3 | Secondary nursing, later postsecondary work and midwifery need separate scopes. Theory and practice use ranges of 15–16 and 45–60 contact hours per semester credit. Never copy one board result into every course. |
 | Sample 23, Dec 12 draft and report p. 3 | Competing annual-exam weights and a later evaluator-assigned thesis need evidence for the specific legacy program. Do not create a thesis from the degree title. |
@@ -87,7 +121,8 @@ These notes preserve conflicts and exceptions without activating them on uploads
    country, year, column or level blocks the rule. Program-specific entries
    also require the printed program. Glasgow accepts an undated record only
    with the named university, local and ECTS columns and subdivided Schedule A
-   marks. Inspect these highlighted estimates before relying on them.
+   marks. The undated civil-law comparison requires the additional hour
+   evidence above. Inspect these highlighted estimates before relying on them.
 3. Reconcile totals on raw units. Reapply the rule to the original reading after
    each accepted repair. Never convert an already converted value. A matching
    rule takes precedence over web research. Unresolved rows remain editable.

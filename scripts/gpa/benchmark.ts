@@ -83,7 +83,7 @@ async function main() {
   save('run', { start: new Date(), head: execFileSync('git', ['rev-parse','HEAD']).toString().trim(),
     input, manifest: sha(manifest), selected: queue.map(item => item.id),
     knowledge: process.env.GPA_KNOWLEDGE_ENABLED !== 'false', research: process.env.GPA_RESEARCH_ENABLED !== 'false',
-    files: Object.fromEntries(['extract','review','research','courses','evaluate','grade-key','totals','credit-knowledge'].map(s => 'lib/gpa/' + s + '.ts')
+    files: Object.fromEntries(['extract','review','research','courses','evaluate','grade-key','totals','credit-knowledge','workload'].map(s => 'lib/gpa/' + s + '.ts')
       .concat(['.agents/skills/aet-gpa-review/SKILL.md','lib/crm/gpa.ts']).filter(f => existsSync(f)).map(f => [f,sha(readFileSync(f))])) });
   let stop = false;
   async function worker() {
@@ -108,6 +108,10 @@ async function main() {
           return { ...summary, rows: rows.length, complete: result.complete, missing,
             localRules: result.sources?.flatMap(source => 'rule' in source ? [source.rule] : []) ?? [],
             creditsFromPlan: rows.filter(r => r.creditSource && r.creditBasis?.endsWith(':plan')).length,
+            fromHours: rows.filter(r => ['printed-hours','civil-law-hours'].includes(r.creditBasis ?? '')).length,
+            coreRotations: rows.filter(r => r.creditBasis?.endsWith(':core')).length,
+            transfers: rows.filter(r => r.mapped === 'T').length,
+            excluded: rows.filter(r => r.mapped === 'exclude').length,
             sources: result.sources?.length ?? 0, gradeReferences: rows.filter(r => r.gradeSource).length,
             creditReferences: rows.filter(r => r.creditSource).length };
         } catch (e) {

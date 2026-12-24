@@ -3,11 +3,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { GRADE_POINTS, parseGradePoints, type Grade } from '@/lib/crm/gpa';
-import { gradeFromText } from './courses';
+import { gradeFromText, pendingMark } from './courses';
 import { evaluateProgram } from './evaluate';
 import { applyPrintedKey, applyReview, audit, corrections, type Extraction, type Reading } from './review';
-
-const pendingMark = /^(?:IP|NG|W|INC|INCOMPLETE|IN PROGRESS|WITHDRAWN|NO GRADE)$/i;
 
 // The search request is a separate conversation. Never send a file, a course,
 // an earned grade, a filename, prior response IDs or raw OCR to the search tool.
@@ -153,13 +151,15 @@ export function adjudicate(reading: Reading, sources: Source[], value: unknown):
   }));
   const ledger = fixed.courses.map((row, index) => {
     const matches = grades.filter(rule => row.grade && rule.originals.includes(row.grade.trim()));
-    const unresolved = pendingMark.test(row.grade?.trim() ?? '');
+    const unresolved = !row.grade?.trim() || pendingMark.test(row.grade.trim());
     const gradeRule = !unresolved && matches.length === 1 && !reading.printedKey?.length &&
       !row.letter && !row.evidence && !gradeFromText(row.grade ?? '') ? matches[0] : undefined;
     const rules = weights.filter(rule => rule.rows.includes(index + 1));
     const creditRule = rules.length === 1 && sources[rules[0].source - 1] ? rules[0] : undefined;
     const raw = parseGradePoints(row.credits ?? '');
-    const units = Number.isFinite(raw) ? raw : creditRule?.missingUnits ?? null;
+    // Do not invent an hour count or overwrite an illegible nonempty credit.
+    const hours = reading.context?.unit === 'hours' || reading.context?.creditColumn === 'hours' || row.hours?.length;
+    const units = Number.isFinite(raw) ? raw : hours || row.credits?.trim() ? null : creditRule?.missingUnits ?? null;
     const letter = row.letter && row.evidence ? row.letter : gradeRule?.letter;
     return { row, gradeRule, creditRule, input: {
       name: row.name?.trim() || 'Unresolved', source: 'Transcript', grade: row.grade || null,
