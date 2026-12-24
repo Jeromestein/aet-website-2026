@@ -451,6 +451,13 @@ These checks do not activate hosted Production.
   historical case triggers no new charge, assessment or email. Retain the old
   Production tables and data after cutover.
 
+## Credential evaluation advertising
+
+- [x] Verify the [Google Ads page](../content/evaluation/README.md#english-google-ads-page)
+  locally on desktop and mobile. Check shared navigation menus and footer,
+  campaign parameters, Irvine dialing links, application links, both price tables,
+  map, mobile card controls and FAQ toggles.
+
 ## AICE calendar — separate frontend preview
 
 - [x] Add link-only `/admin/calendar` on dev without a public navigation entry.

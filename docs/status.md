@@ -200,7 +200,16 @@ The staff email gallery and CRM Tools link now require `EMAIL_PREVIEW_ENABLED=tr
 Production enables the gallery for staff. Preview keeps it closed. See
 [email gallery configuration](email-templates.md#gallery-release-switch).
 
-## 2026-11-11 — Evaluation feed trial file
+## Credential evaluation advertising
+
+The [English landing page](../content/evaluation/README.md#english-google-ads-page)
+at `/ads/credential-evaluation` uses the site header and footer, Irvine for all
+calls and the existing formal application portal for in-page applications.
+It accepts campaign parameters without locale redirects
+and uses `noindex, follow`. [Local checks](migration-checklist.md#credential-evaluation-advertising)
+passed. Deployment and Google Ads activation remain separate.
+
+### 2026-11-11 — Evaluation feed trial file
 
 - Added `public/ads/aet-evaluation-feed.csv` with two standard evaluation
   offerings, using the website's listed estimated prices of USD 100 and USD 180

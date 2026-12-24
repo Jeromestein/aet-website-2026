@@ -225,6 +225,14 @@ and 16 placements. Final generated collection: 79 bodies, 93 unique image files,
 191 placements, plus the separate pilot. Institution/agency website screenshots
 remain historical source captures; no new endorsement is asserted by migration.
 
+## Credential evaluation landing page
+
+`public/ads/evaluation-us-map.svg` contains the state outlines, coast colors
+and office markers from the owner's *AET Credential Evaluation Landing Page.pdf*.
+The shared navigation and footer use the standard AET logos. The sample report
+uses HTML, CSS and the local Poppins fonts.
+The source PDF and its placeholder reviews are not served.
+
 ## Square advertising images — November 11, 2026
 
 `public/ads/` contains four separate 1254 x 1254 static PNG images for an
