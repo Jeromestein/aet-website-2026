@@ -18,7 +18,6 @@ const mocks = vi.hoisted(() => ({
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/preeval/auth', () => ({ sameOrigin: mocks.checkOrigin, limit: mocks.limit }));
 vi.mock('@/lib/application-release', () => ({ applicationUnavailableResponse: () => null }));
-vi.mock('@/lib/application-page-access', () => ({requireApplicationPage: () => {}}));
 vi.mock('@/lib/application-core/compact-files', () => ({ compact: mocks.compact }));
 vi.mock('@/lib/preeval/db', () => ({db: () => mocks.query}));
 vi.mock('@/lib/application-core/connection', () => ({coreTable: () => 'applications'}));
@@ -405,7 +404,7 @@ describe('historical formal Status', () => {
     expect(result).toMatchObject({
       id, status: 'processing', payment: 'pending', services: 'Course by Course', amount: 12550,
       deadline: '2026-10-17T16:29:32.000Z', source: 'live',
-      portalUrl: 'https://app.americantranslationservice.com/status?applicationId=' + id,
+      isLegacyFormal: true,
     });
     expect(result).toMatchObject({
       client: { name: row.name, email: row.email }, evaluee: { first: 'Test', last: 'Evaluee' },
@@ -417,6 +416,7 @@ describe('historical formal Status', () => {
         ] } },
       documents: { state: 'ready', canUpload: true },
     });
+    expect(result).not.toHaveProperty('portalUrl');
     expect(unseal(result.documents.token, 'access').data).toMatchObject({id, kind: 'evaluation', legacyFormal: true, office: 'Miami'});
     expect(result).not.toHaveProperty('workflow');
     expect(JSON.stringify(result)).not.toContain('private');

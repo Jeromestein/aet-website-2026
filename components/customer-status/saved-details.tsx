@@ -22,7 +22,7 @@ export function SavedServiceDetails({record,locale}:{record:CustomerStatus;local
  if(!details?.quote)return null;
  const {request,quote}=details;
  const confirmed=record.workflow?.confirmedQuote;
- const originalAmount = record.portalUrl && record.amount !== null ? record.amount : null;
+ const originalAmount = record.isLegacyFormal && !record.workflow ? record.amount : null;
  return <SavedQuote locale={locale} quote={quote} confirmed={confirmed} originalAmount={originalAmount}
    request={request} educations={record.educations} />;
 }

@@ -5,9 +5,7 @@ import { applicationsEnabled } from '../lib/application-release';
 import { applicationPilotOrigin } from '../lib/preview-environment';
 import { staffConfiguration } from '../lib/staff/config';
 vi.mock('server-only', () => ({}));
-const redirect = vi.hoisted(() => vi.fn((url: string) => { throw new Error(url); }));
-vi.mock('next/navigation', () => ({ redirect }));
-import { requireApplicationPage } from '../lib/application-page-access';
+import { publicApplicationHref, applicationContentLinks } from '../lib/public-application';
 beforeEach(() => {
   vi.stubEnv('APPLICATIONS_ENABLED', undefined); vi.stubEnv('APP_ENV', 'production');
   vi.stubEnv('VERCEL', '1'); vi.stubEnv('VERCEL_ENV', 'production'); vi.stubEnv('VERCEL_GIT_COMMIT_REF', 'main');
@@ -24,9 +22,36 @@ it('rejects production with Preview masquerading settings and unknown runtimes',
   vi.stubEnv('APPLICATIONS_ENABLED', 'true'); vi.stubEnv('APP_ENV', 'local'); expect(applicationsEnabled()).toBe(false);
   vi.stubEnv('VERCEL_ENV', undefined); expect(applicationsEnabled()).toBe(false);
 });
-it('redirects closed pages to fixed legacy destinations without forwarding customer queries', () => {
-  expect(() => requireApplicationPage()).toThrow('https://app.americantranslationservice.com/credential-evaluation-application');
-  expect(() => requireApplicationPage(true)).toThrow('https://app.americantranslationservice.com/degree-equivalency-tool');
+it('keeps the public cutover independent from direct access, including during maintenance', () => {
+  vi.stubEnv('APPLICATIONS_ENABLED', 'true');
+  for (const value of [undefined, 'false', '1']) {
+    vi.stubEnv('PUBLIC_EVALUATION_LINKS_ENABLED', value);
+    expect(publicApplicationHref('zh', 'evaluation')).toBe('https://app.americantranslationservice.com/credential-evaluation-application');
+    expect(publicApplicationHref('es', 'pre-evaluation')).toBe('https://app.americantranslationservice.com/degree-equivalency-tool');
+  }
+  expect(applicationContentLinks('<a href="/application?service=evaluation">Apply</a>', 'en'))
+    .toBe('<a href="https://app.americantranslationservice.com/credential-evaluation-application">Apply</a>');
+  vi.stubEnv('PUBLIC_EVALUATION_LINKS_ENABLED', 'true');
+  expect(publicApplicationHref('en', 'evaluation')).toBe('/application?service=evaluation');
+  expect(applicationsEnabled()).toBe(true);
+  vi.stubEnv('APPLICATIONS_ENABLED', 'false');
+  expect(publicApplicationHref('zh', 'evaluation')).toBe('/zh/application?service=evaluation');
+  expect(publicApplicationHref('es', 'pre-evaluation')).toBe('/es/application?service=pre-evaluation');
+  expect(applicationsEnabled()).toBe(false);
+});
+it.each(['development', 'preview', 'production'])('localizes both services and reviewed article links in %s', env => {
+  vi.stubEnv('VERCEL_ENV', env);
+  vi.stubEnv('PUBLIC_EVALUATION_LINKS_ENABLED', env === 'production' ? 'true' : undefined);
+  for (const locale of ['en', 'zh', 'es'] as const) {
+    for (const service of ['evaluation', 'pre-evaluation'] as const) {
+      const path = '/application?service=' + service;
+      const href = (locale === 'en' ? '' : '/' + locale) + path;
+      expect(publicApplicationHref(locale, service)).toBe(href);
+      expect(applicationContentLinks('<a href="' + path + '">Apply</a>', locale)).toBe('<a href="' + href + '">Apply</a>');
+    }
+  }
+  const untouched = '<a href="#process">Steps</a><a href="/application?service=translation">Contact</a>';
+  expect(applicationContentLinks(untouched, 'zh')).toBe(untouched);
 });
 it.each(['main','x/new-form','dev'])('allows configured Preview on %s without trusting arbitrary origins', branch => {
   vi.stubEnv('VERCEL_ENV','preview'); vi.stubEnv('VERCEL_GIT_COMMIT_REF',branch); vi.stubEnv('APP_ENV','preview');

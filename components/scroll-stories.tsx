@@ -133,7 +133,7 @@ function StepVisual({ index }: { index: number }) {
   return <><div className="journey-screen-label">{t("home.process.screen")}</div><div className="journey-screen"><Image src={step.image} alt={step.alt} fill sizes="(max-width: 850px) 90vw, 48vw" /></div></>;
 }
 
-export function ProcessStory({ id = "process", variant = "home" }: { id?: string; variant?: "home" | "embedded" }) {
+export function ProcessStory({ applicationHref, id = "process", variant = "home" }: { applicationHref: string; id?: string; variant?: "home" | "embedded" }) {
   const titleId = id === "process" ? "journey-title" : `${id}-title`;
   const t = useTranslations();
   const locale = useLocale() as Locale;
@@ -202,7 +202,7 @@ export function ProcessStory({ id = "process", variant = "home" }: { id?: string
         <div className="journey-heading">
           <h3 className={methodStyles.methodTitle}>{t("home.process.title")}</h3>
           <p>{t("home.process.text")}</p>
-          <a className="button journey-apply" href={'https://app.americantranslationservice.com/credential-evaluation-application'}>
+          <a className="button journey-apply" href={applicationHref}>
             <SquarePen size={24} aria-hidden="true" />{t("home.process.action")}
           </a>
         </div>
@@ -217,7 +217,7 @@ export function ProcessStory({ id = "process", variant = "home" }: { id?: string
             <div className="journey-mobile-image"><StepVisual index={i} /></div>
             <div className="journey-card"><span className="journey-number">0{i + 1}</span><div>
               <span className="eyebrow">{step.label}</span><h3>{step.title}</h3><p>{step.text}</p>
-              {i === steps.length - 1 && <a className="text-link" href={'https://app.americantranslationservice.com/credential-evaluation-application'}>{t("home.process.action")} </a>}
+              {i === steps.length - 1 && <a className="text-link" href={applicationHref}>{t("home.process.action")} </a>}
             </div></div>
           </article>)}</CardRail>
         </div>

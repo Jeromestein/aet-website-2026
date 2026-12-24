@@ -1,4 +1,3 @@
-import { requireApplicationPage } from '@/lib/application-page-access';
 import { copy } from "@/lib/preeval/copy";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -20,8 +19,6 @@ export default async function Page({
 }: {
   params: Promise<{ locale: string }>;
 }) {
-  requireApplicationPage(true);
-
   const { locale } = await params;
   redirect(pathFor(locale, '/application') + '?service=pre-evaluation');
 }

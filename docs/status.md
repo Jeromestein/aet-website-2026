@@ -7,6 +7,14 @@ pre-evaluation and formal credential evaluation with `APPLICATIONS_ENABLED=true`
 Signed-out English and Chinese visitors saw both choices. The public website
 Apply buttons still lead to the legacy portal.
 
+The local migration branch routes 32 online application links across 13 pages
+through [one selector](../lib/public-application.ts). Local and Preview use the
+new form. Production public cutover requires `PUBLIC_EVALUATION_LINKS_ENABLED=true`
+after acceptance. Historical formal CRM links and new fee updates open Status
+with the original ID. The customer page retains historical file and fee handling
+and offers office contact when online payment is unavailable. These changes
+have been checked locally. Hosted release and live payment checks remain open.
+
 Both services passed end-to-end testing on main Preview. The
 [pre-evaluation check](archive/unified-preeval-preview-2026-11-12.md) covered
 document transfer, AI assessment, Sandbox payment, result release and email.

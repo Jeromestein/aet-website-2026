@@ -5,7 +5,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CardRail } from '@/components/card-rail';
 import navigation from '@/components/navigation.module.css';
 import { SiteFooter } from '@/components/site-footer';
-import { legacyApplicationUrl } from '@/lib/application-release';
+import { publicApplicationHref } from '@/lib/public-application';
 import { getOffice, officeHours, phoneHref } from '@/lib/contact';
 import { TOTAL_CENTS } from '@/lib/preeval/domain';
 import {
@@ -19,7 +19,7 @@ const irvine = getOffice('la');
 const phone = irvine.phones[0];
 const dial = phoneHref(phone);
 const number = phone.replace(/^\+1 (\d{3})-/, '($1) ');
-const apply = legacyApplicationUrl();
+const apply = publicApplicationHref('en', 'evaluation');
 const campaignPath = '/fce-google/';
 const startingPrice = formatMoney(documentEvaluationStandard.price, 'en');
 const title = `Credential Evaluation Services From ${startingPrice} | AET`;

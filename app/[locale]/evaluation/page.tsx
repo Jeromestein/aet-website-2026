@@ -1,3 +1,4 @@
+import { applicationContentLinks, publicApplicationHref } from '@/lib/public-application';
 import { ServiceStructuredData } from '@/components/service/service-structured-data';
 import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
@@ -43,7 +44,7 @@ export default async function EvaluationPage({ params }: Props) {
   const t = await getTranslations();
   const pricing = await getTranslations('pricing');
   const c = evaluationContent[locale];
-  const application = 'https://app.americantranslationservice.com/credential-evaluation-application';
+  const application = publicApplicationHref(locale, 'evaluation');
   const cslb = cslbEntry[locale];
   const replacements: Record<string, string> = {
     documentPrice: formatMoney(documentEvaluationStandard.price, locale),
@@ -65,8 +66,8 @@ export default async function EvaluationPage({ params }: Props) {
             </aside>
           </section>
           <div className={styles.section}>
-            <ProcessStory id="steps" variant="embedded" />
-            <Copy html={c.applicationNotesHtml} className={styles.applicationNotes} />
+            <ProcessStory applicationHref={application} id="steps" variant="embedded" />
+            <Copy html={applicationContentLinks(c.applicationNotesHtml, locale)} className={styles.applicationNotes} />
           </div>
           <section id="service" aria-labelledby="service-title" className={styles.section}>
             <h2 id="service-title">{c.types.title}</h2>

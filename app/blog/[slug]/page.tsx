@@ -1,3 +1,4 @@
+import { applicationContentLinks } from '@/lib/public-application';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { setRequestLocale } from 'next-intl/server';
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function ImportedArticle({ post }: { post: MigratedPost }) {
   return <>
     <article aria-label={post.title} lang={locale} className={styles.imported}
-      dangerouslySetInnerHTML={{ __html: renderContactReferences(post.html, locale) }} />
+      dangerouslySetInnerHTML={{ __html: renderContactReferences(applicationContentLinks(post.html, locale), locale) }} />
     <div className={styles.closing}>
       <a className="button" href="/contact">Contact AET<ArrowRight size={17} aria-hidden="true" /></a>
     </div>

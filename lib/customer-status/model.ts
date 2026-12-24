@@ -31,7 +31,7 @@ export type CustomerStatus = {
  };
  documents?: {state: 'ready'; token: string; canUpload: boolean} | {state: 'unavailable'}
    | {state: 'indexed'; files: StatusFile[]};
- portalUrl: string | null;
+ isLegacyFormal: boolean;
  legacyPayment?: LegacyPaymentState;
  zelle?: ZelleSummary;
  details?: IntakeDetails | ReturnType<typeof legacyDetails>;
@@ -57,7 +57,7 @@ export function projectStatus(row: Record<string, any>, educations: Record<strin
   return {
     source,
     details: legacyDetails(row, educations.map(entry => text(entry.id))),
-    portalUrl: source==='preview'?null: 'https://app.americantranslationservice.com/status?applicationId='+encodeURIComponent(row.id),
+    isLegacyFormal: source === 'live',
     client: {name:text(row.name),country:text(row.country),street:[row.street_address,row.street_address2].map(text).filter(Boolean).join(', '),city:[row.city,row.region,row.zip_code].map(text).filter(Boolean).join(', '),phone:text(row.phone),fax:text(row.fax),email:text(row.email),purpose:text(row.purpose),notes:text(row.purpose_other)},
     evaluee: {first:text(row.first_name),middle:text(row.middle_name),last:text(row.last_name),birth,pronouns:text(row.pronouns)},
     educations: educations.map(education => ({id:text(education.id),country:text(education.country_of_study),degree:text(education.degree_obtained),school:text(education.school_name),start:legacyStudyMonth(education.study_start_date),end:legacyStudyMonth(education.study_end_date)})),
@@ -74,7 +74,7 @@ export function projectIntakeStatus(receipt: IntakeReceipt): CustomerStatus & {d
  const {data,quote}=receipt;
  const address=data.evaluationDelivery.address;
  return {
-  source:'preview',portalUrl:null,id:receipt.id,status:receipt.status,payment:'pending',
+  source:'preview',isLegacyFormal:false,id:receipt.id,status:receipt.status,payment:'pending',
   submitted:receipt.createdAt,paid:'',office:officeNames[data.office]||null,
   services:[data.evaluationRequest.services.document.selected?'Document by Document':'',data.evaluationRequest.services.course.selected?'Course by Course':'',data.evaluationRequest.translation?'Translation':''].filter(Boolean).join(', '),
   amount:quote.needsQuote||quote.min!==quote.max?null:quote.min,completion:null,deadline:null,
