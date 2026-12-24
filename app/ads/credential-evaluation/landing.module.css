@@ -1,3 +1,35 @@
+.headerActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 3vw, 32px);
+  margin-inline-start: auto;
+}
+.phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.phone:hover { color: var(--action-blue); text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 600px) {
+  .phone { font-size: .9375rem; }
+  header .headerBar {
+    display: grid;
+    justify-content: center;
+    justify-items: center;
+    gap: 2px;
+    height: auto;
+    padding-block: 4px 10px;
+  }
+  .headerActions { margin-inline-start: 0; flex-wrap: wrap; gap: 6px clamp(16px, 6vw, 32px); }
+  .page { scroll-margin-top: 32px; }
+}
+
 /* The campaign artwork has its own palette and compact page width. */
 .page {
   --navy: #16325c;

@@ -229,7 +229,7 @@ remain historical source captures; no new endorsement is asserted by migration.
 
 `public/ads/evaluation-us-map.svg` contains the state outlines, coast colors
 and office markers from the owner's *AET Credential Evaluation Landing Page.pdf*.
-The shared navigation and footer use the standard AET logos. The sample report
+The campaign header and shared footer use the standard AET logos. The sample report
 uses HTML, CSS and the local Poppins fonts.
 The source PDF and its placeholder reviews are not served.
 

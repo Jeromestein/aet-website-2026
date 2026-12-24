@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
-import { Check } from 'lucide-react';
+import Image from 'next/image';
+import { Check, Phone } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CardRail } from '@/components/card-rail';
-import { Navigation } from '@/components/navigation';
+import navigation from '@/components/navigation.module.css';
 import { SiteFooter } from '@/components/site-footer';
 import { legacyApplicationUrl } from '@/lib/application-release';
 import { getOffice, officeHours, phoneHref } from '@/lib/contact';
@@ -47,6 +48,24 @@ const testimonials = [
   ['Andrew Ryan', 'They gave me an honest projection of the timeline and proceeded to make sure I had the best chance to receive it - and I did!'],
   ['North American Economic Herald', 'Even when we needed revisions during the process, they handled everything professionally.'],
 ];
+
+async function CampaignHeader() {
+  const t = await getTranslations('navigation');
+  return <header className={navigation.header}>
+    <div className={`${navigation.shell} ${styles.headerBar}`}>
+      <span className={navigation.brand}>
+        <Image src="/brand/aet-logo-header.svg" width={520} height={120}
+          alt="American Education and Translation Services,CORP (AET)" loading="eager" />
+      </span>
+      <div className={styles.headerActions}>
+        <a className={styles.phone} href={dial} aria-label={`Call our Irvine office at ${number}`}>
+          <Phone size={18} aria-hidden="true" />{number}
+        </a>
+        <a className={navigation.application} href="/#process">{t('apply')}</a>
+      </div>
+    </div>
+  </header>;
+}
 
 function Actions({ estimate = false }: { estimate?: boolean }) {
   return <div className={styles.actions}>
@@ -210,7 +229,7 @@ export default async function CredentialEvaluationLanding() {
 
   return <>
     <a className="skip-link" href="#main-content">Skip to content</a>
-    <Navigation allowLanguageSwitch={false} />
+    <CampaignHeader />
     <main id="main-content" className={styles.page}>
       <Hero rush={rush} standard={turnaround(documentEvaluation[0])} />
       <section className={`${styles.wrap} ${styles.purposes}`}>

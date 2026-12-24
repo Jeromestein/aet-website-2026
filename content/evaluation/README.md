@@ -49,10 +49,12 @@ The separate [campaign page](../../app/ads/credential-evaluation/page.tsx) follo
 the owner-supplied *AET Credential Evaluation Landing Page.pdf*. All call links
 use Irvine per the owner's direction. Both office addresses stay visible.
 The shared fee catalog and online pre-evaluation total replace the PDF's old
-pre-evaluation rate and clarify processing fees. The standard site header and
-footer replace the PDF's simplified versions. As on the English Blog, the header
-omits language switching and links Apply Now to the homepage steps. The body
-links to the formal application portal and the Evaluation fee section.
+pre-evaluation rate and clarify processing fees.
+
+The campaign header displays the AET logo without a link, the Irvine phone
+number and Apply Now on all screen sizes. Apply Now links to the homepage
+steps. The body links to the formal application portal and the Evaluation
+fee section. The page uses the standard site footer.
 
 Three [homepage testimonials](../../components/testimonials.json) are quoted
 in part. The Google score and review link follow the [homepage source](../../ASSETS.md#client-testimonial-carousel--september-28-2026).
