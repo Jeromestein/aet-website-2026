@@ -487,6 +487,11 @@ These checks do not activate hosted Production.
 - [ ] Rich tracking, audit dashboards, analytics and extensive operational reporting.
 - [ ] Scheduled email recovery/cron; reconsider only when failed mail volume warrants it.
 - [ ] Further AI tuning beyond the accepted baseline; automatic formal report generation.
+- [ ] Let CRM detect formal report PDFs saved in the application's Dropbox
+  `_reports` folder and register each draft by File ID and revision. Only after
+  staff select **Release report**, email the applicant an AET **Download Report**
+  link alongside the Status link. Check ownership, payment and the released
+  revision on every download. Keep Dropbox files private.
 - [ ] Advanced customer accounts, additional payment methods and automated logistics.
 
 Keep signature/amount/ownership checks, private documents, idempotency and clear
