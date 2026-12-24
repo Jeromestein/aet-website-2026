@@ -12,11 +12,6 @@ export function applicationsEnabled() {
   try { applicationPilotOrigin(); return true; } catch { return false; }
 }
 
-export function legacyApplicationUrl(preEvaluation = false) {
-  return 'https://app.americantranslationservice.com/' +
-    (preEvaluation ? 'degree-equivalency-tool' : 'credential-evaluation-application');
-}
-
 export function applicationUnavailableResponse() {
   if (applicationsEnabled()) return null;
   return NextResponse.json({ error: 'application_unavailable' }, { status: 503, headers: {

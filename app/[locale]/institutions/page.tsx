@@ -1,3 +1,4 @@
+import { publicApplicationHref } from '@/lib/public-application';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { BreadcrumbStructuredData } from '@/components/breadcrumb-structured-data';
 import { pageMetadata } from '@/lib/seo';
@@ -51,7 +52,7 @@ export default async function InstitutionsPage({ params }: Props) {
       <InstitutionDirectory sections={content.sections} copy={copy} />
       <section className={styles.closing}><div className={`wrap ${styles.closingInner}`}>
         <div><span className="eyebrow">{copy.eyebrow}</span><h2>{copy.closingTitle}</h2><p>{content.closing}</p></div>
-        <a className="button" href={content.applyUrl}>{copy.apply}</a>
+        <a className="button" href={publicApplicationHref(locale, 'evaluation')}>{copy.apply}</a>
       </div></section>
     </main>
     <SiteFooter />

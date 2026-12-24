@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { siteOrigin } from './site-origin';
 import { routing, type Locale } from '@/i18n/routing';
 import { getOtherServiceContent, serviceSlugs, type ServiceSlug } from '@/lib/other-services';
 import englishPageCopy from '@/content/seo/en-page-metadata.json';
@@ -7,8 +8,7 @@ import chinesePageCopy from '@/content/seo/zh-page-metadata.json';
 type MetadataByPath = Partial<Record<string, { title: string; description: string }>>;
 const metadataByLocale: Partial<Record<Locale, MetadataByPath>> = { en: englishPageCopy, zh: chinesePageCopy };
 
-/** Production origin confirmed by the owner on September 30, 2026. */
-export const siteOrigin = 'https://www.americantranslationservice.com';
+export { siteOrigin };
 export const isPreview = process.env.VERCEL_ENV === 'preview';
 
 export function absoluteUrl(path: string) {

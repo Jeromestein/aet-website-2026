@@ -112,15 +112,11 @@ function PaymentDetails({ row, payment }: { row: WorkspaceRow; payment?: History
 type Props = HistorySource & { initialTab: string; onClose: () => void; onRefresh: () => void };
 
 function historyStatusHref(row: WorkspaceRow) {
-  if (row.kind !== 'formal' && row.kind !== 'preeval') return;
-  // Local Live marks both current (true) and legacy (false) records.
-  // Only its staff lookup supports unmigrated pre-evaluations.
-  if (row.localCurrent !== undefined) {
-    if (row.kind === 'preeval' && row.status === 'draft') return;
+  // Only Local Live's staff lookup supports unmigrated pre-evaluations.
+  if (row.kind === 'formal' ||
+      (row.kind === 'preeval' && row.localCurrent !== undefined && row.status !== 'draft')) {
     return resultPath('en', row.id);
   }
-  if (row.kind === 'formal')
-    return 'https://app.americantranslationservice.com/status?applicationId=' + encodeURIComponent(row.id);
 }
 
 export default function HistoryDrawer(props: Props) {

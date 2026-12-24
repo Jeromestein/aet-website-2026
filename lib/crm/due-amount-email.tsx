@@ -14,6 +14,8 @@ import {
 } from '../email/parts';
 import { officeCc } from '../email/office-routing';
 import type { EmailTransport } from '../email/delivery';
+import { resultPath } from '../preeval/domain';
+import { siteOrigin } from '../site-origin';
 import { configuration, required } from '../preeval/config';
 import { applicationRecipient } from '../preeval/recipients';
 import { services } from './live-domain';
@@ -36,12 +38,12 @@ export async function notifyDueAmount(saved: SavedFee, transport: EmailTransport
   const config = configuration();
   const recipient = paymentPreview() ? 'delivered@resend.dev' : applicationRecipient(saved.email);
   const cc = config.production ? officeCc(saved.office ?? '', recipient) : [];
-  const statusUrl =
-    'https://app.americantranslationservice.com/status?applicationId=' + encodeURIComponent(saved.id);
+  const origin = config.production ? siteOrigin : config.origin;
+  const statusUrl = origin + resultPath('en', saved.id);
   const action = { href: statusUrl, label: 'View Status' };
   const html = await render(
     <BrandedEmailLayout
-      origin={config.origin}
+      origin={origin}
       statusUrl={statusUrl}
       preview="Review the updated service fee for your AET application."
     >
@@ -64,7 +66,7 @@ export async function notifyDueAmount(saved: SavedFee, transport: EmailTransport
         <EmailDivider />
         <EmailClosing action={action} hasOfficeCc={cc.length > 0} steps={[
           <><ReviewApplication href={statusUrl} /> and check the total.</>,
-          'Pay any balance due online.',
+          'Pay any balance due online. If payment is unavailable, contact your office.',
         ]} />
       </EmailContent>
     </BrandedEmailLayout>,

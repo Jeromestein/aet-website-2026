@@ -93,6 +93,9 @@ it('renders the same full review for historical and unified applications', () =>
     }
   }
   expect(original).toContain('$210.00');
+  const quoted = render({ ...old, amount: 12550 });
+  expect(quoted).toContain('$210.00');
+  expect(quoted).toContain('$125.50');
   expect(original).toContain('USPS First-Class');
   expect(original).not.toContain('app.americantranslationservice.com');
   expect(original).not.toContain('Continue to secure payment');
@@ -104,7 +107,13 @@ it('offers historical checkout only for a confirmed balance and a valid payment 
   const record = projectStatus({id:'old',office:'Boston',status:'submitted',payment_status:'pending',
     due_amount:125.50, submitted_at:new Date(Date.now()-3600000).toISOString()});
   record.documents = {state:'indexed',files:[]};
-  expect(render(record)).toContain('Open existing application portal');
+  for (const payment of ['pending', 'failed', 'unpaid']) {
+    const unavailable = render({ ...record, payment, documents: { state: 'unavailable' } });
+    expect(unavailable).toContain('Online payment is unavailable');
+    expect(unavailable).toContain('/contact#boston');
+    expect(unavailable).toContain('Refresh');
+    expect(unavailable).not.toMatch(/app\.americantranslationservice\.com|href="[^"]*\/status\?|name="payment-method"/);
+  }
   record.legacyPayment = 'ready';
   const html = render(record);
   for (const text of ['Stripe', 'Zelle', '$125.50', '$'+(checkoutTotal(12550)/100).toFixed(2), 'Continue to online payment'])
@@ -135,7 +144,7 @@ it('uses the same order payment controls and blocks both methods during office r
       ...record,
       source: 'preview' as const,
       payment: 'unpaid',
-      portalUrl: null,
+      isLegacyFormal: false,
       workflow: { canPay: true, message: '', confirmedQuote: null, report: null, production: true },
       zelle: { state: 'ready' as const, memo },
     },
@@ -196,7 +205,7 @@ it('renders local uploads and test payments without enabling the real checkout w
     ...projectStatus({id:'test',office:'Boston',status:'reviewing',payment_status:'unpaid',due_amount:110}),
     workflow:{readOnly:true,production:true,canPay:false,message:'',confirmedQuote:null,report:null},
     documents:{state:'indexed',files:[{id:'old',name:'original.pdf',size:5,uploadedAt:''}]},
-    portalUrl:null,localTest:{
+    isLegacyFormal:false,localTest:{
       files:[{id:'new',name:'sample.png',size:6,uploadedAt:''}],
       payment:{stripe:true,recipient:{test:true,email:'transfer@example.invalid',businessName:'AET Test',memo:'AET-0123456789AB'}},
     },

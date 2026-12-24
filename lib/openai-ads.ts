@@ -1,3 +1,5 @@
+import { legacyAppOrigin, siteOrigin } from './site-origin';
+
 export const openAiPixelId = '61xTkMHzMkZ3dxGQ9wysWN';
 
 type Pixel = ((...args: unknown[]) => void) & { q?: unknown[][] };
@@ -49,10 +51,14 @@ export function createOpenAiPageTracker() {
 // Match the actual formal-application destination, never CTA text or #process.
 export function isFormalApplicationLink(href: string) {
   try {
-    const url = new URL(href);
-    return url.origin === 'https://app.americantranslationservice.com' &&
-      !url.username && !url.password &&
-      url.pathname.replace(/\/$/, '') === '/credential-evaluation-application';
+    if (!/^(?:https:\/\/|\/(?!\/))/i.test(href)) return false;
+    const url = new URL(href, siteOrigin);
+    if (url.username || url.password) return false;
+    const path = url.pathname.replace(/\/$/, '');
+    if (url.origin === legacyAppOrigin) return path === '/credential-evaluation-application';
+    return url.protocol === 'https:' && !url.port && isAdsHost(url.hostname) &&
+      /^\/(?:(?:en|zh|es)\/)?application$/.test(path) &&
+      url.searchParams.getAll('service').length === 1 && url.searchParams.get('service') === 'evaluation';
   } catch {
     return false;
   }

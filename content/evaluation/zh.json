@@ -131,5 +131,5 @@
     "title": "学历评估合作伙伴",
     "alt": "AET 的 FCE 客户"
   },
-  "applicationNotesHtml": "<p> <strong>请注意，所需文件包括：</strong> </p> <ul> <li>学位证书或文凭及其认证的英文翻译件</li> <li>成绩单及其认证的英文翻译件 <em>（如做课程逐项评估则必需）</em></li> </ul> <h3> <em>仍然不确定该怎么做？想知道在美国的等效结果吗？</em> </h3> <p> 现在，您可以通过我们的 <a href=\"https://app.americantranslationservice.com/degree-equivalency-tool\" rel=\"noopener noreferrer\" target=\"_blank\"> <strong>预评估在线系统</strong> </a> 快速完成。在预评估报告中，我们会在及时审核您提交的文件后展示相应的美国等效结果。立即开始吧！ </p>"
+  "applicationNotesHtml": "<p> <strong>请注意，所需文件包括：</strong> </p> <ul> <li>学位证书或文凭及其认证的英文翻译件</li> <li>成绩单及其认证的英文翻译件 <em>（如做课程逐项评估则必需）</em></li> </ul> <h3> <em>仍然不确定该怎么做？想知道在美国的等效结果吗？</em> </h3> <p> 现在，您可以通过我们的 <a href=\"/application?service=pre-evaluation\" rel=\"noopener noreferrer\" target=\"_blank\"> <strong>预评估在线系统</strong> </a> 快速完成。在预评估报告中，我们会在及时审核您提交的文件后展示相应的美国等效结果。立即开始吧！ </p>"
 }

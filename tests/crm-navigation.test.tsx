@@ -55,6 +55,8 @@ it('links supported historical pre-evaluations to the same Status page as formal
   expect(drawer({ status: 'submitted', payment_status: 'unpaid' })).toContain(link);
   expect(drawer({ localCurrent: true })).toContain(link);
   expect(drawer({ kind: 'formal' })).toContain(link);
+  expect(drawer({ kind: 'formal', localCurrent: true })).toContain(link);
+  expect(drawer({ kind: 'formal', localCurrent: undefined })).toContain(link);
   expect(drawer({ status: 'draft' })).not.toContain('/status?applicationId=');
   expect(drawer({ localCurrent: undefined })).not.toContain('/status?applicationId=');
   expect(drawer({ kind: 'external' })).not.toContain('/status?applicationId=');

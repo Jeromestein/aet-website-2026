@@ -25,7 +25,7 @@ vi.mock('../lib/preeval/config', () => ({
   configuration: () => ({
     production: !test.preview,
     cloudPreview: test.preview,
-    origin: 'https://www.americantranslationservice.com',
+    origin: test.preview ? 'https://aet-preview-example.vercel.app' : 'https://americantranslationservice.com',
   }),
   required: () => 'sender@example.invalid',
 }));
@@ -730,6 +730,9 @@ describe.skipIf(!bin)('CRM application editing on disposable PostgreSQL', () => 
         const fee = await response.json();
         expect(fee).toMatchObject({ amount: 9550, notice: 'sent' });
         expect(test.send.mock.calls[0][0]).toMatchObject({ recipient: 'delivered@resend.dev', cc: [] });
+        const previewMail = test.send.mock.calls[0][0].html;
+        expect(previewMail.split('href="https://aet-preview-example.vercel.app/status?applicationId=' + fixture.id + '"')).toHaveLength(5);
+        expect(previewMail).not.toContain('americantranslationservice.com/status');
         const receipt = await payment('zelle', { id: fixture.id, amount: 9550, updated_at: fee.updated_at });
         expect(receipt.status).toBe(200);
         const paid = await receipt.json();
@@ -780,7 +783,9 @@ describe.skipIf(!bin)('CRM application editing on disposable PostgreSQL', () => 
         cc: expect.arrayContaining(['boston@aet21.com']),
       });
       expect(mail.html).toContain('$95.50');
-      expect(mail.html).toContain('https://app.americantranslationservice.com/status?applicationId=' + id);
+      const href = 'href="https://www.americantranslationservice.com/status?applicationId=' + id + '"';
+      expect(mail.html.split(href)).toHaveLength(5); // Both buttons, the inline link and the footer.
+      expect(mail.html).not.toContain('app.americantranslationservice.com');
       expect(mail.html).not.toContain('checkout.stripe.com');
     });
     it('A2 keeps zero distinct from null and skips both notices', async () => {

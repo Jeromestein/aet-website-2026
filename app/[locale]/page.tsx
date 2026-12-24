@@ -1,3 +1,4 @@
+import { publicApplicationHref } from '@/lib/public-application';
 import { graph, organizationSchema } from '@/lib/structured-data';
 import { StructuredData } from '@/components/structured-data';
 import { pageMetadata } from '@/lib/seo';
@@ -26,8 +27,6 @@ import {
   CircleCheck,
 } from "lucide-react";
 import { Navigation, RevealObserver } from "@/components/navigation";
-const pre =
-  "https://app.americantranslationservice.com/degree-equivalency-tool";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
@@ -186,7 +185,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </section>
         <ImpactStory />
         <InstitutionCarousel />
-        <ProcessStory />
+        <ProcessStory applicationHref={publicApplicationHref(locale, 'evaluation')} />
         <section className="section wrap" id="pre-evaluation" aria-labelledby="pre-evaluation-title">
           <div className="preview-panel" data-reveal>
             <div className="preview-photo">
@@ -212,7 +211,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 </ul>
               </div>
               <p>{t("home.preEvaluation.closing")} </p>
-              <a href={pre} className="button preview-action">{t("home.preEvaluation.action")} </a>
+              <a href={publicApplicationHref(locale, 'pre-evaluation')} className="button preview-action">{t("home.preEvaluation.action")} </a>
             </div>
           </div>
         </section>

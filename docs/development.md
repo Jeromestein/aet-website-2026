@@ -107,6 +107,8 @@ script reads either naming scheme and writes the new database keys going forward
 
 | Variables | Requirement and current purpose |
 | --- | --- |
+| `APPLICATIONS_ENABLED` | Controls direct application access and APIs. See [release protection](../README.md#application-release-protection). |
+| `PUBLIC_EVALUATION_LINKS_ENABLED` | Only `true` switches both Production marketing destinations to the unified form. Rebuild and deploy after changing this setting. |
 | `APP_ENV`, `APP_ORIGIN` | Select local, configured Preview, or the six-table Production runtime and its trusted origin. See [Production runtime](pre-evaluation-local.md#production-runtime). |
 | `APPLICATION_DATABASE_MODE`, `APPLICATION_DATABASE_URL` | Shared application storage. URL is required; mode defaults to local when absent, but cloud-preview must be explicit. Keep mode explicit in the template. This is separate from the live CRM connection. |
 | `APPLICATION_TEST_EMAIL` | Controlled recipient for application mail and test Checkout on the six-table local/Preview runtime. Both services use the saved applicant email in Production. |
@@ -317,46 +319,39 @@ ports were not changed. Never commit credentials or connection strings.
 
 ### Application domains and staff URLs
 
-The owner requires the existing staff address to remain
-`https://app.americantranslationservice.com/admin/CRM`, including the legacy
-uppercase `CRM` path. Staff pages are English-only and never expose `/en`,
-`/zh` or `/es` prefixes. Customer website/application pages retain three languages.
+Use `https://www.americantranslationservice.com` as the Production site and
+verify `APP_ORIGIN` before launch. The existing application and staff origin
+checks still allow the bare and legacy hosts. Keep local and Preview origins
+separate. The fee update email uses the canonical site in Production and the
+validated application origin elsewhere. CRM opens the relative Status path
+with the original ID. This also keeps a Preview or local record on its own host.
 
-The recommended deployment arrangement discussed with the owner is one Vercel
-project for this combined codebase, with both custom hostnames attached:
+[Public evaluation links](../lib/public-application.ts) select the formal or
+pre-evaluation service on the localized `/application` page. In Vercel Production
+the default remains the legacy portal until owner approval. Set
+`PUBLIC_EVALUATION_LINKS_ENABLED=true` for the approved deployment, including
+prerendered pages. Check both services, the Google Ads landing page, Blog,
+Institutions and the formal click event. Local and Preview links always use
+the new form. Keep translation links and in-page process anchors unchanged.
 
-| Hostname | Intended content after cutover |
-| --- | --- |
-| `www.americantranslationservice.com` | Public website and service content |
-| `app.americantranslationservice.com` | Customer applications, status/access pages and staff `/admin/*` pages |
+The public link setting does not enable applications, payments or employee
+access. During maintenance, `/status` retains the ID in the browser URL and
+offers a localized Contact link. Existing start and result aliases resolve
+to their respective guarded pages. A closed workflow never redirects an
+existing customer to a fresh application on the old website.
 
-This is a proposed deployment arrangement, not an already configured domain split.
-A separate Vercel project is only needed if independent deployments/configuration
-are deliberately chosen; the `app` prefix alone does not require a second project.
-Vercel supports adding multiple custom domains through the project's domain
-settings. See [Vercel custom-domain configuration](https://vercel.com/docs/domains/working-with-domains/add-a-domain).
+The unprefixed staff entry is `/admin/CRM`. The proxy normalizes localized and
+lowercase staff links and preserves the saved customer language. Staff sign-in,
+office scope and Preview checks still apply. Keep DNS and HTTPS available on
+`app.americantranslationservice.com` for existing bookmarks and emails.
+The separate old app owns its notices, staff redirects and tool exceptions.
 
-The routing has two layers: DNS and Vercel domain bindings deliver requests to
-the project; application routing then reads the requested hostname and pathname
-to select the intended content. The Next.js `app/` source directory does not
-automatically bind an `app.` subdomain. A future hostname rule in `proxy.ts`
-can redirect or internally rewrite requests; an internal rewrite keeps the
-public browser URL unchanged. See [Next.js Proxy](https://nextjs.org/docs/app/api-reference/file-conventions/proxy).
+For rollback, keep the new Status route accessible while resolving open orders
+where possible. Follow the [payment rollback](legacy-status-payment.md#reconciliation-and-rollback)
+before restoring any old checkout. Restore and verify the old application
+destinations before switching marketing traffic back. Changing the public link
+setting alone cannot undo the old app's migration notices or recall emails.
 
-Already implemented locally: `proxy.ts` handles `/admin/*` through an English-only
-middleware, internally resolving the existing `[locale]` pages as English. It
-redirects prefixed admin links and `/admin/crm` to their unprefixed canonical paths,
-preserves query parameters, and leaves the saved public-site language unchanged.
-The browser therefore displays `/admin/CRM`, while the page implementation can
-remain under `app/[locale]/admin/CRM/page.tsx`. Authentication remains required.
-
-Still pending: hostname-based separation, root/wrong-host behavior, Vercel/DNS
-configuration, production application origins, access/payment return URLs and
-webhook validation, hosted worker/AI operation, and production acceptance with
-rollback. The pilot accepts local testing and an explicitly configured Preview only;
-binding a production domain does not make it production-ready. Keep the existing AET App
-operational until the separately authorized cutover. No deployment or DNS change
-was made as part of the English-only staff update.
 ### Boston formal payments
 
 The six-table application uses the saved office when creating formal Checkout.
