@@ -80,6 +80,10 @@ preserves migration history and acceptance evidence.
   Verify in all three languages that confirming each incomplete file includes
   valid flagged courses in the estimate. Check keyboard navigation, optional
   row confirmation, and correction of missing credits using simulated results.
+- [x] Compare automatic GPA agreement, coverage, latency and API cost on
+  [19 single-program transcripts](archive/gpa-benchmark-2026-12-23.md).
+- [ ] Measure course-level recall and manual corrections against verified
+  course rows. The current benchmark provides aggregate grades and credits.
 - [x] Verify the AET grading accordion in all three languages on desktop and
   mobile. Check keyboard controls, grade points, credit rules and column dividers.
 
