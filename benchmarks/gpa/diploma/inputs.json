@@ -1,0 +1,138 @@
+{
+  "certificates_sha256": "1af880fbce8fa846bd037503a6010430dca346614a16686fc89d9355e96c1ca3",
+  "samples": [
+    {
+      "sample_id": "01",
+      "pdf_path": "transcripts/01.pdf",
+      "pdf_sha256": "616852fab8289cf114b778acd9693eecac0d384d1a25780afee058818fba2fc4",
+      "source_sha256": "616852fab8289cf114b778acd9693eecac0d384d1a25780afee058818fba2fc4",
+      "certificate_sha256": null
+    },
+    {
+      "sample_id": "03-1",
+      "pdf_path": "transcripts/03-1.pdf",
+      "pdf_sha256": "a8f50a643dd58ae6450676b8450f05ed1ac30f5a389eaf7994f96921eded4adb",
+      "source_sha256": "9d18aebd41da47dd0962593e8e9c83c9eee4c5ac81fa8ac90253a4f588855fbf",
+      "certificate_sha256": "5e1ef960cb8de07f57740af9af3de93851033ee586715add9c9b733ec41a0546"
+    },
+    {
+      "sample_id": "03-2",
+      "pdf_path": "transcripts/03-2.pdf",
+      "pdf_sha256": "6a3020fc96726c5b36efa03b46c96b334fb06bbb778e2a28d2f6a4b93fcbbb33",
+      "source_sha256": "1a93820d485707f71b01a78474c505f70d353fd296851b1e1fd6155ca9269865",
+      "certificate_sha256": "97103ad6487d9bd72d01ca6e7d64047d3aa63fa887ef7ef36ec9eca0c81d44a0"
+    },
+    {
+      "sample_id": "06-1",
+      "pdf_path": "transcripts/06-1.pdf",
+      "pdf_sha256": "5ed0767ca4914af56655eec28d8f9490c501c3c779b997e1450ba0e5558a6fa6",
+      "source_sha256": "c6ee54dd985117d6e654a1db2af42b5dcbc2f29312594fdc4a8c8d55cbf3a489",
+      "certificate_sha256": "4cec17a357dcebf51f271bb26e9106adfbf702aa634e3b8b1f0304ccd869ee70"
+    },
+    {
+      "sample_id": "06-2",
+      "pdf_path": "transcripts/06-2.pdf",
+      "pdf_sha256": "8a6d167096574071b6da6c37156cd02f8fe098a26f64f6cdf6d9b417c0095db9",
+      "source_sha256": "4ca1ca57394dc178102e190ce9d4693a7c762dba685780fe6a82ef2f363d1063",
+      "certificate_sha256": "2a727f3b449d1e5efae7256ee3eec34b728fcf25c647617ab48341686ac1cec7"
+    },
+    {
+      "sample_id": "09",
+      "pdf_path": "transcripts/09.pdf",
+      "pdf_sha256": "21aa927d037df6df89e5c6914bfedb9b794778b610efd858531024ac3dc7ecea",
+      "source_sha256": "5bd1ba6c96391a91b442f15077ef918d0b0f0d4fda209cbe6362372f94f1d50e",
+      "certificate_sha256": "da4715bdab7ff82dbdbf68810f9b6c84388e266587701fafed20a4a03332920f"
+    },
+    {
+      "sample_id": "10",
+      "pdf_path": "transcripts/10.pdf",
+      "pdf_sha256": "73a77d1350445af3cbc2940cf6e50ddeebe65023d62fb552f704bc5506884c9f",
+      "source_sha256": "d7a2e37933db16dc2493c8337cac7d63a2e92f1322768750af6b07196ca146b2",
+      "certificate_sha256": "745d036bcf27555feb89a89483bdc8a33c6bcf6c09acd44c00f2d8fd7fa6200d"
+    },
+    {
+      "sample_id": "11-1",
+      "pdf_path": "transcripts/11-1.pdf",
+      "pdf_sha256": "78c330c5bcc6ed8f9d83947a3c53ca68e7b3df09e009b4d687c2fee5c0d9a51b",
+      "source_sha256": "d5d724a0db06ee473994fca1e2259cebd3d7402e515ea3a87c0bcba6e5ccae63",
+      "certificate_sha256": "5e79d7f4ca883a8e51af47f4d2fa6f4b855645b0d9643a73964f173d79d1122b"
+    },
+    {
+      "sample_id": "11-2",
+      "pdf_path": "transcripts/11-2.pdf",
+      "pdf_sha256": "b7aafd143ec3d86e19ba197be0f6d8e2d60ab0744313540904b83ecd213dadc2",
+      "source_sha256": "e78edd164e0ab3affe3def29a269faa9a991a933e8de5b081f1fa24d3fb3afaa",
+      "certificate_sha256": "ddf3c559136811dd33461957ffdd1ed07ceb17fe8c3aa4005cbe21f4f6f3abb9"
+    },
+    {
+      "sample_id": "12",
+      "pdf_path": "transcripts/12.pdf",
+      "pdf_sha256": "1a20e240ca81681a00903bdb8963da3b73de6c29fd7eb47abf3462b22400391a",
+      "source_sha256": "e5794ec447b47b0b8501a67fd9f7a01e8e08a110bb0e6f4041c628ca62577c8b",
+      "certificate_sha256": "5782bfd5df02fab2d7e754af69db1d0f16a915fa849832dffb0f58a50f758bf0"
+    },
+    {
+      "sample_id": "13",
+      "pdf_path": "transcripts/13.pdf",
+      "pdf_sha256": "fcd3d9efe21cc80474cde593fcddc7548177389b0ca42cae91c3c65ba2838c1c",
+      "source_sha256": "fcd3d9efe21cc80474cde593fcddc7548177389b0ca42cae91c3c65ba2838c1c",
+      "certificate_sha256": null
+    },
+    {
+      "sample_id": "16-1",
+      "pdf_path": "transcripts/16-1.pdf",
+      "pdf_sha256": "56d78c1dea86590596318d7e8ad039f3d0586e6e5463537877be69a9c6a95239",
+      "source_sha256": "68abf33268d5af20c1649339d1a7c1daa9a374e0e65517bed87cf0bdd991825b",
+      "certificate_sha256": "567eb8b0f13ad56a4775a860e8be8c5ef719786b18a91c9defffb46c19c2cbcb"
+    },
+    {
+      "sample_id": "16-2",
+      "pdf_path": "transcripts/16-2.pdf",
+      "pdf_sha256": "b7bb8c56f9096999cb10647777015109c7eef43fba19901ebf3a4d7ff1391666",
+      "source_sha256": "2cb679d8c1e897f6e4ddca9d65c36775e20136fe484e7846688a523d2e0db0ef",
+      "certificate_sha256": "b8c9237041d0a4108ae24c4c31b9de88d89c2f5c3517f815db1186f498b83010"
+    },
+    {
+      "sample_id": "19",
+      "pdf_path": "transcripts/19.pdf",
+      "pdf_sha256": "846257f7ce38a615f11b94823cdbb6a985d0b4797df7768a72b7fb7c573efa8c",
+      "source_sha256": "1857af64ac7903dcd5821d7503b19659b6d869047d53869cceec15b0b543011e",
+      "certificate_sha256": "916c0e85d88aa75c218a46a91704502b57ebc29c9ff2e87d2d689c23998ab67a"
+    },
+    {
+      "sample_id": "22-1",
+      "pdf_path": "transcripts/22-1.pdf",
+      "pdf_sha256": "04efcdd8538f827555efa62eb0837377bc656754c85e527b031133313b67f8d4",
+      "source_sha256": "3b07723ea87aad89af37bf8163b39595e8ddd8df804f4af6d5da06a10a13ccfa",
+      "certificate_sha256": "bfa1f22462562b043cf726a01b505ee7823a6f8858c11572bdab952f9af1ee28"
+    },
+    {
+      "sample_id": "22-2",
+      "pdf_path": "transcripts/22-2.pdf",
+      "pdf_sha256": "f2ba5decb8f8d69465d18a555669668c82009a47eb748176a22ab4b4311695b8",
+      "source_sha256": "58f74725d0c916d0ee08a4606bcc26fb6e7165886d3de52e88d461599225b294",
+      "certificate_sha256": "6cf9ed05ac827b4bc1e3a6930b2ff194962c86dbb6c16925fba56829b2be608b"
+    },
+    {
+      "sample_id": "23",
+      "pdf_path": "transcripts/23.pdf",
+      "pdf_sha256": "0809ef638639973dffa3ddb8e1c967a6e9da37243a90632961445718afb2ca89",
+      "source_sha256": "02eec7163e155bb82ea056d4487f4520a34bffa1308b0b0ae6989401b4ee0a41",
+      "certificate_sha256": "587d86edf334d6686809aa15c7eb87b7d51592d9a3a02fc85e16f0a99c5d5ccd"
+    },
+    {
+      "sample_id": "28-1",
+      "pdf_path": "transcripts/28-1.pdf",
+      "pdf_sha256": "5b932b83a23c14e25cc4d33d523eaccf72175a838542b6623fa0dd8bf5ccb64d",
+      "source_sha256": "d067452605695b4cb2392e1e42f089c1589a27b481d984aa958b3df2ee3da917",
+      "certificate_sha256": "2835c79ab11a6a8c6533961542f062b174eaf2f1b00f60817f3d26f9d47d7d0e"
+    },
+    {
+      "sample_id": "28-2",
+      "pdf_path": "transcripts/28-2.pdf",
+      "pdf_sha256": "857c4ed59dc92d168ef86367146e61d6fc8f6ca1aa93e79bfb39d642ed179e91",
+      "source_sha256": "ec2cb81a55579b268b4bb49143ffae8db1c85a39a7cae2d4d7d20f819b6f4ad8",
+      "certificate_sha256": "63db32a8bcdf4d61f78cf7225d58d92e2b6301cc86ca6db1962b303743f8645f"
+    }
+  ]
+}

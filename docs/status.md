@@ -118,10 +118,12 @@ evaluator applies conversions and the editable worksheet uses the same weighted
 calculation. Referenced estimates remain highlighted. Historical scales and
 repeat comparisons remain [offline](../scripts/gpa/evaluate.ts).
 The [academic context benchmark](archive/gpa-context-benchmark-2026-12-24.md)
-compares the same 19 course records with and without reviewed school,
-country, program and year fields. The assisted set matched five reference
-GPAs and four GPA/credit pairs. These internal cases do not establish
-accuracy on new schools.
+compares 19 course records with and without reviewed academic fields.
+The [diploma comparison](archive/gpa-diploma-benchmark-2026-12-24.md) adds
+redacted award excerpts where available. Both runs with academic fields
+matched five of 19 reference GPAs. The 17 eligible certificate pairs
+gained one exact GPA, with one fewer estimate returned. The pilot does
+not require a diploma. These cases do not establish accuracy on new schools.
 
 One Liquid Glass progress bar replaces the upload button during analysis. It
 shows the current file, elapsed time and an estimated percentage for the batch

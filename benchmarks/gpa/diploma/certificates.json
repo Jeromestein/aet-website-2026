@@ -1,0 +1,87 @@
+{
+  "03-1": {
+    "sourcePage": 1,
+    "kind": "diploma",
+    "sha256": "5e1ef960cb8de07f57740af9af3de93851033ee586715add9c9b733ec41a0546"
+  },
+  "03-2": {
+    "sourcePage": 5,
+    "kind": "diploma",
+    "sha256": "97103ad6487d9bd72d01ca6e7d64047d3aa63fa887ef7ef36ec9eca0c81d44a0"
+  },
+  "06-1": {
+    "sourcePage": 2,
+    "kind": "translation",
+    "sha256": "4cec17a357dcebf51f271bb26e9106adfbf702aa634e3b8b1f0304ccd869ee70"
+  },
+  "06-2": {
+    "sourcePage": 6,
+    "kind": "diploma",
+    "sha256": "2a727f3b449d1e5efae7256ee3eec34b728fcf25c647617ab48341686ac1cec7"
+  },
+  "09": {
+    "sourcePage": 1,
+    "kind": "translation",
+    "sha256": "da4715bdab7ff82dbdbf68810f9b6c84388e266587701fafed20a4a03332920f"
+  },
+  "10": {
+    "sourcePage": 3,
+    "kind": "diploma",
+    "sha256": "745d036bcf27555feb89a89483bdc8a33c6bcf6c09acd44c00f2d8fd7fa6200d"
+  },
+  "11-1": {
+    "sourcePage": 1,
+    "kind": "diploma",
+    "sha256": "5e79d7f4ca883a8e51af47f4d2fa6f4b855645b0d9643a73964f173d79d1122b"
+  },
+  "11-2": {
+    "sourcePage": 3,
+    "kind": "diploma",
+    "sha256": "ddf3c559136811dd33461957ffdd1ed07ceb17fe8c3aa4005cbe21f4f6f3abb9"
+  },
+  "12": {
+    "sourcePage": 3,
+    "kind": "translation",
+    "sha256": "5782bfd5df02fab2d7e754af69db1d0f16a915fa849832dffb0f58a50f758bf0"
+  },
+  "16-1": {
+    "sourcePage": 1,
+    "kind": "diploma",
+    "sha256": "567eb8b0f13ad56a4775a860e8be8c5ef719786b18a91c9defffb46c19c2cbcb"
+  },
+  "16-2": {
+    "sourcePage": 4,
+    "kind": "diploma",
+    "sha256": "b8c9237041d0a4108ae24c4c31b9de88d89c2f5c3517f815db1186f498b83010"
+  },
+  "19": {
+    "sourcePage": 3,
+    "kind": "diploma",
+    "sha256": "916c0e85d88aa75c218a46a91704502b57ebc29c9ff2e87d2d689c23998ab67a"
+  },
+  "22-1": {
+    "sourcePage": 1,
+    "kind": "diploma",
+    "sha256": "bfa1f22462562b043cf726a01b505ee7823a6f8858c11572bdab952f9af1ee28"
+  },
+  "22-2": {
+    "sourcePage": 2,
+    "kind": "diploma",
+    "sha256": "6cf9ed05ac827b4bc1e3a6930b2ff194962c86dbb6c16925fba56829b2be608b"
+  },
+  "23": {
+    "sourcePage": 3,
+    "kind": "diploma",
+    "sha256": "587d86edf334d6686809aa15c7eb87b7d51592d9a3a02fc85e16f0a99c5d5ccd"
+  },
+  "28-1": {
+    "sourcePage": 3,
+    "kind": "diploma",
+    "sha256": "2835c79ab11a6a8c6533961542f062b174eaf2f1b00f60817f3d26f9d47d7d0e"
+  },
+  "28-2": {
+    "sourcePage": 4,
+    "kind": "diploma",
+    "sha256": "63db32a8bcdf4d61f78cf7225d58d92e2b6301cc86ca6db1962b303743f8645f"
+  }
+}

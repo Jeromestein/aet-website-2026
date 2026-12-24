@@ -6,20 +6,34 @@ import assert from 'node:assert/strict';
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const { samples } = json('benchmarks/gpa/benchmark.json');
 const sum = (rows, f) => rows.reduce((n, row) => n + f(row), 0);
+const fileHash = path => createHash('sha256').update(readFileSync(path)).digest('hex');
+const registryPath = 'benchmarks/gpa/diploma/certificates.json';
+const certificates = json(registryPath);
 
 function inputs({ input = 'coursework', manifest }) {
-  assert(['coursework', 'academic'].includes(input), 'Unknown input variant');
-  const academic = input === 'academic';
-  const path = 'benchmarks/gpa/' + (academic ? 'academic/inputs.json' : 'benchmark.json');
-  if (manifest || academic) {
-    assert.equal(manifest, createHash('sha256').update(readFileSync(path)).digest('hex'), 'Input manifest changed');
+  assert(['coursework', 'academic', 'diploma'].includes(input), 'Unknown input variant');
+  const path = 'benchmarks/gpa/' + (input === 'coursework' ? 'benchmark.json' : input + '/inputs.json');
+  if (manifest || input !== 'coursework') {
+    assert.equal(manifest, fileHash(path), 'Input manifest changed');
   }
-  const files = new Map(json(path).samples.map(s => [s.sample_id, s]));
+  const data = json(path);
+  const files = new Map(data.samples.map(s => [s.sample_id, s]));
   assert.equal(files.size, samples.length);
+  const parents = input === 'diploma'
+    ? new Map(json('benchmarks/gpa/academic/inputs.json').samples.map(s => [s.sample_id, s]))
+    : null;
+  if (parents) assert.equal(data.certificates_sha256, fileHash(registryPath));
   for (const s of samples) {
     const file = files.get(s.sample_id);
     assert.equal(file.pdf_path, s.pdf_path);
-    if (academic) assert.equal(file.source_sha256, s.pdf_sha256);
+    if (input === 'academic') assert.equal(file.source_sha256, s.pdf_sha256);
+    if (parents) {
+      const parent = parents.get(s.sample_id);
+      assert.equal(parent.source_sha256, s.pdf_sha256);
+      assert.equal(file.source_sha256, parent.pdf_sha256);
+      assert.equal(file.certificate_sha256, certificates[s.sample_id]?.sha256 ?? null);
+      assert.equal(file.pdf_sha256 !== file.source_sha256, !!file.certificate_sha256);
+    }
   }
   return files;
 }
@@ -76,6 +90,14 @@ function score(labels) {
     const both = exact && result.gpaCredits != null && Math.abs(result.gpaCredits - gpa_credits) < 1e-6;
     return { id, target, gpa_credits, gpa, exact, both, ms, usd: sum(calls, estimate), result, calls };
   });
+  return { labels, input: runInfo.input ?? 'coursework', summary: summarize(rows),
+    certificateAvailable: summarize(rows.filter(r => certificates[r.id])),
+    noCertificate: summarize(rows.filter(r => !certificates[r.id])),
+    cases: rows.map(({ calls, ...row }) => ({ ...row,
+      unpricedCalls: calls.filter(missingResponse).length, searches: sum(calls, c => c.searches ?? 0) })) };
+}
+
+function summarize(rows) {
   const count = f => rows.filter(f).length;
   const total = f => sum(rows, f);
   const calls = rows.flatMap(r => r.calls);
@@ -86,7 +108,7 @@ function score(labels) {
   const times = rows.map(r => r.ms).sort((a, b) => a - b);
   const fields = ['credits', 'mapped', 'grade', 'name'];
   const profiled = rows.flatMap(row => row.calls.filter(c => c.profile));
-  const summary = {
+  return {
     files: rows.length, returned: count(r => r.gpa !== null), exact: count(r => r.exact), both: count(r => r.both),
     withinPointOne: count(r => r.gpa !== null && Math.abs(r.gpa - r.target) <= 0.1000001),
     calls: calls.length, unpricedCalls: calls.filter(missingResponse).length,
@@ -98,14 +120,13 @@ function score(labels) {
       ...Object.fromEntries(['institution', 'program', 'year', 'country'].map(field =>
         [field, profiled.every(c => field in c.profile) ? profiled.filter(c => c.profile[field]).length : null])),
     } : null,
-    meanSeconds: total(r => r.ms) / rows.length / 1000, medianSeconds: times[Math.floor(rows.length / 2)] / 1000,
+    meanSeconds: total(r => r.ms) / rows.length / 1000,
+    medianSeconds: (times[Math.floor((rows.length - 1) / 2)] + times[Math.floor(rows.length / 2)]) / 2000,
     totalUSD: total(r => r.usd), meanUSD: total(r => r.usd) / rows.length,
     incomplete: count(r => r.result.complete === false), failed: count(r => r.result.failure),
     missing: Object.fromEntries(fields.map(k => [k, total(r => r.result.missing?.[k] ?? 0)])),
     ...Object.fromEntries(['rows','invalidCount','gradeReferences','creditReferences'].map(k => [k, total(r => r.result[k] ?? 0)])),
   };
-  return { labels, input: runInfo.input ?? 'coursework', summary, cases: rows.map(({ calls, ...row }) => ({ ...row,
-    unpricedCalls: calls.filter(missingResponse).length, searches: sum(calls, c => c.searches ?? 0) })) };
 }
 
 const labels = process.argv.slice(2);

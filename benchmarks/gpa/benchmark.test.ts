@@ -8,6 +8,9 @@ import { selectTranscripts } from '@/lib/gpa/transcripts';
 import { samples } from './benchmark.json';
 import academic from './academic/inputs.json';
 import fields from './academic/context.json';
+import diploma from './diploma/inputs.json';
+import certificates from './diploma/certificates.json';
+import { assembleDiploma } from '../../scripts/gpa/prepare-diploma.mjs';
 import controls from './expected/grade-credits.json';
 
 const root = new URL('./', import.meta.url);
@@ -86,6 +89,51 @@ describe('single-program GPA benchmark', () => {
         expect(XObject.lookup(key, PDFStream).dict.get(PDFName.of('Subtype'))?.toString()).toBe('/Image');
       }
     }
+  });
+
+  it('records only reviewed certificates for the matching program', () => {
+    expect(diploma.samples.map(s => s.sample_id)).toEqual(academic.samples.map(s => s.sample_id));
+    expect(diploma.samples.filter(s => !s.certificate_sha256).map(s => s.sample_id)).toEqual(['01', '13']);
+    expect(digest(readFileSync(new URL('diploma/certificates.json', root)))).toBe(diploma.certificates_sha256);
+    const ids = diploma.samples.filter(s => s.certificate_sha256).map(s => s.sample_id).sort();
+    expect(Object.keys(certificates).sort()).toEqual(ids);
+    expect(readdirSync(new URL('diploma/certificates/', root)).filter(f => !f.startsWith('.')).sort())
+      .toEqual(ids.map(id => id + '.jpg').sort());
+    for (const record of Object.values(certificates)) {
+      expect(Object.keys(record).sort()).toEqual(['kind', 'sha256', 'sourcePage']);
+      expect(['diploma', 'translation']).toContain(record.kind);
+      expect(Number.isInteger(record.sourcePage) && record.sourcePage > 0).toBe(true);
+    }
+  });
+
+  it.each(academic.samples)('$sample_id keeps B intact and appends only the reviewed image', async sample => {
+    const { bytes, entry } = await assembleDiploma(sample);
+    expect(entry).toEqual(diploma.samples.find(s => s.sample_id === sample.sample_id));
+    const original = readFileSync(new URL('academic/' + sample.pdf_path, root));
+    expect(selectTranscripts([], [new File([bytes], sample.sample_id + '.pdf', { type: 'application/pdf' })]).errors)
+      .toEqual([]);
+    if (!entry.certificate_sha256) {
+      expect(bytes.equals(original)).toBe(true);
+      return;
+    }
+    const before = await PDFDocument.load(original, { updateMetadata: false });
+    const after = await PDFDocument.load(bytes, { updateMetadata: false });
+    expect(after.getPageCount()).toBe(before.getPageCount() + 1);
+    expect(after.context.trailerInfo.Info).toBeUndefined();
+    expect(after.catalog.keys().map(String).sort()).toEqual(['/Pages', '/Type']);
+    for (const [ref, stream] of before.context.enumerateIndirectObjects()) {
+      if (stream instanceof PDFStream) {
+        expect(digest(after.context.lookup(ref, PDFStream).getContents())).toBe(digest(stream.getContents()));
+      }
+    }
+    const page = after.getPage(before.getPageCount());
+    expect(page.node.Annots()?.size() ?? 0).toBe(0);
+    const { Font, XObject } = page.node.normalizedEntries();
+    expect(Font.keys()).toHaveLength(0);
+    expect(XObject.keys()).toHaveLength(1);
+    const image = XObject.lookup(XObject.keys()[0], PDFStream);
+    expect(image.dict.get(PDFName.of('Subtype'))?.toString()).toBe('/Image');
+    expect(digest(image.getContents())).toBe(entry.certificate_sha256);
   });
 
   it.each(samples)('$sample_id reproduces the reference credits and GPA', sample => {

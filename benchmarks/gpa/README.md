@@ -13,6 +13,9 @@ Treat them as internal test data even after removal of direct identifiers.
   The first page has a raster header showing institution, country, program
   and years of study. Every original course image and content stream is
   retained. Neither variant includes a diploma or an evaluation report.
+- `diploma` appends a [reviewed award excerpt](diploma/certificates/) to
+  each eligible academic PDF. Two programs have no corresponding diploma.
+  Their PDFs are unchanged and serve as repeat-run controls.
 
 The [reviewed context](academic/context.json) contains normalized academic
 facts from the source records, cross-checked against the listed pages of
@@ -20,7 +23,7 @@ each private report. Page numbers refer to the report ID in `benchmark.json`.
 Only the four display fields enter the PDF. There are no student names,
 dates of birth, document numbers, report labels, target results or rule IDs
 in the header. Academic histories can still identify people in combination.
-Keep both inputs internal. The academic variant measures the effect of
+Keep all variants internal. The academic variant measures the effect of
 supplying reliable context, including information a user might confirm.
 It does not measure extraction from untouched school letterheads.
 
@@ -32,6 +35,30 @@ and `19` describes only the postsecondary division. Standard duration,
 language of instruction and degree completion should not be inferred from
 these fields.
 
+### Certificate evidence for C
+
+The [certificate register](diploma/certificates.json) gives the one-based
+page in each private applicant packet, document kind and SHA-256 digest of
+the reviewed JPEG. Use the parent report ID to locate a packet. For example,
+both `03` programs use the same applicant packet but different award pages.
+Fourteen excerpts show a diploma and three show a corresponding English
+translation (`06-1`, `09`, `12`). The last is Glasgow's translation of the
+degree parchment. Never use both language copies as separate awards.
+
+Only selected academic regions were rendered into new images. The strips
+preserve the issuer, printed award, field or other relevant qualification
+wording where available. They omit portraits, student names, addresses,
+birth information, document identifiers, signatures and verification codes.
+No report interpretation, translated GPA or expected credit total is added.
+The published institutional marks and unusual program combinations can
+still be identifying. Do not distribute these extracts as credentials.
+
+`01` has a statement of study. The certificate in `13` is for secondary
+matriculation, outside the university course record. Both stay in the
+19-case operational comparison. Use the scorer's `certificateAvailable`
+group for the 17 same-program pairs and `noCertificate` for the other two.
+This grouping uses availability even when the chosen input omits the award.
+
 ## Check the fixtures offline
 
 Run from the project root with dependencies installed.
@@ -40,7 +67,7 @@ Run from the project root with dependencies installed.
 pnpm exec vitest run benchmarks/gpa/benchmark.test.ts
 ```
 
-The test checks both file lists, SHA-256 digests, PDF structure, upload selection,
+The test checks the input lists, SHA-256 digests, PDF structure, upload selection,
 unchanged source streams and reference arithmetic. No API key or private files
 are required. To rebuild the academic set after reviewing a change to the
 context, install Poppler and run `node scripts/gpa/prepare-academic.mjs`.
@@ -48,9 +75,19 @@ The script rewrites only the academic PDFs and [input hashes](academic/inputs.js
 Review all headers after regenerating. Fonts and Poppler versions can affect raster
 digests. Preserve the old manifest for prior runs when changing the input set.
 
+Before a C run, assemble the 19 PDFs offline. This reads only B and the
+reviewed JPEGs. It writes the [C manifest](diploma/inputs.json) and a
+disposable `diploma/transcripts/` directory excluded from Git. The test
+independently reconstructs each file in memory and checks the recorded
+digests, page count, original streams and exact appended image.
+
+```sh
+node scripts/gpa/prepare-diploma.mjs
+```
+
 ## Run the pilot and score saved metrics
 
-The first two commands make paid API calls. Each uses the local AI configuration
+The first three commands make paid API calls. Each uses the local AI configuration
 and a fresh run label. The scoring command works offline. Pass additional labels
 separated by spaces for comparisons. For a resumed run, join parts with
 matching source hashes and settings with a comma. A local busy response
@@ -61,12 +98,14 @@ attempts' elapsed time, reports unpriced calls and rejects duplicate predictions
 ```sh
 node --env-file=.env.local --import ./scripts/register-server-only.mjs --import tsx scripts/gpa/benchmark.ts trial-01
 GPA_BENCHMARK_INPUT=academic node --env-file=.env.local --import ./scripts/register-server-only.mjs --import tsx scripts/gpa/benchmark.ts trial-02
-node scripts/gpa/score.mjs trial-01 trial-02
+GPA_BENCHMARK_INPUT=diploma node --env-file=.env.local --import ./scripts/register-server-only.mjs --import tsx scripts/gpa/benchmark.ts trial-03
+node scripts/gpa/score.mjs trial-01 trial-02 trial-03
 ```
 
 For a partial run, append only the desired sample IDs after a new run label.
 Keep first-attempt results and disclose all retries. Never join retries across
-input variants. See the [academic context comparison](../../docs/archive/gpa-context-benchmark-2026-12-24.md)
+input variants. See the [diploma comparison](../../docs/archive/gpa-diploma-benchmark-2026-12-24.md),
+the [academic context comparison](../../docs/archive/gpa-context-benchmark-2026-12-24.md)
 and the [credit catalog comparison](../../docs/archive/gpa-knowledge-benchmark-2026-12-24.md).
 
 Set `GPA_KNOWLEDGE_ENABLED=false` to bypass the local credit catalog.
@@ -82,8 +121,8 @@ models or pricing tiers.
 
 ## Scoring protocol
 
-1. Use `benchmark.json` for coursework or `academic/inputs.json` for academic
-   context. Resolve each `pdf_path` relative to the selected manifest.
+1. Use `benchmark.json`, `academic/inputs.json` or `diploma/inputs.json`
+   for A, B or C respectively. Resolve each `pdf_path` relative to the selected manifest.
    Keep `sample_id` as a string. Process one PDF at a time, including all pages.
    Send only that PDF to the extractor. Never send manifests, report pages,
    evaluation decisions or answer keys to the model.

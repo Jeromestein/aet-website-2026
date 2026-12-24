@@ -94,6 +94,8 @@ preserves migration history and acceptance evidence.
   manual credit edits and [redacted benchmark coverage](archive/gpa-knowledge-benchmark-2026-12-24.md).
 - [x] Compare [reviewed academic headers with course-only inputs](archive/gpa-context-benchmark-2026-12-24.md)
   on all 19 cases, preserving the grade references and original course images.
+- [x] Compare [diploma excerpts against the academic baseline](archive/gpa-diploma-benchmark-2026-12-24.md)
+  on 17 eligible programs and report two unchanged inputs separately.
 - [ ] Measure course-level recall and manual corrections against verified
   course rows. The current benchmark provides aggregate grades and credits.
 - [x] Verify that one estimated percentage bar replaces the GPA upload button,

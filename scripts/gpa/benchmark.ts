@@ -8,10 +8,12 @@ import { assessCourse, courseRow, courseSummary } from '../../lib/gpa/courses';
 
 const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 const input = process.env.GPA_BENCHMARK_INPUT ?? 'coursework';
-if (!['coursework', 'academic'].includes(input)) throw new Error('Unknown benchmark input');
-const academic = input === 'academic';
-const root = 'benchmarks/gpa' + (academic ? '/academic' : '');
-const manifest = readFileSync(root + (academic ? '/inputs.json' : '/benchmark.json'));
+if (!['coursework', 'academic', 'diploma'].includes(input)) throw new Error('Unknown benchmark input');
+const root = 'benchmarks/gpa' + (input === 'coursework' ? '' : '/' + input);
+const manifest = readFileSync(root + (input === 'coursework' ? '/benchmark.json' : '/inputs.json'));
+if (input === 'diploma' && !existsSync(root + '/transcripts')) {
+  throw new Error('First run node scripts/gpa/prepare-diploma.mjs');
+}
 const samples = z.object({ samples: z.array(z.object({
   sample_id: z.string().regex(/^\d{2}(-\d+)?$/), pdf_sha256: z.string(), pdf_path: z.string(),
 })).length(19) }).parse(JSON.parse(manifest.toString())).samples;
