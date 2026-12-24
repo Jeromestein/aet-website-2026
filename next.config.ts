@@ -6,6 +6,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Only the Google Ads destination keeps its trailing slash.
+  skipTrailingSlashRedirect: true,
   async headers() {
     return [{
       source: "/:path*",
@@ -17,6 +19,9 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      { source: "/ads/credential-evaluation", destination: "/fce-google/", permanent: true },
+      { source: "/:slug(fce-google$)", destination: "/fce-google/", permanent: true },
+      { source: "/:path((?!fce-google/$).+)/", destination: "/:path", permanent: true },
       ...["en", "zh", "es"].map(locale => ({
         source: `/${locale}/blog/:path*`,
         destination: "/blog/:path*",

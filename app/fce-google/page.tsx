@@ -20,6 +20,7 @@ const phone = irvine.phones[0];
 const dial = phoneHref(phone);
 const number = phone.replace(/^\+1 (\d{3})-/, '($1) ');
 const apply = legacyApplicationUrl();
+const campaignPath = '/fce-google/';
 const startingPrice = formatMoney(documentEvaluationStandard.price, 'en');
 const title = `Credential Evaluation Services From ${startingPrice} | AET`;
 const description = 'Compare U.S. credential evaluation reports for immigration, employment and college admission. Apply online or call our Irvine office for a free estimate.';
@@ -27,7 +28,8 @@ const description = 'Compare U.S. credential evaluation reports for immigration,
 export const metadata: Metadata = {
   title, description,
   robots: { index: false, follow: true },
-  openGraph: { title, description, type: 'website', images: ['/share/en/evaluation.png'] },
+  alternates: { canonical: campaignPath },
+  openGraph: { title, description, url: campaignPath, type: 'website', images: ['/share/en/evaluation.png'] },
 };
 
 const purposes = [

@@ -45,7 +45,11 @@ claims or establish that external legacy pages will survive the domain migration
 
 ## English Google Ads page
 
-The separate [campaign page](../../app/ads/credential-evaluation/page.tsx) follows
+Use [https://www.americantranslationservice.com/fce-google/](https://www.americantranslationservice.com/fce-google/)
+as the Google Ads final URL. The former `/ads/credential-evaluation` path and
+`/fce-google` redirect to it with campaign parameters intact.
+
+The separate [campaign page](../../app/fce-google/page.tsx) follows
 the owner-supplied *AET Credential Evaluation Landing Page.pdf*. All call links
 use Irvine per the owner's direction. Both office addresses stay visible.
 The shared fee catalog and online pre-evaluation total replace the PDF's old
