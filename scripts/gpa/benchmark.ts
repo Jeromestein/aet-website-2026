@@ -7,10 +7,15 @@ import { extractTranscript } from '../../lib/gpa/extract';
 import { assessCourse, courseRow, courseSummary } from '../../lib/gpa/courses';
 
 const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
-const root = 'benchmarks/gpa';
+const input = process.env.GPA_BENCHMARK_INPUT ?? 'coursework';
+if (!['coursework', 'academic'].includes(input)) throw new Error('Unknown benchmark input');
+const academic = input === 'academic';
+const root = 'benchmarks/gpa' + (academic ? '/academic' : '');
+const manifest = readFileSync(root + (academic ? '/inputs.json' : '/benchmark.json'));
 const samples = z.object({ samples: z.array(z.object({
   sample_id: z.string().regex(/^\d{2}(-\d+)?$/), pdf_sha256: z.string(), pdf_path: z.string(),
-})).length(19) }).parse(JSON.parse(readFileSync(root + '/benchmark.json', 'utf8'))).samples;
+})).length(19) }).parse(JSON.parse(manifest.toString())).samples;
+if (new Set(samples.map(s => s.sample_id)).size !== samples.length) throw new Error('Duplicate sample');
 const selected = new Set(process.argv.slice(3));
 if ([...selected].some(id => !samples.some(row => row.sample_id === id))) throw new Error('Unknown sample');
 const queue = samples.filter(row => !selected.size || selected.has(row.sample_id)).map(({ sample_id: id, pdf_sha256: digest, pdf_path }) => {
@@ -23,7 +28,7 @@ const queue = samples.filter(row => !selected.size || selected.has(row.sample_id
 type Call = {
   stage: string; model: string; status?: number; ms?: number; code?: string;
   usage?: unknown; tier?: string; searches?: number; tools?: number; sourceCount?: number;
-  profile?: { institution: boolean; program: boolean; year: boolean };
+  profile?: { institution: boolean; program: boolean; year: boolean; country: boolean };
 };
 const context = new AsyncLocalStorage<Call[]>();
 const send = globalThis.fetch;
@@ -46,7 +51,8 @@ globalThis.fetch = async (url, options) => {
       const text = message?.content.find((x: {type: string}) => x.type === 'output_text')?.text;
       try {
         const profile = JSON.parse(text).context;
-        call.profile = { institution: !!profile?.institution, program: !!profile?.program, year: !!profile?.year };
+        call.profile = { institution: !!profile?.institution, program: !!profile?.program,
+          year: !!profile?.year, country: !!profile?.country };
       } catch { /* Leave response validation to the extractor. */ }
     }
     call.usage = data?.usage;
@@ -73,7 +79,7 @@ async function main() {
   mkdirSync(folder, { recursive: true, mode: 0o700 });
   const save = (id: string, data: unknown) => writeFileSync(folder + '/' + id + '.json', JSON.stringify(data, null, 2), { flag: 'wx', mode: 0o600 });
   save('run', { start: new Date(), head: execFileSync('git', ['rev-parse','HEAD']).toString().trim(),
-    selected: queue.map(item => item.id),
+    input, manifest: sha(manifest), selected: queue.map(item => item.id),
     knowledge: process.env.GPA_KNOWLEDGE_ENABLED !== 'false', research: process.env.GPA_RESEARCH_ENABLED !== 'false',
     files: Object.fromEntries(['extract','review','research','courses','evaluate','grade-key','totals','credit-knowledge'].map(s => 'lib/gpa/' + s + '.ts')
       .concat(['.agents/skills/aet-gpa-review/SKILL.md','lib/crm/gpa.ts']).filter(f => existsSync(f)).map(f => [f,sha(readFileSync(f))])) });

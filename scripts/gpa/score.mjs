@@ -1,10 +1,28 @@
 // Score saved metrics offline. This process has no extractor or model access.
 import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const { samples } = json('benchmarks/gpa/benchmark.json');
 const sum = (rows, f) => rows.reduce((n, row) => n + f(row), 0);
+
+function inputs({ input = 'coursework', manifest }) {
+  assert(['coursework', 'academic'].includes(input), 'Unknown input variant');
+  const academic = input === 'academic';
+  const path = 'benchmarks/gpa/' + (academic ? 'academic/inputs.json' : 'benchmark.json');
+  if (manifest || academic) {
+    assert.equal(manifest, createHash('sha256').update(readFileSync(path)).digest('hex'), 'Input manifest changed');
+  }
+  const files = new Map(json(path).samples.map(s => [s.sample_id, s]));
+  assert.equal(files.size, samples.length);
+  for (const s of samples) {
+    const file = files.get(s.sample_id);
+    assert.equal(file.pdf_path, s.pdf_path);
+    if (academic) assert.equal(file.source_sha256, s.pdf_sha256);
+  }
+  return files;
+}
 
 // Standard USD per million tokens on 2026-12-24. See the paired run report.
 function missingResponse(call) {
@@ -30,20 +48,22 @@ function score(labels) {
     return '.local/gpa-benchmark/results/' + label;
   });
   const fingerprint = dir => {
-    const { head, files, knowledge, research } = json(dir + '/run.json');
+    const { head, files, knowledge, research, input = 'coursework', manifest } = json(dir + '/run.json');
     const hashes = Object.entries(files).map(([name, hash]) =>
       [name.replace(/^\.local\/gpa-benchmark\/snapshot-[^/]+\//, ''), hash]).sort();
     // Unrelated commits can advance HEAD during a run. Require identical
     // extractor, policy, skill and calculation sources for resumed cases.
-    return [knowledge == null ? head : null, hashes, knowledge, research];
+    return [knowledge == null ? head : null, hashes, knowledge, research, input, manifest];
   };
   for (const dir of directories.slice(1)) assert.deepEqual(fingerprint(dir), fingerprint(directories[0]));
-  const rows = samples.map(({ sample_id: id, pdf_sha256, gpa: target, gpa_credits }) => {
+  const runInfo = json(directories[0] + '/run.json');
+  const files = inputs(runInfo);
+  const rows = samples.map(({ sample_id: id, gpa: target, gpa_credits }) => {
     const attempts = directories.map(dir => dir + '/' + id + '.json').filter(existsSync).map(json)
       .filter(r => !(r.calls.length === 0 && r.result.failure === 'busy'));
     assert(attempts.length, 'Missing attempt for ' + id);
     for (const run of attempts) {
-      assert(run.id === id && run.digest === pdf_sha256 && run.calls.length >= 1 && run.calls.length <= 3);
+      assert(run.id === id && run.digest === files.get(id).pdf_sha256 && run.calls.length >= 1 && run.calls.length <= 3);
     }
     const retries = attempts.slice(0, -1);
     assert(retries.every(r => r.result.failure && r.calls.length === 1 && missingResponse(r.calls[0])),
@@ -72,10 +92,11 @@ function score(labels) {
     calls: calls.length, unpricedCalls: calls.filter(missingResponse).length,
     searches: sum(calls, c => c.searches ?? 0), stages,
     matchedPolicies: count(r => r.result.localRules?.length > 0),
+    researchedFiles: count(r => r.calls.some(c => c.stage === 'gpa_references')),
     contextCoverage: profiled.length ? {
       files: profiled.length,
-      ...Object.fromEntries(['institution', 'program', 'year'].map(field =>
-        [field, profiled.filter(call => call.profile[field]).length])),
+      ...Object.fromEntries(['institution', 'program', 'year', 'country'].map(field =>
+        [field, profiled.every(c => field in c.profile) ? profiled.filter(c => c.profile[field]).length : null])),
     } : null,
     meanSeconds: total(r => r.ms) / rows.length / 1000, medianSeconds: times[Math.floor(rows.length / 2)] / 1000,
     totalUSD: total(r => r.usd), meanUSD: total(r => r.usd) / rows.length,
@@ -83,7 +104,7 @@ function score(labels) {
     missing: Object.fromEntries(fields.map(k => [k, total(r => r.result.missing?.[k] ?? 0)])),
     ...Object.fromEntries(['rows','invalidCount','gradeReferences','creditReferences'].map(k => [k, total(r => r.result[k] ?? 0)])),
   };
-  return { labels, summary, cases: rows.map(({ calls, ...row }) => ({ ...row,
+  return { labels, input: runInfo.input ?? 'coursework', summary, cases: rows.map(({ calls, ...row }) => ({ ...row,
     unpricedCalls: calls.filter(missingResponse).length, searches: sum(calls, c => c.searches ?? 0) })) };
 }
 

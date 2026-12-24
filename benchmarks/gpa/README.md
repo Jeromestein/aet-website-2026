@@ -6,6 +6,32 @@ Some scans are hard to read, especially `03-1`. The records retain academic
 terms, course combinations, institutional grading keys and some watermarks.
 Treat them as internal test data even after removal of direct identifiers.
 
+## Choose the input
+
+- `coursework` (default) uses the original [cropped transcripts](transcripts/).
+- `academic` uses the [same pages with academic context](academic/transcripts/).
+  The first page has a raster header showing institution, country, program
+  and years of study. Every original course image and content stream is
+  retained. Neither variant includes a diploma or an evaluation report.
+
+The [reviewed context](academic/context.json) contains normalized academic
+facts from the source records, cross-checked against the listed pages of
+each private report. Page numbers refer to the report ID in `benchmark.json`.
+Only the four display fields enter the PDF. There are no student names,
+dates of birth, document numbers, report labels, target results or rule IDs
+in the header. Academic histories can still identify people in combination.
+Keep both inputs internal. The academic variant measures the effect of
+supplying reliable context, including information a user might confirm.
+It does not measure extraction from untouched school letterheads.
+
+For `09`, the annex has an award year only. For `11-1`, the Québec ministry
+issued the credential but the teaching school is unknown. The corresponding
+fields are null. For `23`, the exam range comes from transcript page 1.
+It is not an enrollment interval. `06-1` separates the preparatory year,
+and `19` describes only the postsecondary division. Standard duration,
+language of instruction and degree completion should not be inferred from
+these fields.
+
 ## Check the fixtures offline
 
 Run from the project root with dependencies installed.
@@ -14,14 +40,18 @@ Run from the project root with dependencies installed.
 pnpm exec vitest run benchmarks/gpa/benchmark.test.ts
 ```
 
-The test checks the file list, SHA-256 digests, PDF structure, upload selection
-and reference arithmetic. It requires no API key or private files. It does not
-measure transcript extraction accuracy.
+The test checks both file lists, SHA-256 digests, PDF structure, upload selection,
+unchanged source streams and reference arithmetic. No API key or private files
+are required. To rebuild the academic set after reviewing a change to the
+context, install Poppler and run `node scripts/gpa/prepare-academic.mjs`.
+The script rewrites only the academic PDFs and [input hashes](academic/inputs.json).
+Review all headers after regenerating. Fonts and Poppler versions can affect raster
+digests. Preserve the old manifest for prior runs when changing the input set.
 
 ## Run the pilot and score saved metrics
 
-The first command makes paid API calls. It uses the local AI configuration
-and a fresh run label. The second works offline. Pass additional labels
+The first two commands make paid API calls. Each uses the local AI configuration
+and a fresh run label. The scoring command works offline. Pass additional labels
 separated by spaces for comparisons. For a resumed run, join parts with
 matching source hashes and settings with a comma. A local busy response
 before any request can be skipped. A failed initial request without an
@@ -30,12 +60,14 @@ attempts' elapsed time, reports unpriced calls and rejects duplicate predictions
 
 ```sh
 node --env-file=.env.local --import ./scripts/register-server-only.mjs --import tsx scripts/gpa/benchmark.ts trial-01
-node scripts/gpa/score.mjs trial-01
+GPA_BENCHMARK_INPUT=academic node --env-file=.env.local --import ./scripts/register-server-only.mjs --import tsx scripts/gpa/benchmark.ts trial-02
+node scripts/gpa/score.mjs trial-01 trial-02
 ```
 
 For a partial run, append only the desired sample IDs after a new run label.
-Keep first-attempt results and disclose all retries. See the
-[credit catalog comparison](../../docs/archive/gpa-knowledge-benchmark-2026-12-24.md).
+Keep first-attempt results and disclose all retries. Never join retries across
+input variants. See the [academic context comparison](../../docs/archive/gpa-context-benchmark-2026-12-24.md)
+and the [credit catalog comparison](../../docs/archive/gpa-knowledge-benchmark-2026-12-24.md).
 
 Set `GPA_KNOWLEDGE_ENABLED=false` to bypass the local credit catalog.
 Set `GPA_RESEARCH_ENABLED=false` as well for a file-only run. The scorer
@@ -50,11 +82,12 @@ models or pricing tiers.
 
 ## Scoring protocol
 
-1. Read `benchmark.json`. Resolve each `pdf_path` relative to that file.
+1. Use `benchmark.json` for coursework or `academic/inputs.json` for academic
+   context. Resolve each `pdf_path` relative to the selected manifest.
    Keep `sample_id` as a string. Process one PDF at a time, including all pages.
-   Send only that PDF to the extractor. Keep the manifest, report information
-   and grade totals out of the model input.
-2. Compare the returned GPA to the primary `gpa` at two decimal places.
+   Send only that PDF to the extractor. Never send manifests, report pages,
+   evaluation decisions or answer keys to the model.
+2. Compare the returned GPA to the primary `gpa` in `benchmark.json` at two decimal places.
    Check `gpa_credits` separately in the specified `credit_unit`. Count missing
    GPAs in the denominator for exact match and report coverage separately.
    Score `alternative_results` only in a separate run for that scope.

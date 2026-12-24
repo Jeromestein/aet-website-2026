@@ -117,8 +117,11 @@ A separate file review proposes source-linked rules. The program
 evaluator applies conversions and the editable worksheet uses the same weighted
 calculation. Referenced estimates remain highlighted. Historical scales and
 repeat comparisons remain [offline](../scripts/gpa/evaluate.ts).
-See the [credit catalog benchmark](archive/gpa-knowledge-benchmark-2026-12-24.md)
-for accuracy, coverage and cost limitations.
+The [academic context benchmark](archive/gpa-context-benchmark-2026-12-24.md)
+compares the same 19 course records with and without reviewed school,
+country, program and year fields. The assisted set matched five reference
+GPAs and four GPA/credit pairs. These internal cases do not establish
+accuracy on new schools.
 
 One Liquid Glass progress bar replaces the upload button during analysis. It
 shows the current file, elapsed time and an estimated percentage for the batch

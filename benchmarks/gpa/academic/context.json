@@ -1,0 +1,136 @@
+{
+  "01": {
+    "institution": "Universidade Católica de Angola",
+    "country": "Angola",
+    "program": "Licenciatura em Ciências da Terra e Geo-Recursos",
+    "studyYears": "2022/2023 and 2023/2024",
+    "reportPages": [1]
+  },
+  "03-1": {
+    "institution": "Instituto Tecnológico de Matamoros",
+    "country": "Mexico",
+    "program": "Ingeniería Mecatrónica",
+    "studyYears": "2014-2018",
+    "reportPages": [1]
+  },
+  "03-2": {
+    "institution": "Instituto Tecnológico de Matamoros",
+    "country": "Mexico",
+    "program": "Maestría en Administración Industrial",
+    "studyYears": "2019-2021",
+    "reportPages": [4]
+  },
+  "06-1": {
+    "institution": "Xinjiang University",
+    "country": "China",
+    "program": "Bachelor of Science in Computational Mathematics",
+    "studyYears": "1986-1987 (preparatory), 1987-1991 (degree program)",
+    "reportPages": [1, 2, 3]
+  },
+  "06-2": {
+    "institution": "Tokyo Denki University",
+    "country": "Japan",
+    "program": "Doctor of Science, Mathematical and Information Sciences",
+    "studyYears": "2002-2005",
+    "reportPages": [4, 5]
+  },
+  "09": {
+    "institution": "Russian State University of Justice named after V.M. Lebedev",
+    "country": "Russian Federation",
+    "program": "Bachelor's program in Jurisprudence, Civil Law Division",
+    "studyYears": null,
+    "reportPages": [1, 2]
+  },
+  "10": {
+    "institution": "Universidad de Ciencias Médicas de La Habana",
+    "country": "Cuba",
+    "program": "Doctor en Medicina",
+    "studyYears": "2015-2021",
+    "reportPages": [1]
+  },
+  "11-1": {
+    "institution": null,
+    "country": "Canada",
+    "program": "Québec General Education in the Youth Sector (Secondary Cycle Two)",
+    "studyYears": "1985-1987 (recorded coursework)",
+    "reportPages": [1, 2]
+  },
+  "11-2": {
+    "institution": "Vanier College",
+    "country": "Canada",
+    "program": "Diplôme d'études collégiales (DEC) in Social Science",
+    "studyYears": "1987-1991",
+    "reportPages": [2, 3]
+  },
+  "12": {
+    "institution": "University of Glasgow",
+    "country": "United Kingdom",
+    "program": "MA (Honours) in Politics and Theology and Religious Studies",
+    "studyYears": "2012-2016",
+    "reportPages": [1]
+  },
+  "13": {
+    "institution": "University of Yangon",
+    "country": "Myanmar",
+    "program": "Undergraduate studies in Political Science",
+    "studyYears": "2017-2019",
+    "reportPages": [2]
+  },
+  "16-1": {
+    "institution": "University of Toronto Scarborough",
+    "country": "Canada",
+    "program": "Honours Bachelor of Science in Human Biology",
+    "studyYears": "2011-2014",
+    "reportPages": [1, 2, 3]
+  },
+  "16-2": {
+    "institution": "St. George's University School of Medicine",
+    "country": "Grenada",
+    "program": "Doctor of Medicine",
+    "studyYears": "2014-2018",
+    "reportPages": [4, 5]
+  },
+  "19": {
+    "institution": "Armenian Theological Seminary of the Catholicosate of Cilicia",
+    "country": "Lebanon",
+    "program": "Theological and Armenological Studies (postsecondary division)",
+    "studyYears": "2017-2021",
+    "reportPages": [1, 2, 3]
+  },
+  "22-1": {
+    "institution": "School of Nursing & Midwifery, Pakistan Institute of Medical Sciences",
+    "country": "Pakistan",
+    "program": "Diploma in General Nursing",
+    "studyYears": "2004-2007",
+    "reportPages": [1]
+  },
+  "22-2": {
+    "institution": "School of Nursing & Midwifery, Pakistan Institute of Medical Sciences",
+    "country": "Pakistan",
+    "program": "Diploma in Midwifery",
+    "studyYears": "2008-2009",
+    "reportPages": [2]
+  },
+  "23": {
+    "institution": "Sapienza University of Rome",
+    "country": "Italy",
+    "program": "Laurea in Scienze Geologiche",
+    "studyYears": "1986-1995 (recorded exams only, enrollment dates unspecified)",
+    "reportPages": [1, 2],
+    "examYearsFromTranscriptPage": 1
+  },
+  "28-1": {
+    "institution": "Spicer Memorial College",
+    "country": "India",
+    "program": "Bachelor of Business Administration (Accounting)",
+    "studyYears": "1988-1993",
+    "reportPages": [1]
+  },
+  "28-2": {
+    "institution": "Spicer Memorial College",
+    "country": "India",
+    "program": "Bachelor of Elementary Education",
+    "studyYears": "1989-1994",
+    "reportPages": [1]
+  }
+}

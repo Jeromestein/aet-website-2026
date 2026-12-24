@@ -92,6 +92,8 @@ preserves migration history and acceptance evidence.
   [compare the same 19 inputs](archive/gpa-research-benchmark-2026-12-24.md).
 - [x] Check scoped AET comparisons before public research. Verify local citations,
   manual credit edits and [redacted benchmark coverage](archive/gpa-knowledge-benchmark-2026-12-24.md).
+- [x] Compare [reviewed academic headers with course-only inputs](archive/gpa-context-benchmark-2026-12-24.md)
+  on all 19 cases, preserving the grade references and original course images.
 - [ ] Measure course-level recall and manual corrections against verified
   course rows. The current benchmark provides aggregate grades and credits.
 - [x] Verify that one estimated percentage bar replaces the GPA upload button,

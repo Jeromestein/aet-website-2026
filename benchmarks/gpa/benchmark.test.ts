@@ -1,14 +1,17 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFStream } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { calculateGPA, type ScaleGrade } from '@/lib/crm/gpa';
 import { evaluateProgram } from '@/lib/gpa/evaluate';
 import { selectTranscripts } from '@/lib/gpa/transcripts';
 import { samples } from './benchmark.json';
+import academic from './academic/inputs.json';
+import fields from './academic/context.json';
 import controls from './expected/grade-credits.json';
 
 const root = new URL('./', import.meta.url);
+const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 const expected: Record<string, {
   graded_credits_by_grade: Record<string, number>;
   grade_point_overrides?: Partial<Record<ScaleGrade, number>>;
@@ -29,7 +32,7 @@ describe('single-program GPA benchmark', () => {
     expect(sample.sample_id).toMatch(/^\d{2}(?:-\d+)?$/);
     expect(sample.pdf_path).toBe(`transcripts/${sample.sample_id}.pdf`);
     const bytes = readFileSync(new URL(sample.pdf_path, root));
-    expect(createHash('sha256').update(bytes).digest('hex')).toBe(sample.pdf_sha256);
+    expect(digest(bytes)).toBe(sample.pdf_sha256);
     const file = new File([bytes], sample.sample_id + '.pdf', { type: 'application/pdf' });
     expect(selectTranscripts([], [file]).errors).toEqual([]);
     const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
@@ -38,6 +41,50 @@ describe('single-program GPA benchmark', () => {
     expect(pdf.catalog.keys().map(key => key.toString()).sort()).toEqual(['/Pages', '/Type']);
     for (const page of pdf.getPages()) {
       expect(page.node.Annots()?.size() ?? 0).toBe(0);
+    }
+  });
+
+  it('pairs the reviewed context with all and only the original cases', () => {
+    const ids = samples.map(s => s.sample_id);
+    expect(academic.samples.map(s => s.sample_id)).toEqual(ids);
+    expect(Object.keys(fields).sort()).toEqual([...ids].sort());
+    expect(digest(readFileSync(new URL('academic/context.json', root)))).toBe(academic.context_sha256);
+    expect(readdirSync(new URL('academic/transcripts/', root)).filter(f => !f.startsWith('.')).sort())
+      .toEqual(ids.map(id => id + '.pdf').sort());
+    expect(fields['11-1'].institution).toBeNull();
+    expect(fields['09'].studyYears).toBeNull();
+    expect(fields['23'].studyYears).toContain('exams only');
+  });
+
+  it.each(samples)('$sample_id adds one raster header and preserves every course stream', async sample => {
+    const file = academic.samples.find(s => s.sample_id === sample.sample_id)!;
+    expect(file.source_sha256).toBe(sample.pdf_sha256);
+    expect(file.pdf_path).toBe(sample.pdf_path);
+    const bytes = readFileSync(new URL('academic/' + file.pdf_path, root));
+    expect(digest(bytes)).toBe(file.pdf_sha256);
+    expect(selectTranscripts([], [new File([bytes], sample.sample_id + '.pdf', { type: 'application/pdf' })]).errors)
+      .toEqual([]);
+    const original = await PDFDocument.load(readFileSync(new URL(sample.pdf_path, root)), { updateMetadata: false });
+    const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
+    expect(pdf.getPageCount()).toBe(sample.page_count);
+    expect(pdf.context.trailerInfo.Info).toBeUndefined();
+    expect(pdf.catalog.keys().map(String).sort()).toEqual(['/Pages', '/Type']);
+    for (const [ref, stream] of original.context.enumerateIndirectObjects()) {
+      if (stream instanceof PDFStream) {
+        expect(digest(pdf.context.lookup(ref, PDFStream).getContents())).toBe(digest(stream.getContents()));
+      }
+    }
+    for (const [index, page] of pdf.getPages().entries()) {
+      const before = original.getPage(index);
+      expect(page.getWidth()).toBe(before.getWidth());
+      expect(page.getHeight()).toBeCloseTo(before.getHeight() + (index ? 0 : 82));
+      expect(page.node.Annots()?.size() ?? 0).toBe(0);
+      const { Font, XObject } = page.node.normalizedEntries();
+      expect(Font.keys()).toHaveLength(0);
+      expect(XObject.keys()).toHaveLength(before.node.normalizedEntries().XObject.keys().length + (index ? 0 : 1));
+      for (const key of XObject.keys()) {
+        expect(XObject.lookup(key, PDFStream).dict.get(PDFName.of('Subtype'))?.toString()).toBe('/Image');
+      }
     }
   });
 
