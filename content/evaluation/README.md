@@ -56,9 +56,10 @@ The shared fee catalog and online pre-evaluation total replace the PDF's old
 pre-evaluation rate and clarify processing fees.
 
 The campaign header displays the AET logo without a link, the Irvine phone
-number and Apply Now on all screen sizes. Apply Now links to the homepage
-steps. The body links to the formal application portal and the Evaluation
-fee section. The page uses the standard site footer.
+number and Apply Now on all screen sizes. Apply Now and the formal application
+buttons open the same form directly. Get a pre-evaluation opens the
+pre-evaluation form. Both follow the [public link setting](../../docs/development.md#application-domains-and-staff-urls).
+The page uses the standard site footer.
 
 Three [homepage testimonials](../../components/testimonials.json) are quoted
 in part. The Google score and review link follow the [homepage source](../../ASSETS.md#client-testimonial-carousel--september-28-2026).

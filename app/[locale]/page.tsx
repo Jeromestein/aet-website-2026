@@ -42,6 +42,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations();
+  const application = publicApplicationHref(locale, 'evaluation');
   const services = [
     { icon: Languages, number: "02", title: t("navigation.certified"), text: t("home.services.certifiedText"), href: "/certified-translation", tag: t("home.services.translationTag") },
     { icon: MessageCircle, number: "03", title: t("navigation.interpretation"), text: t("home.services.interpretationText"), href: "/interpretation", tag: t("navigation.interpretation") },
@@ -88,7 +89,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             </h1>
             <p className="hero-description">{t("home.hero.text")} </p>
             <div className="hero-buttons">
-              <a className="button primary hero-apply" href="#process">
+              <a className="button primary hero-apply" href={application}>
                 <SquarePen size={19} aria-hidden="true" /> <span>{t("home.hero.apply")}</span> </a>
               <a className="button hero-contact" href={contactPath(locale)}>
                 <Phone size={18} aria-hidden="true" /> <span>{t("home.hero.contact")}</span> </a>
@@ -185,7 +186,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </section>
         <ImpactStory />
         <InstitutionCarousel />
-        <ProcessStory applicationHref={publicApplicationHref(locale, 'evaluation')} />
+        <ProcessStory applicationHref={application} />
         <section className="section wrap" id="pre-evaluation" aria-labelledby="pre-evaluation-title">
           <div className="preview-panel" data-reveal>
             <div className="preview-photo">
