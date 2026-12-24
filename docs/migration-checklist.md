@@ -85,6 +85,8 @@ preserves migration history and acceptance evidence.
   locally and recover an intentionally omitted course with a live review.
 - [x] Compare automatic GPA agreement, coverage, latency and API cost on
   [19 single-program transcripts](archive/gpa-benchmark-2026-12-23.md).
+- [x] Validate a file-specific printed grading key and the offline review
+  calculator using [synthetic cases and grade subtotals](archive/gpa-review-2026-12-24.md).
 - [ ] Measure course-level recall and manual corrections against verified
   course rows. The current benchmark provides aggregate grades and credits.
 - [x] Verify that one estimated percentage bar replaces the GPA upload button,

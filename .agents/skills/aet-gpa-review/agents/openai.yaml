@@ -1,0 +1,4 @@
+interface:
+  display_name: "AET GPA Review"
+  short_description: "Check course weights, grade mappings and AET GPA"
+  default_prompt: "Use $aet-gpa-review to evaluate one program, document each conversion and verify the AET GPA."

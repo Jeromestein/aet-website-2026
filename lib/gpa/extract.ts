@@ -1,6 +1,6 @@
 import 'server-only';
 import { z } from 'zod';
-import { applyReview, audit, corrections, transcript, type Extraction } from './review';
+import { applyPrintedKey, applyReview, audit, corrections, transcript, type Extraction } from './review';
 import { transcriptTypes, type TranscriptType } from './transcripts';
 
 export type { Extraction } from './review';
@@ -13,6 +13,8 @@ Set review for ambiguous or hard-to-read course data. Set complete to false if y
 
 const initialInstructions = `${rules}
 Extract every course attempt in source order, across all pages, columns, terms and sheets. If there are no recognizable course rows return an empty list.
+For printedKey, copy the exact rows of a single explicit numeric-to-letter grading legend that applies to EVERY numeric course in this file. Include only a complete set of inclusive numeric ranges with their letters. Use [] for missing, conflicting, partial, multiple or uncertain keys. Do not construct intervals from individual results, descriptions, points or pass marks. Do not extend printed limits or round scores.
+Separate attempted credits from earned, transfer and GPA totals. Preserve original repeat attempts. Never allocate missing credits from a typical semester load, program length, class hours, clinical weeks or a target total.
 Copy printedAttempts (course count) and printedCredits (decimal attempted units) ONLY when explicitly printed for exactly all attempts in this file. Never calculate them. Use null for absent or ambiguous totals, term subtotals, earned or GPA credits and cumulative totals that cover other records.`;
 
 const reviewInstructions = `${rules}
@@ -114,7 +116,7 @@ export async function extractTranscript(
   if (!first.success) throw new ExtractionError('failed');
   if (!first.data.courses.length) throw new ExtractionError('unreadable');
 
-  let reading = first.data;
+  let reading = applyPrintedKey(first.data);
   let checks = audit(reading);
   const inserted = new Set<string>();
   while (analysis.passes < maxCalls && (!checks.complete || checks.issues.length)) {
@@ -123,7 +125,7 @@ export async function extractTranscript(
     try {
       const edits = corrections.safeParse(await callModel(analysis, context));
       if (!edits.success || signal.aborted || Date.now() >= analysis.deadline) break;
-      const next = applyReview(reading, edits.data, inserted);
+      const next = applyPrintedKey(applyReview(reading, edits.data, inserted), reading);
       if (next === reading) break;
       reading = next;
       checks = audit(reading);

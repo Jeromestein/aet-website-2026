@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { GRADE_POINTS, parseGradePoints } from '@/lib/crm/gpa';
 import { assessCourse, courseRow } from './courses';
+import { matchGrade, numericGrade, parseGradeKey } from './grade-key';
 
 const maxRows = 250;
 const course = z.object({
@@ -17,6 +18,7 @@ export const transcript = z.object({
   courses: z.array(course).max(maxRows),
   printedAttempts: z.number().int().positive().nullable().optional(),
   printedCredits: z.string().max(24).nullable().optional(),
+  printedKey: z.array(z.string().min(1).max(120)).max(40).optional(),
 }).strict();
 
 // The model can only propose individual edits. Row numbers refer to the list
@@ -31,6 +33,30 @@ export const corrections = z.object({
 type Reading = z.infer<typeof transcript>;
 type Row = Reading['courses'][number];
 export type Extraction = Pick<Reading, 'complete' | 'courses'>;
+
+// A key applies to one uploaded document only. A contradictory row needs
+// review even if the model supplied a letter and a plausible-looking excerpt.
+export function applyPrintedKey(reading: Reading, previous?: Reading): Reading {
+  const bands = reading.printedKey?.length ? parseGradeKey(reading.printedKey) : undefined;
+  const unchanged = new Set(previous?.courses);
+  const courses = reading.courses.map(row => {
+    if (unchanged.has(row) || !row.grade || !numericGrade(row.grade)) return row;
+    // With no file-wide legend, validate a row-specific numeric excerpt
+    // when possible. A direct printed equivalent can have other formats.
+    const local = row.evidence ? parseGradeKey([row.evidence]) : null;
+    if (bands === undefined && !local) return row;
+    const band = matchGrade(bands === undefined ? local : bands, row.grade);
+    const conflicting = local && matchGrade(local, row.grade)?.letter !== band?.letter;
+    if (!band || conflicting || (row.letter && row.letter !== band.letter)) {
+      return { ...row, letter: null, evidence: null, review: true };
+    }
+    return { ...row, letter: band.letter, evidence: band.evidence };
+  });
+  if (previous && previous.complete === reading.complete && courses.length === previous.courses.length &&
+    courses.every((row, i) => row === previous.courses[i] ||
+      Object.keys(row).every(k => row[k as keyof Row] === previous.courses[i][k as keyof Row]))) return previous;
+  return { ...reading, courses };
+}
 
 function check(row: Row) {
   const { missing, needsReview, credits } = assessCourse(courseRow(0, row));

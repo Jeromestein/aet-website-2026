@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { calculateGPA, type ScaleGrade } from '@/lib/crm/gpa';
+import { evaluateProgram } from '@/lib/gpa/evaluate';
 import { selectTranscripts } from '@/lib/gpa/transcripts';
 import { samples } from './benchmark.json';
 import controls from './expected/grade-credits.json';
@@ -50,6 +51,24 @@ describe('single-program GPA benchmark', () => {
     expect(result?.finalGPA.toFixed(2)).toBe(sample.gpa.toFixed(2));
     if (sample.reported_gpa_6dp !== null) {
       expect(result?.finalGPA.toFixed(6)).toBe(sample.reported_gpa_6dp.toFixed(6));
+    }
+  });
+
+  it.each(samples)('$sample_id checks the offline evaluator against grade subtotals only', sample => {
+    const control = expected[sample.sample_id];
+    const audit = evaluateProgram({
+      program: sample.sample_id, unit: sample.credit_unit, complete: true,
+      creditRules: [{ id: 'identity', unit: sample.credit_unit, from: 1, to: 1, source: 'converted subtotals' }],
+      historicalScale: control.grade_point_overrides &&
+        { source: 'documented historical control', points: control.grade_point_overrides },
+      courses: Object.entries(control.graded_credits_by_grade).map(([grade, units]) =>
+        ({ name: 'Subtotal', source: 'grade-credits.json', rule: 'identity', units, grade })),
+    });
+    expect(audit.issues).toEqual([]);
+    expect(audit.allAttempts?.gpaCredits).toBeCloseTo(sample.gpa_credits, 6);
+    expect(audit.allAttempts?.gpa?.toFixed(2)).toBe(sample.gpa.toFixed(2));
+    if (sample.reported_gpa_6dp !== null) {
+      expect(audit.allAttempts?.gpa?.toFixed(6)).toBe(sample.reported_gpa_6dp.toFixed(6));
     }
   });
 });

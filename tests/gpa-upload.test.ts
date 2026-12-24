@@ -61,6 +61,17 @@ describe('GPA upload pilot', () => {
     { type: 'message', content: [{ type: 'output_text', text: JSON.stringify(result) }] },
   ] });
 
+  it('applies only the matching printed interval and keeps the original score in the upload response', async () => {
+    const course = { name: 'English', credits: '3', grade: '87', letter: null, evidence: null, review: false };
+    const provider = mockProvider(output({ complete: true, courses: [course], printedKey: ['90–100 A', '80–89 B'] }));
+    const response = await upload(transcriptTypes.png, image, analyze);
+    expect(await response.json()).toEqual({
+      type: transcriptTypes.png, size: image.length, complete: true,
+      courses: [{ ...course, letter: 'B', evidence: '80–89 B' }],
+    });
+    expect(provider).toHaveBeenCalledTimes(1);
+  });
+
   it('requires the AI action, valid content, allowed origin and configured pilot before sending anything', async () => {
     const provider = mockProvider({});
     await upload(transcriptTypes.png, image);

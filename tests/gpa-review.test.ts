@@ -48,6 +48,51 @@ describe('transcript review loop', () => {
     expect(body(0).text.format.schema.required).toContain('printedCredits');
   });
 
+  it('uses a single printed key for numeric rows without another model call or cross-file reuse', async () => {
+    const numeric = { ...course, grade: '82' };
+    const reading = { complete: true, courses: [numeric, { ...numeric, grade: '90' }] };
+    provider.mockResolvedValueOnce(answer({ ...reading, printedKey: ['80-89 B', '90-100 A'] }));
+    const { result, passes } = await analyze();
+    expect(body(0).text.format.schema.required).toContain('printedKey');
+    expect(passes).toBe(1);
+    expect(result.courses[0]).toMatchObject({ grade: '82', letter: 'B', evidence: '80-89 B' });
+    const summary = courseSummary(result.courses.map((r, i) => courseRow(i, r)), !result.complete);
+    expect(summary.gpa).toBe(3.5);
+    provider.mockResolvedValueOnce(answer({ ...reading, printedKey: [] })).mockResolvedValueOnce(answer(noChanges));
+    expect((await analyze()).result.courses[0].letter).toBeNull();
+  });
+
+  it('blocks a contradictory or out-of-range mapping even after a different row is repaired', async () => {
+    const mapped = { ...course, grade: '92', letter: 'C', evidence: 'incorrect key' };
+    provider.mockResolvedValueOnce(answer({ complete: true, printedKey: ['90-99 A'],
+      courses: [mapped, { ...mapped, grade: '100' }, missing] }))
+      .mockResolvedValueOnce(answer({ ...noChanges, repairs: [{ row: 3, course, source }] }))
+      .mockResolvedValueOnce(answer(noChanges));
+    const { result } = await analyze();
+    expect(result.courses[0]).toMatchObject({ grade: '92', letter: null, evidence: null, review: true });
+    expect(result.courses[1]).toMatchObject({ grade: '100', letter: null, review: true });
+    expect(result.courses[2]).toEqual(course);
+    expect(courseSummary(result.courses.map((r, i) => courseRow(i, r)), false).gpa).toBeNull();
+  });
+
+  it('keeps conflicting bands unresolved if review proposes a letter within the overlap', async () => {
+    const raw = { ...course, grade: '90' };
+    const proposal = { ...raw, letter: 'A', evidence: '90-100 A' };
+    provider.mockResolvedValueOnce(answer({ complete: true, courses: [raw], printedKey: ['80-90 B', '90-100 A'] }))
+      .mockResolvedValue(answer({ ...noChanges, repairs: [{ row: 1, course: proposal, source }] }));
+    const { result, passes } = await analyze();
+    expect(passes).toBe(2);
+    expect(result.courses[0]).toMatchObject({ grade: '90', letter: null, review: true });
+  });
+
+  it('rejects an out-of-range row excerpt even without a common key', async () => {
+    const wrong = { ...course, grade: '65', letter: 'A', evidence: '90-100 = A' };
+    provider.mockResolvedValueOnce(answer({ complete: true, courses: [wrong], printedKey: [] }))
+      .mockResolvedValueOnce(answer(noChanges));
+    const { result } = await analyze();
+    expect(result.courses[0]).toMatchObject({ grade: '65', letter: null, review: true });
+  });
+
   it('uses the original and precise issues, returns only the repaired rows and keeps GPA deterministic', async () => {
     provider.mockResolvedValueOnce(answer({ complete: true, courses: [missing] }))
       .mockResolvedValueOnce(answer({ ...noChanges, repairs: [{ row: 1, source, course }] }));
