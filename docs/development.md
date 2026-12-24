@@ -118,6 +118,14 @@ script reads either naming scheme and writes the new database keys going forward
 | `DROPBOX_LEGACY_PILOT_ROOT` | Historical pilot-path compatibility. The saved-path resolver still requires it, even though new uploads use office/application folders. Retain it while those readers remain. |
 | `PREEVAL_AI_DAILY_RECOVERY_ENABLED` | Optional scheduled AI recovery only; absent/false disables that endpoint's work. On-demand AI does not require this switch. |
 
+Each GPA analysis request handles one file. The initial read and up to two
+reviews share a 240-second budget from request start. The browser allows 270
+seconds and the function allows 300. Each pass resends the original file and
+counts toward the per-process limit of 15 model calls per minute with three
+concurrent calls. The JSON response reports the count in `X-GPA-Passes`.
+The interactive upload stream includes `passes` in its final result. Neither
+mode stores files for later use. A manual retry starts a new request.
+
 Local values may intentionally differ from the safe template: `APP_ENV=local`
 can use `APPLICATION_DATABASE_MODE=cloud-preview` for a localhost server backed
 by the restricted cloud database. Local opt-ins do not enable Vercel services.

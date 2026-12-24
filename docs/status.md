@@ -92,8 +92,12 @@ GPA Summary format, including grades with zero courses.
 
 The customer GPA pilot at `/gpa-calculator` supports editable course lists and
 an unofficial AET GPA estimate. After upload confirmation, the server checks
-the file and sends it to OpenAI for structured extraction. It does not persist
-transcripts or create applications. Corrections and recalculation stay in the
+the file and sends it to OpenAI for structured extraction. The server compares
+attempt counts and credits with matching printed totals when available. Missing
+rows, invalid fields, uncertain readings or mismatched totals trigger up to two
+targeted reviews of the original. If a review fails or makes no progress, the
+server returns the last usable reading with unresolved issues flagged. It does
+not persist transcripts or create applications. User edits and recalculation stay in the
 browser. Unresolved grades, missing fields and incomplete files hold the result
 for review. Users confirm each incomplete file beside its missing-course warning
 above the tables. The estimate includes highlighted courses with valid data even

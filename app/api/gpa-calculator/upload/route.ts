@@ -1,11 +1,12 @@
 import { gpaPilotOrigin } from '@/lib/gpa/access';
-import { MAX_BYTES, transcriptTypes, type TranscriptType } from '@/lib/gpa/transcripts';
+import { MAX_BYTES, progressFormat, transcriptTypes, type TranscriptType } from '@/lib/gpa/transcripts';
 import { extractTranscript, ExtractionError } from '@/lib/gpa/extract';
 import { requestMatchesApplicationOrigin } from '@/lib/preview-environment';
 import { json, limitedBody } from '@/lib/dropbox/http';
 import { DocumentError } from '@/lib/dropbox/shared';
 
-export const maxDuration = 180;
+// Leave headroom after the shared 240s analysis budget to return the last usable result.
+export const maxDuration = 300;
 
 // Check the container signature only. Do not decompress or execute uploaded content.
 function matchesFormat(data: Buffer, type: TranscriptType) {
@@ -25,7 +26,35 @@ function matchesFormat(data: Buffer, type: TranscriptType) {
   }
 }
 
+// Only the interactive uploader opts in. Never stream partial course data or model output.
+function progressResponse(data: Buffer, type: TranscriptType, signal: AbortSignal, started: number) {
+  const encoder = new TextEncoder();
+  const cancellation = new AbortController();
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      function send(event: object) {
+        if (!cancellation.signal.aborted) controller.enqueue(encoder.encode(JSON.stringify(event) + '\n'));
+      }
+      try {
+        const { result, passes } = await extractTranscript(data, type,
+          AbortSignal.any([signal, cancellation.signal]), started, pass => send({ pass }));
+        send({ type, size: data.length, ...result, passes });
+      } catch (error) {
+        send({ error: error instanceof ExtractionError ? error.code : 'failed' });
+      } finally {
+        if (!cancellation.signal.aborted) controller.close();
+      }
+    },
+    cancel() { cancellation.abort(); },
+  });
+  return new Response(stream, { headers: {
+    'Content-Type': progressFormat + '; charset=utf-8', 'Cache-Control': 'no-store, no-transform',
+    'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff',
+  } });
+}
+
 export async function POST(request: Request) {
+  const started = Date.now();
   const origin = gpaPilotOrigin();
   if (!origin) return json({ error: 'application_unavailable' }, 503);
   if (!requestMatchesApplicationOrigin(request.headers.get('origin'), origin) ||
@@ -39,8 +68,11 @@ export async function POST(request: Request) {
     if (!data.length) return json({ error: 'empty' }, 400);
     if (!matchesFormat(data, format)) return json({ error: 'invalid' }, 422);
     if (request.headers.get('x-gpa-action') === 'extract') {
-      const result = await extractTranscript(data, format, request.signal);
-      return json({ type, size: data.length, ...result });
+      if (request.headers.get('accept') === progressFormat) {
+        return progressResponse(data, format, request.signal, started);
+      }
+      const { result, passes } = await extractTranscript(data, format, request.signal, started);
+      return json({ type, size: data.length, ...result }, 200, { 'X-GPA-Passes': String(passes) });
     }
     return json({ type, size: data.length });
   } catch (error) {

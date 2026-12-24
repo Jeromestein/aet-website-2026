@@ -1,15 +1,36 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { POST } from '@/app/api/gpa-calculator/upload/route';
 import { analyzeTranscript, estimateProgress, type Transfer } from '@/lib/gpa/upload-client';
 import { progressFormat, transcriptTypes } from '@/lib/gpa/transcripts';
+
+vi.mock('server-only', () => ({}));
 
 const type = transcriptTypes.pdf;
 const file = new File(['%PDF-1.4\n%%EOF'], 'test.pdf', { type });
 const course = { name: 'Art', grade: 'B', credits: '3', letter: null, evidence: null, review: false };
 const result = { complete: true, courses: [course], size: file.size, type };
+const answer = (value: object) => Response.json({
+  status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(value) }] }],
+});
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
+
+function stream(provider: typeof fetch) {
+  const origin = 'http://localhost:3021';
+  vi.stubEnv('APP_ORIGIN', origin);
+  vi.stubEnv('APP_ENV', 'local');
+  vi.stubEnv('VERCEL', undefined);
+  vi.stubEnv('VERCEL_ENV', undefined);
+  vi.stubEnv('GPA_AI_ENABLED', 'true');
+  vi.stubEnv('OPENAI_API_KEY', 'test-only');
+  vi.stubGlobal('fetch', provider);
+  return POST(new Request(origin + '/api/gpa-calculator/upload', {
+    method: 'POST', body: file, headers: { origin, accept: progressFormat, 'x-gpa-action': 'extract' },
+  }));
+}
 
 describe('GPA progress estimates', () => {
   const file = { index: 1, count: 1 };
@@ -42,6 +63,27 @@ describe('GPA progress estimates', () => {
 });
 
 describe('GPA analysis progress', () => {
+  it('announces actual model calls before returning the final rows without intermediate data', async () => {
+    let finish!: (value: Response) => void;
+    const review = new Promise<Response>(resolve => { finish = resolve; });
+    const response = await stream(vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(answer({ complete: true, courses: [{ ...course, credits: null }] }))
+      .mockReturnValueOnce(review));
+    expect(response.headers.get('content-type')).toContain(progressFormat);
+    expect(response.headers.get('cache-control')).toContain('no-store');
+    const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
+    expect((await reader.read()).value).toBe('{"pass":1}\n');
+    expect((await reader.read()).value).toBe('{"pass":2}\n');
+    finish(answer({ complete: true, additions: [], repairs: [{ row: 1, course, source: 'p1 Art 3 B' }] }));
+    expect(JSON.parse((await reader.read()).value!)).toEqual({ ...result, passes: 2 });
+    expect((await reader.read()).done).toBe(true);
+  });
+
+  it('signals a retryable error without exposing provider details', async () => {
+    const response = await stream(async () => new Response('private', { status: 429 }));
+    expect(await response.text()).toBe('{"pass":1}\n{"error":"busy"}\n');
+  });
+
   function request() {
     const xhr = {
       upload: { onprogress: vi.fn(), onload: vi.fn() }, status: 200, responseText: '',

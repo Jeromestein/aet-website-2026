@@ -1,0 +1,115 @@
+import { z } from 'zod';
+import { GRADE_POINTS, parseGradePoints } from '@/lib/crm/gpa';
+import { assessCourse, courseRow } from './courses';
+
+const maxRows = 250;
+const course = z.object({
+  name: z.string().max(300).nullable(),
+  credits: z.string().max(24).nullable(),
+  grade: z.string().max(48).nullable(),
+  letter: z.enum(Object.keys(GRADE_POINTS) as [string, ...string[]]).nullable(),
+  evidence: z.string().max(120).nullable(),
+  review: z.boolean(),
+}).strict();
+
+export const transcript = z.object({
+  complete: z.boolean(),
+  courses: z.array(course).max(maxRows),
+  printedAttempts: z.number().int().positive().nullable().optional(),
+  printedCredits: z.string().max(24).nullable().optional(),
+}).strict();
+
+// The model can only propose individual edits. Row numbers refer to the list
+// before this round. Multiple inserts at the same position keep source order.
+const change = z.object({ course, source: z.string().trim().min(1).max(240) }).strict();
+export const corrections = z.object({
+  complete: z.boolean(),
+  repairs: z.array(change.extend({ row: z.number().int().positive() })).max(maxRows),
+  additions: z.array(change.extend({ afterRow: z.number().int().nonnegative() })).max(maxRows),
+}).strict();
+
+type Reading = z.infer<typeof transcript>;
+type Row = Reading['courses'][number];
+export type Extraction = Pick<Reading, 'complete' | 'courses'>;
+
+function check(row: Row) {
+  const { missing, needsReview, credits } = assessCourse(courseRow(0, row));
+  const fields = Object.entries(missing).filter(([, absent]) => absent).map(([field]) => field);
+  return { fields, needsReview, credits: missing.credits ? NaN : credits };
+}
+
+export function audit(reading: Reading) {
+  const rows = reading.courses.map(check);
+  const issues = rows.flatMap(({ fields, needsReview }, i) =>
+    fields.length || needsReview ? [{ row: i + 1, fields, needsReview }] : []);
+  // Compare all attempted units only when every row has a readable weight.
+  // Earned credits and GPA credits can both legitimately differ from this sum.
+  const credits = rows.reduce((sum, row) => sum + row.credits, 0);
+  const printed = parseGradePoints(reading.printedCredits ?? '');
+  const creditGap = Number.isFinite(credits) && Number.isFinite(printed)
+    ? Math.round((printed - credits) * 1e6) / 1e6 : null;
+  const countGap = reading.printedAttempts == null ? null : reading.printedAttempts - rows.length;
+  const complete = reading.complete && !countGap && !creditGap;
+  return { issues, countGap, creditGap, complete };
+}
+
+function repair(original: Row, proposal: Row) {
+  const before = check(original);
+  if (!before.needsReview && !before.fields.length) return original;
+  // Preserve known values on a row targeted solely for a missing field.
+  // An absent conversion never authorizes replacing the printed numeric grade.
+  if (original.name?.trim() && proposal.name !== original.name &&
+    (proposal.credits !== original.credits || proposal.grade !== original.grade)) return original;
+  if (original.grade?.trim() && proposal.grade !== original.grade &&
+    (!before.needsReview || before.fields.includes('mapped'))) return original;
+  const next = { ...original, review: proposal.review };
+  if (before.needsReview || before.fields.includes('name')) next.name = proposal.name;
+  if (before.needsReview || before.fields.includes('credits')) next.credits = proposal.credits;
+  if (before.needsReview || before.fields.includes('grade') || before.fields.includes('mapped')) {
+    next.grade = proposal.grade;
+    next.letter = proposal.letter;
+    next.evidence = proposal.evidence;
+  }
+  const after = check(next);
+  if (after.fields.some(field => !before.fields.includes(field))) return original;
+  if (after.fields.length < before.fields.length || (before.needsReview && !after.needsReview)) return next;
+  return original;
+}
+
+export function applyReview(reading: Reading, edits: z.infer<typeof corrections>, inserted = new Set<string>()) {
+  const before = audit(reading);
+  const rows = [...reading.courses];
+  const touched = new Set<number>();
+  for (const { row, course } of edits.repairs) {
+    if (row > rows.length || touched.has(row)) return reading;
+    touched.add(row);
+    rows[row - 1] = repair(rows[row - 1], course);
+  }
+
+  const additions = edits.additions;
+  const sources = new Set<string>();
+  if (additions.length) {
+    const limit = Math.min(maxRows, reading.printedAttempts ?? maxRows);
+    const possibleOmission = !reading.complete || (before.countGap ?? 0) > 0 || (before.creditGap ?? 0) > 0;
+    if (!possibleOmission || rows.length + additions.length > limit) return reading;
+    for (const { afterRow, course, source } of additions) {
+      if (afterRow > reading.courses.length || !course.name?.trim() || sources.has(source) || inserted.has(source)) return reading;
+      sources.add(source);
+    }
+    // Insert backwards so anchors never move, including repeated attempts.
+    for (const { afterRow, course } of [...additions].reverse().sort((a, b) => b.afterRow - a.afterRow)) {
+      rows.splice(afterRow, 0, course);
+    }
+  }
+  const changed = rows.some((row, i) => row !== reading.courses[i]);
+  if (!changed) return reading;
+  const next = {
+    ...reading, courses: rows,
+    complete: edits.complete && (reading.complete || additions.length > 0),
+  };
+  const after = audit(next);
+  if (before.creditGap !== null && (after.creditGap === null ||
+    Math.abs(after.creditGap) > Math.abs(before.creditGap))) return reading;
+  for (const source of sources) inserted.add(source);
+  return next;
+}

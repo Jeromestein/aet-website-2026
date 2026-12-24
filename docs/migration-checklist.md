@@ -80,6 +80,9 @@ preserves migration history and acceptance evidence.
   Verify in all three languages that confirming each incomplete file includes
   valid flagged courses in the estimate. Check keyboard navigation, optional
   row confirmation, and correction of missing credits using simulated results.
+- [x] Verify the three-call limit per file, early exit, cancellation and fallback
+  after a failed review. Check one-pass and two-pass synthetic PDF uploads
+  locally and recover an intentionally omitted course with a live review.
 - [x] Compare automatic GPA agreement, coverage, latency and API cost on
   [19 single-program transcripts](archive/gpa-benchmark-2026-12-23.md).
 - [ ] Measure course-level recall and manual corrections against verified
