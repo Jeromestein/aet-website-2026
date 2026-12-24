@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { courseRow, courseSummary } from '@/lib/gpa/courses';
 import { adjudicate, citedSources, researchQuery, researchRequest } from '@/lib/gpa/research';
+import { validateCredits } from '@/lib/gpa/credit-validation';
 import type { Reading } from '@/lib/gpa/review';
 
 vi.mock('server-only', () => ({}));
@@ -11,10 +12,11 @@ const context = {
 } as const;
 const row = { name: 'Course Title', credits: '20', grade: '72', review: false, evidence: null, letter: null };
 const reading: Reading = { complete: true, context, courses: [row, { ...row, grade: '66' }] };
-const source = { title: 'Comparison', url: 'https://example.edu/conversions#p1', finding: 'Example conversion policy.' };
+const rate = { from: 20, to: 5, roundTo: null, target: 'us_semester_credit' } as const;
+const source = { creditRates: [rate], title: 'Comparison', url: 'https://example.edu/conversions#p1', finding: '20 local credits equal 5 US semester credits.' };
 const search = { type: 'web_search_call', action: { type: 'search', sources: [{ url: 'https://example.edu/conversions' }] } };
 const gradeRule = { originals: ['72','66'], letter: 'A', source: 1, basis: '65-100 = A' };
-const weight = { rows: [1,2], source: 1, basis: '20 local credits equal 5 US credits', missingUnits: null, from: 20, to: 5, roundTo: null };
+const weight = { rows: [1,2], source: 1, basis: '20 local credits equal 5 US credits', missingUnits: null, ...rate };
 const decisions = { complete: true, repairs: [], additions: [], gradeRules: [gradeRule], creditRules: [weight] };
 const summary = (result: ReturnType<typeof adjudicate>) =>
   courseSummary(result.courses.map((r, i) => courseRow(i, r)), !result.complete);
@@ -64,12 +66,49 @@ describe('public GPA references', () => {
 
   it('keeps usable weights consistent and never assumes missing credits', () => {
     const partial = { ...decisions, creditRules: [{ ...weight, rows: [1] }] };
-    expect(adjudicate(reading, [source], partial).courses.map(c => c.credits)).toEqual(['20','20']);
+    expect(adjudicate(reading, [source], partial).courses.map(c => c.credits)).toEqual([null, null]);
     const missing = { ...reading, courses: [row, { ...row, credits: null }] };
     expect(summary(adjudicate(missing, [source], decisions)).gpa).toBeNull();
     const filled = { ...decisions, creditRules: [{ ...weight, missingUnits: 20 }] };
     expect(summary(adjudicate(missing, [source], filled)).gpaCredits).toBe(10);
     expect(summary(adjudicate({ ...reading, complete: false }, [source], decisions)).gpa).toBeNull();
+  });
+
+  it('keeps grade-only research separate from documented ratios, including 1:1', () => {
+    const gradesOnly = { ...source, creditRates: [] };
+    for (const rule of [weight, { ...weight, to: 20 }]) {
+      const result = adjudicate(reading, [gradesOnly], { ...decisions, creditRules: [rule] });
+      expect(result.courses[0]).toMatchObject({ gradeSource: 1, letter: 'A', credits: null,
+        originalCredits: '20', creditBasis: 'unverified' });
+      expect(summary(result)).toMatchObject({ ready: false, gpa: null, invalidCount: 2, gradeAudit: null });
+    }
+    for (const rule of [{ ...weight, from: 10 }, { ...weight, roundTo: '0.25' },
+      { ...weight, rows: [1, 1, 2] }, { ...weight, rows: [1, 2, 3] }]) {
+      expect(summary(adjudicate(reading, [source], { ...decisions, creditRules: [rule] })).gpa).toBeNull();
+    }
+  });
+
+  it('requires the correct destination even if the same rows and ratio are supported', () => {
+    const secondary: Reading = { ...reading, context: { ...context, level: 'secondary' } };
+    const carnegie = { ...rate, target: 'carnegie_unit' } as const;
+    const policy = { ...source, creditRates: [carnegie] };
+    const edits = { ...decisions, creditRules: [{ ...weight, ...carnegie }] };
+    expect(summary(adjudicate(secondary, [source], decisions)).gpa).toBeNull();
+    expect(summary(adjudicate(reading, [policy], edits)).gpa).toBeNull();
+    expect(summary(adjudicate(secondary, [policy], edits)).gpaCredits).toBe(10);
+  });
+
+  it('preserves native units and zero weights but withholds unverified credits after roster confirmation', () => {
+    const raw = { complete: true, courses: [{ ...row, grade: 'B' }, { ...row, credits: '0', grade: 'P' }] };
+    const us = { ...context, country: 'US', unit: 'semester' } as const;
+    expect(summary(validateCredits({ ...raw, context: us }, raw)).gpa).toBe(3);
+    expect(summary(validateCredits({ ...raw, context: { ...us, level: 'secondary', unit: 'carnegie' } }, raw)).gpa).toBe(3);
+    for (const p of [undefined, context, { ...us, creditColumn: 'weight' } as const,
+      { ...us, unit: 'unknown' } as const, { ...us, unit: 'ects' } as const, { ...us, country: 'GB' }]) {
+      const result = validateCredits({ ...raw, context: p }, raw);
+      expect(result.courses.map(c => c.credits)).toEqual([null, '0']);
+      expect(summary(result).gpa).toBeNull();
+    }
   });
 
   it('refuses conflicting, unreferenced or out-of-key substitutions', () => {
@@ -105,7 +144,8 @@ describe('public GPA references', () => {
     const { extractTranscript } = await import('@/lib/gpa/extract');
     const { result, passes } = await extractTranscript(Buffer.from('file'), 'application/pdf', new AbortController().signal);
     expect(passes).toBe(3);
-    expect(result.courses).toEqual(reading.courses);
+    expect(result.courses.map(c => [c.originalCredits, c.credits])).toEqual([['20', null], ['20', null]]);
+    expect(summary(result).gpa).toBeNull();
     expect(provider.mock.calls.map(x => JSON.parse(x[1].body).text.format.name))
       .toEqual(['transcript', 'gpa_references', 'transcript_review']);
   });

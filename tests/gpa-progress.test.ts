@@ -66,8 +66,11 @@ describe('GPA analysis progress', () => {
   it('announces actual model calls before returning the final rows without intermediate data', async () => {
     let finish!: (value: Response) => void;
     const review = new Promise<Response>(resolve => { finish = resolve; });
+    vi.stubEnv('GPA_RESEARCH_ENABLED', 'false');
     const response = await stream(vi.fn<typeof fetch>()
-      .mockResolvedValueOnce(answer({ complete: true, courses: [{ ...course, credits: null }] }))
+      .mockResolvedValueOnce(answer({ complete: true, courses: [{ ...course, credits: null }],
+        context: { country: 'US', institution: null, year: null, level: 'undergraduate',
+          discipline: 'other', scale: 'letters', unit: 'semester' } }))
       .mockReturnValueOnce(review));
     expect(response.headers.get('content-type')).toContain(progressFormat);
     expect(response.headers.get('cache-control')).toContain('no-store');
@@ -75,7 +78,7 @@ describe('GPA analysis progress', () => {
     expect((await reader.read()).value).toBe('{"pass":1}\n');
     expect((await reader.read()).value).toBe('{"pass":2}\n');
     finish(answer({ complete: true, additions: [], repairs: [{ row: 1, course, source: 'p1 Art 3 B' }] }));
-    expect(JSON.parse((await reader.read()).value!)).toEqual({ ...result, passes: 2 });
+    expect(JSON.parse((await reader.read()).value!)).toEqual({ ...result, passes: 2, creditUnit: 'us_semester_credit' });
     expect((await reader.read()).done).toBe(true);
   });
 

@@ -104,7 +104,8 @@ node scripts/gpa/score.mjs trial-01 trial-02 trial-03
 
 For a partial run, append only the desired sample IDs after a new run label.
 Keep first-attempt results and disclose all retries. Never join retries across
-input variants. See the [B rerun for transfers and hours](../../docs/archive/gpa-workload-benchmark-2026-12-24.md),
+input variants. See the [two-scale B audit](../../docs/archive/gpa-audit-benchmark-2026-12-24.md),
+the [B rerun for transfers and hours](../../docs/archive/gpa-workload-benchmark-2026-12-24.md),
 the [B rerun after catalog and review changes](../../docs/archive/gpa-optimized-benchmark-2026-12-24.md),
 the [diploma comparison](../../docs/archive/gpa-diploma-benchmark-2026-12-24.md),
 the [academic context comparison](../../docs/archive/gpa-context-benchmark-2026-12-24.md)
@@ -139,6 +140,34 @@ models or pricing tiers.
    Score `alternative_results` only in a separate run for that scope.
 3. Save raw runs under the ignored `.local/gpa-benchmark/results/`. Record the
    code revision, model, analysis mode and input digests when comparing runs.
+
+### Grade and credit reconciliation
+
+The runner freezes the website scale alongside the code hashes. Ready results
+contain anonymous credits and quality points per GPA grade, the target unit
+and a separate credit-only subtotal. Incomplete results have no grade audit.
+The scorer checks the saved subtotals against raw GPA, graded and total
+credits before comparing predictions to the controls. It combines WF with F
+at zero points. P, CR and T do not enter the denominator.
+
+- `summary.current` prices both distributions at the website rates used
+  by that run. The old runs predate the snapshot and used the base scale
+  in [report-scale.json](expected/report-scale.json).
+- `summary.historical` prices both at that frozen base plus the documented
+  report overrides in [grade-credits.json](expected/grade-credits.json).
+  It verifies each historical reference against the primary report result.
+- `summary.exact` retains the old comparison of website GPA against archived
+  GPA, including scale differences. Use it for continuity only.
+
+For each scale, `exact` counts two-decimal matches. `both` also requires
+matching graded credits and rejects known unit conflicts. `strict` requires
+a verified unit match, matching credits and quality points for every grade,
+and matching total quality points. Use absolute tolerance below 0.000001
+for unrounded comparisons. Signed differences are prediction minus control.
+Count withheld GPAs as misses for all-file accuracy. Report `unscorable`
+separately if a legacy prediction requires repricing but has no distribution.
+Do not infer that distribution from the answer key. No reference data enters
+the extraction process.
 
 ## Reference data
 

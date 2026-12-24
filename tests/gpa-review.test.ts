@@ -11,6 +11,10 @@ const source = 'p1 row 1 Biology 3 A';
 const clean = { complete: true, courses: [course] };
 const noChanges = { complete: true, repairs: [], additions: [] };
 function answer(value: unknown) {
+  if (value && typeof value === 'object' && 'courses' in value) {
+    value = { context: { country: 'US', institution: null, year: null, level: 'undergraduate',
+      discipline: 'other', scale: 'letters', unit: 'semester', creditColumn: 'semester' }, ...value };
+  }
   return Response.json({ status: 'completed', output: [
     { type: 'message', content: [{ type: 'output_text', text: JSON.stringify(value) }] },
   ] });
@@ -30,6 +34,7 @@ describe('transcript review loop', () => {
     provider.mockReset();
     vi.stubGlobal('fetch', provider);
     vi.stubEnv('GPA_AI_ENABLED', 'true');
+    vi.stubEnv('GPA_RESEARCH_ENABLED', 'false');
     vi.stubEnv('OPENAI_API_KEY', 'test-only');
   });
   afterEach(() => {
@@ -43,7 +48,7 @@ describe('transcript review loop', () => {
       { ...course, grade: 'F' }, course, { ...course, grade: 'P', credits: '1,5' },
     ] };
     provider.mockResolvedValueOnce(answer({ ...reading, printedAttempts: 3, printedCredits: '7.5' }));
-    expect(await analyze()).toEqual({ passes: 1, result: reading });
+    expect(await analyze()).toEqual({ passes: 1, result: { ...reading, creditUnit: 'us_semester_credit' } });
     expect(provider).toHaveBeenCalledTimes(1);
     expect(body(0).text.format.schema.required).toContain('printedCredits');
   });
@@ -152,7 +157,7 @@ describe('transcript review loop', () => {
     provider.mockResolvedValueOnce(answer({ complete: true, courses: [missing] }))
       .mockResolvedValueOnce(answer({ ...noChanges, repairs: [{ row: 1, source, course }] }));
     const { result, passes } = await analyze();
-    expect(result).toEqual(clean);
+    expect(result).toEqual({ ...clean, creditUnit: 'us_semester_credit' });
     expect(passes).toBe(2);
     expect(provider).toHaveBeenCalledTimes(2);
     expect(body(1)).toMatchObject({ tools: [], store: false, text: { format: { strict: true, name: 'transcript_review' } } });
@@ -181,14 +186,14 @@ describe('transcript review loop', () => {
         { afterRow: 0, course: earlier, source: 'p1 Biology 3 F' },
         { afterRow: 0, course: art, source: 'p1 Art 1 A' },
       ] }));
-    expect(await analyze()).toEqual({ passes: 2, result: { complete: true, courses: [earlier, art, course] } });
+    expect(await analyze()).toEqual({ passes: 2, result: { creditUnit: 'us_semester_credit', complete: true, courses: [earlier, art, course] } });
     expect(JSON.parse(body(1).input[0].content[1].text)).toMatchObject({ countGap: 2, creditGap: 4 });
   });
 
   it('will not declare a file complete just because the same rows were returned', async () => {
     provider.mockResolvedValueOnce(answer({ ...clean, printedCredits: '6' }))
       .mockResolvedValueOnce(answer(noChanges));
-    expect(await analyze()).toEqual({ passes: 2, result: { ...clean, complete: false } });
+    expect(await analyze()).toEqual({ passes: 2, result: { ...clean, creditUnit: 'us_semester_credit', complete: false } });
     expect(provider).toHaveBeenCalledTimes(2);
   });
 
@@ -197,14 +202,14 @@ describe('transcript review loop', () => {
     provider.mockResolvedValueOnce(answer({ ...clean, complete: false }))
       .mockResolvedValueOnce(answer({ ...noChanges, complete: false, additions: [addition] }))
       .mockResolvedValueOnce(answer({ ...noChanges, additions: [addition] }));
-    expect(await analyze()).toEqual({ passes: 3, result: { complete: false, courses: [course, addition.course] } });
+    expect(await analyze()).toEqual({ passes: 3, result: { creditUnit: 'us_semester_credit', complete: false, courses: [course, addition.course] } });
   });
 
   it('preserves valid repairs and leaves remaining rows flagged if the last review fails', async () => {
     provider.mockResolvedValueOnce(answer({ complete: true, courses: [missing, flagged] }))
       .mockResolvedValueOnce(answer({ ...noChanges, repairs: [{ row: 1, course, source }] }))
       .mockRejectedValueOnce(new Error('provider unavailable'));
-    expect(await analyze()).toEqual({ passes: 3, result: { complete: true, courses: [course, flagged] } });
+    expect(await analyze()).toEqual({ passes: 3, result: { creditUnit: 'us_semester_credit', complete: true, courses: [course, flagged] } });
   });
 
   it.each(['malformed', 'timeout', 'refused', 'busy', 'cut short'])('keeps the best result on %s review', async failure => {
@@ -218,7 +223,7 @@ describe('transcript review loop', () => {
       ] });
       return answer({ ...noChanges, repairs: [{ row: 1, course, source: '' }] });
     });
-    expect(await analyze()).toEqual({ passes: 2, result: reading });
+    expect(await analyze()).toEqual({ passes: 2, result: { ...reading, creditUnit: 'us_semester_credit' } });
     expect(provider).toHaveBeenCalledTimes(2);
   });
 
@@ -234,7 +239,7 @@ describe('transcript review loop', () => {
       return answer({ ...noChanges, repairs: [{ row: 1, course, source }] });
     });
     // The request spent its first 20 seconds receiving the upload.
-    expect(await analyze(undefined, start - 20_000)).toEqual({ passes: 2, result: { complete: true, courses: [course, flagged] } });
+    expect(await analyze(undefined, start - 20_000)).toEqual({ passes: 2, result: { creditUnit: 'us_semester_credit', complete: true, courses: [course, flagged] } });
     expect(provider).toHaveBeenCalledTimes(2);
   });
 

@@ -2,9 +2,11 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { auditPrediction, summarizeScale } from './grade-audit.mjs';
 
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const { samples } = json('benchmarks/gpa/benchmark.json');
+const controls = json('benchmarks/gpa/expected/grade-credits.json');
 const sum = (rows, f) => rows.reduce((n, row) => n + f(row), 0);
 const fileHash = path => createHash('sha256').update(readFileSync(path)).digest('hex');
 const registryPath = 'benchmarks/gpa/diploma/certificates.json';
@@ -62,17 +64,18 @@ function score(labels) {
     return '.local/gpa-benchmark/results/' + label;
   });
   const fingerprint = dir => {
-    const { head, files, knowledge, research, input = 'coursework', manifest } = json(dir + '/run.json');
+    const { head, files, knowledge, research, input = 'coursework', manifest, scale } = json(dir + '/run.json');
     const hashes = Object.entries(files).map(([name, hash]) =>
       [name.replace(/^\.local\/gpa-benchmark\/snapshot-[^/]+\//, ''), hash]).sort();
     // Unrelated commits can advance HEAD during a run. Require identical
     // extractor, policy, skill and calculation sources for resumed cases.
-    return [knowledge == null ? head : null, hashes, knowledge, research, input, manifest];
+    return [knowledge == null ? head : null, hashes, knowledge, research, input, manifest, scale];
   };
   for (const dir of directories.slice(1)) assert.deepEqual(fingerprint(dir), fingerprint(directories[0]));
   const runInfo = json(directories[0] + '/run.json');
   const files = inputs(runInfo);
-  const rows = samples.map(({ sample_id: id, gpa: target, gpa_credits }) => {
+  const rows = samples.map(sample => {
+    const { sample_id: id, gpa: target, gpa_credits } = sample;
     const attempts = directories.map(dir => dir + '/' + id + '.json').filter(existsSync).map(json)
       .filter(r => !(r.calls.length === 0 && r.result.failure === 'busy'));
     assert(attempts.length, 'Missing attempt for ' + id);
@@ -88,7 +91,8 @@ function score(labels) {
     const gpa = result.gpa == null ? null : Math.round((result.gpa + Number.EPSILON) * 100) / 100;
     const exact = gpa === target;
     const both = exact && result.gpaCredits != null && Math.abs(result.gpaCredits - gpa_credits) < 1e-6;
-    return { id, target, gpa_credits, gpa, exact, both, ms, usd: sum(calls, estimate), result, calls };
+    const audit = auditPrediction(sample, controls[id], result, runInfo.scale);
+    return { id, target, gpa_credits, gpa, exact, both, audit, ms, usd: sum(calls, estimate), result, calls };
   });
   return { labels, input: runInfo.input ?? 'coursework', summary: summarize(rows),
     certificateAvailable: summarize(rows.filter(r => certificates[r.id])),
@@ -110,6 +114,8 @@ function summarize(rows) {
   const profiled = rows.flatMap(row => row.calls.filter(c => c.profile));
   return {
     files: rows.length, returned: count(r => r.gpa !== null), exact: count(r => r.exact), both: count(r => r.both),
+    current: summarizeScale(rows, 'current'), historical: summarizeScale(rows, 'historical'),
+    creditMatches: count(r => r.audit.creditMatch), unverifiedFiles: count(r => r.result.unverifiedCredits > 0),
     withinPointOne: count(r => r.gpa !== null && Math.abs(r.gpa - r.target) <= 0.1000001),
     calls: calls.length, unpricedCalls: calls.filter(missingResponse).length,
     searches: sum(calls, c => c.searches ?? 0), stages,

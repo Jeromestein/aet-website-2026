@@ -125,12 +125,15 @@ The [diploma comparison](archive/gpa-diploma-benchmark-2026-12-24.md) found
 one more exact GPA and one fewer estimate among 17 eligible pairs. Diplomas
 remain optional. The pilot now reads transfer annotations and instructional
 hours separately, and handles pending rotations under a verified medical
-program rule. The [workload rerun](archive/gpa-workload-benchmark-2026-12-24.md)
-matched both GPA and graded credits on the same eight of 19 transcripts as
-the [previous run](archive/gpa-optimized-benchmark-2026-12-24.md). Three
-additional estimates disagreed with the references. Keep human review,
-especially for secondary credit units. These cases informed the catalog
-and cannot establish accuracy on new schools.
+program rule. Unsupported weights remain visible beside blank US fields.
+Secondary Carnegie units and university semester credits cannot be combined.
+The editable worksheet reconciles the course totals against the grade
+subtotals and shows the calculation by grade. The
+[two-scale audit](archive/gpa-audit-benchmark-2026-12-24.md) matched nine
+of 19 GPAs under both current and historical rates. Current-scale matches
+among returned estimates improved from 9/11 to 9/10. One grade distribution
+still differs from the reference. Keep human review. These cases informed
+the catalog and cannot establish accuracy on new schools.
 
 One Liquid Glass progress bar replaces the upload button during analysis. It
 shows the current file, elapsed time and an estimated percentage for the batch

@@ -63,10 +63,12 @@ describe('GPA upload pilot', () => {
 
   it('applies only the matching printed interval and keeps the original score in the upload response', async () => {
     const course = { name: 'English', credits: '3', grade: '87', letter: null, evidence: null, review: false };
-    const provider = mockProvider(output({ complete: true, courses: [course], printedKey: ['90–100 A', '80–89 B'] }));
+    const provider = mockProvider(output({ context: { country: 'US', institution: null, year: null,
+      level: 'undergraduate', discipline: 'other', scale: '100', unit: 'semester' },
+      complete: true, courses: [course], printedKey: ['90–100 A', '80–89 B'] }));
     const response = await upload(transcriptTypes.png, image, analyze);
     expect(await response.json()).toEqual({
-      type: transcriptTypes.png, size: image.length, complete: true,
+      type: transcriptTypes.png, size: image.length, complete: true, creditUnit: 'us_semester_credit',
       courses: [{ ...course, letter: 'B', evidence: '80–89 B' }],
     });
     expect(provider).toHaveBeenCalledTimes(1);
@@ -86,7 +88,7 @@ describe('GPA upload pilot', () => {
     const courses = [{ name: 'English', credits: null, grade: 'B+', letter: null, evidence: null, review: true }];
     const provider = mockProvider({ ...output({ complete: false, courses }), id: 'private' });
     const result = await upload(transcriptTypes.png, image, analyze);
-    expect(await result.json()).toEqual({ courses, complete: false, type: transcriptTypes.png, size: image.length });
+    expect(await result.json()).toEqual({ courses, complete: false, creditUnit: 'us_semester_credit', type: transcriptTypes.png, size: image.length });
     expect(result.headers.get('cache-control')).toContain('no-store');
     const body = JSON.parse(String(provider.mock.calls[0][1].body));
     expect(body).toMatchObject({ store: false, tools: [], text: { format: { strict: true, type: 'json_schema' } } });

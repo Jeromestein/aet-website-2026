@@ -97,6 +97,23 @@ a converted printed value. Keep both kinds flagged for review.
   Confirm the year and authenticity before formal use. Leave internships,
   examinations, papers and the thesis for an evaluator.
 
+## Validate the unit before showing an estimate
+
+The calculator keeps printed weights for review. US semester units and
+secondary Carnegie units can pass through in their native scope. A conflicting
+column, foreign semester system, ECTS, unspecified unit or local weight
+requires a supported conversion. Zero credits stay zero. The secondary
+workflow cannot use the printed semester-hour rule.
+
+For public sources, the research step records the proposed conversion pair,
+target and rounding increment separately from grade evidence. The file review
+must match the same source and parameters. Check row coverage before applying
+a conversion, including credit-only work. A missing, conflicting or partial
+rule leaves unverified values outside the editable US credit fields. Roster
+confirmation alone cannot clear a missing weight. Do not combine educational
+levels in a single estimate. A cited URL and matching parameters are checks
+on consistency. Reviewers must still verify applicability and source content.
+
 ## Decisions that still require an evaluator
 
 These notes preserve conflicts and exceptions without activating them on uploads.

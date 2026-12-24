@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
 import { extractTranscript } from '../../lib/gpa/extract';
 import { assessCourse, courseRow, courseSummary } from '../../lib/gpa/courses';
+import { DEFAULT_SCALE } from '../../lib/crm/gpa';
 
 const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 const input = process.env.GPA_BENCHMARK_INPUT ?? 'coursework';
@@ -81,10 +82,10 @@ async function main() {
   mkdirSync(folder, { recursive: true, mode: 0o700 });
   const save = (id: string, data: unknown) => writeFileSync(folder + '/' + id + '.json', JSON.stringify(data, null, 2), { flag: 'wx', mode: 0o600 });
   save('run', { start: new Date(), head: execFileSync('git', ['rev-parse','HEAD']).toString().trim(),
-    input, manifest: sha(manifest), selected: queue.map(item => item.id),
+    input, manifest: sha(manifest), selected: queue.map(item => item.id), scale: DEFAULT_SCALE,
     knowledge: process.env.GPA_KNOWLEDGE_ENABLED !== 'false', research: process.env.GPA_RESEARCH_ENABLED !== 'false',
-    files: Object.fromEntries(['extract','review','research','courses','evaluate','grade-key','totals','credit-knowledge','workload'].map(s => 'lib/gpa/' + s + '.ts')
-      .concat(['.agents/skills/aet-gpa-review/SKILL.md','lib/crm/gpa.ts']).filter(f => existsSync(f)).map(f => [f,sha(readFileSync(f))])) });
+    files: Object.fromEntries(['extract','review','research','courses','evaluate','grade-key','totals','credit-knowledge','workload','credit-validation'].map(s => 'lib/gpa/' + s + '.ts')
+      .concat(['.agents/skills/aet-gpa-review/SKILL.md','lib/crm/gpa.ts','scripts/gpa/benchmark.ts']).map(f => [f,sha(readFileSync(f))])) });
   let stop = false;
   async function worker() {
     while (!stop && queue.length) {
@@ -106,6 +107,7 @@ async function main() {
           const missing = Object.fromEntries((['credits','mapped','grade','name'] as const)
             .map(k => [k,checks.filter(c => c.missing[k]).length]));
           return { ...summary, rows: rows.length, complete: result.complete, missing,
+            creditUnit: result.creditUnit, unverifiedCredits: rows.filter(r => r.creditBasis === 'unverified').length,
             localRules: result.sources?.flatMap(source => 'rule' in source ? [source.rule] : []) ?? [],
             creditsFromPlan: rows.filter(r => r.creditSource && r.creditBasis?.endsWith(':plan')).length,
             fromHours: rows.filter(r => ['printed-hours','civil-law-hours'].includes(r.creditBasis ?? '')).length,

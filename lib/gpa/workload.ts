@@ -10,7 +10,7 @@ const forward = new RegExp('^' + unit + '\\s*=\\s*' + time + '\\.?$', 'i');
 const reverse = new RegExp('^' + time + '\\s*=\\s*' + unit + '\\.?$', 'i');
 
 export function applyHourKey(reading: Reading): Extraction | null {
-  if (reading.context?.unit !== 'hours' || reading.context.creditColumn !== 'hours' ||
+  if (reading.context?.unit !== 'hours' || reading.context.level === 'secondary' || reading.context.creditColumn !== 'hours' ||
       !reading.courses.some(row => row.hours?.length) || !reading.hourKey?.length ||
       reading.courses.some(row => row.credits?.trim())) return null;
   const factors = new Map<Kind, number>();

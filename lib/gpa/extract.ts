@@ -2,6 +2,7 @@ import 'server-only';
 import { z } from 'zod';
 import { applyPrintedKey, applyReview, corrections, publicContext, readingCourse, reviewAudit, transcript, type Extraction } from './review';
 import { applyCreditKnowledge } from './credit-knowledge';
+import { validateCredits } from './credit-validation';
 import { transcriptTypes, type TranscriptType } from './transcripts';
 import { adjudicate, adjudicationRequest, citedSources, researchQuery, researchRequest } from './research';
 
@@ -12,6 +13,7 @@ Keep repeated attempts and failed, pass/fail, zero-credit, withdrawn and in-prog
 For each course copy the full name in its original language, credits as a decimal string (use attempted units, not points, clock hours or earned units for failed courses), and grade as printed. Use the local credit or weight column, not the ECTS column when both appear. Do not confuse grade points with credits or grades. Use null for missing or unreadable cells, never assume equal credits. Only when a row is explicitly labeled as ungraded transfer credit or advanced standing, record T for credit only and flag review. Preserve graded transfers.
 If the grade is numeric or nonstandard, set letter ONLY if an equivalent letter is explicitly printed on that row or unambiguously given by a grading legend in this document. For such conversions copy the exact matching short excerpt into evidence. Otherwise set both letter and evidence to null. Never infer a national scale. For ordinary letter grades leave letter and evidence null.
 Trace each row to its own credit and grade cells, including across watermarks. Preserve zero. A program result, year or course number cannot fill a missing cell. Never distribute an aggregate grade across individual subjects.
+Recheck the grade letter, including faint plus/minus signs, against its own row before returning. When credits vary, verify each grade and credit pairing, including on continuing pages. Do not substitute a points column, cumulative average or adjacent row.
 Read continuation lines directly below each course, including in the first column. When a transfer or advanced standing entry has a weight and clearly NO grade, set grade T and copy only its short printed transfer label into evidence. Do not use T for an unreadable grade. Preserve an actual grade even on transfer work. Keep IP, IN PROGRESS, NG and withdrawals verbatim, never as a pass or zero. Preserve explicit Core, Primary Care and Elective labels in rotation titles.
 Set review for ambiguous or hard-to-read course data. Complete concerns roster coverage only. Set it false if attempts may be missing or cut off. A listed course with a missing cell stays in the roster with a null field.`;
 
@@ -176,5 +178,5 @@ export async function extractTranscript(
     }
   }
   const result: Extraction = { complete: checks.complete, courses: reading.courses };
-  return { result: local ?? result, passes: analysis.passes };
+  return { result: validateCredits(reading, local ?? result), passes: analysis.passes };
 }

@@ -2,7 +2,10 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { PDFDocument, PDFName, PDFStream } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
-import { calculateGPA, type ScaleGrade } from '@/lib/crm/gpa';
+import { calculateGPA, DEFAULT_SCALE, type ScaleGrade } from '@/lib/crm/gpa';
+import { courseRow, courseSummary } from '@/lib/gpa/courses';
+import { auditPrediction } from '../../scripts/gpa/grade-audit.mjs';
+import reportScale from './expected/report-scale.json';
 import { evaluateProgram } from '@/lib/gpa/evaluate';
 import { selectTranscripts } from '@/lib/gpa/transcripts';
 import { samples } from './benchmark.json';
@@ -21,6 +24,44 @@ const expected: Record<string, {
 }> = controls;
 
 describe('single-program GPA benchmark', () => {
+  function prediction(credits: Record<string, number>) {
+    const rows = Object.entries(credits).map(([grade, units], id) => courseRow(id, {
+      name: 'Synthetic', grade, credits: String(units), review: false, letter: null, evidence: null,
+    }));
+    return { ...courseSummary(rows, false), creditUnit: 'us_semester_credit' };
+  }
+
+  it.each(samples)('$sample_id prices the same frozen distribution on both scales', sample => {
+    const control = expected[sample.sample_id];
+    const result = { ...prediction(control.graded_credits_by_grade), creditUnit: sample.credit_unit };
+    const { current, historical } = auditPrediction(sample, control, result, DEFAULT_SCALE);
+    expect(historical).toMatchObject({ target: sample.gpa, gpa: sample.gpa, strict: true, differences: {} });
+    expect(current).toMatchObject({ target: sample.sample_id === '16-1' ? 4.11 : sample.gpa, strict: true });
+    if (sample.sample_id === '16-1') {
+      expect(historical.points).toBeCloseTo(354.75);
+      expect(current.points).toBeCloseTo(369.45);
+      const legacy = auditPrediction(sample, control, { gpa: result.gpa, gpaCredits: 90 });
+      expect(legacy.historical.exact).toBeNull();
+      expect(legacy.current.exact).toBe(true);
+      expect(legacy.current.gradesMatch).toBeNull();
+    }
+  });
+
+  it('detects compensating grade errors, incorrect units and corrupted quality points', () => {
+    const sample = { sample_id: 'synthetic', gpa: 3, gpa_credits: 4, credit_unit: 'us_semester_credit' };
+    const control = { graded_credits_by_grade: { B: 4 } };
+    const result = prediction({ A: 2, C: 2 });
+    expect(auditPrediction(sample, control, result).current).toMatchObject({
+      exact: true, both: true, pointDelta: 0, strict: false, gradesMatch: false,
+      differences: { A: { credits: 2, qualityPoints: 8 }, B: { credits: -4, qualityPoints: -12 },
+        C: { credits: 2, qualityPoints: 4 } },
+    });
+    expect(auditPrediction(sample, control, { ...prediction({ B: 4 }), creditUnit: 'carnegie_unit' })
+      .current.both).toBe(false);
+    result.gradeAudit!.byGrade.A!.qualityPoints += 1;
+    expect(() => auditPrediction(sample, control, result)).toThrow(/quality points/);
+  });
+
   it('pairs each unique sample with one transcript and one arithmetic control', () => {
     const ids = samples.map(s => s.sample_id);
     expect(ids).toHaveLength(19);
@@ -140,7 +181,7 @@ describe('single-program GPA benchmark', () => {
     const control = expected[sample.sample_id];
     const rows = Object.entries(control.graded_credits_by_grade)
       .map(([grade, credits]) => `Subtotal\t${credits}\t${grade}`);
-    const { result, issues } = calculateGPA(rows.join('\n'), control.grade_point_overrides);
+    const { result, issues } = calculateGPA(rows.join('\n'), { ...reportScale, ...control.grade_point_overrides });
     expect(issues).toEqual([]);
     expect(result?.gpaCredits).toBeCloseTo(sample.gpa_credits, 6);
     expect(result?.finalGPA.toFixed(2)).toBe(sample.gpa.toFixed(2));
@@ -154,8 +195,7 @@ describe('single-program GPA benchmark', () => {
     const audit = evaluateProgram({
       program: sample.sample_id, unit: sample.credit_unit, complete: true,
       creditRules: [{ id: 'identity', unit: sample.credit_unit, from: 1, to: 1, source: 'converted subtotals' }],
-      historicalScale: control.grade_point_overrides &&
-        { source: 'documented historical control', points: control.grade_point_overrides },
+      historicalScale: { source: 'documented historical control', points: { ...reportScale, ...control.grade_point_overrides } },
       courses: Object.entries(control.graded_credits_by_grade).map(([grade, units]) =>
         ({ name: 'Subtotal', source: 'grade-credits.json', rule: 'identity', units, grade })),
     });

@@ -58,6 +58,7 @@ export type Reading = z.infer<typeof transcript>;
 type Row = Reading['courses'][number];
 export type Extraction = {
   complete: boolean;
+  creditUnit?: 'carnegie_unit' | 'us_semester_credit';
   sources?: (import('./research').Source | import('./credit-knowledge').LocalSource)[];
   courses: (Row & { gradeSource?: number; creditSource?: number; originalCredits?: string | null; creditBasis?: string;
     excludePending?: boolean })[];

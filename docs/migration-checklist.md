@@ -100,8 +100,11 @@ preserves migration history and acceptance evidence.
   safeguards on the [same 19 group B transcripts](archive/gpa-optimized-benchmark-2026-12-24.md).
 - [x] Check [transfer credits, workload and pending rotations](archive/gpa-workload-benchmark-2026-12-24.md)
   against group B and test manual grade corrections on the course sheet.
-- [ ] Require verified secondary credit equivalence before presenting local
-  units as Carnegie units. Investigate grade subtotal discrepancies separately.
+- [x] Require supported conversions to Carnegie units or US semester credits.
+  Verify manual correction and block mixed-unit files. Compare grade credits
+  and quality points on [both scales](archive/gpa-audit-benchmark-2026-12-24.md).
+- [ ] Trace the one-credit A/B difference in 16-2 against verified course
+  rows and investigate unresolved grading and unit evidence for 11-1.
 - [ ] Measure course-level recall and manual corrections against verified
   course rows. The current benchmark provides aggregate grades and credits.
 - [x] Verify that one estimated percentage bar replaces the GPA upload button,

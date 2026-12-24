@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { calculateGPA, GRADE_POINTS } from '@/lib/crm/gpa';
+import { reconcileGrades, weightedTotals } from '@/lib/gpa/totals';
 import { assessCourse, courseRow, courseSummary, gradeFromText, type Course } from '@/lib/gpa/courses';
 
 function row(credits: string, grade: string): Course {
@@ -7,6 +8,23 @@ function row(credits: string, grade: string): Course {
 }
 
 describe('editable GPA worksheet', () => {
+  it('reconciles grade credits and quality points independently after edits', () => {
+    const rows = [row('1.25', 'B+'), row('0.75', 'B+'), row('2', 'WF'), row('1', 'F'),
+      row('4', 'P'), row('2', 'CR'), row('3', 'T'), { ...row('4', 'A'), mapped: 'exclude' as const }];
+    expect(courseSummary(rows, false).gradeAudit).toEqual({
+      byGrade: { 'B+': { credits: 2, qualityPoints: 6.7 }, WF: { credits: 2, qualityPoints: 0 },
+        F: { credits: 1, qualityPoints: 0 } },
+      creditOnly: 9, qualityPoints: 6.7, reconciled: true,
+    });
+    rows[0] = row('1.25', 'A');
+    expect(courseSummary(rows, false).gradeAudit?.byGrade.A?.qualityPoints).toBe(5);
+    expect(courseSummary(rows, true).gradeAudit).toBeNull();
+    const attempts = [{ letter: 'A' as const, credits: 4 }];
+    const totals = weightedTotals(attempts);
+    for (const key of ['qualityPoints', 'gpaCredits', 'gpa', 'totalCredits'] as const) {
+      expect(reconcileGrades(attempts, { ...totals, [key]: 123 }).reconciled).toBe(false);
+    }
+  });
   it('agrees with the staff tool on all AET grades and aliases', () => {
     const grades = [...Object.keys(GRADE_POINTS), 'PASS', 'credit', 'fail'];
     const rows = grades.map((grade, index) => row(String(index + 0.5), grade));

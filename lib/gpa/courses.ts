@@ -1,5 +1,5 @@
 import { countsForGPA, GRADE_POINTS, normalizeGrade, parseGradePoints, type Grade } from '@/lib/crm/gpa';
-import { weightedTotals } from './totals';
+import { reconcileGrades, weightedTotals } from './totals';
 import type { Extraction } from './extract';
 
 export const pendingMark = /^(?:IP|IPR|NG|W|INC|INCOMPLETE|IN[ -]PROGRESS|WITHDRAWN|NO (?:RECORDED )?GRADE)$/i;
@@ -67,10 +67,12 @@ export function courseSummary(rows: Course[], incomplete: boolean) {
     if (needsReview) reviewCount++;
     if (row.mapped) attempts.push({ credits, letter: row.mapped });
   }
-  const { totalCredits, gpaCredits, gpa } = weightedTotals(attempts);
-  const ready = !incomplete && !invalidCount && rows.length > 0;
+  const totals = weightedTotals(attempts);
+  const { totalCredits, gpaCredits, gpa } = totals;
+  const gradeAudit = !incomplete && !invalidCount && rows.length ? reconcileGrades(attempts, totals) : null;
+  const ready = gradeAudit?.reconciled === true;
   return {
-    invalidCount, reviewCount, ready,
+    invalidCount, reviewCount, ready, gradeAudit,
     totalCredits: ready ? totalCredits : null, gpaCredits: ready ? gpaCredits : null,
     gpa: ready ? gpa : null,
   };

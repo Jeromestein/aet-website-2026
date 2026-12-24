@@ -19,6 +19,7 @@ type Entry = Selection['accepted'][number] & {
   status: 'ready' | 'uploading' | 'uploaded' | 'invalid' | 'failed' | 'busy' | 'unavailable' | 'unreadable' | 'incomplete';
   rows: Course[];
   complete: boolean;
+  creditUnit?: Extraction['creditUnit'];
   sources?: Extraction['sources'];
 };
 
@@ -44,7 +45,8 @@ export function TranscriptUpload() {
   const pending = entries.filter(entry => ['ready', 'failed', 'busy', 'unavailable'].includes(entry.status));
   const extracted = entries.filter(entry => entry.status === 'uploaded');
   const allRead = hasFiles && extracted.length === entries.length;
-  const summary = courseSummary(extracted.flatMap(entry => entry.rows), !allRead || extracted.some(entry => !entry.complete));
+  const mixedUnits = new Set(extracted.map(entry => entry.creditUnit).filter(Boolean)).size > 1;
+  const summary = courseSummary(extracted.flatMap(entry => entry.rows), mixedUnits || !allRead || extracted.some(entry => !entry.complete));
   const reviewCount = summary.invalidCount + summary.reviewCount;
   const courseId = useRef(0);
   const showResults = useRef(false);
@@ -76,7 +78,7 @@ export function TranscriptUpload() {
     }))]);
   }
 
-  function update(file: File, changes: Partial<Pick<Entry, 'status' | 'rows' | 'complete' | 'sources'>>) {
+  function update(file: File, changes: Partial<Pick<Entry, 'status' | 'rows' | 'complete' | 'sources' | 'creditUnit'>>) {
     setEntries(current => current.map(entry => entry.file === file ? { ...entry, ...changes } : entry));
   }
 
@@ -100,14 +102,14 @@ export function TranscriptUpload() {
             update(item.file, { status: analysis.status });
             continue;
           }
-          const { courses, complete, sources } = analysis.result;
+          const { courses, complete, sources, creditUnit } = analysis.result;
           const rows = courses.map(row => courseRow(++courseId.current, row));
           if (current.index === current.count) {
             // Keep feedback responsive while React checks the rows and renders a long table.
             setProgress({ ...current, phase: 'checking' });
-            startTransition(() => update(item.file, { status: 'uploaded', complete, rows, sources }));
+            startTransition(() => update(item.file, { status: 'uploaded', complete, rows, sources, creditUnit }));
           } else {
-            update(item.file, { status: 'uploaded', complete, rows, sources });
+            update(item.file, { status: 'uploaded', complete, rows, sources, creditUnit });
           }
         } catch {
           if (!controller.signal.aborted) update(item.file, { status: 'failed' });
@@ -188,7 +190,7 @@ export function TranscriptUpload() {
     <p className={styles.privacy} id="transcript-privacy">
       <LockKeyhole size={15} aria-hidden="true" />{t('privacy')}
     </p>
-    {extracted.length > 0 && <CourseEditor files={extracted} pending={!allRead} summary={summary}
+    {extracted.length > 0 && <CourseEditor files={extracted} pending={!allRead} mixedUnits={mixedUnits} summary={summary}
       onChange={(file, rows) => update(file, { rows })}
       onAdd={entry => update(entry.file, { rows: [...entry.rows, courseRow(++courseId.current)] })}
       onConfirm={file => update(file, { complete: true })} />}

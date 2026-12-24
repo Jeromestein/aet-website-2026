@@ -12,11 +12,12 @@ import {
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import styles from './course-editor.module.css';
 
-type CourseFile = { file: File; rows: Course[]; complete: boolean; sources?: Extraction['sources'] };
+type CourseFile = { file: File; rows: Course[]; complete: boolean; sources?: Extraction['sources']; creditUnit?: Extraction['creditUnit'] };
 type Props = {
   files: CourseFile[];
   summary: ReturnType<typeof courseSummary>;
   pending: boolean;
+  mixedUnits: boolean;
   onChange: (file: File, rows: Course[]) => void;
   onAdd: (entry: CourseFile) => void;
   onConfirm: (file: File) => void;
@@ -57,12 +58,14 @@ function GradingScale({ format }: { format: (value: number, digits: number) => s
   </GlassAccordion>;
 }
 
-export function CourseEditor({ files, summary, pending, onChange, onAdd, onConfirm }: Props) {
+export function CourseEditor({ files, summary, pending, mixedUnits, onChange, onAdd, onConfirm }: Props) {
   const editor = useRef<HTMLElement>(null);
   const t = useTranslations('gpa');
   const locale = useLocale();
   const courseCount = files.reduce((count, file) => count + file.rows.length, 0);
   const incompleteFiles = files.filter(entry => !entry.complete);
+  const audit = summary.gradeAudit;
+  const unverified = files.some(entry => entry.rows.some(row => row.creditBasis === 'unverified' && row.mapped !== 'exclude'));
   const hasIssues = summary.invalidCount > 0 || (summary.gpa !== null && summary.reviewCount > 0);
   const format = (value: number | null, digits = 0) => value === null ? '—' :
     value.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits || 3 });
@@ -88,9 +91,14 @@ export function CourseEditor({ files, summary, pending, onChange, onAdd, onConfi
         <div><dt>{t('totalCredits')}</dt><dd>{format(summary.totalCredits)}</dd></div>
         <div><dt>{t('gpaCredits')}</dt><dd>{format(summary.gpaCredits)}</dd></div>
       </dl>
-      {pending ? <p data-warning="true">{t('pendingFiles')}</p> : !incompleteFiles.length && (
+      {pending ? <p data-warning="true">{t('pendingFiles')}</p>
+        : mixedUnits ? <p data-warning="true">{t('mixedUnits')}</p>
+        : audit && !audit.reconciled ? <p data-warning="true">{t('auditFailed')}</p>
+        : !incompleteFiles.length && (
         hasIssues ? <div className={styles.notice}>
-          <p data-warning="true">{summary.invalidCount
+          <p data-warning="true">{unverified
+            ? t(files.some(file => file.creditUnit === 'carnegie_unit') ? 'needCarnegie' : 'needSemester')
+            : summary.invalidCount
             ? t('toReview', { count: summary.invalidCount })
             : t('includedForReview', { count: summary.reviewCount })}</p>
           <button type="button" className={styles.jump} onClick={goToIssue}>
@@ -112,6 +120,23 @@ export function CourseEditor({ files, summary, pending, onChange, onAdd, onConfi
         </div>
       ))}
     </div>
+    {audit?.reconciled && summary.gpa !== null && <details className={styles.references} data-glass-skip="">
+      <summary>{t('gradeAudit')}</summary>
+      <p>{t('auditFormula')}</p>
+      <dl className={styles.audit}>
+        {([...SCALE_GRADES, 'WF'] as const).map(grade => {
+          const group = audit.byGrade[grade];
+          return group && <div key={grade}>
+            <dt>{grade}</dt>
+            <dd>{format(group.credits)} × {format(GRADE_POINTS[grade], 2)} = {format(group.qualityPoints)}</dd>
+          </div>;
+        })}
+        <div><dt>{t('estimate')}</dt>
+          <dd>{format(audit.qualityPoints)} ÷ {format(summary.gpaCredits)} = {format(summary.gpa, 2)}</dd>
+        </div>
+      </dl>
+      {audit.creditOnly > 0 && <p>{t('outsideGpa', { credits: format(audit.creditOnly) })}</p>}
+    </details>}
     {files.map((entry, index) => {
       const { file, rows } = entry;
       const sourceId = 'gpa-source-' + index + '-';
@@ -174,6 +199,9 @@ function CourseLine({ row, number, sources, sourceId, change, remove }: {
           onChange={event => change({ name: event.target.value })} />
       </label>
       {row.evidence && !row.gradeSource && <small>{t('legend', { text: row.evidence })}</small>}
+      {row.creditBasis === 'unverified' && row.originalCredits && <small id={sourceId + 'weight-' + number}>
+        {t('originalWeight', { value: row.originalCredits })}
+      </small>}
       {(row.gradeSource || row.creditSource) && <small className={styles.conversion}>
         {row.gradeSource && <span>{t('grade')} {row.grade} → {row.mapped} {citation(row.gradeSource)}</span>}
         {row.creditSource && <span>{t('credits')} {row.originalCredits && <>{row.originalCredits} → </>}
@@ -184,6 +212,7 @@ function CourseLine({ row, number, sources, sourceId, change, remove }: {
     </td>
     <td><label><span>{t('credits')}</span>
       <input aria-label={fieldLabel('credits')} aria-invalid={missing.credits} value={row.credits}
+        aria-describedby={row.creditBasis === 'unverified' ? sourceId + 'weight-' + number : undefined}
         inputMode="decimal" maxLength={24} onChange={event => change({ credits: event.target.value,
           creditSource: undefined, creditBasis: undefined, originalCredits: undefined })} />
     </label></td>
