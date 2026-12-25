@@ -124,7 +124,8 @@ matches on the current AET scale. Optional equal weighting reached 16
 with the same 11 exact matches. Its largest error was 0.43.
 These programs informed the catalog. Test independent schools before
 generalizing. [Diploma excerpts](archive/gpa-diploma-benchmark-2026-12-24.md)
-remain optional.
+remain optional. The [December 24 discussion](archive/gpa-decisions-2026-12-24.md#where-users-got-stuck)
+records three cases where users needed help to get an estimate.
 
 One Liquid Glass progress bar replaces the upload button during analysis. It
 shows the current file, elapsed time and an estimated percentage for the batch
