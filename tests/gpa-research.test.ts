@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { courseRow, courseSummary } from '@/lib/gpa/courses';
-import { adjudicate, citedSources, researchQuery, researchRequest } from '@/lib/gpa/research';
+import { applyPublicScale, adjudicate, citedSources, researchQuery, researchRequest } from '@/lib/gpa/research';
 import { validateCredits } from '@/lib/gpa/credit-validation';
 import type { Reading } from '@/lib/gpa/review';
 
@@ -14,6 +14,8 @@ const row = { name: 'Course Title', credits: '20', grade: '72', review: false, e
 const reading: Reading = { complete: true, context, courses: [row, { ...row, grade: '66' }] };
 const rate = { from: 20, to: 5, roundTo: null, target: 'us_semester_credit' } as const;
 const source = { creditRates: [rate], title: 'Comparison', url: 'https://example.edu/conversions#p1', finding: '20 local credits equal 5 US semester credits.' };
+const scale = { title: source.title, url: source.url, finding: 'Published US letter equivalents.',
+  bands: ['65-100 A', '50-64 B'], symbols: [{ original: 'Good', letter: 'B' as const }] };
 const search = { type: 'web_search_call', action: { type: 'search', sources: [{ url: 'https://example.edu/conversions' }] } };
 const gradeRule = { originals: ['72','66'], letter: 'A', source: 1, basis: '65-100 = A' };
 const weight = { rows: [1,2], source: 1, basis: '20 local credits equal 5 US credits', missingUnits: null, ...rate };
@@ -35,7 +37,8 @@ describe('public GPA references', () => {
 
   it('restricts the web request to academic context without grades, files or course data', () => {
     const query = researchQuery(reading)!;
-    expect(query).toMatchObject({ country: 'United Kingdom', institution: 'Example University', credits: true, grades: true });
+    expect(query).toMatchObject({ country: 'United Kingdom', institution: 'Example University', grades: true });
+    expect(query).not.toHaveProperty('credits');
     const req = researchRequest(query);
     expect(req.tools).toEqual([{ type: 'web_search', search_context_size: 'low' }]);
     expect(req.input).not.toMatch(/Course Title|72|66|file_data|transcript/i);
@@ -49,11 +52,11 @@ describe('public GPA references', () => {
   });
 
   it('keeps only HTTPS URLs independently present in tool results', () => {
-    const sources = [source, { ...source, url: 'https://example.edu/invented' }];
-    expect(citedSources({ sources }, [search])).toEqual([source]);
+    const sources = [scale, { ...scale, url: 'https://example.edu/invented' }];
+    expect(citedSources({ sources }, [search])).toEqual([scale]);
     expect(citedSources({ sources }, [])).toEqual([]);
     for (const url of ['javascript:alert(1)', 'http://example.edu/', 'https://localhost/', 'https://example.edu@other.test/']) {
-      expect(citedSources({ sources: [{ ...source, url }] }, [{ ...search, action: { url } }])).toEqual([]);
+      expect(citedSources({ sources: [{ ...scale, url }] }, [{ ...search, action: { url } }])).toEqual([]);
     }
   });
 
@@ -130,7 +133,16 @@ describe('public GPA references', () => {
     }
   });
 
-  it('uses the remaining call on the file when public search fails', async () => {
+  it('looks up only missing grades, accepts cited bands and rejects competing mappings', () => {
+    expect(researchQuery({ ...reading, courses: [{ ...row, grade: 'B' }] })).toBeNull();
+    const input = { ...reading, courses: [row, { ...row, grade: 'Good' }, { ...row, grade: '47' }] };
+    expect(applyPublicScale(input, [scale]).courses.map(r => r.letter)).toEqual(['A', 'B', null]);
+    const conflict = { ...scale, bands: ['60-80 C'] };
+    expect(applyPublicScale(reading, [scale, conflict]).courses[0].letter).toBeNull();
+    expect(applyPublicScale(reading, [{ ...scale, bands: ['60-80 C', '70-90 B'] }]).courses[0].letter).toBeNull();
+  });
+
+  it('returns the editable first reading when the only public lookup fails', async () => {
     vi.resetModules();
     vi.stubEnv('OPENAI_API_KEY', 'unit-test');
     vi.stubEnv('GPA_AI_ENABLED', 'true');
@@ -143,18 +155,18 @@ describe('public GPA references', () => {
     vi.stubGlobal('fetch', provider);
     const { extractTranscript } = await import('@/lib/gpa/extract');
     const { result, passes } = await extractTranscript(Buffer.from('file'), 'application/pdf', new AbortController().signal);
-    expect(passes).toBe(3);
+    expect(passes).toBe(2);
     expect(result.courses.map(c => [c.originalCredits, c.credits])).toEqual([['20', null], ['20', null]]);
     expect(summary(result).gpa).toBeNull();
     expect(provider.mock.calls.map(x => JSON.parse(x[1].body).text.format.name))
-      .toEqual(['transcript', 'gpa_references', 'transcript_review']);
+      .toEqual(['transcript', 'gpa_references']);
   });
 
   it('uses separate stateless calls and never gives the file to the web-enabled step', async () => {
     vi.resetModules();
     vi.stubEnv('OPENAI_API_KEY', 'unit-test');
     vi.stubEnv('GPA_AI_ENABLED', 'true');
-    const outputs = [reading, { sources: [source] }, decisions];
+    const outputs = [reading, { sources: [scale] }];
     const provider = vi.fn(async (_url: string, _options: RequestInit) => {
       const value = outputs.shift();
       return Response.json({ status: 'completed', output: [search,
@@ -165,13 +177,13 @@ describe('public GPA references', () => {
     const stages: string[] = [];
     const result = await extractTranscript(Buffer.from('fake file'),'application/pdf',new AbortController().signal,
       Date.now(), (_pass, stage) => stages.push(stage ?? 'initial'));
-    expect(result.passes).toBe(3);
-    expect(summary(result.result).gpaCredits).toBe(10);
-    expect(stages).toEqual(['initial','research','adjudication']);
+    expect(result.passes).toBe(2);
+    expect(result.result.courses[0]).toMatchObject({ letter: 'A', gradeSource: 1, originalCredits: '20', credits: null });
+    expect(stages).toEqual(['initial','research']);
     const requests = provider.mock.calls.map(x => JSON.parse(String(x[1].body)));
-    expect(requests.map(r => r.tools.length)).toEqual([0,1,0]);
-    expect(requests.map(r => r.store)).toEqual([false,false,false]);
+    expect(requests.map(r => r.tools.length)).toEqual([0,1]);
+    expect(requests.map(r => r.store)).toEqual([false,false]);
     expect(JSON.stringify(requests[1])).not.toContain(Buffer.from('fake file').toString('base64'));
-    expect(requests[2].input[0].content[0]).toEqual(requests[0].input[0].content[0]);
+    expect(provider).toHaveBeenCalledTimes(2);
   });
 });

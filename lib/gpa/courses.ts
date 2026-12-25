@@ -16,6 +16,10 @@ export type Course = {
   creditSource?: number;
   creditBasis?: string;
   originalCredits?: string | null;
+  originalUnit?: string;
+  localWeight?: string;
+  hourWeight?: string;
+  hourKind?: string;
 };
 
 export function gradeFromText(text: string): Grade | null {
@@ -30,6 +34,8 @@ export function courseRow(id: number, input?: Extraction['courses'][number]): Co
   const direct = gradeFromText(grade);
   const evidence = input?.evidence?.trim() ?? '';
   const pending = pendingMark.test(grade);
+  const parts = input?.hours ?? [];
+  const original = input?.creditSource || input?.originalCredits != null ? input?.originalCredits : input?.credits;
   const mapped = grade && !pending && evidence && input?.letter ? normalizeGrade(input.letter) : null;
   return {
     id, name: input?.name?.trim() ?? '', credits: input?.credits?.trim() ?? '', grade,
@@ -37,6 +43,10 @@ export function courseRow(id: number, input?: Extraction['courses'][number]): Co
     evidence: !direct && mapped ? evidence : '',
     gradeSource: input?.gradeSource, creditSource: input?.creditSource,
     creditBasis: input?.creditBasis, originalCredits: input?.originalCredits,
+    originalUnit: input?.originalUnit ?? (input?.credits && !input.creditSource ? 'native' : undefined),
+    localWeight: original && Number.isFinite(parseGradePoints(original)) ? original.trim() : '',
+    hourWeight: parts.length === 1 ? String(parts[0].amount) : '',
+    hourKind: parts.length === 1 ? parts[0].kind : parts.length ? 'mixed' : undefined,
     review: !!input?.review || !!(direct && mapped && direct !== mapped),
   };
 }

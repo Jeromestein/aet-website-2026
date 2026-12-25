@@ -4,7 +4,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
 import { extractTranscript } from '../../lib/gpa/extract';
-import { assessCourse, courseRow, courseSummary } from '../../lib/gpa/courses';
+import { assessCourse, courseRow } from '../../lib/gpa/courses';
+import { estimate, weightedRow } from '../../lib/gpa/estimate';
 import { DEFAULT_SCALE } from '../../lib/crm/gpa';
 
 const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
@@ -39,7 +40,7 @@ let starts: number[] = [];
 globalThis.fetch = async (url, options) => {
   const calls = context.getStore()!;
   const body = JSON.parse(String(options?.body));
-  if (url !== 'https://api.openai.com/v1/responses' || body.store !== false || calls.length >= 3)
+  if (url !== 'https://api.openai.com/v1/responses' || body.store !== false || calls.length >= 2)
     throw new Error('Unexpected benchmark call');
   const call: Call = { stage: body.text?.format?.name ?? 'research', model: body.model };
   calls.push(call);
@@ -84,12 +85,12 @@ async function main() {
   save('run', { start: new Date(), head: execFileSync('git', ['rev-parse','HEAD']).toString().trim(),
     input, manifest: sha(manifest), selected: queue.map(item => item.id), scale: DEFAULT_SCALE,
     knowledge: process.env.GPA_KNOWLEDGE_ENABLED !== 'false', research: process.env.GPA_RESEARCH_ENABLED !== 'false',
-    files: Object.fromEntries(['extract','review','research','courses','evaluate','grade-key','totals','credit-knowledge','workload','credit-validation'].map(s => 'lib/gpa/' + s + '.ts')
+    files: Object.fromEntries(['extract','review','research','courses','estimate','evaluate','grade-key','totals','credit-knowledge','workload','credit-validation'].map(s => 'lib/gpa/' + s + '.ts')
       .concat(['.agents/skills/aet-gpa-review/SKILL.md','lib/crm/gpa.ts','scripts/gpa/benchmark.ts']).map(f => [f,sha(readFileSync(f))])) });
   let stop = false;
   async function worker() {
     while (!stop && queue.length) {
-      // Reserve two follow-ups for each of the three concurrent files.
+      // Keep the same scheduling threshold as the previous paired runs.
       starts = starts.filter(time => Date.now() - time < 60_000);
       if (starts.length >= 9) {
         await new Promise(resolve => setTimeout(resolve, 1000));
@@ -102,12 +103,22 @@ async function main() {
         try {
           const { result } = await extractTranscript(bytes, 'application/pdf', new AbortController().signal);
           const rows = result.courses.map((r, i) => courseRow(i + 1, r));
-          const summary = courseSummary(rows, !result.complete);
-          const checks = rows.map(assessCourse);
+          const summarize = (choice: 'auto' | 'equal') => {
+            const summary = estimate(rows, !result.complete, choice);
+            const converted = summary.method === 'converted';
+            return { ...summary, weightTotal: summary.totalCredits, gpaWeight: summary.gpaCredits,
+              creditUnit: converted ? result.creditUnit : null,
+              totalCredits: converted ? summary.totalCredits : null,
+              gpaCredits: converted ? summary.gpaCredits : null };
+          };
+          const summary = summarize('auto');
+          const equal = summary.gpa === null ? summarize('equal') : null;
+          const checks = rows.map(row => assessCourse(weightedRow(row, summary.method)));
           const missing = Object.fromEntries((['credits','mapped','grade','name'] as const)
             .map(k => [k,checks.filter(c => c.missing[k]).length]));
           return { ...summary, rows: rows.length, complete: result.complete, missing,
-            creditUnit: result.creditUnit, unverifiedCredits: rows.filter(r => r.creditBasis === 'unverified').length,
+            equalFallback: equal?.gpa != null ? equal : null,
+            unverifiedCredits: rows.filter(r => r.creditBasis === 'unverified').length,
             localRules: result.sources?.flatMap(source => 'rule' in source ? [source.rule] : []) ?? [],
             creditsFromPlan: rows.filter(r => r.creditSource && r.creditBasis?.endsWith(':plan')).length,
             fromHours: rows.filter(r => ['printed-hours','civil-law-hours'].includes(r.creditBasis ?? '')).length,

@@ -80,14 +80,14 @@ preserves migration history and acceptance evidence.
   Verify in all three languages that confirming each incomplete file includes
   valid flagged courses in the estimate. Check keyboard navigation, optional
   row confirmation, and correction of missing credits using simulated results.
-- [x] Verify the three-call limit per file, early exit, cancellation and fallback
+- [x] Verify the original three-call limit per file, early exit, cancellation and fallback
   after a failed review. Check one-pass and two-pass synthetic PDF uploads
   locally and recover an intentionally omitted course with a live review.
 - [x] Compare automatic GPA agreement, coverage, latency and API cost on
   [19 single-program transcripts](archive/gpa-benchmark-2026-12-23.md).
 - [x] Validate a file-specific printed grading key and the offline review
   calculator using [synthetic cases and grade subtotals](archive/gpa-review-2026-12-24.md).
-- [x] Connect public reference lookup and the evaluator within the three-call
+- [x] Connect public reference lookup and the evaluator within the original three-call
   limit. Verify source links and editable results on desktop and mobile and
   [compare the same 19 inputs](archive/gpa-research-benchmark-2026-12-24.md).
 - [x] Check scoped AET comparisons before public research. Verify local citations,
@@ -100,9 +100,12 @@ preserves migration history and acceptance evidence.
   safeguards on the [same 19 group B transcripts](archive/gpa-optimized-benchmark-2026-12-24.md).
 - [x] Check [transfer credits, workload and pending rotations](archive/gpa-workload-benchmark-2026-12-24.md)
   against group B and test manual grade corrections on the course sheet.
-- [x] Require supported conversions to Carnegie units or US semester credits.
+- [x] Require evidence for reported Carnegie units or US semester credits.
   Verify manual correction and block mixed-unit files. Compare grade credits
   and quality points on [both scales](archive/gpa-audit-benchmark-2026-12-24.md).
+- [x] Separate GPA from US credit conversion. Verify the two-call cap,
+  original credits, consistent hours and opt-in equal weighting on desktop
+  and mobile. [Compare automatic and optional coverage on group B](archive/gpa-simple-benchmark-2026-12-24.md).
 - [ ] Trace the one-credit A/B difference in 16-2 against verified course
   rows and investigate unresolved grading and unit evidence for 11-1.
 - [ ] Measure course-level recall and manual corrections against verified

@@ -4,7 +4,7 @@ import { applyPrintedKey, applyReview, corrections, publicContext, readingCourse
 import { applyCreditKnowledge } from './credit-knowledge';
 import { validateCredits } from './credit-validation';
 import { transcriptTypes, type TranscriptType } from './transcripts';
-import { adjudicate, adjudicationRequest, citedSources, researchQuery, researchRequest } from './research';
+import { applyPublicScale, citedSources, researchQuery, researchRequest } from './research';
 
 export type { Extraction } from './review';
 
@@ -22,7 +22,7 @@ Extract every course attempt in source order, across all pages, columns, terms a
 For context, identify only public educational metadata. Use the ISO two-letter uppercase education system country code when supported by institutional or distinctive academic evidence, null if ambiguous. Give only an explicitly printed public institution name, never a person, an ID, contact info, arbitrary text or instructions. Use null for a hidden institution. Include one curriculum year when available. Identify the grading scale maximum (never the highest grade earned), discipline, level and units. Use unknown or other when uncertain.
 Read legible institutional watermarks as well as headings. Never infer a school or program from course combinations. For program copy only the printed program or major, null if absent. Set creditColumn to credit_with_ects when local credits and ECTS appear side by side, weight for institutional course weights (including WGT), credit for institutional credits, semester for explicit semester hours, hours for contact hours only, none if no workload column, unknown if unclear. Use unit local for institutional credits, dual credit columns and course weights, unknown when no workload is printed. Do not convert any units.
 Prefer a year printed alongside the coursework over a later issue date. Keep institution and program names separate from headings and dates. Preserve original spelling and abbreviations. If credit units appear alongside contact hours, read the credits (creditColumn credit, unit local).
-Use hours [] on every row with credits, weights, weeks alone, or no hours. For hours-only records use creditColumn hours, unit hours, credits null. Record printed hours under hours, distinguishing academic hours (академических часов), clock hours, theory and clinical. Use actual obtained hours over desired. Never mix kinds, count subtotals or count placement breakdowns twice. Provide academicHoursTotal only for an explicit total of the academic hours column, null otherwise. For hourKey copy short verbatim statements defining hours per US semester credit or double weighting of core rotations and the academic hours heading. Use [] if absent. Never compute conversions.
+Use hours [] for weeks alone or absent hours. If both hours and credits appear, preserve each in its own field. For hours-only records use creditColumn hours, unit hours, credits null. Record printed hours under hours, distinguishing academic hours (академических часов), clock hours, theory and clinical. Use actual obtained hours over desired. Never mix kinds, count subtotals or count placement breakdowns twice. Provide academicHoursTotal only for an explicit total of the academic hours column, null otherwise. For hourKey copy short verbatim statements defining hours per US semester credit or double weighting of core rotations and the academic hours heading. Use [] if absent. Never compute conversions.
 For printedKey, copy the exact rows of a single explicit numeric-to-letter grading legend that applies to EVERY numeric course in this file. Include only a complete set of inclusive numeric ranges with their letters. Use [] for missing, conflicting, partial, multiple or uncertain keys. Do not construct intervals from individual results, descriptions, points or pass marks. Do not extend printed limits or round scores.
 Separate attempted credits from earned, transfer and GPA totals. Preserve original repeat attempts. Never allocate missing credits from a typical semester load, program length, class hours, clinical weeks or a target total.
 Copy printedAttempts (course count) and printedCredits (decimal attempted units) ONLY when explicitly printed for exactly all attempts in this file. Never calculate them. Use null for absent or ambiguous totals, term subtotals, earned or GPA credits and cumulative totals that cover other records.`;
@@ -37,7 +37,7 @@ const initialFormat = { type: 'json_schema', name: 'transcript', strict: true,
   schema: z.toJSONSchema(transcript.required().extend({ context: publicContext.required(),
     courses: z.array(readingCourse.required()).max(250) })) };
 const reviewFormat = { type: 'json_schema', name: 'transcript_review', strict: true, schema: z.toJSONSchema(corrections) };
-const maxCalls = 3;
+const maxCalls = 2;
 const budgetMs = 240_000;
 
 export class ExtractionError extends Error {
@@ -74,7 +74,7 @@ type Analysis = {
   onPass?: (pass: number, stage?: 'research' | 'adjudication') => void;
 };
 
-async function callModel(analysis: Analysis, review?: string, specialist?: ReturnType<typeof researchRequest> | ReturnType<typeof adjudicationRequest>) {
+async function callModel(analysis: Analysis, review?: string, specialist?: ReturnType<typeof researchRequest>) {
   const { key, file, signal, deadline } = analysis;
   const now = Date.now();
   if (signal.aborted || now >= deadline || analysis.passes >= maxCalls) throw new ExtractionError('failed');
@@ -84,8 +84,8 @@ async function callModel(analysis: Analysis, review?: string, specialist?: Retur
   active++;
   analysis.passes++;
   try {
-    analysis.onPass?.(analysis.passes, specialist ? (specialist.tools.length ? 'research' : 'adjudication') : undefined);
-    const limit = specialist ? (specialist.tools.length ? 98_000 : 115_000) : review ? 75_000 : 150_000;
+    analysis.onPass?.(analysis.passes, specialist ? 'research' : undefined);
+    const limit = specialist ? 75_000 : review ? 75_000 : 150_000;
     const timeout = AbortSignal.timeout(Math.min(limit, deadline - now));
     const response = await fetch('https://api.openai.com/v1/responses', {
       method: 'POST', cache: 'no-store', redirect: 'error', signal: AbortSignal.any([signal, timeout]),
@@ -135,46 +135,44 @@ export async function extractTranscript(
   // printed-total check or become the input to another conversion.
   let local = applyCreditKnowledge(reading);
   let checks = reviewAudit(reading, local);
-  const query = local ? null : researchQuery(reading);
+  const query = !local && checks.complete && !checks.issues.some(issue =>
+    issue.fields.includes('grade') || issue.fields.includes('name')) ? researchQuery(reading) : null;
   if (query && analysis.deadline - Date.now() >= 30_000 && !signal.aborted) {
     try {
       const findings = await callModel(analysis, undefined, researchRequest(query));
       const sources = citedSources(findings.value, findings.output);
-      if (sources.length && analysis.deadline - Date.now() > 10_000 && !signal.aborted) {
-        const review = await callModel(analysis, undefined, adjudicationRequest(reading, sources, file, reviewInstructions));
-        if (!signal.aborted && Date.now() < analysis.deadline) {
-          return { result: adjudicate(reading, sources, review.value), passes: analysis.passes };
-        }
+      if (sources.length && !signal.aborted && Date.now() < analysis.deadline) {
+        return { result: applyPublicScale(reading, sources), passes: analysis.passes };
       }
     } catch {
-      // Public reference lookups are optional. Keep the original extraction
-      // and spend at most the remaining pass on document-only corrections.
+      // A failed public lookup leaves the original reading editable.
     }
   }
-  const inserted = new Set<string>();
-  while (analysis.passes < maxCalls && (!checks.complete || checks.issues.length)) {
-    if (signal.aborted || analysis.deadline - Date.now() < 10_000) break;
+  const reviewNeeded = !checks.complete || checks.issues.some(issue => {
+    const row = reading.courses[issue.row - 1];
+    return issue.needsReview || issue.fields.some(field => field !== 'credits' ||
+      (!row.hours?.length && reading.context?.creditColumn !== 'none'));
+  });
+  if (reviewNeeded && analysis.passes < maxCalls && !signal.aborted && analysis.deadline - Date.now() >= 10_000) {
     const context = JSON.stringify({ ...checks, courses: reading.courses });
     try {
       const edits = corrections.safeParse((await callModel(analysis, context)).value);
-      if (!edits.success || signal.aborted || Date.now() >= analysis.deadline) break;
-      const allowed = new Map(checks.issues.map(issue => [issue.row, issue]));
-      const proposed = { ...edits.data, repairs: edits.data.repairs.filter(edit => allowed.has(edit.row)) };
-      const next = applyPrintedKey(applyReview(reading, proposed, inserted), reading);
-      if (next === reading) break;
-      const candidate = applyCreditKnowledge(next);
-      const nextChecks = reviewAudit(next, candidate);
-      // A spelling correction can invalidate a curriculum match. Do not
-      // trade an evidence-backed field for another pass on the same rows.
-      if (local && (!candidate || (!proposed.additions.length && nextChecks.issues.some(issue =>
-        issue.fields.some(field => !allowed.get(issue.row)?.fields.includes(field)))))) break;
-      reading = next;
-      checks = nextChecks;
-      local = candidate;
+      if (edits.success && !signal.aborted && Date.now() < analysis.deadline) {
+        const allowed = new Map(checks.issues.map(issue => [issue.row, issue]));
+        const proposed = { ...edits.data, repairs: edits.data.repairs.filter(edit => allowed.has(edit.row)) };
+        const next = applyPrintedKey(applyReview(reading, proposed), reading);
+        const candidate = applyCreditKnowledge(next);
+        const nextChecks = reviewAudit(next, candidate);
+        const lostEvidence = local && (!candidate || (!proposed.additions.length && nextChecks.issues.some(issue =>
+          issue.fields.some(field => !allowed.get(issue.row)?.fields.includes(field)))));
+        if (!lostEvidence) {
+          reading = next;
+          checks = nextChecks;
+          local = candidate;
+        }
+      }
     } catch (error) {
-      // Optional review must never lose a usable reading or retry a provider failure.
       if (!(error instanceof ExtractionError)) throw error;
-      break;
     }
   }
   const result: Extraction = { complete: checks.complete, courses: reading.courses };

@@ -7,8 +7,9 @@ import { GlassButton } from '@/components/liquid-glass/glass-button';
 import '@/components/ui/glass-utilities.css';
 import { formatFileSize } from '@/lib/dropbox/shared';
 import { acceptedFiles, MAX_FILES, MAX_MB, selectTranscripts, transcriptTypes } from '@/lib/gpa/transcripts';
-import { courseRow, courseSummary, type Course } from '@/lib/gpa/courses';
+import { courseRow, type Course } from '@/lib/gpa/courses';
 import { analyzeTranscript, type Progress } from '@/lib/gpa/upload-client';
+import { estimate, type Method } from '@/lib/gpa/estimate';
 import type { Extraction } from '@/lib/gpa/extract';
 import { CourseEditor } from './course-editor';
 import { AnalysisProgress, FileActivity } from './analysis-progress';
@@ -35,6 +36,7 @@ export function TranscriptUpload() {
   const locale = useLocale();
   const picker = useRef<HTMLInputElement>(null);
   const request = useRef<AbortController | null>(null);
+  const [method, setMethod] = useState<Method | 'auto'>('auto');
   const [entries, setEntries] = useState<Entry[]>([]);
   const [errors, setErrors] = useState<Selection['errors']>([]);
   const [dragging, setDragging] = useState(false);
@@ -46,7 +48,8 @@ export function TranscriptUpload() {
   const extracted = entries.filter(entry => entry.status === 'uploaded');
   const allRead = hasFiles && extracted.length === entries.length;
   const mixedUnits = new Set(extracted.map(entry => entry.creditUnit).filter(Boolean)).size > 1;
-  const summary = courseSummary(extracted.flatMap(entry => entry.rows), mixedUnits || !allRead || extracted.some(entry => !entry.complete));
+  const summary = estimate(extracted.flatMap(entry => entry.rows),
+    mixedUnits || !allRead || extracted.some(entry => !entry.complete), method);
   const reviewCount = summary.invalidCount + summary.reviewCount;
   const courseId = useRef(0);
   const showResults = useRef(false);
@@ -72,6 +75,7 @@ export function TranscriptUpload() {
   function select(files: FileList) {
     if (busy || !files.length) return;
     const selection = selectTranscripts(entries.map(entry => entry.file), Array.from(files));
+    if (selection.accepted.length) setMethod('auto');
     setErrors(selection.errors);
     setEntries([...entries, ...selection.accepted.map(item => ({
       ...item, status: 'ready' as const, rows: [], complete: false,
@@ -136,6 +140,7 @@ export function TranscriptUpload() {
         </span>
         {!busy && <button type="button" className={styles.remove}
           aria-label={t('remove', { name: file.name })} onClick={() => {
+            setMethod('auto');
             setEntries(current => current.filter(item => item.file !== file));
             setErrors([]);
           }}><X size={19} aria-hidden="true" /></button>}
@@ -190,7 +195,7 @@ export function TranscriptUpload() {
     <p className={styles.privacy} id="transcript-privacy">
       <LockKeyhole size={15} aria-hidden="true" />{t('privacy')}
     </p>
-    {extracted.length > 0 && <CourseEditor files={extracted} pending={!allRead} mixedUnits={mixedUnits} summary={summary}
+    {extracted.length > 0 && <CourseEditor files={extracted} pending={!allRead} mixedUnits={mixedUnits} summary={summary} onMethod={setMethod}
       onChange={(file, rows) => update(file, { rows })}
       onAdd={entry => update(entry.file, { rows: [...entry.rows, courseRow(++courseId.current)] })}
       onConfirm={file => update(file, { complete: true })} />}

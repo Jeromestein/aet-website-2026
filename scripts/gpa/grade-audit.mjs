@@ -36,7 +36,9 @@ function readPrediction(result, scale) {
     credits[grade] = (credits[grade] ?? 0) + row.credits;
   }
   const totals = price(credits, scale);
-  assert(near(totals.units, result.gpaCredits) && near(totals.units + audit.creditOnly, result.totalCredits));
+  const total = result.weightTotal ?? result.totalCredits;
+  assert(near(totals.units, result.gpaWeight ?? result.gpaCredits));
+  assert(result.unknownTotal ? total == null : near(totals.units + audit.creditOnly, total));
   assert(near(totals.points, audit.qualityPoints), 'Incorrect sum of quality points');
   assert(totals.gpa === result.gpa || near(totals.gpa, result.gpa), 'Inconsistent saved GPA');
   return credits;
@@ -46,7 +48,10 @@ export function auditPrediction(sample, control, result, runScale = reportScale)
   // Pre-audit runs used the original AET defaults. A missing distribution
   // cannot be reconstructed from a rounded GPA, even if credits agree.
   const credits = readPrediction(result, runScale);
-  const unitMatch = result.creditUnit == null ? null : result.creditUnit === sample.credit_unit;
+  // Relative weights support GPA comparisons but are never US credit claims.
+  const relative = result.method && result.method !== 'converted';
+  if (relative) assert(result.creditUnit == null && result.gpaCredits == null && result.totalCredits == null);
+  const unitMatch = relative ? false : result.creditUnit == null ? null : result.creditUnit === sample.credit_unit;
   const creditMatch = near(result.gpaCredits, sample.gpa_credits) && unitMatch !== false;
 
   function compare(scale) {
@@ -58,8 +63,9 @@ export function auditPrediction(sample, control, result, runScale = reportScale)
     const gpa = display(predicted ? predicted.gpa : sameScale ? result.gpa : null);
     const target = display(reference.gpa);
     const exact = scorable ? gpa === target : null;
-    const differences = predicted ? {} : null;
-    if (predicted) {
+    const comparable = !!predicted && unitMatch !== false;
+    const differences = comparable ? {} : null;
+    if (comparable) {
       for (const grade of Object.keys(scale)) {
         const actual = predicted.byGrade[grade], expected = reference.byGrade[grade];
         const creditDelta = delta(actual?.credits ?? 0, expected?.credits ?? 0);
@@ -69,11 +75,11 @@ export function auditPrediction(sample, control, result, runScale = reportScale)
         }
       }
     }
-    const points = predicted?.points ?? null;
-    const gradesMatch = predicted ? !Object.keys(differences).length && near(points, reference.points) : null;
+    const points = comparable ? predicted.points : null;
+    const gradesMatch = comparable ? !Object.keys(differences).length && near(points, reference.points) : null;
     return { target, gpa, exact, both: exact && creditMatch, gradesMatch,
       strict: gradesMatch && exact && creditMatch && unitMatch === true,
-      referencePoints: reference.points, points, pointDelta: predicted ? delta(points, reference.points) : null,
+      referencePoints: reference.points, points, pointDelta: comparable ? delta(points, reference.points) : null,
       differences };
   }
   const historical = compare({ ...reportScale, ...control.grade_point_overrides });
@@ -88,6 +94,8 @@ export function summarizeScale(rows, key) {
   return {
     files: rows.length, unscorable: count(s => s.exact === null), returned: count(s => s.gpa !== null),
     exact: count(s => s.exact), both: count(s => s.both), audited,
+    withinPointOne: count(s => s.gpa !== null && Math.abs(s.gpa - s.target) <= 0.1000001),
+    withinPointTwo: count(s => s.gpa !== null && Math.abs(s.gpa - s.target) <= 0.2000001),
     gradeMatches: audited ? count(s => s.gradesMatch) : null, strict: audited ? count(s => s.strict) : null,
   };
 }

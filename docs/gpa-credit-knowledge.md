@@ -97,22 +97,27 @@ a converted printed value. Keep both kinds flagged for review.
   Confirm the year and authenticity before formal use. Leave internships,
   examinations, papers and the thesis for an evaluator.
 
-## Validate the unit before showing an estimate
+## Separate credit evidence from GPA weights
 
-The calculator keeps printed weights for review. US semester units and
-secondary Carnegie units can pass through in their native scope. A conflicting
-column, foreign semester system, ECTS, unspecified unit or local weight
-requires a supported conversion. Zero credits stay zero. The secondary
-workflow cannot use the printed semester-hour rule.
+Only native US semester credits, native Carnegie units or supported local
+comparisons populate the corresponding US fields automatically. A conflicting
+column, foreign semester system, ECTS, unspecified unit or local weight needs
+evidence for US equivalence. The secondary workflow cannot use the printed
+semester-hour rule. Users can correct converted values manually.
 
-For public sources, the research step records the proposed conversion pair,
-target and rounding increment separately from grade evidence. The file review
-must match the same source and parameters. Check row coverage before applying
-a conversion, including credit-only work. A missing, conflicting or partial
-rule leaves unverified values outside the editable US credit fields. Roster
-confirmation alone cannot clear a missing weight. Do not combine educational
-levels in a single estimate. A cited URL and matching parameters are checks
-on consistency. Reviewers must still verify applicability and source content.
+The public calculator tries one complete set of weights at a time, in order.
+
+1. US semester credits or secondary Carnegie units within a single level.
+2. Original credits or course weights as printed, using one unit.
+3. A single consistent kind of printed instructional hour across courses.
+
+The calculator never fills an isolated gap with a different unit. Users can
+explicitly give each graded course equal weight. This option skips zero-credit
+and excluded coursework, P, CR and T, and includes failures at zero points.
+An unknown pass weight withholds the overall total without changing the graded
+denominator. Missing grades, unresolved equivalents and incomplete rosters
+still require review. The public lookup only seeks grading scales. A citation
+does not establish applicability to the program or year.
 
 ## Decisions that still require an evaluator
 
@@ -143,7 +148,7 @@ These notes preserve conflicts and exceptions without activating them on uploads
 3. Reconcile totals on raw units. Reapply the rule to the original reading after
    each accepted repair. Never convert an already converted value. A matching
    rule takes precedence over web research. Unresolved rows remain editable.
-   Without a match the pilot can use its existing public lookup.
+   Without a match the pilot can look up unresolved grading rules.
 4. Add new rules with a source section and decision date, explicit scope,
    supported units and both match and rejection tests. Update the three
    localized rule descriptions. Keep personal records, full dialogues,

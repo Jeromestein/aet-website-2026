@@ -90,50 +90,33 @@ page and restore the AET defaults without clearing courses. Existing results
 update with the scale. The displayed and copied text share the original 14-row
 GPA Summary format, including grades with zero courses.
 
-The customer GPA pilot at `/gpa-calculator` supports editable course lists and
-an unofficial AET GPA estimate. After upload confirmation, the server checks
-the file and sends it to OpenAI for structured extraction. The server applies
-an unambiguous printed numeric grading key within that file and flags conflicting
-or uncovered scores for review. It compares
-attempt counts and credits with matching printed totals when available. Missing
-rows, invalid fields, uncertain readings or mismatched totals trigger up to two
-follow-up calls. If a review fails or makes no progress, the
-server returns the last usable reading with unresolved issues flagged. It does
-not persist transcripts or create applications. User edits and recalculation stay in the
-browser. Unresolved grades, missing fields and incomplete files hold the result
-for review. Users confirm each incomplete file beside its missing-course warning
-above the tables. The estimate includes highlighted courses with valid data even
-when AI flags them for review. A shortcut jumps to the first missing field or
-flagged course. Course Review includes a Liquid Glass accordion with the AET
-grade-to-point scale and credit rules. The pilot remains
-limited to local and configured Preview environments.
+The customer GPA pilot at `/gpa-calculator` estimates an unofficial GPA for a
+single program in local and configured Preview environments. Uploads go to
+OpenAI after confirmation. The server checks printed keys, attempt counts and
+totals, then applies a matching [AET credit catalog](gpa-credit-knowledge.md)
+rule or verified course weights where available. It can use one more request
+to recheck the document or look up a public grade scale. Only public academic
+context enters search. The [review skill](../.agents/skills/aet-gpa-review/SKILL.md)
+informs the lookup. The server retains the usable reading if follow-up fails.
+It does not store transcripts or create applications.
 
-The pilot checks the [AET credit catalog](gpa-credit-knowledge.md) before
-public research. A unique scope match applies to the original course units.
-Verified curriculum entries can fill blank weights. Document review targets
-remaining gaps and uncertainty flags. The pilot skips public lookup if all
-marks are missing or pending. For other unmatched records, it
-uses the [AET GPA review skill](../.agents/skills/aet-gpa-review/SKILL.md)
-to research unresolved conversions when public academic context is available.
-A separate file review proposes source-linked rules. The program
-evaluator applies conversions and the editable worksheet uses the same weighted
-calculation. Referenced estimates remain highlighted. Historical scales and
-repeat comparisons remain [offline](../scripts/gpa/evaluate.ts).
-The [academic context benchmark](archive/gpa-context-benchmark-2026-12-24.md)
-compares 19 course records with and without reviewed academic fields.
-The [diploma comparison](archive/gpa-diploma-benchmark-2026-12-24.md) found
-one more exact GPA and one fewer estimate among 17 eligible pairs. Diplomas
-remain optional. The pilot now reads transfer annotations and instructional
-hours separately, and handles pending rotations under a verified medical
-program rule. Unsupported weights remain visible beside blank US fields.
-Secondary Carnegie units and university semester credits cannot be combined.
-The editable worksheet reconciles the course totals against the grade
-subtotals and shows the calculation by grade. The
-[two-scale audit](archive/gpa-audit-benchmark-2026-12-24.md) matched nine
-of 19 GPAs under both current and historical rates. Current-scale matches
-among returned estimates improved from 9/11 to 9/10. One grade distribution
-still differs from the reference. Keep human review. These cases informed
-the catalog and cannot establish accuracy on new schools.
+The worksheet chooses one consistent weight for all graded attempts. It
+prefers supported US credits or Carnegie units, then original credits, then
+hours of a single kind. Users can select equal weighting explicitly. Estimates
+based on relative weights make no US credit claim. Missing grades, unresolved
+grade mappings, incomplete files and mixed educational levels still block GPA.
+Users can confirm the roster beside each missing-course warning, jump to
+missing fields, edit weights separately and review the grade subtotals.
+Flagged rows with valid data count toward the estimate. Changes recalculate in
+the browser. The AET scale remains available in the Liquid Glass accordion.
+Historical scales and repeat comparisons remain [offline](../scripts/gpa/evaluate.ts).
+
+In the [group B comparison](archive/gpa-simple-benchmark-2026-12-24.md),
+11 of 19 transcripts produced automatic estimates and 10 matched the current
+AET GPA exactly. The sole additional equal-weight estimate differed by 0.29.
+These programs informed the catalog. Test independent schools before
+generalizing. [Diploma excerpts](archive/gpa-diploma-benchmark-2026-12-24.md)
+remain optional.
 
 One Liquid Glass progress bar replaces the upload button during analysis. It
 shows the current file, elapsed time and an estimated percentage for the batch

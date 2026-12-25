@@ -92,7 +92,10 @@ function score(labels) {
     const exact = gpa === target;
     const both = exact && result.gpaCredits != null && Math.abs(result.gpaCredits - gpa_credits) < 1e-6;
     const audit = auditPrediction(sample, controls[id], result, runInfo.scale);
-    return { id, target, gpa_credits, gpa, exact, both, audit, ms, usd: sum(calls, estimate), result, calls };
+    const fallback = result.equalFallback;
+    if (fallback) assert(gpa === null && fallback.method === 'equal' && fallback.gpa != null);
+    const equalAudit = fallback ? auditPrediction(sample, controls[id], fallback, runInfo.scale) : null;
+    return { id, target, gpa_credits, gpa, exact, both, audit, equalAudit, ms, usd: sum(calls, estimate), result, calls };
   });
   return { labels, input: runInfo.input ?? 'coursework', summary: summarize(rows),
     certificateAvailable: summarize(rows.filter(r => certificates[r.id])),
@@ -115,6 +118,9 @@ function summarize(rows) {
   return {
     files: rows.length, returned: count(r => r.gpa !== null), exact: count(r => r.exact), both: count(r => r.both),
     current: summarizeScale(rows, 'current'), historical: summarizeScale(rows, 'historical'),
+    withEqualFallback: summarizeScale(rows.map(r => r.equalAudit ? { ...r, audit: r.equalAudit } : r), 'current'),
+    methods: rows.some(r => r.result.method) ? Object.fromEntries(['converted', 'original', 'hours', 'equal'].map(method =>
+      [method, count(r => r.gpa !== null && r.result.method === method)])) : null,
     creditMatches: count(r => r.audit.creditMatch), unverifiedFiles: count(r => r.result.unverifiedCredits > 0),
     withinPointOne: count(r => r.gpa !== null && Math.abs(r.gpa - r.target) <= 0.1000001),
     calls: calls.length, unpricedCalls: calls.filter(missingResponse).length,

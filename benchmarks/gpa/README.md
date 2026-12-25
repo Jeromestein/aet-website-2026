@@ -104,7 +104,8 @@ node scripts/gpa/score.mjs trial-01 trial-02 trial-03
 
 For a partial run, append only the desired sample IDs after a new run label.
 Keep first-attempt results and disclose all retries. Never join retries across
-input variants. See the [two-scale B audit](../../docs/archive/gpa-audit-benchmark-2026-12-24.md),
+input variants. See the [B comparison of GPA weighting methods](../../docs/archive/gpa-simple-benchmark-2026-12-24.md),
+the [two-scale B audit](../../docs/archive/gpa-audit-benchmark-2026-12-24.md),
 the [B rerun for transfers and hours](../../docs/archive/gpa-workload-benchmark-2026-12-24.md),
 the [B rerun after catalog and review changes](../../docs/archive/gpa-optimized-benchmark-2026-12-24.md),
 the [diploma comparison](../../docs/archive/gpa-diploma-benchmark-2026-12-24.md),
@@ -143,12 +144,24 @@ models or pricing tiers.
 
 ### Grade and credit reconciliation
 
-The runner freezes the website scale alongside the code hashes. Ready results
-contain anonymous credits and quality points per GPA grade, the target unit
-and a separate credit-only subtotal. Incomplete results have no grade audit.
-The scorer checks the saved subtotals against raw GPA, graded and total
-credits before comparing predictions to the controls. It combines WF with F
-at zero points. P, CR and T do not enter the denominator.
+The runner freezes the website scale alongside the code hashes. The current
+pilot uses at most two Responses requests per file. It applies the same
+automatic weight selection as the browser before seeing any answers. The
+`method` identifies the weight in each anonymous grade subtotal. In the saved
+audit, `credits` means the chosen weight, including hours or course counts.
+`gpaWeight` and `weightTotal` are the graded and overall denominators. An unknown
+pass weight leaves the overall total blank. Only converted results carry
+`gpaCredits`, `totalCredits` and `creditUnit`. Never compare raw weights with US
+credit totals or award a strict credit match to a relative estimate.
+
+The scorer reconciles the anonymous grade subtotals against the saved GPA
+and weights. WF counts as F. P, CR and T do not enter the denominator.
+`summary.methods` counts automatic results by method when reported.
+`summary.withEqualFallback` separately models explicit equal-weight selection
+only when the automatic GPA is unavailable. The runner calculates this option
+locally on the same reading. It never selects a method by proximity to the key.
+`withinPointOne` and `withinPointTwo` count absolute differences up to 0.10
+and 0.20 inclusive after rounding the two GPAs to two decimals.
 
 - `summary.current` prices both distributions at the website rates used
   by that run. The old runs predate the snapshot and used the base scale

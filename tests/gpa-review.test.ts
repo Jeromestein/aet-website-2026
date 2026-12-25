@@ -166,16 +166,16 @@ describe('transcript review loop', () => {
     expect(courseSummary(result.courses.map((row, i) => courseRow(i, row)), !result.complete).gpa).toBe(4);
   });
 
-  it('stops at three even when another issue remains and rechecks only unresolved issues', async () => {
+  it('stops after a single review even when more rows remain unresolved', async () => {
     const courses = [flagged, { ...flagged, name: 'Art' }, { ...flagged, name: 'Writing' }];
     provider.mockResolvedValueOnce(answer({ complete: true, courses }))
       .mockResolvedValueOnce(answer({ ...noChanges, repairs: [{ row: 1, course, source }] }))
       .mockResolvedValueOnce(answer({ ...noChanges, repairs: [{ row: 2, course: { ...course, name: 'Art' }, source: 'p1 Art 3 A' }] }));
     const { result, passes } = await analyze();
-    expect(passes).toBe(3);
-    expect(provider).toHaveBeenCalledTimes(3);
-    expect(JSON.parse(body(2).input[0].content[1].text).issues.map((issue: { row: number }) => issue.row)).toEqual([2, 3]);
-    expect(result.courses.map(row => row.review)).toEqual([false, false, true]);
+    expect(passes).toBe(2);
+    expect(provider).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(body(1).input[0].content[1].text).issues.map((issue: { row: number }) => issue.row)).toEqual([1, 2, 3]);
+    expect(result.courses.map(row => row.review)).toEqual([false, true, true]);
   });
 
   it('recovers missing attempts in source order from explicit totals even if the first reading claims completeness', async () => {
@@ -197,19 +197,19 @@ describe('transcript review loop', () => {
     expect(provider).toHaveBeenCalledTimes(2);
   });
 
-  it('preserves a supported insertion if the final review tries to add the same source again', async () => {
+  it('preserves a supported insertion while the roster is still incomplete', async () => {
     const addition = { afterRow: 1, course: { ...course, name: 'Art' }, source: 'p1 line 2 Art 3 A' };
     provider.mockResolvedValueOnce(answer({ ...clean, complete: false }))
       .mockResolvedValueOnce(answer({ ...noChanges, complete: false, additions: [addition] }))
       .mockResolvedValueOnce(answer({ ...noChanges, additions: [addition] }));
-    expect(await analyze()).toEqual({ passes: 3, result: { creditUnit: 'us_semester_credit', complete: false, courses: [course, addition.course] } });
+    expect(await analyze()).toEqual({ passes: 2, result: { creditUnit: 'us_semester_credit', complete: false, courses: [course, addition.course] } });
   });
 
-  it('preserves valid repairs and leaves remaining rows flagged if the last review fails', async () => {
+  it('preserves valid repairs and leaves unresolved rows flagged at the call limit', async () => {
     provider.mockResolvedValueOnce(answer({ complete: true, courses: [missing, flagged] }))
       .mockResolvedValueOnce(answer({ ...noChanges, repairs: [{ row: 1, course, source }] }))
       .mockRejectedValueOnce(new Error('provider unavailable'));
-    expect(await analyze()).toEqual({ passes: 3, result: { creditUnit: 'us_semester_credit', complete: true, courses: [course, flagged] } });
+    expect(await analyze()).toEqual({ passes: 2, result: { creditUnit: 'us_semester_credit', complete: true, courses: [course, flagged] } });
   });
 
   it.each(['malformed', 'timeout', 'refused', 'busy', 'cut short'])('keeps the best result on %s review', async failure => {

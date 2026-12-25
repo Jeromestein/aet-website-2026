@@ -19,7 +19,15 @@ export function needsConversion(reading: Reading) {
 export function validateCredits(reading: Reading, result: Extraction): Extraction {
   const unit = targetUnit(reading);
   const requiresRule = needsConversion(reading);
-  const courses = result.courses.map(row => {
+  const courses = result.courses.map((course, i) => {
+    // Keep the printed column even when a catalog cannot price this row.
+    // A blank US field does not erase evidence of relative workload.
+    const printed = reading.courses[i]?.credits;
+    const p = reading.context;
+    const row = requiresRule && printed?.trim() ? { ...course,
+      originalCredits: course.originalCredits ?? printed,
+      originalUnit: p?.creditColumn === 'weight' ? 'weight' : p?.unit ?? 'unknown',
+    } : course;
     if (!row.credits?.trim() || parseGradePoints(row.credits) === 0) return row;
     const source = row.creditSource && result.sources?.[row.creditSource - 1];
     if (source && row.creditBasis && !('rule' in source && unit === 'carnegie_unit')) return row;

@@ -61,7 +61,7 @@ export type Extraction = {
   creditUnit?: 'carnegie_unit' | 'us_semester_credit';
   sources?: (import('./research').Source | import('./credit-knowledge').LocalSource)[];
   courses: (Row & { gradeSource?: number; creditSource?: number; originalCredits?: string | null; creditBasis?: string;
-    excludePending?: boolean })[];
+    originalUnit?: string; excludePending?: boolean })[];
 };
 
 const transferLabel = /^(?:ungraded )?(?:transfer credit(?:s)?(?:\s*[-–—:]\s*equivalent)?|advanced standing|credit transfer)$/i;
