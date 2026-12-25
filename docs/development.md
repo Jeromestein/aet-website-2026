@@ -113,7 +113,7 @@ script reads either naming scheme and writes the new database keys going forward
 | `PREEVAL_AI_ENABLED`, `PREEVAL_OPENAI_MODEL` | Optional pre-evaluation AI capability and model override. Missing switch means off; the current model default is `gpt-6.1-sol`. The API key is required when AI is enabled. |
 | `GPA_AI_ENABLED`, `GPA_OPENAI_MODEL` | The GPA pilot uses `OPENAI_API_KEY`. Local development falls back to the pre-evaluation switch when the GPA switch is absent. Configured Vercel Preview requires explicit `GPA_AI_ENABLED=true`. The model defaults to the pre-evaluation model setting, then `gpt-6.1-sol`. Production stays closed. |
 | `GPA_RESEARCH_ENABLED`, `GPA_RESEARCH_MODEL` | Within the AI pilot, set `GPA_RESEARCH_ENABLED=false` to skip web lookup. Eligible unresolved grade mappings can use public search with `gpt-6.3-astra` at low reasoning effort by default. |
-| `GPA_KNOWLEDGE_ENABLED` | The AI pilot checks the [local AET catalog](gpa-credit-knowledge.md) before public research. Set to `false` to bypass it. Set both GPA research and knowledge switches to `false` for a file-only control. |
+| `GPA_KNOWLEDGE_ENABLED` | The AI pilot checks the [AET credit rules and local grading tables](gpa-credit-knowledge.md) before public research. Set to `false` to bypass both. Disable GPA research as well for a file-only control. |
 | `PREEVAL_EMAIL_ENABLED` | Optional pre-evaluation Preview/Production mail opt-in; dispatch also requires an application ID. It does not control newer formal-intake confirmation mail, and the older local-database dispatcher bypasses this flag. |
 | `PREEVAL_STRIPE_MODE`, `PREEVAL_STRIPE_LIVE_WEBHOOK_SECRET` | Application payment mode and the main account's live webhook secret. Test is the default. Live requires the configured main/Production deployment. See [Boston formal payments](#boston-formal-payments) for the second account. |
 | `PREEVAL_STRIPE_TEST_ENABLED` | Set to `true` to allow test Stripe calls for both services in the six-table Preview. The standalone Payment page has its own mode. |
@@ -134,8 +134,9 @@ academic context. No file, course list, earned grades or prior response ID enter
 that request. The server reads the scope and evidence sections of
 `.agents/skills/aet-gpa-review/SKILL.md` at runtime. Keep this file available to
 the upload function. The second request can either review the transcript
-or research missing grade equivalents. Published grade bands and symbols
-are applied locally. The server never requests an online credit conversion.
+or research missing grade equivalents. The browser shows the proposed
+comparison, its source and the number of applicable courses. Acceptance
+and undo are local operations. The server never requests an online credit conversion.
 A failed lookup preserves the document reading. Each file is limited to two
 Responses calls, with up to two hosted search tool calls in a lookup.
 The weight selector, corrections and recalculation require no further calls.

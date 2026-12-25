@@ -94,7 +94,7 @@
 }
 .notice p { margin: 0; text-wrap: pretty; }
 .notice bdi { display: block; font-weight: 600; color: var(--ink); }
-.notice .checkFile {
+:is(.notice, .suggestion) .checkFile {
   min-height: 44px;
   height: auto;
   max-width: 100%;
@@ -104,8 +104,8 @@
   color: white;
   white-space: normal;
 }
-.notice .checkFile:hover { background: #105d3e; }
-.notice .checkFile:active { background: #0c4d33; }
+:is(.notice, .suggestion) .checkFile:hover { background: #105d3e; }
+:is(.notice, .suggestion) .checkFile:active { background: #0c4d33; }
 .issueActions { display: flex; flex-wrap: wrap; gap: 0 16px; }
 .jump {
   flex-shrink: 0;
@@ -203,6 +203,34 @@
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 22px; }
 .controls .add { min-height: 44px; border: 0; color: var(--action-blue); }
 
+.suggestion {
+  margin-bottom: 24px;
+  padding: 16px 0 10px;
+  border-block: 1px solid #c9dbeb;
+  font-size: .9rem;
+  line-height: 1.55;
+}
+.suggestionHead { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+.suggestionHead > div { min-width: 0; }
+.suggestionHead h3 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 1.0625rem; }
+.suggestionHead h3 svg { flex-shrink: 0; }
+.suggestion[data-applied="true"] h3 { color: #106343; }
+.suggestionHead .checkFile { flex-shrink: 0; }
+.suggestion p, .suggestion small { margin: 4px 0; color: var(--muted); }
+.suggestion .unmatched { color: #8b480f; }
+.scaleLinks { margin: 4px 0; }
+.scaleLinks a { color: var(--action-blue); text-underline-offset: 3px; }
+.scaleLinks svg { display: inline; vertical-align: -.12em; }
+.suggestion summary { width: fit-content; padding: 8px 0; color: var(--action-blue); font-weight: 600; cursor: pointer; }
+.suggestion dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 142px), 1fr));
+  gap: 0 24px;
+  margin: 0 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+.suggestion dl div { display: flex; justify-content: space-between; gap: 10px; padding-block: 6px; border-bottom: 1px solid var(--line); }
+.suggestion dd { margin: 0; font-weight: 600; }
 .weighting {
   display: grid;
   grid-template-columns: max-content minmax(10rem, max-content) 1fr;
@@ -237,6 +265,9 @@
 }
 
 @media (max-width: 640px) {
+  .suggestionHead { flex-direction: column; align-items: flex-start; }
+  .suggestionHead .checkFile { width: 100%; }
+  .suggestionHead .jump { min-height: 36px; }
   .gradeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gradeGroup:nth-child(odd) { border-left: none; }
   .gradeGroup:nth-child(n+3) { padding-top: 16px; }

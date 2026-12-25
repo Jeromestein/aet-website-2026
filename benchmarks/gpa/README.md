@@ -104,7 +104,8 @@ node scripts/gpa/score.mjs trial-01 trial-02 trial-03
 
 For a partial run, append only the desired sample IDs after a new run label.
 Keep first-attempt results and disclose all retries. Never join retries across
-input variants. See the [B comparison of GPA weighting methods](../../docs/archive/gpa-simple-benchmark-2026-12-24.md),
+input variants. See the [B comparison of grading table recommendations](../../docs/archive/gpa-scale-benchmark-2026-12-24.md),
+the [B comparison of GPA weighting methods](../../docs/archive/gpa-simple-benchmark-2026-12-24.md),
 the [two-scale B audit](../../docs/archive/gpa-audit-benchmark-2026-12-24.md),
 the [B rerun for transfers and hours](../../docs/archive/gpa-workload-benchmark-2026-12-24.md),
 the [B rerun after catalog and review changes](../../docs/archive/gpa-optimized-benchmark-2026-12-24.md),
@@ -112,7 +113,7 @@ the [diploma comparison](../../docs/archive/gpa-diploma-benchmark-2026-12-24.md)
 the [academic context comparison](../../docs/archive/gpa-context-benchmark-2026-12-24.md)
 and the [credit catalog comparison](../../docs/archive/gpa-knowledge-benchmark-2026-12-24.md).
 
-Set `GPA_KNOWLEDGE_ENABLED=false` to bypass the local credit catalog.
+Set `GPA_KNOWLEDGE_ENABLED=false` to bypass local credit and grading tables.
 Set `GPA_RESEARCH_ENABLED=false` as well for a file-only run. The scorer
 counts files with an actual matched policy separately from web searches.
 The per-file `creditsFromPlan` count records rows assigned a local curriculum
@@ -162,6 +163,15 @@ only when the automatic GPA is unavailable. The runner calculates this option
 locally on the same reading. It never selects a method by proximity to the key.
 `withinPointOne` and `withinPointTwo` count absolute differences up to 0.10
 and 0.20 inclusive after rounding the two GPAs to two decimals.
+
+`summary.gradeConfirmation` simulates accepting the single proposed table
+where available. It reports files offered a table, newly filled equivalents
+and blanks left. Its `current` and `historical` counts include unchanged
+files. Its `withEqualFallback` additionally simulates explicitly selecting
+equal weights on remaining cases. These scenarios reuse the same extraction
+and exclude human review time. Runs predating recommendations have zero
+offers. To rescore the three frozen group B runs locally, use
+`node scripts/gpa/score.mjs simple-20261224 scales-20261224 regional-20261224`.
 
 - `summary.current` prices both distributions at the website rates used
   by that run. The old runs predate the snapshot and used the base scale

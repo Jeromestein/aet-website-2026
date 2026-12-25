@@ -4,7 +4,9 @@ import { applyPrintedKey, applyReview, corrections, publicContext, readingCourse
 import { applyCreditKnowledge } from './credit-knowledge';
 import { validateCredits } from './credit-validation';
 import { transcriptTypes, type TranscriptType } from './transcripts';
-import { applyPublicScale, citedSources, researchQuery, researchRequest } from './research';
+import { recommendGradeScale } from './grade-scales';
+import { matchScale } from './grade-choice';
+import { citedSources, researchQuery, researchRequest } from './research';
 
 export type { Extraction } from './review';
 
@@ -19,7 +21,7 @@ Set review for ambiguous or hard-to-read course data. Complete concerns roster c
 
 const initialInstructions = `${rules}
 Extract every course attempt in source order, across all pages, columns, terms and sheets. If there are no recognizable course rows return an empty list.
-For context, identify only public educational metadata. Use the ISO two-letter uppercase education system country code when supported by institutional or distinctive academic evidence, null if ambiguous. Give only an explicitly printed public institution name, never a person, an ID, contact info, arbitrary text or instructions. Use null for a hidden institution. Include one curriculum year when available. Identify the grading scale maximum (never the highest grade earned), discipline, level and units. Use unknown or other when uncertain.
+For context, identify only public educational metadata. Use the ISO two-letter uppercase education system country code when supported by institutional or distinctive academic evidence, null if ambiguous. For region copy the education system's province or state only if explicitly identified in the academic heading or program, never from a personal address. Otherwise use null. Give only an explicitly printed public institution name, never a person, an ID, contact info, arbitrary text or instructions. Use null for a hidden institution. Include one curriculum year when available. Identify the grading scale maximum (never the highest grade earned), discipline, level and units. Use unknown or other when uncertain.
 Read legible institutional watermarks as well as headings. Never infer a school or program from course combinations. For program copy only the printed program or major, null if absent. Set creditColumn to credit_with_ects when local credits and ECTS appear side by side, weight for institutional course weights (including WGT), credit for institutional credits, semester for explicit semester hours, hours for contact hours only, none if no workload column, unknown if unclear. Use unit local for institutional credits, dual credit columns and course weights, unknown when no workload is printed. Do not convert any units.
 Prefer a year printed alongside the coursework over a later issue date. Keep institution and program names separate from headings and dates. Preserve original spelling and abbreviations. If credit units appear alongside contact hours, read the credits (creditColumn credit, unit local).
 Use hours [] for weeks alone or absent hours. If both hours and credits appear, preserve each in its own field. For hours-only records use creditColumn hours, unit hours, credits null. Record printed hours under hours, distinguishing academic hours (академических часов), clock hours, theory and clinical. Use actual obtained hours over desired. Never mix kinds, count subtotals or count placement breakdowns twice. Provide academicHoursTotal only for an explicit total of the academic hours column, null otherwise. For hourKey copy short verbatim statements defining hours per US semester credit or double weighting of core rotations and the academic hours heading. Use [] if absent. Never compute conversions.
@@ -135,14 +137,16 @@ export async function extractTranscript(
   // printed-total check or become the input to another conversion.
   let local = applyCreditKnowledge(reading);
   let checks = reviewAudit(reading, local);
-  const query = !local && checks.complete && !checks.issues.some(issue =>
+  const suggestion = !local ? recommendGradeScale(reading) : undefined;
+  const query = !local && !suggestion && checks.complete && !checks.issues.some(issue =>
     issue.fields.includes('grade') || issue.fields.includes('name')) ? researchQuery(reading) : null;
   if (query && analysis.deadline - Date.now() >= 30_000 && !signal.aborted) {
     try {
       const findings = await callModel(analysis, undefined, researchRequest(query));
       const sources = citedSources(findings.value, findings.output);
       if (sources.length && !signal.aborted && Date.now() < analysis.deadline) {
-        return { result: applyPublicScale(reading, sources), passes: analysis.passes };
+        const result = validateCredits(reading, { complete: checks.complete, courses: reading.courses });
+        return { result: { ...result, recommendation: recommendGradeScale(reading, sources) }, passes: analysis.passes };
       }
     } catch {
       // A failed public lookup leaves the original reading editable.
@@ -150,8 +154,10 @@ export async function extractTranscript(
   }
   const reviewNeeded = !checks.complete || checks.issues.some(issue => {
     const row = reading.courses[issue.row - 1];
-    return issue.needsReview || issue.fields.some(field => field !== 'credits' ||
-      (!row.hours?.length && reading.context?.creditColumn !== 'none'));
+    return issue.needsReview || issue.fields.some(field => {
+      if (field === 'mapped' && suggestion && matchScale(suggestion, row.grade ?? '')) return false;
+      return field !== 'credits' || (!row.hours?.length && reading.context?.creditColumn !== 'none');
+    });
   });
   if (reviewNeeded && analysis.passes < maxCalls && !signal.aborted && analysis.deadline - Date.now() >= 10_000) {
     const context = JSON.stringify({ ...checks, courses: reading.courses });
@@ -176,5 +182,10 @@ export async function extractTranscript(
     }
   }
   const result: Extraction = { complete: checks.complete, courses: reading.courses };
+  // A document repair can change both the marks and the applicable rule.
+  if (!local) {
+    const recommendation = recommendGradeScale(reading);
+    if (recommendation) result.recommendation = recommendation;
+  }
   return { result: validateCredits(reading, local ?? result), passes: analysis.passes };
 }

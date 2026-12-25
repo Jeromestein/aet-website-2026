@@ -100,6 +100,12 @@ context enters search. The [review skill](../.agents/skills/aet-gpa-review/SKILL
 informs the lookup. The server retains the usable reading if follow-up fails.
 It does not store transcripts or create applications.
 
+For unresolved marks, the worksheet can suggest a [grading table](gpa-credit-knowledge.md#grading-tables-for-user-confirmation)
+based on country, school, region, level and scale. Users can check the source,
+preview the intervals and confirm once for the applicable courses. Where the
+denominator is unclear, the worksheet asks users to confirm percentages.
+Undo preserves manual choices. Both operations run in the browser.
+
 The worksheet chooses one consistent weight for all graded attempts. It
 prefers supported US credits or Carnegie units, then original credits, then
 hours of a single kind. Users can select equal weighting explicitly. Estimates
@@ -111,9 +117,11 @@ Flagged rows with valid data count toward the estimate. Changes recalculate in
 the browser. The AET scale remains available in the Liquid Glass accordion.
 Historical scales and repeat comparisons remain [offline](../scripts/gpa/evaluate.ts).
 
-In the [group B comparison](archive/gpa-simple-benchmark-2026-12-24.md),
-11 of 19 transcripts produced automatic estimates and 10 matched the current
-AET GPA exactly. The sole additional equal-weight estimate differed by 0.29.
+In the [grading table comparison](archive/gpa-scale-benchmark-2026-12-24.md),
+10 of 19 group B transcripts produced automatic estimates. Simulating
+acceptance of all five suggestions brought coverage to 12, with 11 exact
+matches on the current AET scale. Optional equal weighting reached 16
+with the same 11 exact matches. Its largest error was 0.43.
 These programs informed the catalog. Test independent schools before
 generalizing. [Diploma excerpts](archive/gpa-diploma-benchmark-2026-12-24.md)
 remain optional.

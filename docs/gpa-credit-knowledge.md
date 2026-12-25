@@ -119,6 +119,32 @@ denominator. Missing grades, unresolved equivalents and incomplete rosters
 still require review. The public lookup only seeks grading scales. A citation
 does not establish applicability to the program or year.
 
+## Grading tables for user confirmation
+
+The [grading table catalog](../lib/gpa/grade-scales.ts) supplies comparisons
+for the unofficial calculator. A printed key or an existing AET program
+decision takes priority. For other records, use one compatible table for the
+school, level and grading system. Where a school rule is unavailable, identify
+the wider comparison by name. The displayed year comes from the record.
+Users must check applicability to their cohort and program.
+
+| Scope | Evidence reviewed December 24, 2026 |
+| --- | --- |
+| China, higher education | [Scholaro, Five-Scale](https://www.scholaro.com/db/Countries/China/Grading-System) supplies the numeric and descriptive comparison. The [Zhejiang University of Technology guide](https://www.jwc.zjut.edu.cn/_upload/article/files/1d/35/995e874f44fb956b7d244cae1e7b/be05668a-5e47-41cd-8491-20d2a7a8b0d7.pdf#page=25) illustrates short descriptors. Keep a pass-only mark distinct from the lowest passing category of a five-level system. |
+| Italy, exams out of 30 | [Sapienza exam rules](https://www.uniroma1.it/en/content/examinations-qualifying-examinations-internships-other-educational-activities) explain the denominator and honours. [Scholaro, University Level](https://www.scholaro.com/db/Countries/Italy/Grading-System) supplies the US comparison. Do not use it for degree awards out of 110. |
+| France, Germany and Japan, higher education | Use the respective Scholaro entries for [Francophone marks out of 20](https://www.scholaro.com/db/Countries/France/Grading-System), [German tertiary grades with 1 at the top](https://www.scholaro.com/db/Countries/Germany/Grading-System) and [Japanese percentages and descriptors](https://www.scholaro.com/db/Countries/Japan/Grading-System). |
+| Québec, undergraduate and college records | [Scholaro, Québec](https://www.scholaro.com/db/Countries/Canada-Quebec/Grading-System) lists different McGill University and College/CEGEP tables. Exclude McGill law and medicine from the undergraduate suggestion. [Vanier's assessment policy](https://www.vaniercollege.qc.ca/bylaws-policies/ipesa), section 14.1.3, supports the pass threshold only. |
+| Québec, secondary school | [NCAA international guide, Québec, p. 166](https://www.csus.edu/compliance/_internal/_documents/international_guide-3.pdf#page=166) gives a Secondary 3–5 comparison for eligibility. Other institutions such as [Texas State](https://www.admissions.txst.edu/future-students/international/secondary-credentials/list-by-country/canada.html) use different thresholds. Require confirmation. |
+
+An unknown denominator can trigger a percentage question when multiple
+distinct marks support that interpretation in a covered system. The maximum
+observed grade never sets the denominator. A public lookup can also supply a
+table if its URL appears in search results. Reject conflicting equivalents,
+overlapping bands and guesses outside published ranges. Preserve missing
+marks. The [worksheet and benchmark](../lib/gpa/grade-choice.ts) share the
+same fill operation. It leaves the original evidence and manual edits intact.
+No grade comparison establishes a US credit conversion.
+
 ## Decisions that still require an evaluator
 
 These notes preserve conflicts and exceptions without activating them on uploads.

@@ -106,8 +106,12 @@ preserves migration history and acceptance evidence.
 - [x] Separate GPA from US credit conversion. Verify the two-call cap,
   original credits, consistent hours and opt-in equal weighting on desktop
   and mobile. [Compare automatic and optional coverage on group B](archive/gpa-simple-benchmark-2026-12-24.md).
-- [ ] Trace the one-credit A/B difference in 16-2 against verified course
-  rows and investigate unresolved grading and unit evidence for 11-1.
+- [x] Verify [grading table recommendations and batch confirmation](archive/gpa-scale-benchmark-2026-12-24.md)
+  across the three locales. Compare automatic results, confirmation and
+  optional equal weighting on all 19 group B transcripts.
+- [ ] Trace the intermittent one-credit A/B difference in 16-2 against
+  verified course rows. Verify the original denominator, cohort comparison
+  and Carnegie unit basis for 11-1 before making a formal credit claim.
 - [ ] Measure course-level recall and manual corrections against verified
   course rows. The current benchmark provides aggregate grades and credits.
 - [x] Verify that one estimated percentage bar replaces the GPA upload button,

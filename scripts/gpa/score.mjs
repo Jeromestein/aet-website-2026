@@ -95,7 +95,18 @@ function score(labels) {
     const fallback = result.equalFallback;
     if (fallback) assert(gpa === null && fallback.method === 'equal' && fallback.gpa != null);
     const equalAudit = fallback ? auditPrediction(sample, controls[id], fallback, runInfo.scale) : null;
-    return { id, target, gpa_credits, gpa, exact, both, audit, equalAudit, ms, usd: sum(calls, estimate), result, calls };
+    const accepted = result.confirmed;
+    if (accepted) {
+      assert(gpa === null && Number.isInteger(accepted.filled) && accepted.filled > 0);
+      assert.equal(accepted.filled, result.missing.mapped - accepted.missing.mapped);
+      assert(!accepted.equalFallback || (accepted.gpa === null &&
+        accepted.equalFallback.method === 'equal' && accepted.equalFallback.gpa != null));
+    }
+    const confirmedAudit = accepted ? auditPrediction(sample, controls[id], accepted, runInfo.scale) : null;
+    const confirmedEqualAudit = accepted?.equalFallback
+      ? auditPrediction(sample, controls[id], accepted.equalFallback, runInfo.scale) : null;
+    return { id, target, gpa_credits, gpa, exact, both, audit, equalAudit, confirmedAudit, confirmedEqualAudit,
+      ms, usd: sum(calls, estimate), result, calls };
   });
   return { labels, input: runInfo.input ?? 'coursework', summary: summarize(rows),
     certificateAvailable: summarize(rows.filter(r => certificates[r.id])),
@@ -115,10 +126,19 @@ function summarize(rows) {
   const times = rows.map(r => r.ms).sort((a, b) => a - b);
   const fields = ['credits', 'mapped', 'grade', 'name'];
   const profiled = rows.flatMap(row => row.calls.filter(c => c.profile));
+  const confirmed = rows.map(row => ({ audit: row.confirmedAudit ?? row.audit }));
+  const optional = rows.map(row => ({ audit: row.confirmedEqualAudit ?? row.confirmedAudit ?? row.equalAudit ?? row.audit }));
   return {
     files: rows.length, returned: count(r => r.gpa !== null), exact: count(r => r.exact), both: count(r => r.both),
     current: summarizeScale(rows, 'current'), historical: summarizeScale(rows, 'historical'),
     withEqualFallback: summarizeScale(rows.map(r => r.equalAudit ? { ...r, audit: r.equalAudit } : r), 'current'),
+    gradeConfirmation: {
+      offers: count(r => !!r.result.confirmed),
+      filled: total(r => r.result.confirmed?.filled ?? 0),
+      missingMappings: total(r => (r.result.confirmed ?? r.result).missing?.mapped ?? 0),
+      current: summarizeScale(confirmed, 'current'), historical: summarizeScale(confirmed, 'historical'),
+      withEqualFallback: summarizeScale(optional, 'current'),
+    },
     methods: rows.some(r => r.result.method) ? Object.fromEntries(['converted', 'original', 'hours', 'equal'].map(method =>
       [method, count(r => r.gpa !== null && r.result.method === method)])) : null,
     creditMatches: count(r => r.audit.creditMatch), unverifiedFiles: count(r => r.result.unverifiedCredits > 0),

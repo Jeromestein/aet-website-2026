@@ -13,6 +13,8 @@ export type Course = {
   evidence: string;
   review: boolean;
   gradeSource?: number;
+  scaleBasis?: string;
+  manualGrade?: boolean;
   creditSource?: number;
   creditBasis?: string;
   originalCredits?: string | null;

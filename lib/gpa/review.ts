@@ -24,6 +24,7 @@ export const readingCourse = course.extend({
 
 export const publicContext = z.object({
   country: z.string().max(2).nullable(),
+  region: z.string().max(64).nullable().optional(),
   institution: z.string().max(120).nullable(),
   program: z.string().max(140).nullable().optional(),
   creditColumn: z.enum(['credit_with_ects','weight','credit','semester','hours','none','unknown']).optional(),
@@ -59,6 +60,7 @@ type Row = Reading['courses'][number];
 export type Extraction = {
   complete: boolean;
   creditUnit?: 'carnegie_unit' | 'us_semester_credit';
+  recommendation?: import('./grade-choice').GradeScale;
   sources?: (import('./research').Source | import('./credit-knowledge').LocalSource)[];
   courses: (Row & { gradeSource?: number; creditSource?: number; originalCredits?: string | null; creditBasis?: string;
     originalUnit?: string; excludePending?: boolean })[];

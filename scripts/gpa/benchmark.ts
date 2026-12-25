@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
 import { extractTranscript } from '../../lib/gpa/extract';
 import { assessCourse, courseRow } from '../../lib/gpa/courses';
+import { applyGradeScale } from '../../lib/gpa/grade-choice';
 import { estimate, weightedRow } from '../../lib/gpa/estimate';
 import { DEFAULT_SCALE } from '../../lib/crm/gpa';
 
@@ -85,7 +86,7 @@ async function main() {
   save('run', { start: new Date(), head: execFileSync('git', ['rev-parse','HEAD']).toString().trim(),
     input, manifest: sha(manifest), selected: queue.map(item => item.id), scale: DEFAULT_SCALE,
     knowledge: process.env.GPA_KNOWLEDGE_ENABLED !== 'false', research: process.env.GPA_RESEARCH_ENABLED !== 'false',
-    files: Object.fromEntries(['extract','review','research','courses','estimate','evaluate','grade-key','totals','credit-knowledge','workload','credit-validation'].map(s => 'lib/gpa/' + s + '.ts')
+    files: Object.fromEntries(['extract','review','research','courses','estimate','evaluate','grade-choice','grade-scales','grade-key','totals','credit-knowledge','workload','credit-validation'].map(s => 'lib/gpa/' + s + '.ts')
       .concat(['.agents/skills/aet-gpa-review/SKILL.md','lib/crm/gpa.ts','scripts/gpa/benchmark.ts']).map(f => [f,sha(readFileSync(f))])) });
   let stop = false;
   async function worker() {
@@ -103,8 +104,8 @@ async function main() {
         try {
           const { result } = await extractTranscript(bytes, 'application/pdf', new AbortController().signal);
           const rows = result.courses.map((r, i) => courseRow(i + 1, r));
-          const summarize = (choice: 'auto' | 'equal') => {
-            const summary = estimate(rows, !result.complete, choice);
+          const summarize = (choice: 'auto' | 'equal', attempts = rows) => {
+            const summary = estimate(attempts, !result.complete, choice);
             const converted = summary.method === 'converted';
             return { ...summary, weightTotal: summary.totalCredits, gpaWeight: summary.gpaCredits,
               creditUnit: converted ? result.creditUnit : null,
@@ -113,10 +114,23 @@ async function main() {
           };
           const summary = summarize('auto');
           const equal = summary.gpa === null ? summarize('equal') : null;
-          const checks = rows.map(row => assessCourse(weightedRow(row, summary.method)));
-          const missing = Object.fromEntries((['credits','mapped','grade','name'] as const)
-            .map(k => [k,checks.filter(c => c.missing[k]).length]));
-          return { ...summary, rows: rows.length, complete: result.complete, missing,
+          const gaps = (attempts: typeof rows, method: typeof summary.method) => {
+            const checks = attempts.map(row => assessCourse(weightedRow(row, method)));
+            return Object.fromEntries((['credits','mapped','grade','name'] as const)
+              .map(k => [k,checks.filter(c => c.missing[k]).length]));
+          };
+          const missing = gaps(rows, summary.method);
+          // Freeze the same recommendation the UI offers. One simulated click,
+          // no ground truth, manual repairs, or selection against GPA targets.
+          const offer = result.recommendation;
+          const accepted = offer && applyGradeScale(rows, offer);
+          const after = accepted && summarize('auto', accepted);
+          const optional = accepted && after?.gpa === null ? summarize('equal', accepted) : null;
+          const confirmed = accepted && after && offer ? { ...after, rule: offer.id,
+            checkPercent: !!offer.checkPercent,
+            filled: accepted.filter(row => row.scaleBasis).length,
+            missing: gaps(accepted, after.method), equalFallback: optional?.gpa != null ? optional : null } : null;
+          return { ...summary, rows: rows.length, complete: result.complete, missing, confirmed,
             equalFallback: equal?.gpa != null ? equal : null,
             unverifiedCredits: rows.filter(r => r.creditBasis === 'unverified').length,
             localRules: result.sources?.flatMap(source => 'rule' in source ? [source.rule] : []) ?? [],

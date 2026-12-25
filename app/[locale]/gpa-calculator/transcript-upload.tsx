@@ -9,6 +9,7 @@ import { formatFileSize } from '@/lib/dropbox/shared';
 import { acceptedFiles, MAX_FILES, MAX_MB, selectTranscripts, transcriptTypes } from '@/lib/gpa/transcripts';
 import { courseRow, type Course } from '@/lib/gpa/courses';
 import { analyzeTranscript, type Progress } from '@/lib/gpa/upload-client';
+import { applyGradeScale, undoGradeScale } from '@/lib/gpa/grade-choice';
 import { estimate, type Method } from '@/lib/gpa/estimate';
 import type { Extraction } from '@/lib/gpa/extract';
 import { CourseEditor } from './course-editor';
@@ -22,6 +23,8 @@ type Entry = Selection['accepted'][number] & {
   complete: boolean;
   creditUnit?: Extraction['creditUnit'];
   sources?: Extraction['sources'];
+  recommendation?: Extraction['recommendation'];
+  scaleConfirmed?: boolean;
 };
 
 function TranscriptIcon() {
@@ -82,8 +85,16 @@ export function TranscriptUpload() {
     }))]);
   }
 
-  function update(file: File, changes: Partial<Pick<Entry, 'status' | 'rows' | 'complete' | 'sources' | 'creditUnit'>>) {
+  function update(file: File, changes: Partial<Pick<Entry, 'status' | 'rows' | 'complete' | 'sources' | 'creditUnit' | 'recommendation'>>) {
     setEntries(current => current.map(entry => entry.file === file ? { ...entry, ...changes } : entry));
+  }
+
+  function confirmScale(files: File[], confirmed: boolean) {
+    setEntries(current => current.map(entry => {
+      if (!entry.recommendation || !files.includes(entry.file)) return entry;
+      const rows = confirmed ? applyGradeScale(entry.rows, entry.recommendation) : undoGradeScale(entry.rows);
+      return { ...entry, rows, scaleConfirmed: confirmed };
+    }));
   }
 
   async function upload() {
@@ -106,14 +117,14 @@ export function TranscriptUpload() {
             update(item.file, { status: analysis.status });
             continue;
           }
-          const { courses, complete, sources, creditUnit } = analysis.result;
+          const { courses, complete, sources, creditUnit, recommendation } = analysis.result;
           const rows = courses.map(row => courseRow(++courseId.current, row));
           if (current.index === current.count) {
             // Keep feedback responsive while React checks the rows and renders a long table.
             setProgress({ ...current, phase: 'checking' });
-            startTransition(() => update(item.file, { status: 'uploaded', complete, rows, sources, creditUnit }));
+            startTransition(() => update(item.file, { status: 'uploaded', complete, rows, sources, creditUnit, recommendation }));
           } else {
-            update(item.file, { status: 'uploaded', complete, rows, sources, creditUnit });
+            update(item.file, { status: 'uploaded', complete, rows, sources, creditUnit, recommendation });
           }
         } catch {
           if (!controller.signal.aborted) update(item.file, { status: 'failed' });
@@ -196,6 +207,7 @@ export function TranscriptUpload() {
       <LockKeyhole size={15} aria-hidden="true" />{t('privacy')}
     </p>
     {extracted.length > 0 && <CourseEditor files={extracted} pending={!allRead} mixedUnits={mixedUnits} summary={summary} onMethod={setMethod}
+      onScale={confirmScale}
       onChange={(file, rows) => update(file, { rows })}
       onAdd={entry => update(entry.file, { rows: [...entry.rows, courseRow(++courseId.current)] })}
       onConfirm={file => update(file, { complete: true })} />}

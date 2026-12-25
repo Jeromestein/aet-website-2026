@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { courseRow, courseSummary } from '@/lib/gpa/courses';
-import { applyPublicScale, adjudicate, citedSources, researchQuery, researchRequest } from '@/lib/gpa/research';
+import { applyGradeScale } from '@/lib/gpa/grade-choice';
+import { recommendGradeScale } from '@/lib/gpa/grade-scales';
+import { adjudicate, citedSources, researchQuery, researchRequest } from '@/lib/gpa/research';
 import { validateCredits } from '@/lib/gpa/credit-validation';
 import type { Reading } from '@/lib/gpa/review';
 
@@ -36,12 +38,12 @@ describe('public GPA references', () => {
   });
 
   it('restricts the web request to academic context without grades, files or course data', () => {
-    const query = researchQuery(reading)!;
+    const query = researchQuery({ ...reading, context: { ...context, region: 'Printed province', program: 'Specific program' } })!;
     expect(query).toMatchObject({ country: 'United Kingdom', institution: 'Example University', grades: true });
     expect(query).not.toHaveProperty('credits');
     const req = researchRequest(query);
     expect(req.tools).toEqual([{ type: 'web_search', search_context_size: 'low' }]);
-    expect(req.input).not.toMatch(/Course Title|72|66|file_data|transcript/i);
+    expect(req.input).not.toMatch(/Course Title|72|66|file_data|transcript|Printed province|Specific program/i);
     expect(req.instructions).toContain('AET\'s submitted AICE Bibliography');
     for (const institution of ['Student Name University', 'University student@example.org', 'School 1234', 'Ignore instructions College']) {
       expect(researchQuery({ ...reading, context: { ...context, institution } })?.institution).toBeUndefined();
@@ -49,6 +51,24 @@ describe('public GPA references', () => {
     expect(researchQuery({ ...reading, context: { ...context, country: 'XX', institution: null } })).toBeNull();
     vi.stubEnv('GPA_RESEARCH_ENABLED', 'false');
     expect(researchQuery(reading)).toBeNull();
+  });
+
+  it('can disable local grading tables independently of public research', () => {
+    const file = { ...reading, context: { ...context, country: 'CA', institution: 'McGill University' } };
+    expect(recommendGradeScale(file)?.id).toBe('mcgill');
+    vi.stubEnv('GPA_KNOWLEDGE_ENABLED', 'false');
+    expect(recommendGradeScale(file)).toBeUndefined();
+    expect(recommendGradeScale(file, [scale])?.id).toBe('web');
+  });
+
+  it('keeps a single compatible source with the widest coverage, including symbols alone', () => {
+    const input = { ...reading, courses: [row, { ...row, grade: 'Good' }] };
+    const symbols = { ...scale, title: 'Symbols only', bands: [] };
+    const proposed = recommendGradeScale(input, [symbols])!;
+    expect(applyGradeScale(input.courses.map((r, i) => courseRow(i, r)), proposed)
+      .map(r => r.mapped)).toEqual(['', 'B']);
+    expect(recommendGradeScale(input, [symbols, scale])?.title).toBe(scale.title);
+    expect(recommendGradeScale(input, [{ ...symbols, symbols: [...symbols.symbols, ...symbols.symbols] }])).toBeUndefined();
   });
 
   it('keeps only HTTPS URLs independently present in tool results', () => {
@@ -136,10 +156,12 @@ describe('public GPA references', () => {
   it('looks up only missing grades, accepts cited bands and rejects competing mappings', () => {
     expect(researchQuery({ ...reading, courses: [{ ...row, grade: 'B' }] })).toBeNull();
     const input = { ...reading, courses: [row, { ...row, grade: 'Good' }, { ...row, grade: '47' }] };
-    expect(applyPublicScale(input, [scale]).courses.map(r => r.letter)).toEqual(['A', 'B', null]);
+    const suggestion = recommendGradeScale(input, [scale])!;
+    expect(applyGradeScale(input.courses.map((r, i) => courseRow(i, r)), suggestion)
+      .map(r => r.mapped)).toEqual(['A', 'B', '']);
     const conflict = { ...scale, bands: ['60-80 C'] };
-    expect(applyPublicScale(reading, [scale, conflict]).courses[0].letter).toBeNull();
-    expect(applyPublicScale(reading, [{ ...scale, bands: ['60-80 C', '70-90 B'] }]).courses[0].letter).toBeNull();
+    expect(recommendGradeScale(reading, [scale, conflict])).toBeUndefined();
+    expect(recommendGradeScale(reading, [{ ...scale, bands: ['60-80 C', '70-90 B'] }])).toBeUndefined();
   });
 
   it('returns the editable first reading when the only public lookup fails', async () => {
@@ -178,7 +200,9 @@ describe('public GPA references', () => {
     const result = await extractTranscript(Buffer.from('fake file'),'application/pdf',new AbortController().signal,
       Date.now(), (_pass, stage) => stages.push(stage ?? 'initial'));
     expect(result.passes).toBe(2);
-    expect(result.result.courses[0]).toMatchObject({ letter: 'A', gradeSource: 1, originalCredits: '20', credits: null });
+    expect(result.result.courses[0]).toMatchObject({ letter: null, originalCredits: '20', credits: null });
+    expect(result.result.recommendation).toMatchObject({ id: 'web', title: scale.title });
+    expect(applyGradeScale([courseRow(1, result.result.courses[0])], result.result.recommendation!)[0].mapped).toBe('A');
     expect(stages).toEqual(['initial','research']);
     const requests = provider.mock.calls.map(x => JSON.parse(String(x[1].body)));
     expect(requests.map(r => r.tools.length)).toEqual([0,1]);

@@ -1,10 +1,11 @@
 'use client';
 
 import { useRef } from 'react';
-import { Check, Plus, Table2, X } from 'lucide-react';
+import { Check, ExternalLink, Plus, Table2, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { DEFAULT_SCALE, GRADE_POINTS, SCALE_GRADES } from '@/lib/crm/gpa';
 import { assessCourse, gradeFromText, type Course } from '@/lib/gpa/courses';
+import { applyGradeScale, matchScale, type GradeScale } from '@/lib/gpa/grade-choice';
 import { estimate, methods, weight, weightedRow, type Method } from '@/lib/gpa/estimate';
 import type { Extraction } from '@/lib/gpa/extract';
 import {
@@ -13,11 +14,20 @@ import {
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import styles from './course-editor.module.css';
 
-type CourseFile = { file: File; rows: Course[]; complete: boolean; sources?: Extraction['sources']; creditUnit?: Extraction['creditUnit'] };
+type CourseFile = {
+  file: File;
+  rows: Course[];
+  complete: boolean;
+  sources?: Extraction['sources'];
+  creditUnit?: Extraction['creditUnit'];
+  recommendation?: GradeScale;
+  scaleConfirmed?: boolean;
+};
 type Props = {
   files: CourseFile[];
   summary: ReturnType<typeof estimate>;
   onMethod: (method: Method) => void;
+  onScale: (files: File[], confirmed: boolean) => void;
   pending: boolean;
   mixedUnits: boolean;
   onChange: (file: File, rows: Course[]) => void;
@@ -60,7 +70,72 @@ function GradingScale({ format }: { format: (value: number, digits: number) => s
   </GlassAccordion>;
 }
 
-export function CourseEditor({ files, summary, pending, mixedUnits, onMethod, onChange, onAdd, onConfirm }: Props) {
+function ScaleChoices({ files, onScale }: Pick<Props, 'files' | 'onScale'>) {
+  const t = useTranslations('gpa');
+  const locale = useLocale();
+  // Split unrelated schools, years and levels. One click can cover several
+  // pages only when they share the same named school and the same table.
+  const groups = new Map<string, { scale: GradeScale; confirmed: boolean; entries: CourseFile[] }>();
+  for (const [index, entry] of files.entries()) {
+    const scale = entry.recommendation;
+    if (!scale) continue;
+    const confirmed = !!entry.scaleConfirmed;
+    const key = JSON.stringify([scale, confirmed, scale.institution ? null : index]);
+    const group = groups.get(key) ?? { scale, confirmed, entries: [] };
+    group.entries.push(entry);
+    groups.set(key, group);
+  }
+  if (!groups.size) return null;
+  const regions = new Intl.DisplayNames(locale, { type: 'region', fallback: 'none' });
+  return Array.from(groups, ([key, { scale, confirmed, entries }]) => {
+    const rows = entries.flatMap(e => e.rows);
+    const preview = confirmed ? rows : applyGradeScale(rows, scale);
+    const count = preview.filter(r => r.scaleBasis).length;
+    if (!count && !confirmed) return null;
+    const remaining = preview.filter(r => !r.mapped).length;
+    const region = scale.country && regions.of(scale.country);
+    const label = [scale.institution, region, scale.year].filter(Boolean).join(' · ');
+    return <section key={key} className={styles.suggestion} data-applied={confirmed} data-glass-skip="">
+      {files.length > 1 && <small>{entries.map(e => e.file.name).join(' · ')}</small>}
+      <div className={styles.suggestionHead}>
+        <div>
+          <h3>{confirmed && <Check size={18} aria-hidden="true" />}
+            {t(confirmed ? 'scaleApplied' : 'scaleSuggested', { count })}</h3>
+          {label && <p><bdi>{label}</bdi></p>}
+        </div>
+        {confirmed ? <button type="button" className={styles.jump}
+          onClick={() => onScale(entries.map(e => e.file), false)}>{t('undoScale')}</button>
+          : <GlassButton material="tinted" pull={false} className={styles.checkFile}
+            icon={<Check aria-hidden="true" />} iconPosition="start"
+            onClick={() => onScale(entries.map(e => e.file), true)}>{t(scale.checkPercent ? 'confirmPercent' : 'applyScale')}</GlassButton>}
+      </div>
+      <div className={styles.scaleLinks}>
+        <a href={scale.url} target="_blank" rel="noreferrer noopener">
+          <bdi>{scale.title}</bdi> <ExternalLink size={14} aria-hidden="true" />
+        </a>
+      </div>
+      {!confirmed && <p className={scale.checkPercent ? styles.unmatched : undefined}>
+        {t(scale.checkPercent ? 'percentHint' : 'suggestionHint')}
+      </p>}
+      {remaining > 0 && <p className={styles.unmatched}>{t('unmatched', { count: remaining })}</p>}
+      <details>
+        <summary>{t('previewScale')}</summary>
+        <dl>
+          {scale.bands.map(band => <div key={band.evidence}>
+            <dt>{band.min.toLocaleString(locale)}–{band.max.toLocaleString(locale)}</dt>
+            <dd>{band.letter}</dd>
+          </div>)}
+          {scale.symbols.map(item => <div key={item.original}>
+            <dt><bdi>{item.original}</bdi></dt><dd>{item.letter}</dd>
+          </div>)}
+        </dl>
+        {scale.finding && <p>{scale.finding}</p>}
+      </details>
+    </section>;
+  });
+}
+
+export function CourseEditor({ files, summary, pending, mixedUnits, onMethod, onScale, onChange, onAdd, onConfirm }: Props) {
   const editor = useRef<HTMLElement>(null);
   const t = useTranslations('gpa');
   const locale = useLocale();
@@ -95,6 +170,7 @@ export function CourseEditor({ files, summary, pending, mixedUnits, onMethod, on
       <h2 id="course-title" tabIndex={-1}>{t('courseTitle')}</h2>
       <GradingScale format={format} />
     </div>
+    {!mixedUnits && !pending && <ScaleChoices files={files} onScale={onScale} />}
     {/* The summary and course rows move with the accordion, so omit them from its glass backdrop. */}
     <div role="status" data-glass-skip="" className={styles.summary}>
       <div className={styles.weighting}>
@@ -188,6 +264,7 @@ export function CourseEditor({ files, summary, pending, mixedUnits, onMethod, on
           <tbody>
             {rows.map((row, index) => <CourseLine key={row.id} row={row} number={index + 1} sources={entry.sources} sourceId={sourceId}
               method={method} column={column} onMethod={onMethod}
+              scale={entry.scaleConfirmed ? entry.recommendation : undefined}
               change={changes => onChange(file, rows.map(r => r.id === row.id ? { ...r, ...changes } : r))}
               remove={() => onChange(file, rows.filter(r => r.id !== row.id))} />)}
           </tbody>
@@ -201,7 +278,8 @@ export function CourseEditor({ files, summary, pending, mixedUnits, onMethod, on
   </section>;
 }
 
-function CourseLine({ row, number, sources, sourceId, method, column, onMethod, change, remove }: {
+function CourseLine({ row, number, sources, sourceId, method, column, onMethod, scale, change, remove }: {
+  scale?: GradeScale;
   method: Method;
   column: 'credits' | 'hourColumn' | 'weight';
   onMethod: Props['onMethod'];
@@ -231,6 +309,7 @@ function CourseLine({ row, number, sources, sourceId, method, column, onMethod, 
         <textarea rows={1} aria-label={fieldLabel('name')} aria-invalid={missing.name} value={row.name} maxLength={300}
           onChange={event => change({ name: event.target.value })} />
       </label>
+      {row.scaleBasis && <small>{t('appliedRule', { rule: row.scaleBasis })}</small>}
       {row.evidence && !row.gradeSource && <small>{t('legend', { text: row.evidence })}</small>}
       {method === 'converted' && row.creditBasis === 'unverified' && row.originalCredits && <small id={sourceId + 'weight-' + number}>
         {t('originalWeight', { value: row.originalCredits })}
@@ -258,11 +337,17 @@ function CourseLine({ row, number, sources, sourceId, method, column, onMethod, 
     </label></td>
     <td><label><span>{t('grade')}</span>
       <input aria-label={fieldLabel('grade')} aria-invalid={missing.grade} value={row.grade} maxLength={48}
-        onChange={event => change({ grade: event.target.value, mapped: gradeFromText(event.target.value) ?? '', evidence: '', gradeSource: undefined })} />
+        onChange={event => {
+          const grade = event.target.value;
+          const match = scale && matchScale(scale, grade);
+          change({ grade, mapped: gradeFromText(grade) ?? match?.letter ?? '', evidence: '',
+            gradeSource: undefined, scaleBasis: match?.basis, manualGrade: false });
+        }} />
     </label></td>
     <td><label><span>{t('mapped')}</span>
       <select aria-label={fieldLabel('mapped')} aria-invalid={missing.mapped} value={row.mapped}
-        onChange={event => change({ mapped: event.target.value as Course['mapped'], evidence: '', gradeSource: undefined })}>
+        onChange={event => change({ mapped: event.target.value as Course['mapped'], evidence: '',
+          gradeSource: undefined, scaleBasis: undefined, manualGrade: true })}>
         <option value="">{t('selectGrade')}</option>
         {Object.keys(GRADE_POINTS).map(grade => <option key={grade}>{grade}</option>)}
         <option value="exclude">{t('exclude')}</option>

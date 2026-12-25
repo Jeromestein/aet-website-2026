@@ -53,6 +53,35 @@ describe('transcript review loop', () => {
     expect(body(0).text.format.schema.required).toContain('printedCredits');
   });
 
+  it('offers a local grade comparison without a web request or silent conversions', async () => {
+    vi.stubEnv('GPA_RESEARCH_ENABLED', 'true');
+    const context = { institution: null, country: 'CA', region: 'Québec', year: 2007,
+      level: 'secondary', program: 'Secondary', unit: 'local', creditColumn: 'credit',
+      discipline: 'other', scale: 'unknown' };
+    provider.mockResolvedValueOnce(answer({ context, complete: true,
+      courses: [{ ...course, grade: '81' }, { ...course, grade: '70' }] }));
+    const { result, passes } = await analyze();
+    expect(passes).toBe(1);
+    expect(provider).toHaveBeenCalledTimes(1);
+    expect(result.recommendation).toMatchObject({ id: 'quebec', checkPercent: true });
+    expect(result.courses.map(c => [c.grade, c.letter, c.originalCredits])).toEqual([
+      ['81', null, '3'], ['70', null, '3'],
+    ]);
+  });
+
+  it('checks the file for missing entries even if a grading comparison is available', async () => {
+    const context = { institution: 'McGill University', country: 'CA', year: 2024,
+      level: 'undergraduate', unit: 'local', creditColumn: 'credit', discipline: 'other', scale: '100' };
+    provider.mockResolvedValueOnce(answer({ context, complete: true,
+      courses: [{ ...course, grade: '83' }, { ...course, grade: null }] }))
+      .mockResolvedValueOnce(answer(noChanges));
+    const { result, passes } = await analyze();
+    expect(passes).toBe(2);
+    expect(body(1).tools).toEqual([]);
+    expect(result.recommendation?.id).toBe('mcgill');
+    expect(result.courses[1].grade).toBeNull();
+  });
+
   it('ignores repairs to catalog-resolved rows, including when another course still lacks a weight', async () => {
     const context = { institution: 'Instituto Tecnológico de Matamoros', country: 'MX', year: 2018,
       level: 'undergraduate', program: 'Ingeniería Mecatrónica', unit: 'local', creditColumn: 'credit',

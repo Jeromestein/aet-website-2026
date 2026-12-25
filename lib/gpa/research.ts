@@ -5,7 +5,6 @@ import { z } from 'zod';
 import { GRADE_POINTS, parseGradePoints, type Grade } from '@/lib/crm/gpa';
 import { gradeFromText, pendingMark } from './courses';
 import { evaluateProgram } from './evaluate';
-import { matchGrade, numericGrade, parseGradeKey } from './grade-key';
 import { needsConversion, targetUnit, validateCredits } from './credit-validation';
 import { applyPrintedKey, applyReview, audit, corrections, type Extraction, type Reading } from './review';
 
@@ -124,27 +123,6 @@ const decision = corrections.extend({
     missingUnits: z.number().positive().max(1_000_000).nullable(),
   }).strict()).max(100),
 });
-
-// The second call sees only public metadata. Apply the returned scale locally
-// so no file, row or earned mark is sent to a web-enabled model.
-export function applyPublicScale(reading: Reading, sources: ReturnType<typeof citedSources>) {
-  const keys = sources.map(({ bands }) => parseGradeKey(bands));
-  const marks = new Set(reading.courses.map(row => row.grade?.trim()).filter(Boolean));
-  const gradeRules = [];
-  for (const mark of marks) {
-    if (!mark || gradeFromText(mark) || pendingMark.test(mark)) continue;
-    const matches = sources.flatMap((source, i) => {
-      const band = matchGrade(keys[i], mark);
-      if (numericGrade(mark)) return band ? [{ letter: band.letter, source: i + 1, basis: band.evidence }] : [];
-      return source.symbols.filter(s => s.original === mark)
-        .map(s => ({ letter: s.letter, source: i + 1, basis: mark + ' = ' + s.letter }));
-    });
-    if (!matches.length || matches.some(m => m.letter !== matches[0].letter)) continue;
-    gradeRules.push({ ...matches[0], originals: [mark] });
-  }
-  return adjudicate(reading, sources.map(({ title, url, finding }) => ({ title, url, finding, creditRates: [] })),
-    { complete: reading.complete, repairs: [], additions: [], creditRules: [], gradeRules });
-}
 
 export function adjudicate(reading: Reading, sources: Source[], value: unknown): Extraction {
   const edits = decision.parse(value);
