@@ -7,6 +7,7 @@ import { organizationFacts } from "@/lib/organization";
 import applicationMethods from "@/content/application-methods.json";
 import methodStyles from "./application-methods.module.css";
 import navigationStyles from "./navigation.module.css";
+import { HomeAction } from "./ui/home-action";
 
 import Image from "next/image";
 import { CardRail } from "./card-rail";
@@ -133,9 +134,9 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
   const locale = useLocale() as Locale;
   const email = applicationMethods[locale];
   const homeApply = variant === "home" ? (
-    <a className={`${navigationStyles.application} journey-apply-now`} href={applicationHref}>
+    <HomeAction className={`${navigationStyles.application} journey-apply-now`} href={applicationHref}>
       {t("navigation.apply")}
-    </a>
+    </HomeAction>
   ) : null;
   const [method, setMethod] = useState<"online" | "email">("online");
   const [ready, setReady] = useState(false);

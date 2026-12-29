@@ -36,8 +36,10 @@ The local homepage and Evaluation page share a four-step guide with
 [localized screenshots](../ASSETS.md#online-application-screenshots--december-29-2026)
 of the current form and Status uploader. Above 760px the homepage places the
 Online introduction beside the main heading and aligns the application button
-with the tabs. The homepage Online introduction and step 4 use the same
-Apply Now button style, label and destination as the header.
+with the tabs. The homepage header (desktop and mobile), both hero actions,
+the Online introduction and step 4, and the pre-evaluation link share
+[HomeAction](../components/ui/home-action.tsx). These tinted glass links retain
+their localized destinations and solid colors without WebGL.
 Switching methods keeps the heading and tabs in place. Email
 retains its full-width instructions below the tabs at all sizes.
 Local checks covered three languages, desktop scrolling, short windows,

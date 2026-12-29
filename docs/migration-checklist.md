@@ -547,8 +547,9 @@ These checks do not activate hosted Production.
   Evaluation and Expert Opinion Letters keep their two rows.
 - [x] Verify the localized homepage heading, starting price and standard
   turnaround on desktop and mobile with the existing hero actions.
-- [x] Match both homepage Online guide links to the header Apply Now button.
-  Verify the introduction and step 4 on desktop and mobile.
+- [x] Share tinted glass links across the homepage header, hero, Online
+  introduction, step 4 and pre-evaluation. Verify localized destinations,
+  desktop and mobile layouts, and the solid-color fallback without WebGL.
 - [x] Move rush availability, email response time and the BBB rating into the
   homepage hero. Remove the evaluation benefits panel and trailing contact row.
   Check the localized introduction about AET’s work since 2009 and other contact links.
