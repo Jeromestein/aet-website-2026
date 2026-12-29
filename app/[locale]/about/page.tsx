@@ -12,6 +12,7 @@ import { routing } from '@/i18n/routing';
 import { getPathname } from '@/i18n/navigation';
 import { ServicePage } from '@/components/service/service-page';
 import { CardRail } from '@/components/card-rail';
+import { TestimonialCarousel } from '@/components/testimonial-carousel';
 import { aboutContent, aboutPhotos } from '@/lib/about-content';
 import styles from './about.module.css';
 
@@ -64,13 +65,10 @@ export default async function AboutPage({ params }: Props) {
       <h2 id="clients-title">{c.sections.clients}</h2>
       <div className={styles.clients}><Image src="/images/about/clients.png" alt={c.clientsAlt} width={948} height={624} sizes="(max-width: 760px) 90vw, 850px" /></div>
     </section>
-    <div className={styles.resources}>
-      <section id="testimonials" aria-labelledby="about-testimonials-title"><h2 id="about-testimonials-title">{c.sections.testimonials}</h2>
-        <a href={`${getPathname({ locale, href: '/' })}#stories`}>{c.testimonialsLink}<ArrowRight size={18} aria-hidden="true" /></a>
-      </section>
-      <section id="careers" aria-labelledby="careers-title"><h2 id="careers-title">{c.sections.careers}</h2>
-        <a href={getPathname({ locale, href: '/career' })}>{c.careersLink}<ArrowRight size={18} aria-hidden="true" /></a>
-      </section>
-    </div>
+    <TestimonialCarousel id="testimonials" variant="embedded" title={c.sections.testimonials} />
+    <section id="careers" className={styles.careers} aria-labelledby="careers-title">
+      <h2 id="careers-title">{c.sections.careers}</h2>
+      <a href={getPathname({ locale, href: '/career' })}>{c.careersLink}<ArrowRight size={18} aria-hidden="true" /></a>
+    </section>
   </ServicePage>;
 }

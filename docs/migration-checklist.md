@@ -225,6 +225,9 @@ preserves migration history and acceptance evidence.
 - [x] Verify shared rail controls locally on mobile and desktop. Check disabled
   card arrows at both ends, testimonial wraparound and live range labels,
   keyboard navigation, native scrolling and reduced motion.
+- [x] Share the five homepage reviews with Credential Evaluation and About.
+  Verify both page indexes, desktop and mobile layouts, localized links to
+  `#stories` and `#testimonials` when changing languages, and the About careers link.
 - [x] Reuse the Status ID field and lookup button on Documents. Verify all three
   languages on mobile and desktop, including the pending state, retry and
   separate document checks with simulated responses.

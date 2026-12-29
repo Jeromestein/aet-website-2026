@@ -50,6 +50,7 @@ online application link is not an active workflow.
 | `components/pricing/pricing-table.tsx` | Price and shipping presentation from shared catalog records |
 | `components/scroll-stories.tsx` / `ProcessStory` | Credential Evaluation's Online/Email methods only |
 | `components/institution-carousel.tsx` | Shared institution presentation and configured selection |
+| `components/testimonial-carousel.tsx` | Use `variant="embedded"` and a unique section `id` for the five credential evaluation reviews. Use the same ID in the page index. |
 
 Keep locale content in `content/<service>/{en,zh,es}.json` with a provenance README.
 Prefer optional components over a large configuration engine. Extract only when

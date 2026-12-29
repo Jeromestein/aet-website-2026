@@ -10,7 +10,7 @@ type AboutContent = {
   timeline: { year: string; body: string; href?: string; linkLabel?: string }[];
   highlights: { title: string; body: string }[];
   photos: string[]; photoNote: string; clientsAlt: string; viewPhoto: string;
-  testimonialsLink: string; careersLink: string;
+  careersLink: string;
 };
 
 export const aboutContent: Record<Locale, AboutContent> = { en, zh, es };

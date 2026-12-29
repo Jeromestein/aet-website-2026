@@ -43,6 +43,10 @@ source asset; the owner marked it outdated and requested the homepage
 institution selection and shared carousel instead. This import does not reconcile historical
 claims or establish that external legacy pages will survive the domain migration.
 
+The evaluation page shares the [homepage reviews](../../components/testimonials.json)
+and their localized text in `messages/*.json`. The [recorded Google rating and source](../../ASSETS.md#client-testimonial-carousel--september-28-2026)
+apply to both placements.
+
 ## English Google Ads page
 
 Use [https://www.americantranslationservice.com/fce-google/](https://www.americantranslationservice.com/fce-google/)

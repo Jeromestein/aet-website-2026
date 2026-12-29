@@ -13,6 +13,7 @@ import { localizeContentLinks } from '@/lib/content-links';
 import { ServicePage, ServiceCopy as Copy } from '@/components/service/service-page';
 import { ProcessStory } from '@/components/scroll-stories';
 import { InstitutionCarousel } from '@/components/institution-carousel';
+import { TestimonialCarousel } from '@/components/testimonial-carousel';
 import { CardRail } from '@/components/card-rail';
 import { BenefitCard } from '@/components/benefit-card';
 import { ShippingOptions } from '@/components/pricing/shipping-options';
@@ -55,7 +56,8 @@ export default async function EvaluationPage({ params }: Props) {
   const copy = (html: string) => html.replace(/\{\{(\w+)\}\}/g, (_, key: string) => replacements[key] ?? '');
   const groups = [...evaluationGroups, { id: 'preEvaluation', rates: preEvaluation }];
 
-  return <ServicePage path={'/evaluation'} locale={locale} title={c.title} label={t('navigation.evaluation')} eyebrow={c.eyebrow} nav={c.nav}
+  return <ServicePage path={'/evaluation'} locale={locale} title={c.title} label={t('navigation.evaluation')} eyebrow={c.eyebrow}
+    nav={[...c.nav, { id: 'testimonials', label: t('home.testimonials.title') }]}
     actions={[{ label: t('home.hero.apply'), href: application }, { label: t('home.contact'), href: contactPath(locale) }]}>
     <ServiceStructuredData service={'evaluation'} locale={locale} />
           <section id="define" aria-labelledby="define-title" className={styles.section}>
@@ -118,6 +120,7 @@ export default async function EvaluationPage({ params }: Props) {
           <section id="sample" aria-labelledby="sample-title" className={styles.section}>
             <h2 id="sample-title">{c.samples.title}</h2><Copy html={c.samples.html} className={styles.sampleLinks} />
           </section>
+          <TestimonialCarousel id="testimonials" variant="embedded" />
           <InstitutionCarousel id="partners" variant="embedded" title={c.partners.title} contactLabel={t('home.contact')} />
   </ServicePage>;
 }

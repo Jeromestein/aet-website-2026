@@ -1,23 +1,41 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { organizationFacts } from "@/lib/organization";
 import { RailControls } from "./rail-controls";
 import reviews from "./testimonials.json";
 import styles from "./testimonial-carousel.module.css";
 
-export function TestimonialCarousel() {
+type Props = { id: string; variant?: "home" | "embedded"; title?: string };
+
+export function TestimonialCarousel({ id, variant = "home", title }: Props) {
   const t = useTranslations();
   const locale = useLocale();
+  const section = useRef<HTMLElement>(null);
   const rail = useRef<HTMLDivElement>(null);
+  const railId = `${id}-rail`;
+  const embedded = variant === "embedded";
+
+  useEffect(() => {
+    if (window.location.hash !== `#${id}`) return;
+    // Earlier sections change height when their tabs and scroll effects initialize.
+    const frame = requestAnimationFrame(() => section.current?.scrollIntoView({ behavior: "instant" }));
+    return () => cancelAnimationFrame(frame);
+  }, [id, locale]);
 
   return (
-    <section className={`${styles.section} section wrap`} id="stories" aria-labelledby="testimonials-title" aria-roledescription={t("controls.carousel")}>
+    <section
+      ref={section}
+      className={embedded ? styles.embedded : `${styles.section} section wrap`}
+      id={id}
+      aria-labelledby={`${id}-title`}
+      aria-roledescription={t("controls.carousel")}
+    >
       <div className={styles.heading}>
         <div>
-          <span className="eyebrow">{t("home.testimonials.eyebrow")}</span>
-          <h2 id="testimonials-title">{t("home.testimonials.title")}</h2>
+          {!embedded && <span className="eyebrow">{t("home.testimonials.eyebrow")}</span>}
+          <h2 id={`${id}-title`}>{title ?? t("home.testimonials.title")}</h2>
         </div>
         <div className={styles.googleRating}>
           <span className={styles.googleLabel}>{t("home.testimonials.google")}</span>
@@ -32,12 +50,12 @@ export function TestimonialCarousel() {
       <RailControls
         variant="testimonials"
         rail={rail}
-        railId="testimonial-rail"
+        railId={railId}
         className={styles.controls}
         previousLabel={t("home.testimonials.previous")}
         nextLabel={t("home.testimonials.next")}
       />
-      <div ref={rail} className={styles.rail} id="testimonial-rail" role="region" aria-label={t("home.testimonials.label")} tabIndex={0}>
+      <div ref={rail} className={styles.rail} id={railId} role="region" aria-label={t("home.testimonials.label")} tabIndex={0}>
         {reviews.map((review, index) => (
           <article data-rail-card className={styles.card} key={review.name} aria-label={t("home.testimonials.position", { index: index + 1, total: reviews.length, name: review.name })}>
             <div className={styles.person}>

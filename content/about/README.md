@@ -5,7 +5,7 @@
   legacy `americantranslationservice.com/e-aboutus-content.html` and
   `e-aboutus-content-zh.html`. Spanish is a new translation of the English source.
 - Retained all 11 dated history entries, the 10 in-scope highlights, client-logo
-  collection, photo captions, and testimonial/career entry points. Section titles
+  collection, photo captions, and Testimonials and Careers sections. Section titles
   and dates preserve the source; short highlight labels organize its original copy.
   The founder introduction repeats the source highlight without asserting that
   AET is a NACES member. Historical approvals remain dated source statements.
@@ -27,5 +27,5 @@
 - The footer links to the localized About route. Legacy `e-aboutus.php`,
   `e-aboutus-zh.php`, `e-aboutus-es.php`, `e_aboutus.html`, and `c_aboutus.html`
   permanently redirect to the matching locale; source section IDs are retained.
-  Testimonials link to the localized homepage's existing review section;
-  careers link to the new localized `/career` route.
+  The Testimonials section embeds the [five homepage reviews](../../components/testimonials.json)
+  under its original localized heading. Careers links to the localized `/career` route.

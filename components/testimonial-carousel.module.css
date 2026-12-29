@@ -17,21 +17,29 @@
 .person h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.5; margin: 0 0 4px; overflow-wrap: anywhere; }
 .stars { color: #ad6900; font-size: 1.125rem; letter-spacing: 3px; white-space: nowrap; }
 .card blockquote { margin: 0; }
-.card p { font-size: 1rem; line-height: 1.8; margin: 0; }
-.card p + p { margin-top: 20px; }
+.card blockquote p { font-size: 1rem; line-height: 1.8; }
 .controls { display: flex; align-items: center; justify-content: end; gap: 12px; margin-bottom: 24px; }
 .controls > span { margin-right: auto; color: var(--muted); font-size: .875rem; }
 .controls button { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); cursor: pointer; }
 .controls button:hover { border-color: var(--action-blue); background: var(--blue); }
 .controls button:focus-visible, .rail:focus-visible { outline: 3px solid var(--action-blue); outline-offset: 4px; }
+.embedded { margin-bottom: 48px; }
+.embedded .heading { margin-bottom: 24px; }
+.embedded .heading h2 { font-size: clamp(27px, 3vw, 38px); line-height: 1.25; letter-spacing: -.025em; }
+.embedded .card { padding: 28px; border-radius: 22px; }
+.embedded .person { margin-bottom: 20px; }
 @media (max-width: 760px) {
   .section { padding-top: 8px; }
   .heading { display: block; margin-bottom: 28px; }
   .googleRating { margin-top: 24px; padding: 20px 0 0; border-left: 0; border-top: 1px solid var(--line); }
   .rail { gap: 16px; }
   .card { flex-basis: 88%; padding: 28px 24px; border-radius: 24px; }
+  .embedded .card { padding: 24px; }
   .card:last-child { margin-right: 12%; }
   .person { align-items: start; gap: 12px; }
+}
+@media (max-width: 600px) {
+  .embedded { margin-bottom: 28px; }
 }
 
 .translationNote { margin-top: 16px; font-size: .75rem; color: var(--muted); line-height: 1.5; }

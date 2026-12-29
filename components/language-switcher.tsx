@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, ChevronDown, Globe2 } from "lucide-react";
-import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { getPathname, Link, usePathname } from "@/i18n/navigation";
 import { languageLabels, languageNames, routing, type Locale } from "@/i18n/routing";
 import styles from "./navigation.module.css";
 
@@ -20,9 +21,12 @@ export function LanguageOptions({ onSelect }: { onSelect?: () => void }) {
         onClick={(event) => {
           if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           event.preventDefault();
+          const { search, hash } = window.location;
+          // Link syncs the locale cookie. Avoid redirects that drop section fragments.
+          const target = hash ? getPathname({ locale: language, href: pathname }) : event.currentTarget.pathname;
           onSelect?.();
           startTransition(() => {
-            router.replace(`${pathname}${window.location.search}${window.location.hash}`, { locale: language, scroll: false });
+            router.replace(`${target}${search}${hash}`, { scroll: false });
           });
         }}>
         {languageNames[language]}{locale === language && <Check size={16} aria-hidden="true" />}
