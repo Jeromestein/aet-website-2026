@@ -9,6 +9,7 @@ import { countryName, educationDetails } from '@/lib/crm/detail-presentation';
 import { formatPaymentTime } from '@/lib/crm/paid-at';
 import { serviceBadgeLabel } from '@/lib/crm/service-badge';
 import { resultPath } from '@/lib/preeval/domain';
+import { legacyAppOrigin } from '@/lib/site-origin';
 import { useLegacyCaption } from './application-status';
 import { CaseDocuments } from './documents';
 import { SupportingDocumentRow } from './supporting-document-row';
@@ -109,9 +110,12 @@ function PaymentDetails({ row, payment }: { row: WorkspaceRow; payment?: History
   );
 }
 
-type Props = HistorySource & { initialTab: string; onClose: () => void; onRefresh: () => void };
+type Props = HistorySource & { legacyStatusLinks?: boolean; initialTab: string; onClose: () => void; onRefresh: () => void };
 
-function historyStatusHref(row: WorkspaceRow) {
+function historyStatusHref(row: WorkspaceRow, legacyStatusLinks = false) {
+  if (row.kind === 'formal' && row.localCurrent === undefined && legacyStatusLinks) {
+    return legacyAppOrigin + resultPath('en', row.id);
+  }
   // Only Local Live's staff lookup supports unmigrated pre-evaluations.
   if (row.kind === 'formal' ||
       (row.kind === 'preeval' && row.localCurrent !== undefined && row.status !== 'draft')) {
@@ -157,7 +161,7 @@ export default function HistoryDrawer(props: Props) {
             paymentStatus={row.payment_status}
             statusRow={row.localCurrent ? undefined : row}
             caption={row.localCurrent ? 'Production application · Read only' : legacyCaption(row.kind)}
-            statusHref={historyStatusHref(row)}
+            statusHref={historyStatusHref(row, props.legacyStatusLinks)}
             copyStatusLink={kind === 'preeval'}
             tabs={tabs}
             tab={tab}

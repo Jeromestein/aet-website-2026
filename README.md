@@ -64,7 +64,8 @@ any environment. Closed pages show local contact information and retain the URL
 for retry. The application APIs return 503. Leave this variable unset for configured
 local/Preview testing. The gate never migrates data or configures providers.
 
-Production marketing links stay on the legacy portal until an approved deployment
+Production Apply links and historical formal Status links in CRM and fee emails
+stay on the legacy portal until an approved deployment
 sets `PUBLIC_EVALUATION_LINKS_ENABLED=true`. Local and Preview links open the
 localized unified form. See [link cutover](docs/development.md#application-domains-and-staff-urls).
 Staff accounts and office permissions protect CRM. `/admin/calendar` remains public.

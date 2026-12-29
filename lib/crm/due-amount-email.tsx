@@ -15,7 +15,8 @@ import {
 import { officeCc } from '../email/office-routing';
 import type { EmailTransport } from '../email/delivery';
 import { resultPath } from '../preeval/domain';
-import { siteOrigin } from '../site-origin';
+import { legacyEvaluationLinks } from '../public-application';
+import { legacyAppOrigin, siteOrigin } from '../site-origin';
 import { configuration, required } from '../preeval/config';
 import { applicationRecipient } from '../preeval/recipients';
 import { services } from './live-domain';
@@ -39,7 +40,7 @@ export async function notifyDueAmount(saved: SavedFee, transport: EmailTransport
   const recipient = paymentPreview() ? 'delivered@resend.dev' : applicationRecipient(saved.email);
   const cc = config.production ? officeCc(saved.office ?? '', recipient) : [];
   const origin = config.production ? siteOrigin : config.origin;
-  const statusUrl = origin + resultPath('en', saved.id);
+  const statusUrl = (legacyEvaluationLinks(config.production) ? legacyAppOrigin : origin) + resultPath('en', saved.id);
   const action = { href: statusUrl, label: 'View Status' };
   const html = await render(
     <BrandedEmailLayout

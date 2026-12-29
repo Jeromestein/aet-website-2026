@@ -42,7 +42,7 @@ const descriptions: Partial<Record<WorkspaceView, string>> = { equivalency: 'Rev
 const showOverviewCards = false;
 type Modal = 'payment' | 'import' | null;
 
-export default function CRMWorkspace({ emailPreviewEnabled=false, canAccessTest=false, preview=false, initialView = 'applications', initialCase = null }: { emailPreviewEnabled?:boolean; canAccessTest?:boolean; preview?:boolean; initialView?: WorkspaceView; initialCase?: CaseReference | null }) {
+export default function CRMWorkspace({ legacyStatusLinks=false, emailPreviewEnabled=false, canAccessTest=false, preview=false, initialView = 'applications', initialCase = null }: { legacyStatusLinks?:boolean; emailPreviewEnabled?:boolean; canAccessTest?:boolean; preview?:boolean; initialView?: WorkspaceView; initialCase?: CaseReference | null }) {
   const [view, setView] = useState(initialView), [filter, setFilter] = useState<WorkspaceFilter>('all');
   const isList = view === 'applications' || view === 'formal' || view === 'equivalency';
   const [search, setSearch] = useState(''), [office, setOffice] = useState('all'), [sort, setSort] = useState('newest'), [page, setPage] = useState(1);
@@ -257,7 +257,7 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, canAccessTest=
     </div>
     {selected && snapshot && (
       historySource ? (
-        <HistoryDrawer key={selected.kind + selected.id} {...historySource} initialTab={detailTab}
+        <HistoryDrawer key={selected.kind + selected.id} {...historySource} initialTab={detailTab} legacyStatusLinks={legacyStatusLinks}
           onClose={() => setSelected(null)} onRefresh={() => { setSelected(null); refresh(); }} />
       ) : selected.historical ? null : isIntake ? (
         <IntakeDrawer key={selected.id} id={selected.id} initial={selectedRow}

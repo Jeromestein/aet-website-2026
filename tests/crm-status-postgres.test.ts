@@ -767,7 +767,15 @@ describe.skipIf(!bin)('CRM application editing on disposable PostgreSQL', () => 
       expect(test.send).toHaveBeenCalledTimes(receipt.ok ? 0 : 1);
       expect(await admin`select id from aet_crm.audit`).toHaveLength(1);
     });
-    it('A1 commits exactly one competing edit and sends the persisted value to the saved recipient', async () => {
+    it.each([undefined, 'false', 'true'])('A1 commits one competing edit and sends the saved fee with link cutover %s', async (flag) => {
+      vi.stubEnv('PUBLIC_EVALUATION_LINKS_ENABLED', flag);
+      try {
+        await verifyFeeUpdate(flag === 'true' ? 'www' : 'app');
+      } finally {
+        vi.unstubAllEnvs();
+      }
+    });
+    async function verifyFeeUpdate(host: 'www' | 'app') {
       const responses = await Promise.all([setFee(9550), setFee(9550)]);
       expect(responses.map((r) => r.status).sort()).toEqual([200, 409]);
       expect(Number(await fee())).toBe(9550);
@@ -783,11 +791,11 @@ describe.skipIf(!bin)('CRM application editing on disposable PostgreSQL', () => 
         cc: expect.arrayContaining(['boston@aet21.com']),
       });
       expect(mail.html).toContain('$95.50');
-      const href = 'href="https://www.americantranslationservice.com/status?applicationId=' + id + '"';
+      const href = 'href="https://' + host + '.americantranslationservice.com/status?applicationId=' + id + '"';
       expect(mail.html.split(href)).toHaveLength(5); // Both buttons, the inline link and the footer.
-      expect(mail.html).not.toContain('app.americantranslationservice.com');
+      expect(mail.html.split('/status?applicationId=')).toHaveLength(5);
       expect(mail.html).not.toContain('checkout.stripe.com');
-    });
+    }
     it('A2 keeps zero distinct from null and skips both notices', async () => {
       const zero = await (await setFee(0)).json();
       expect(zero).toMatchObject({ amount: 0, notice: 'skipped' });

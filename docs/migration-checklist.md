@@ -410,9 +410,10 @@ These checks do not activate hosted Production.
   the four fee email links with a mocked transport. Confirm the original ID,
   Preview isolation, historical Dropbox context, saved amount, file retry and
   office contact when payment is unavailable. No live messages or charges.
-- [ ] Before deploying the new CRM and email destinations, verify signed-out
+- [ ] Before enabling `PUBLIC_EVALUATION_LINKS_ENABLED`, verify signed-out
   historical Status, file access and payment readiness or a staffed fallback
-  on the main site. The marketing link setting does not gate these destinations.
+  on the main site. The same setting switches Apply links, historical formal
+  CRM links and all four Status links in new fee notices.
 
 - [x] Open Status from a historical formal case in the local CRM on desktop
   and mobile. Confirm the new tab shows the same application on the AET site.
