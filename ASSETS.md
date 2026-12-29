@@ -1,5 +1,12 @@
 # Asset and content provenance
 
+## Evaluation hero
+
+`public/images/evaluation-diplomas.webp` is a 1402 × 1122 transparent
+illustration generated with imagegen for the Evaluation page and encoded
+as WebP at quality 89. The diplomas and transcripts are fictional and
+contain no customer records.
+
 ## Zelle recipient QR code
 
 `public/payment/zelle-info.png` is an unchanged copy of

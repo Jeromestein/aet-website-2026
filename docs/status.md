@@ -30,6 +30,11 @@ layout checks covered all 134 sitemap URLs and 33 additional customer URLs.
 Local routing tests used simulated request headers. Staff pages retain their
 own layout.
 
+The local Evaluation hero shows the standard starting price, turnaround and
+same-day option alongside a [diploma illustration](../ASSETS.md#evaluation-hero).
+The $19.88 link below the actions opens the localized application with
+pre-evaluation selected.
+
 The local homepage lists pre-evaluation results within 24 hours at less than
 20% of the cost of a Credential Evaluation. The Evaluation rate table still
 lists 24–48 hours.

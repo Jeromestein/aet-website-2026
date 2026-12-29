@@ -156,6 +156,15 @@
     "choose": "Choose language",
     "label": "Language"
   },
+  "evaluationHero": {
+    "title": "Foreign Credential Evaluation for Jobs, Immigration and Schools",
+    "image": "Diplomas and academic transcripts stacked on a navy folder",
+    "intro": "Find out what your degree equals in the U.S.",
+    "price": "From {price}, ready in {days} business days.",
+    "sameDay": "Same-day service available.",
+    "question": "Not sure what you need?",
+    "preEvaluation": "Get a pre-evaluation for {total}."
+  },
   "home": {
     "skip": "Skip to content",
     "contact": "Contact Us",

@@ -2,6 +2,7 @@ import { applicationContentLinks, publicApplicationHref } from '@/lib/public-app
 import { ServiceStructuredData } from '@/components/service/service-structured-data';
 import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -61,7 +62,25 @@ export default async function EvaluationPage({ params }: Props) {
   const copy = (html: string) => html.replace(/\{\{(\w+)\}\}/g, (_, key: string) => replacements[key] ?? '');
   const groups = [...evaluationGroups, { id: 'preEvaluation', rates: preEvaluation }];
 
-  return <ServicePage path={'/evaluation'} locale={locale} title={c.title} label={t('navigation.evaluation')} eyebrow={c.eyebrow}
+  return <ServicePage path={'/evaluation'} locale={locale} title={t('evaluationHero.title')} label={t('navigation.evaluation')} eyebrow={c.eyebrow}
+    heroImage={<Image
+      src="/images/evaluation-diplomas.webp" alt={t('evaluationHero.image')}
+      width={1402} height={1122} sizes="(max-width: 760px) 70vw, (max-width: 1392px) 40vw, 530px"
+      loading="eager"
+    />}
+    heroDescription={<>
+      {t('evaluationHero.intro')}
+      <strong className="hero-price">{t('evaluationHero.price', {
+        price: replacements.documentPrice, days: documentEvaluationStandard.businessDays,
+      })}</strong>
+      <span className="hero-reply">{t('evaluationHero.sameDay')}</span>
+    </>}
+    afterActions={<>
+      {t('evaluationHero.question')}{' '}
+      <a href={publicApplicationHref(locale, 'pre-evaluation')}>
+        {t('evaluationHero.preEvaluation', { total: formatMoney(TOTAL_CENTS / 100, locale) })}
+      </a>
+    </>}
     nav={[...c.nav, { id: 'testimonials', label: t('home.testimonials.title') }]}
     actions={[{ label: t('home.hero.apply'), href: application }, { label: t('home.contact'), href: contactPath(locale) }]}>
     <ServiceStructuredData service={'evaluation'} locale={locale} />

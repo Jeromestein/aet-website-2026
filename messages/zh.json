@@ -156,6 +156,15 @@
     "choose": "选择语言",
     "label": "语言"
   },
+  "evaluationHero": {
+    "title": "海外学历认证，助您求职、移民和升学",
+    "image": "深蓝色文件夹上叠放的毕业证书和成绩单",
+    "intro": "了解您的海外学历相当于美国的什么学位。",
+    "price": "{price} 起，{days} 个工作日出报告。",
+    "sameDay": "可加急，当天出报告。",
+    "question": "不确定需要哪种评估？",
+    "preEvaluation": "先做学历预评估，费用为 {total}。"
+  },
   "home": {
     "skip": "跳至正文",
     "contact": "联系我们",

@@ -112,6 +112,10 @@ between figures/labels and keep explanations 16px. Widen cards instead of shrink
 
 ## Hero, imagery and service components
 
+- The Evaluation hero shares the homepage price and turnaround typography.
+  Place the diploma illustration to the right of the copy, moving it below
+  the pre-evaluation link at 760px and narrower. Keep the link directly
+  beneath the service actions.
 - Hero: three heading lines on wide desktops, natural smaller-screen wrapping;
   Chinese uses two balanced lines. Copy may span 680px, supporting text 620px,
   with the desktop paragraph around 510px to avoid the portrait. Grow the section

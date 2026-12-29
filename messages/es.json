@@ -156,6 +156,15 @@
     "choose": "Elegir idioma",
     "label": "Idioma"
   },
+  "evaluationHero": {
+    "title": "Evaluación de credenciales extranjeras para empleo, inmigración y estudios",
+    "image": "Diplomas y expedientes académicos apilados sobre una carpeta azul marino",
+    "intro": "Descubra a qué equivale su título en EE. UU.",
+    "price": "Desde {price}, con entrega en {days} días hábiles.",
+    "sameDay": "Servicio disponible el mismo día.",
+    "question": "¿No sabe qué servicio necesita?",
+    "preEvaluation": "Solicite una evaluación preliminar por {total}."
+  },
   "home": {
     "skip": "Ir al contenido",
     "contact": "Contáctenos",

@@ -16,8 +16,9 @@ export function ServiceCopy({ html, className = '' }: { html: string; className?
   return <div className={`${styles.copy} ${className}`} dangerouslySetInnerHTML={{ __html: renderContactReferences(html, locale) }} />;
 }
 
-export async function ServicePage({ path, locale, title, titleLang, label, eyebrow, nav, actions, children }: {
+export async function ServicePage({ path, locale, title, titleLang, label, eyebrow, nav, actions, heroImage, heroDescription, afterActions, children }: {
   path: string; locale: Locale; title: string; titleLang?: string; label: string; eyebrow?: string;
+  heroImage?: ReactNode; heroDescription?: ReactNode; afterActions?: ReactNode;
   nav: readonly PageIndexItem[]; actions: { label: string; href: string }[]; children: ReactNode;
 }) {
   const t = await getTranslations();
@@ -26,12 +27,19 @@ export async function ServicePage({ path, locale, title, titleLang, label, eyebr
     <a className="skip-link" href="#main-content">{t('home.skip')}</a>
     <Navigation />
     <main id="main-content" className={styles.page}>
-      <header className={styles.hero}><div className="wrap"><div className={styles.heroInner}>
-        <Breadcrumb locale={locale} title={label} className={styles.breadcrumb} />
-        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
-        <h1 lang={titleLang}>{title}</h1>
-        <div className={styles.actions}>{actions.map(action => <a key={action.href} className="button" href={action.href}>{action.label}</a>)}</div>
-      </div></div></header>
+      <header className={styles.hero}>
+        <div className={heroImage ? `wrap ${styles.heroGrid}` : 'wrap'}>
+          <div className={styles.heroInner}>
+            <Breadcrumb locale={locale} title={label} className={styles.breadcrumb} />
+            {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+            <h1 lang={titleLang}>{title}</h1>
+            {heroDescription && <p className="hero-description">{heroDescription}</p>}
+            <div className={styles.actions}>{actions.map(action => <a key={action.href} className="button" href={action.href}>{action.label}</a>)}</div>
+            {afterActions && <p className={styles.afterActions}>{afterActions}</p>}
+          </div>
+          {heroImage && <div className={styles.heroImage}>{heroImage}</div>}
+        </div>
+      </header>
       <div className={`wrap ${styles.layout}`}>
         <nav className={styles.index} aria-label={t('pricing.onPage')}>
           <PageIndexHeading>{t('pricing.onPage')}</PageIndexHeading>
