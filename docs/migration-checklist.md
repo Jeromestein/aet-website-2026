@@ -501,6 +501,10 @@ These checks do not activate hosted Production.
   Verify office selection, localized Zelle instructions, transfer reporting,
   CRM confirmation and dismissal, Stripe switching, retries, refund ordering
   and duplicate-payment guards with synthetic data and disposable PostgreSQL.
+- [x] Verify local desktop and mobile Zelle instructions on Payment and Status.
+  Check QR decoding without a download action for the Miami and California
+  recipient, manual-only offices, simulated recipients and the saved amount
+  and memo on synthetic Status orders.
 - [x] Verify local Status on desktop and mobile with a temporary upload,
   reload and cleanup, Stripe sandbox checkout, Zelle instructions and reset,
   and an expired historical payment. Keep hosted files and payments unchanged.

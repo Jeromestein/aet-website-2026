@@ -402,7 +402,7 @@ export function OrderPayment({ record, locale, expired, now = Date.now(), onRefr
               />
               {!stripe && recipient && key ? (
                 <>
-                  <ZelleInstructions locale={locale} office={key} order={recipient} />
+                  <ZelleInstructions locale={locale} office={key} order={recipient} amountDue={money(amount)} />
                   <button
                     type="button"
                     className={`${s.portal} ${s.zelleAction}`}

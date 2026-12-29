@@ -3,7 +3,7 @@
 import { usePaymentOffice } from './office-selection';
 import { useState } from 'react';
 import Image from 'next/image';
-import { Check, Copy } from 'lucide-react';
+import { Check, Copy, ScanLine } from 'lucide-react';
 import type { Locale } from '@/i18n/routing';
 import type { PaymentOffice, PaymentContent } from '@/lib/payment';
 import { paymentCopy } from '@/lib/payment-copy';
@@ -14,49 +14,58 @@ import styles from '@/app/[locale]/payment/payment.module.css';
 const offices: PaymentOffice[] = ['miami', 'california', 'boston', 'nyc'];
 const messages = {
   zh: {
+    amount: '应付金额',
     memo: '转账备注',
     copy: '复制',
     copied: '已复制',
     manual: '请手动复制',
     test: '测试模式，请勿实际转账。',
-    scan: '也可以扫码付款',
+    scan: '扫码付款',
+    manualTitle: '使用 Zelle 邮箱手动转账',
     steps: [
-      '打开银行手机应用，进入 Zelle。',
-      '使用 Zelle 扫码功能扫描此二维码。',
-      '核对收款人，输入金额并发送付款。',
+      '在手机银行中打开 Zelle。',
+      '扫描二维码，核对收款人信息。',
+      '输入账单金额，确认后转账。',
     ],
+    orderStep: '填写上方金额和备注，确认后转账。',
     back: '转账后请返回本页，点击“我已完成转账”，由办公室核对到账。',
-    include: '请在转账备注中填写上方识别码，以便办公室匹配申请。',
+    include: '请将此识别码填入 Zelle 备注栏，方便办公室核对到账。',
   },
   en: {
+    amount: 'Amount due',
     memo: 'Payment memo',
     copy: 'Copy',
     copied: 'Copied',
     manual: 'Copy manually',
     test: 'Test only. Do not send money.',
-    scan: 'Or pay by QR code',
+    scan: 'Pay by QR Code',
+    manualTitle: 'Enter the Recipient Manually',
     steps: [
       'Open Zelle in your mobile banking app.',
-      'Use the Zelle scanner to scan this code.',
-      'Check the recipient, enter the amount and send.',
+      'Scan the QR code and verify the recipient.',
+      'Enter the amount on your invoice, review and send.',
     ],
+    orderStep: 'Enter the amount above, add the payment memo, review and send.',
     back: 'Return here after sending and select “I sent the transfer” for office verification.',
-    include: 'Include the code above in the memo so your office can match this payment.',
+    include: 'Add this code to the Zelle memo so your office can match the payment to your application.',
   },
   es: {
+    amount: 'Importe a pagar',
     memo: 'Referencia de pago',
     copy: 'Copiar',
     copied: 'Copiado',
     manual: 'Copie manualmente',
     test: 'Solo para pruebas. No envíe dinero.',
-    scan: 'También puede pagar con código QR',
+    scan: 'Pagar con código QR',
+    manualTitle: 'Ingresar los datos del destinatario manualmente',
     steps: [
       'Abra Zelle en la aplicación móvil de su banco.',
-      'Escanee este código con el lector de Zelle.',
-      'Verifique el destinatario, ingrese el importe y envíe.',
+      'Escanee el código QR y verifique el destinatario.',
+      'Ingrese el importe de su factura, revise los datos y envíe el pago.',
     ],
+    orderStep: 'Ingrese el importe y la referencia indicados arriba, revise los datos y envíe el pago.',
     back: 'Después de enviar el pago, vuelva aquí y seleccione “Ya hice la transferencia” para que su oficina lo verifique.',
-    include: 'Incluya el código anterior en la referencia para que su oficina pueda identificar el pago.',
+    include: 'Incluya este código en la referencia de Zelle para que su oficina pueda identificar el pago.',
   },
 };
 
@@ -91,16 +100,22 @@ export function ZelleOffices({ locale }: { locale: Locale }) {
 }
 
 type Props = { locale: Locale; office: PaymentOffice } & (
-  { order: Transfer; onOffice?: never } | { order?: never; onOffice: (office: PaymentOffice) => void }
+  | { order: Transfer; amountDue: string; onOffice?: never }
+  | { order?: never; amountDue?: never; onOffice: (office: PaymentOffice) => void }
 );
-export function ZelleInstructions({ locale, office, order, onOffice }: Props) {
+export function ZelleInstructions({ locale, office, order, amountDue, onOffice }: Props) {
   const copy: PaymentContent['alternatives'] = paymentCopy[locale].alternatives;
   const t = messages[locale];
   const details = paymentBankDetails.zelle,
     recipient = details.offices[office];
   const email = order?.email ?? recipient.email;
   const business = order?.businessName ?? details.businessName;
-  const qr = !order?.test && email === 'info@aet21.com';
+  // The bank-issued image identifies one recipient. Never substitute it for another office.
+  const qr =
+    (office === 'miami' || office === 'california') &&
+    (!order || order.test === false) &&
+    email === recipient.email &&
+    email === 'info@aet21.com';
   return (
     <div className={styles.zelle}>
       <div className={styles.instructionCard}>
@@ -150,38 +165,45 @@ export function ZelleInstructions({ locale, office, order, onOffice }: Props) {
               <CopyValue key={email} label={copy.zelleEmail} locale={locale} value={email} />
             </dd>
           </div>
-          {order && (
-            <div>
-              <dt>{t.memo}</dt>
-              <dd>
-                <CopyValue key={order.memo} label={t.memo} locale={locale} value={order.memo} />
-              </dd>
-            </div>
-          )}
         </dl>
-        {order && <p className={styles.memoNote}>{t.include}</p>}
+        {order && (
+          <div className={styles.transfer}>
+            <dl>
+              <div>
+                <dt>{t.amount}</dt>
+                <dd className={styles.transferAmount}>{amountDue}</dd>
+              </div>
+              <div>
+                <dt>{t.memo}</dt>
+                <dd>
+                  <CopyValue key={order.memo} label={t.memo} locale={locale} value={order.memo} />
+                </dd>
+              </div>
+            </dl>
+            <p>{t.include}</p>
+          </div>
+        )}
         {qr && (
           <div className={styles.zelleQr}>
+            <h4><ScanLine size={22} aria-hidden="true" />{t.scan}</h4>
             <Image
+              className={styles.qrImage}
               src="/payment/zelle-info.png"
-              width={192}
-              height={192}
+              width={216}
+              height={216}
               alt={'Zelle QR · ' + email}
               unoptimized
             />
-            <div>
-              <h4>{t.scan}</h4>
-              <ol className={styles.steps}>
-                {t.steps.map((step) => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ol>
-            </div>
+            <ol>
+              <li>{t.steps[0]}</li>
+              <li>{t.steps[1]}</li>
+              <li>{order ? t.orderStep : t.steps[2]}</li>
+            </ol>
           </div>
         )}
       </div>
       <div className={styles.instructionCard}>
-        <h3>{copy.stepsTitle}</h3>
+        <h3>{qr ? t.manualTitle : copy.stepsTitle}</h3>
         <ol className={styles.steps}>
           {copy.steps.map((step, i) => (
             <li key={step}>

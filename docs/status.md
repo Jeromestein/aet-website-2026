@@ -417,8 +417,11 @@ historical tariff. An estimate never becomes a balance due. CRM and Status
 support [both historical folder spellings](dropbox.md#historical-formal-documents-in-crm)
 when an evaluee name ends in spaces. [Order payments](legacy-status-payment.md)
 share the payment selector and office-specific Zelle instructions with the
-standalone Payment page. Status fixes the amount and handling office to the
-application. Switching between online payment and Zelle bank transfer keeps
+standalone Payment page. Locally, Miami and California show a QR
+code only for the verified recipient. Boston, New York and simulated orders
+keep manual instructions. Status groups the saved Zelle amount and copyable
+memo together and locks the office to the application.
+Switching between online payment and Zelle bank transfer keeps
 the action button aligned as the fee breakdown changes.
 Current Stripe settlement stays in place. Historical Stripe and
 Zelle and current Zelle require Production opt-in. Historical orders retain

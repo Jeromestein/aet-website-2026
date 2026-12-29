@@ -173,6 +173,9 @@ it('shares the localized six steps and limits the QR code to the matching recipi
     const html = officeGuide(office);
     const qr = office === 'miami' || office === 'california';
     expect(html.includes('zelle-info.png')).toBe(qr);
+    expect(html).not.toContain('download=');
+    expect(html).not.toContain('保存二维码');
+    expect(html).not.toContain('应付金额');
     expect(html).toContain(qr ? 'info@aet21.com' : 'boston@aet21.com');
     expect(html).toContain('Bank of America');
     expect(html).not.toContain('Chase');
@@ -184,6 +187,7 @@ it('shares the localized six steps and limits the QR code to the matching recipi
       <ZelleInstructions
         locale={locale}
         office="miami"
+        amountDue="$125.50"
         order={{
           memo: 'AET-0123456789AB',
           email: 'transfer@example.invalid',
@@ -193,10 +197,45 @@ it('shares the localized six steps and limits the QR code to the matching recipi
       />,
     );
     expect(test).toContain('AET-0123456789AB');
+    expect(test).toContain('$125.50');
     expect(test).not.toContain('zelle-info.png');
+    expect(test).not.toContain('download=');
     expect(test).not.toContain('@aet21.com');
     expect(test).not.toContain('aria-pressed');
     expect(test.match(/<li>/g)).toHaveLength(6);
+  }
+});
+
+it('shows the locked Zelle amount and memo, with a QR only for the verified office and recipient', () => {
+  const info = 'info@aet21.com';
+  const boston = 'boston@aet21.com';
+  for (const [office, email, test, showQr] of [
+    ['miami', info, false, true],
+    ['california', info, false, true],
+    ['boston', boston, false, false],
+    ['nyc', boston, false, false],
+    ['nyc', info, false, false],
+    ['boston', info, false, false],
+    ['miami', boston, false, false],
+    ['california', info, true, false],
+  ] as const) {
+    const html = renderToStaticMarkup(
+      <ZelleInstructions
+        office={office}
+        locale="en"
+        order={{ email, test, memo: 'AET-0123456789AB', businessName: 'American Education and Translation Services' }}
+        amountDue="$125.50"
+      />,
+    );
+    expect(html).toContain('Amount due');
+    expect(html).toContain('$125.50');
+    expect(html).toContain('AET-0123456789AB');
+    expect(html).toContain('Copy Payment memo');
+    expect(html).not.toContain('aria-pressed');
+    expect(html.includes('src="/payment/zelle-info.png"')).toBe(showQr);
+    expect(html).not.toContain('href="/payment/zelle-info.png"');
+    expect(html).not.toContain('download=');
+    expect(html.includes('add the payment memo')).toBe(showQr);
   }
 });
 
