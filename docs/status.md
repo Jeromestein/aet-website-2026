@@ -147,8 +147,12 @@ matched 40 consecutive Miami cases across the first two batches. Production
 now has the staff-scoped history batch function and all six feed indexes.
 The [database verification](archive/crm-feed-indexes-2026-12-21.md) matched
 the second batch against full history for three staff accounts.
-In the local CRM, list search expands beside the filters on desktop and above
-them on phones. Both layouts were checked for typing and focus return on close.
+The local CRM uses a floating [GlassTabBar](../components/crm/workspace.tsx)
+for All, Paid and Completed. Search expands beside it on desktop and above
+it on phones. The [drawer](../components/crm/case-navigation.tsx) and
+[standalone sample](../components/crm/crm-preview.tsx) use text-only GlassTabs
+with a hybrid surface. Local checks covered both layouts, switching
+sections, clearing filters and returning focus on search close.
 The desktop and mobile CRM share **All Applications**, **Credential Evaluation**
 (formal and imported orders) and **Pre-Evaluation**. All retain office restrictions.
 GPA Calculator opens in the same tab at `/admin/gpa-calculator` and shares
@@ -243,8 +247,7 @@ Date and month pickers support wheel input with reduced motion enabled.
 Shared controls use the [Liquid Glass 4.0.7 baseline](archive/liquid-glass-2026-12-29.md)
 with the existing liquid surface. [Checkbox and Radio](../components/ui/form-choice.tsx)
 share native input handling and one check renderer. Selects scroll immediately
-when wrapped or grouped options exceed the available height. The optional
-floating tab bar has no live placement.
+when wrapped or grouped options exceed the available height.
 Glass controls reuse background snapshots during distant pointer movement
 and omit unused WebGL depth and stencil buffers.
 Glass buttons keep their shadows stable during pulls and refresh rim reflections

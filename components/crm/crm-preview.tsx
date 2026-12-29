@@ -15,6 +15,7 @@ import { CaseDetailHeader } from './case-detail-header';
 import { ReviewFields, ReviewSection } from '@/components/application/review-parts';
 import { ActivityHistory, CaseOverview, EducationHistory } from './record-details';
 import { NavigationButton } from './case-navigation';
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 import s from './crm.module.css';
 
 type View = 'applications' | 'payments' | 'equivalency' | 'documents';
@@ -290,13 +291,16 @@ export default function CRMPreview() {
 
         <section className={s.tablePanel} aria-label={viewNames[view] + ' list'}>
           <div className={s.panelHeader}>
-            {view === 'applications' || view === 'equivalency' ? <div className={s.tabs} role="group" aria-label="Application status filter">
-              {([
-                ['all', 'All applications', candidates.length],
-                ['attention', 'Needs attention', candidates.filter(needsAttention).length],
-                ['processing', 'In progress', candidates.filter(row => row.stage === 'processing').length],
-                ['completed', 'Completed', candidates.filter(row => row.stage === 'completed').length],
-              ] as const).map(([value, label, count]) => <button key={value} aria-pressed={filter === value} className={filter === value ? s.tabActive : ''} onClick={() => { setFilter(value); setPage(1); }}>{label}<span>{count}</span></button>)}
+            {view === 'applications' || view === 'equivalency' ? <div className={s.detailTabViewport} data-crm-glass-ui="">
+              <GlassTabs<Filter> aria-label="Application status filter" surface="hybrid"
+                className={s.crmTabTrack} highlightClassName={s.crmTabLens}
+                value={filter} onValueChange={value => { setFilter(value); setPage(1); }}
+                options={[
+                  { value: 'all', label: `All applications (${candidates.length})` },
+                  { value: 'attention', label: `Needs attention (${candidates.filter(needsAttention).length})` },
+                  { value: 'processing', label: `In progress (${candidates.filter(row => row.stage === 'processing').length})` },
+                  { value: 'completed', label: `Completed (${candidates.filter(row => row.stage === 'completed').length})` },
+                ]} />
             </div> : <h2>{view === 'payments' ? 'Payment Requests' : 'Client Documents'}<span>{view === 'payments' ? visiblePayments.length : scoped.flatMap(row => row.documents).length}</span></h2>}
             {(view === 'applications' || view === 'equivalency') && <button className={s.exportButton} onClick={exportRows}><ArrowDownToLine size={15} />Export</button>}
           </div>

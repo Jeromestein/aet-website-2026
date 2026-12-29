@@ -294,13 +294,11 @@ mail remain English. Staff sign-in is separate.
   card, border, rounded corners and shadow. Give the sticky header the same
   opaque background so scrolling rows stay hidden beneath it. Separate cases
   with fine horizontal rules and keep row hover feedback subtle.
-- Keep the floating filter toolbar on one neutral glass surface. All, Paid
-  and Completed share the drawer's `GlassTabs` selection motion. Only the
-  selected filter gets a navy pill. Omit the extra track behind the group.
-  Expand search beside the filters on wide screens and above them on phones.
-  Keep the embedded field transparent when focused or filled. Check that
-  opening, typing, clearing and closing search preserve the same backdrop,
-  with no blue gradient, white field fill or extra capsule.
+- Use the floating `GlassTabBar` for All, Paid and Completed with icons above
+  labels. Let the component draw the glass and animate selection. Use a navy
+  pill for the selected filter and omit any enclosing capsule. Keep search
+  separate, expanding beside the filters on wide screens and above them on
+  phones. Keep the field translucent when focused or filled.
 - Use Poppins 500 body / 600 names, headings and emphasis. Primary table text:
   14–15px; secondary: ≥12px; mobile client names: 16px.
 - Lead with continuous row number, Updated At, then client/application information.
@@ -370,6 +368,7 @@ mail remain English. Staff sign-in is separate.
   Use Overview, Education, Service, Payment and Documents. Standalone payment
   records and imported orders keep their applicable sections only.
 - Keep the compact identity header, inline copy action and sticky glass rail.
+  Use text-only `GlassTabs` with the hybrid surface and a navy selection.
   On smaller phones, fade only edges with hidden tabs and expose unframed
   scroll arrows. Scrolling the rail leaves the selection unchanged.
 - Use the Review Summary and Status sections, borderless fields and qualification

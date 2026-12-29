@@ -23,14 +23,14 @@ import {
 import { GlassSelect } from '@/components/liquid-glass/glass-select';
 import { AdminSidebar, viewNames as names } from '../admin/sidebar';
 import { NavigationButton } from './case-navigation';
-import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
+import { GlassTabBar } from '@/components/liquid-glass/glass-tab-bar';
 import '@/components/ui/glass-utilities.css';
 import s from './crm.module.css';
 
 const statusFilters = [
-  { value: 'all', label: 'All', icon: LayoutGrid },
-  { value: 'paid', label: 'Paid', icon: CreditCard },
-  { value: 'completed', label: 'Completed', icon: CircleCheck },
+  { value: 'all', label: 'All', icon: <LayoutGrid /> },
+  { value: 'paid', label: 'Paid', icon: <CreditCard /> },
+  { value: 'completed', label: 'Completed', icon: <CircleCheck /> },
 ] as const;
 const sortOptions = [
   { value: 'newest', label: 'Newest first' },
@@ -232,16 +232,13 @@ export default function CRMWorkspace({ legacyStatusLinks=false, emailPreviewEnab
                 closeSearch();
               }
             }}>
-            <GlassTabs<WorkspaceFilter>
-              aria-label="Application filter" size="md" className={s.dockTabs + ' ' + s.crmTabTrack}
-              highlightClassName={s.crmTabLens}
+            <GlassTabBar<WorkspaceFilter>
+              aria-label="Application filter" className={s.dockTabs} blur={10}
+              items={statusFilters}
               value={filter} onValueChange={value => { setFilter(value); setPage(1); }}
-              options={statusFilters.map(({ value, label, icon: Icon }) => ({
-                value, label, icon: <Icon className={s.dockTabIcon} aria-hidden="true" />,
-              }))}
             />
             <div className={s.dockField} id="crm-dock-search" inert={!searchOpen}>
-              <GlassInput ref={searchInput} size="lg" embedded aria-label="Search applications" clearLabel="Clear search"
+              <GlassInput ref={searchInput} size="lg" blur={10} aria-label="Search applications" clearLabel="Clear search"
                 maxLength={100} placeholder="Search name, ID, or service…" value={search}
                 onValueChange={value => { setSearch(value); setPage(1); }} />
             </div>

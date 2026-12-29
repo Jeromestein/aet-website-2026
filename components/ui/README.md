@@ -12,8 +12,10 @@ Use a local `surface` override to preview `hybrid` or `frosted`. Keep the
 provider and engine shared. Set `material="tinted"` explicitly for button groups
 whose background color comes from a CSS module.
 
-- Use `GlassTabs` for segmented controls. [GlassTabBar](../liquid-glass/glass-tab-bar.tsx)
-  is available for a floating navigation preview only. It has no live route.
+- Use `GlassTabs` for inline segmented controls, including the CRM drawer.
+  Use [GlassTabBar](../liquid-glass/glass-tab-bar.tsx) for floating icon-and-label
+  tabs as in the [CRM list](../crm/workspace.tsx). Pass only `value` to UI SDK
+  when controlled. Reserve `defaultValue` for uncontrolled use.
 - For an existing ARIA tablist with linked panels, reuse the
   [GlassLens](../liquid-glass/glass-lens.tsx) used by `GlassTabs`, as in
   [ProcessStory](../scroll-stories.tsx). Keep the original tab IDs, focus

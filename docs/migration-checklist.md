@@ -139,6 +139,10 @@ preserves migration history and acceptance evidence.
 - [x] Verify [P0 on-demand drawer sections](archive/crm-parity-2026-12-21.md#drawer-field-verification) locally for formal, pre-evaluation and imported records.
 - [x] Unify the historical detail drawer across the section reader and read-only live preview. Verify the local Payment layout on desktop and mobile.
 - [x] Align the five application tabs across current and historical records. Check desktop and mobile layouts locally, including sample Test and pre-evaluation records, activity history and the information request shortcut.
+- [x] Verify the floating CRM filter bar, separate search and inline drawer tabs
+  in the signed-in local CRM on desktop and mobile. Check keyboard selection
+  and filter reset when changing lists. Verify the standalone CRM sample's
+  four status filters and counts after switching to GlassTabs.
 - [x] Check [formal Documents and Dropbox preview](archive/crm-parity-2026-12-21.md#formal-document-verification) locally with synthetic records and simulated storage. [Trailing-space tests](../tests/legacy-formal-dropbox.test.ts) cover CRM previews, Status lists and uploads, and Los Angeles archive copies.
 - [x] Verify the five Pre-Evaluation tabs on desktop and phone with current and historical samples. Check saved results, editor access and file timestamps, plus read-only file links on a real local Live historical case.
 - [ ] Verify signed-in pre-evaluation previews after updating the [history reader](../scripts/database/crm-history-section.sql) and [local Live reader](../scripts/database/crm-local-current.sql). Check ambiguous name and email folders, denied offices and indexed files.

@@ -518,7 +518,7 @@ export function GlassTabBar<T extends string>({ items, value, defaultValue, onVa
   return (
     <Tabs<T>
       value={value}
-      defaultValue={defaultValue ?? items[0]?.value}
+      defaultValue={value === undefined ? defaultValue ?? items[0]?.value : undefined}
       onValueChange={(next) => {
         if (next !== null) onValueChange?.(next)
       }}

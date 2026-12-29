@@ -78,11 +78,6 @@
 .tablePanel { overflow: hidden; }
 .main:not(.listMain) .tablePanel { background: #fff; border: 1px solid var(--crm-border); border-radius: 10px; box-shadow: 0 3px 12px #17334e03; }
 .panelHeader { min-height: 64px; padding: 0 23px; display: flex; justify-content: space-between; align-items: stretch; gap: 10px; border-bottom: 1px solid var(--crm-border); }
-.tabs { display: flex; align-items: stretch; gap: 20px; }
-.tabs button { color: #687d8d; padding: 0; border-bottom: 2px solid transparent; display: flex; align-items: center; gap: 7px; font-size: 13px; white-space: nowrap; }
-.tabs button > span { background: #f2f5f7; color: #85939e; border-radius: 4px; font-size: 12px; padding: 1px 5px; min-width: 19px; }
-.tabs .tabActive { color: #2b526f; border-bottom-color: #365f7d; font-weight: 600; }
-.tabs .tabActive > span { color: #416887; background: #eaf1f7; }
 .exportButton { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px !important; color: #667b8e; padding: 5px 0 5px 12px; }
 .panelHeader h2 { display: flex; align-items: center; gap: 10px; font-size: 14px; letter-spacing: 0; font-weight: 600; }
 .panelHeader h2 span { background: #edf2f6; font-size: 13px; padding: 3px 8px; border-radius: 5px; }
@@ -246,16 +241,11 @@
 @media (prefers-reduced-motion: no-preference) {
   .detailTabViewport { scroll-behavior: smooth; }
 }
-.detailTabs .crmTabTrack { width: max-content; background-color: #edf2f6; }
-.dock .crmTabTrack { background-color: transparent; }
+.detailTabs .crmTabTrack { width: max-content; }
 .crmTabTrack [role=radio] { min-height: 44px; padding-inline: 12px; color: #4b6377; font-size: 13px; font-weight: 600; }
 .crmTabTrack [role=radio][aria-checked=true] { color: white; }
 .crmTabTrack[data-glass-traveling] [role=radio] { color: #4b6377; }
-.crmTabLens {
-  background-color: #224767;
-  background-image: linear-gradient(150deg, #ffffff29, transparent 55%);
-  box-shadow: inset 0 1px 2px #ffffff75, inset 0 -1px 2px #0d2f4d55, 0 1px 2px #18334e24;
-}
+.crmTabLens, .dockTabs [data-glass-highlight] { background-color: #224767; }
 
 .detailContent { display: flex; flex-direction: column; gap: 25px; padding-bottom: 28px; }
 .sectionCount { font-size: 12px; margin-left: 5px; padding: 2px 7px; background: #edf3f8; border-radius: 5px; color: #58748a; }
@@ -315,7 +305,6 @@
   .stats { gap: 10px; }
   .workspace .stat { padding: 16px 13px 13px; }
   .focusStrip > div > span { display: block; margin-top: 3px; }
-  .tabs { gap: 17px; }
   .panelHeader, .filters { padding-inline: 17px; }
   .table th, .table td { padding-inline: 10px; }
   .table:not(.recordsTable) :is(th, td):first-child { padding-left: 17px; }
@@ -325,7 +314,6 @@
   .filters { flex-wrap: wrap; }
   .search { max-width: none; }
   .panelHeader { flex-wrap: wrap; padding-top: 3px; }
-  .tabs { overflow-x: auto; min-height: 56px; gap: 15px; flex: 1; }
   .pageFooter { flex-direction: column; gap: 4px; }
 }
 @media (max-width: 760px) {
@@ -351,9 +339,6 @@
   .focusStrip > div > span { font-size: 12px; }
   .focusStrip > button { padding: 5px 0 0 44px; margin-left: 0; min-height: 32px; width: 100%; }
   .panelHeader { padding-inline: 14px; gap: 0; flex-wrap: nowrap; }
-  .tabs { gap: 20px; }
-  .tabs button { font-size: 13px; }
-  .tabs button span { display: none; }
   .exportButton { font-size: 0 !important; min-width: 32px; padding-left: 10px; }
   .exportButton svg { width: 17px; height: 17px; }
   .filters { padding: 14px; gap: 10px; }
@@ -796,24 +781,16 @@
   width: fit-content;
   max-width: 100%;
   margin: 0 auto;
-  padding: 6px;
-  border: 1px solid var(--crm-border);
-  border-radius: 32px;
-  background: transparent;
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 5px 18px #18334e20;
 }
+.dockTabs { min-width: 0; --tab-bar-accent: #224767; }
+.dockTabs [role=tab] { font-size: clamp(10px, 3cqi, 11px); font-weight: 600; line-height: 1.2; }
+.dockTabs [role=tablist]:not([data-glass-moving]) [aria-selected=true] { color: white; }
 .dock .dockSearchButton {
-  position: relative;
-  isolation: isolate;
-  width: 48px;
+  width: 56px;
+  height: 56px;
   flex-shrink: 0;
-  margin-inline-start: 8px;
+  margin-inline-start: 10px;
   padding: 0;
-  gap: 0;
-  color: var(--action-blue);
-  background: var(--blue);
 }
 .dockField {
   width: 0;
@@ -824,7 +801,7 @@
   transition: width var(--search-motion), margin var(--search-motion), opacity 120ms ease;
 }
 .dock[data-search-open="true"] .dockField {
-  width: clamp(120px, calc(100cqi - 400px), 300px);
+  width: clamp(120px, calc(100cqi - 360px), 300px);
   margin-inline-start: 8px;
   opacity: 1;
 }
@@ -833,12 +810,6 @@
 .dock[data-search-open="true"] .dockField input { opacity: 1; transition-delay: 65ms; }
 .dockField:focus-within { border-radius: 999px; outline: 2px solid var(--accent); outline-offset: 1px; }
 .workspace .dockField input:focus { outline: none; box-shadow: none; }
-@container crm-dock (max-width: 400px) {
-  .dockTabs [role=radio] { min-width: 44px; padding-inline: 8px; gap: 4px; }
-}
-@container crm-dock (max-width: 340px) {
-  .dockTabs [role=radio] > span:has(> .dockTabIcon) { display: none; }
-}
 @media (max-width: 760px) {
   .listMain .pageFooter { margin-top: auto; padding-top: 22px; }
 }

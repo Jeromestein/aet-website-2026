@@ -25,6 +25,13 @@ it('keeps Test separate from the credential list for authorized staff', () => {
   expect(html).toContain('href="/admin/CRM?source=preview"');
 });
 
+it('keeps search separate from the three application filter tabs', () => {
+  const html = renderToStaticMarkup(<CRMWorkspace />);
+  expect(html).toContain('aria-label="Application filter"');
+  expect(html.match(/role="tab"/g)).toHaveLength(3);
+  expect(html).toMatch(/>All<.*>Paid<.*>Completed<.*aria-label="Search applications"/);
+});
+
 it('uses the same five detail tabs for formal and pre-evaluation applications', () => {
   const expected = ['overview', 'education', 'service', 'payment', 'documents'];
   expect(applicationTabs).toEqual(expected);

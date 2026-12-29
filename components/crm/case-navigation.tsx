@@ -60,7 +60,7 @@ export function CaseDetailTabs({ tabs = applicationTabs, tab, onTab }: {
 
   return <div className={s.detailTabs} data-sections={tabs.length} data-crm-glass-ui="">
     <div ref={viewport} id={viewportId} className={s.detailTabViewport}>
-      <GlassTabs aria-label="Application detail sections" size="md" className={s.crmTabTrack}
+      <GlassTabs aria-label="Application detail sections" surface="hybrid" size="md" className={s.crmTabTrack}
         highlightClassName={s.crmTabLens} value={tab} onValueChange={onTab}
         options={tabs.map(value => ({ value, label: label(value) }))} />
     </div>
