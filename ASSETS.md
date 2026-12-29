@@ -71,7 +71,23 @@ The hero photograph is used illustratively; no identity or employment relationsh
 - `public/images/document-consultation.jpg`: "Two Women Looking at Files in the Office" by Mizuno K, [Pexels photo 12903274](https://www.pexels.com/photo/two-women-looking-at-files-in-the-office-12903274/). Downloaded September 23, 2026 at 1600 px width under the [Pexels License](https://www.pexels.com/license/). Former process illustration, retained as an unused asset after replacement with application screenshots. The people are not identified as AET employees or clients.
 - The existing `graduates.jpg` remains in use at the user's request.
 
-## Online application screenshots — September 28, 2026
+## Online application screenshots — December 29, 2026
+
+The homepage and Evaluation page share four screenshots per language in
+`public/images/application/{en,zh,es}/`. Playwright captured the local AET
+interface at 2× resolution. The first three images show
+`/application?service=evaluation` and the fourth shows the Status uploader.
+
+- `application.png` shows the empty contact fields and selected service.
+- `evaluation.png` shows report types, samples and processing time.
+- `purpose.png` shows Licensure / Exam Eligibility and its instructions.
+- `documents.png` shows how to choose files or return later.
+
+The Status capture used simulated responses for a submitted application with
+no files. No customer data or application ID appears in the images. No real
+application was submitted and no files were uploaded.
+
+## Retired application screenshots — September 28, 2026
 
 Captured directly in the Codex in-app browser from
 https://app.americantranslationservice.com/credential-evaluation-application.

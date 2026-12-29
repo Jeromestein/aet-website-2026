@@ -84,7 +84,7 @@ Georgia/serif fallback for Fraunces and cursive fallback for Gaegu.
 
 | Role | Font / weight | Desktop | Mobile |
 | --- | --- | --- | --- |
-| Process heading | Poppins 600 | 45–86px | 40–55px |
+| Homepage process heading | Poppins 600 | 40–58px | 30–40px |
 | Process card heading | Poppins 500 | 24–34px | 24–28px |
 | At-a-glance heading | Fraunces 600 | 51–101px | 42–59px; tablet 48–77px |
 | Short figures (15+, 100+) | Gaegu 700 | 144–240px | 128–192px |
@@ -100,7 +100,7 @@ between figures/labels and keep explanations 16px. Widen cards instead of shrink
 - Hero: three heading lines on wide desktops, natural smaller-screen wrapping;
   Chinese uses two balanced lines. Copy may span 680px, supporting text 620px,
   with the desktop paragraph around 510px to avoid the portrait. Grow the section
-  instead of shrinking text. Give process introductions 64–104px before content.
+  instead of shrinking text.
 - Keep the photo behind Hero copy on every viewport, person toward the right and
   pale-blue gradient strongest behind text/actions. On phones, allow 72px above
   copy and 88px below actions; 20–28px before the paragraph and 28–36px before
@@ -118,13 +118,23 @@ between figures/labels and keep explanations 16px. Widen cards instead of shrink
   homepage, compact static cards on Evaluation. Put comparisons in localized tables
   and standalone promises in cards without duplicating source prose.
 - Homepage/Evaluation share Online/Email tabs, Online selected. Online explains
-  purpose → client information → evaluation type in Services → Status-page upload;
-  Email keeps three legacy steps, form PDF and office links. These four explanatory
-  steps are distinct from the unified application's three form steps.
+  contact and service → report and processing time → purpose and submission →
+  Status upload. Email keeps three legacy steps, form PDF and office links.
+  These four explanatory steps are distinct from the unified application's
+  three form steps.
   Support keyboard selection and expose both methods without JavaScript.
-- Use actual purpose, client, Services and Status-uploader screenshots, proportional
-  and fully visible on white; no cropped controls/photo overlays. Distinguish purpose
-  (USCIS/employment/education) from evaluation type. Put Start Online Application
+- Above 760px on the homepage, give the section label its own row. Align the
+  tops of the main heading and Online introduction heading. Place the method
+  tabs and application button on the same row, even when text wraps. Preserve
+  the heading size, line breaks and tab positions when switching methods.
+  Leave 64px before the online steps. Align screenshots and descriptions
+  with those two columns even in short windows
+  and with reduced motion. Keep Email stacked at all widths, with its three
+  instructions spanning the full content width below the tabs. Keep the
+  mobile Online introduction stacked.
+- Use [screenshots of the current form and Status uploader](../../ASSETS.md#online-application-screenshots--december-29-2026)
+  in the page language. Keep controls fully visible at their original proportions
+  on the form background. Distinguish purpose from evaluation type. Put Start Online Application
   below the introduction, using the currently approved destination.
 
 ## In-page navigation

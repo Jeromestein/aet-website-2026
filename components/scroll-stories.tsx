@@ -117,21 +117,13 @@ export function ImpactStory() {
   </section>;
 }
 
-function useSteps() {
-  const t = useTranslations();
-  return [
-  { label: t("home.process.purposeLabel"), title: t("home.process.purposeTitle"), text: t("home.process.purposeText"), image: "/images/application/application-purpose.png", alt: t("home.process.purposeAlt"), caption: t("home.process.purposeCaption") },
-  { label: t("home.process.applicationLabel"), title: t("home.process.applicationTitle"), text: t("home.process.applicationText"), image: "/images/application/client-information.png", alt: t("home.process.applicationAlt"), caption: t("home.process.applicationCaption") },
-  { label: t("home.process.evaluationLabel"), title: t("home.process.evaluationTitle"), text: t("home.process.evaluationText"), image: "/images/application/service-selection.png", alt: t("home.process.evaluationAlt"), caption: t("home.process.evaluationTitle") },
-  { label: t("home.process.documentsLabel"), title: t("home.process.documentsTitle"), text: t("home.process.documentsText"), image: "/images/application/document-upload.png", alt: t("home.process.documentsAlt"), caption: t("home.process.documentsCaption") },
-];
-}
+const onlineSteps = ["application", "evaluation", "purpose", "documents"] as const;
 
-function StepVisual({ index }: { index: number }) {
-  const t = useTranslations();
-  const steps = useSteps();
-  const step = steps[index];
-  return <><div className="journey-screen-label">{t("home.process.screen")}</div><div className="journey-screen"><Image src={step.image} alt={step.alt} fill sizes="(max-width: 850px) 90vw, 48vw" /></div></>;
+function StepVisual({ screen, image, alt }: { screen: string; image: string; alt: string }) {
+  return <>
+    <div className="journey-screen-label">{screen}</div>
+    <div className="journey-screen"><Image src={image} alt={alt} fill sizes="(max-width: 850px) 90vw, (max-width: 1280px) 48vw, 600px" /></div>
+  </>;
 }
 
 export function ProcessStory({ applicationHref, id = "process", variant = "home" }: { applicationHref: string; id?: string; variant?: "home" | "embedded" }) {
@@ -143,7 +135,15 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
   const [ready, setReady] = useState(false);
   useEffect(() => { setReady(true); }, []);
   const methodTabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const steps = useSteps();
+  const steps = onlineSteps.map(step => ({
+    label: t(`home.process.${step}Label`),
+    title: t(`home.process.${step}Title`),
+    text: t(`home.process.${step}Text`),
+    caption: t(`home.process.${step}Caption`),
+    screen: t(step === "documents" ? "home.process.statusScreen" : "home.process.screen"),
+    image: `/images/application/${locale}/${step}.png`,
+    alt: t(`home.process.${step}Alt`),
+  }));
   const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   const [enhanced, setEnhanced] = useState(false);
@@ -199,10 +199,12 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
       </div>
       <div id={`${id}-online-panel`} role={ready ? "tabpanel" : undefined}
         aria-labelledby={ready ? `${id}-online-tab` : undefined} tabIndex={ready ? 0 : undefined}
-        hidden={ready && method !== "online"} className={methodStyles.panel}>
+        hidden={ready && method !== "online"} className={`${methodStyles.panel} journey-online`}>
         <div className="journey-heading">
-          <h3 className={methodStyles.methodTitle}>{t("home.process.title")}</h3>
-          <p>{t("home.process.text")}</p>
+          <div>
+            <h3 className={methodStyles.methodTitle}>{t("home.process.title")}</h3>
+            <p>{t("home.process.text")}</p>
+          </div>
           <a className="button journey-apply" href={applicationHref}>
             <SquarePen size={24} aria-hidden="true" />{t("home.process.action")}
           </a>
@@ -210,12 +212,12 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
         <div className="journey-layout">
           <div className="journey-media">
             {steps.map((step, i) => <div key={step.image} className={`journey-photo ${i === active ? "is-active" : ""}`} aria-hidden={i !== active}>
-              <StepVisual index={i} /><div className="journey-caption"><span>0{i + 1}</span>{step.caption}</div>
+              <StepVisual {...step} /><div className="journey-caption"><span>0{i + 1}</span>{step.caption}</div>
             </div>)}
             <div className="journey-progress" aria-hidden="true">{steps.map((step, i) => <span key={step.image} className={i <= active ? "is-active" : ""} />)}</div>
           </div>
           <CardRail className="journey-stages" label={t("home.process.title")}>{steps.map((step, i) => <article data-rail-card key={step.image} className={`journey-stage ${i === active ? "is-active" : ""}`}>
-            <div className="journey-mobile-image"><StepVisual index={i} /></div>
+            <div className="journey-mobile-image"><StepVisual {...step} /></div>
             <div className="journey-card"><span className="journey-number">0{i + 1}</span><div>
               <span className="eyebrow">{step.label}</span><h3>{step.title}</h3><p>{step.text}</p>
               {i === steps.length - 1 && <a className="text-link" href={applicationHref}>{t("home.process.action")} </a>}
@@ -226,7 +228,7 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
       </div>
       <div id={`${id}-email-panel`} role={ready ? "tabpanel" : undefined}
         aria-labelledby={ready ? `${id}-email-tab` : undefined} tabIndex={ready ? 0 : undefined}
-        hidden={ready && method !== "email"} className={methodStyles.panel}>
+        hidden={ready && method !== "email"} className={`${methodStyles.panel} journey-email`}>
         <h3 className={methodStyles.methodTitle}>{email.title}</h3>
         {/* Checked-in, sanitized legacy instructions; never runtime user HTML. */}
         <div className={methodStyles.email} dangerouslySetInnerHTML={{ __html: renderContactReferences(email.html, locale) }} />

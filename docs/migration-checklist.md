@@ -250,6 +250,10 @@ preserves migration history and acceptance evidence.
   pages and English Google Ads page on desktop and mobile. Check per-page defaults,
   question anchors, sample links, turnaround, keyboard toggles, multiple open
   answers, reduced motion and the native fallback without JavaScript.
+- [x] Match the homepage and Evaluation online guide to the unified form and
+  Status upload sequence. Verify localized screenshots, Online heading and
+  button alignment, full-width Email instructions, stable heading size and tab
+  positions when switching methods, desktop scrolling and the mobile carousel.
 - [x] Remove diagonal outbound-link arrows sitewide per the design guide; verify
   local CRM sidebar, Calendar details and homepage service cards on desktop/mobile.
 - [x] Retire the old dev/eval working directories after verified local backups;

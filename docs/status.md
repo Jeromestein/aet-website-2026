@@ -4,10 +4,19 @@
 
 **December 29, 2026.** Production runs website `e6ba155` and AET App `16fa9a9`.
 Direct application links preselect the requested service in English, Chinese
-and Spanish. Public Apply buttons still lead to the legacy portal. The old
+and Spanish. All three production homepages link to the new Credential
+Evaluation form through Apply Now and Start Online Application. The old
 application, Status and staff login pages remain active. The legacy Stripe
 handler now filters new-site events and guards against duplicate settlement.
 
+The local homepage and Evaluation page share a four-step guide with
+[localized screenshots](../ASSETS.md#online-application-screenshots--december-29-2026)
+of the current form and Status uploader. Above 760px the homepage places the
+Online introduction beside the main heading and aligns the application button
+with the tabs. Switching methods keeps the heading and tabs in place. Email
+retains its full-width instructions below the tabs at all sizes.
+Local checks covered three languages, desktop scrolling, short windows,
+reduced motion and mobile navigation.
 The homepage, Certified Translation and English Google Ads landing page share the
 [FAQ accordion](../components/faq-accordion.tsx) locally. All four answers start
 expanded on the ads page and collapsed on the other two, including without JavaScript.
