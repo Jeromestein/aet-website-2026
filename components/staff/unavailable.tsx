@@ -1,6 +1,6 @@
-"use client";
-import {RotateCcw, LockKeyhole} from 'lucide-react';
+import {LockKeyhole} from 'lucide-react';
 import PreEvaluationShell from '@/components/preeval/shell';
+import RetryButton from './retry-button';
 import s from './auth.module.css';
 
 export default function StaffUnavailable() {
@@ -9,7 +9,7 @@ export default function StaffUnavailable() {
       <div className={s.eyebrow}><LockKeyhole size={15}/>AET STAFF</div>
       <h1 id="staff-unavailable-title">Unable to connect</h1>
       <p className={s.intro} role="status">We couldn’t connect to the workspace. Please try again in a moment. You don’t need to reset your password.</p>
-      <button className={s.submit} onClick={() => window.location.reload()}>Try again<RotateCcw size={17}/></button>
+      <RetryButton />
     </section>
   </PreEvaluationShell>;
 }
