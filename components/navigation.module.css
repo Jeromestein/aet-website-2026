@@ -68,7 +68,7 @@
   .menuToggle { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; width: 48px; height: 48px; border: 1px solid #ffffffb8; border-radius: 50%; background: #dcebf7ad; box-shadow: inset 0 1px #ffffffeb, 0 8px 20px #18334e12; }
   .menuToggle span { width: 20px; height: 1.5px; background: var(--ink); transition: transform 220ms ease; }
   .mobileMenu[open] > .menuToggle { background: #cfdfed; }
-  .mobileMenu[open] > .menuToggle span:first-child { transform: translateY(4.25px) rotate(45deg); }
+  .mobileMenu[open] > .menuToggle span:first-of-type { transform: translateY(4.25px) rotate(45deg); }
   .mobileMenu[open] > .menuToggle span:last-child { transform: translateY(-4.25px) rotate(-45deg); }
   .mobilePanel { position: fixed; inset: 76px 0 0; height: calc(100dvh - 76px); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 32px; padding: 24px max(24px, 6vw) max(28px, env(safe-area-inset-bottom)); color: var(--surface); background: var(--ink); }
   .mobileMenu[open] .mobilePanel { animation: menu-enter 220ms ease both; }
@@ -118,4 +118,69 @@
   .language { margin-left: auto; }
   .language > summary { gap: 4px; }
   .menuToggle { width: 44px; height: 44px; }
+}
+
+/* Homepage menus keep native summaries and a single glass surface for all links. */
+.header[data-home] .dropdown[open] > summary { position: relative; isolation: isolate; }
+.header[data-home] .dropdown[open] > summary::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 3px -9px;
+  border-radius: 999px;
+  background: #d8e9f9ab;
+}
+.header[data-home] .dropdown[open] > summary::after { display: none; }
+.glassPanel {
+  --glass-card-shadow: 0 14px 34px #102f4f24, 0 2px 6px #102f4f0d;
+  border: 1px solid #ffffffb8;
+  border-radius: 24px;
+  padding: 0;
+  background: #f5faffed;
+  backdrop-filter: blur(14px);
+  color: var(--ink);
+  overflow: visible;
+  transform-origin: top center;
+}
+/* The public header does not load the utility styles for GlassCard's shadow. */
+.glassPanel > span[aria-hidden] {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.submenu.glassPanel { top: calc(100% + 28px); width: max-content; min-width: 224px; max-width: 320px; }
+.languageOptions.glassPanel { min-width: 182px; transform-origin: top right; }
+.panelLinks {
+  max-height: inherit;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  border-radius: inherit;
+}
+.panelLinks a { gap: 12px; min-height: 46px; border-radius: 16px; }
+.panelLinks svg { flex: none; color: var(--action-blue); }
+.panelLinks a:is(:hover, :focus-visible, [aria-current="page"]) { background: #cce2f68c; }
+@media (prefers-reduced-motion: no-preference) {
+  details[open] > .glassPanel { animation: panel-enter 280ms cubic-bezier(.2,.8,.2,1); }
+}
+@keyframes panel-enter {
+  from { opacity: 0; scale: .94; translate: 0 -6px; }
+}
+@media (max-width: 1200px) {
+  .header[data-home] .dropdown[open] > summary::before { inset-inline: -5px; }
+  .languageOptions.glassPanel { top: calc(100% + 24px); }
+  .header[data-home] .mobileServices[open] .mobileLink { border-bottom-color: transparent; }
+  .mobileSubmenu.glassPanel {
+    --glass-card-shadow: none;
+    display: block;
+    background: #294966;
+    border-color: #d8ecff33;
+    margin-bottom: 8px;
+    border-radius: 22px;
+  }
+  .mobileSubmenu .panelLinks { padding: 6px; }
+  .mobileSubmenu .panelLinks a { border: 0; color: white; padding-inline: 14px; }
+  .mobileSubmenu .panelLinks svg { color: #c2e2ff; }
+  .mobileSubmenu .panelLinks a:is(:hover, :focus-visible) { background: #ffffff1a; }
 }

@@ -549,6 +549,9 @@ These checks do not activate hosted Production.
   Evaluation and Expert Opinion Letters keep their two rows.
 - [x] Verify the localized homepage heading, starting price and standard
   turnaround on desktop and mobile with the existing hero actions.
+- [x] Share a glass surface for homepage service and language menus. Verify
+  localized links, Escape and focus return, the mobile menu lock, short
+  windows, reduced motion, and the fallback without WebGL.
 - [x] Share tinted glass links across the homepage header, hero, Online
   introduction, step 4 and pre-evaluation. Verify localized destinations,
   desktop and mobile layouts, and the solid-color fallback without WebGL.

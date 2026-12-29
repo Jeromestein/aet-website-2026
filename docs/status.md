@@ -45,8 +45,10 @@ The embedded Evaluation guide keeps its original tabs. Both retain keyboard
 navigation and show both sets of instructions without JavaScript. Switching
 methods keeps the heading and tabs in place. Email retains its full-width
 instructions below the tabs at all sizes.
-Local checks covered three languages, desktop scrolling, short windows,
-reduced motion and mobile navigation.
+Homepage Translation, Other Services and language disclosures share a glass
+panel. Service links include icons on desktop and mobile. Other pages keep
+their original navigation. Local checks covered three languages, keyboard
+access, desktop scrolling, short windows, reduced motion and mobile navigation.
 The homepage, Certified Translation and English Google Ads landing page share the
 [FAQ accordion](../components/faq-accordion.tsx) locally. All four answers start
 expanded on the ads page and collapsed on the other two, including without JavaScript.

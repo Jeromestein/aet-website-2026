@@ -2,6 +2,7 @@ import { createTranslator, NextIntlClientProvider } from 'next-intl';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, it, vi } from 'vitest';
 import Home from '@/app/[locale]/page';
+import { NavigationClient } from '@/components/navigation-client';
 import en from '@/messages/en.json';
 import es from '@/messages/es.json';
 import zh from '@/messages/zh.json';
@@ -75,5 +76,27 @@ it('exposes both application methods before JavaScript enables the tabs', async 
     expect(panel).not.toBeNull();
     expect(panel?.[0]).not.toContain('hidden');
     expect(html).not.toContain(`id="process-${method}-tab"`);
+  }
+});
+
+it.each(['en', 'zh', 'es'] as const)('keeps native desktop and mobile service links in %s before hydration', locale => {
+  const messages = { en, zh, es }[locale];
+  const html = renderToStaticMarkup(
+    <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
+      <NavigationClient applicationHref="/application" />
+    </NextIntlClientProvider>,
+  );
+  const prefix = locale === 'en' ? '' : '/' + locale;
+  const services = [
+    'certified-translation', 'technical-translation', 'interpretation', 'general-translation',
+    'expert-opinion-letters', 'notarization', 'visa-service', 'pricing',
+  ].map(path => prefix + '/' + path);
+  const menus = [...html.matchAll(/<nav\b[^>]*>(.*?)<\/nav>/gs)];
+  expect(menus).toHaveLength(2);
+  for (const [, menu] of menus) {
+    const groups = [...menu.matchAll(/<details\b[^>]*><summary.*?<\/summary>(.*?)<\/details>/gs)];
+    expect(groups).toHaveLength(2);
+    const links = groups.flatMap(([, body]) => [...body.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match => match[1]));
+    expect(links).toEqual(services);
   }
 });
