@@ -17,6 +17,7 @@ import { ConfirmQuoteForm } from './confirm-quote-form';
 import { FormalPaymentSummary } from './formal-payment-summary';
 import { ZelleReview } from './zelle-review';
 import { SupportingDocuments } from './supporting-document-row';
+import { ReportDraftUpload } from './report-draft-upload';
 import AnalysisHistory from './analysis-history';
 import {
   ActivityHistory,
@@ -84,7 +85,7 @@ export default function CaseDrawer({
     return () => controller.abort();
   }, [base, initialTab]); // A new application never retains another application's details.
   async function run(action: () => Promise<unknown>, successMessage = 'Saved.') {
-    if (lock.current) return;
+    if (lock.current) return false;
     lock.current = true;
     setBusy(true);
     setError('');
@@ -94,9 +95,11 @@ export default function CaseDrawer({
       await load();
       onSaved();
       setNotice(successMessage);
+      return true;
     } catch (e) {
       setError(errorMessage(e));
       if (e instanceof WorkspaceError && [401, 403, 404].includes(e.status)) setRecord(null);
+      return false;
     } finally {
       lock.current = false;
       setBusy(false);
@@ -402,24 +405,10 @@ export default function CaseDrawer({
                 {formal && (
                   <section>
                     <h3>Report Delivery</h3>
-                    <form
-                      className={s.form}
-                      onSubmit={(event) => {
-                        event.preventDefault();
-                        const body = new FormData(event.currentTarget);
-                        run(() => request(base + '/reports', body));
-                      }}
-                    >
-                      <label>
-                        Final report PDF
-                        <input name="file" type="file" accept="application/pdf" required disabled={cloudPreview} />
-                      </label>
-                      <div data-crm-glass-ui="">
-                        <CompactAction type="submit" disabled={cloudPreview}>
-                          Upload report draft
-                        </CompactAction>
-                      </div>
-                    </form>
+                    <ReportDraftUpload
+                      disabled={busy || cloudPreview || ['completed', 'cancelled'].includes(record.status)}
+                      onUpload={(body) => run(() => request(base + '/reports', body), 'Report draft uploaded.')}
+                    />
                     {files
                       .filter((f) => f.kind === 'report')
                       .map((f) => (

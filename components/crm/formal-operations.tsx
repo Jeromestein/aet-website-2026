@@ -2,8 +2,8 @@
 import { useState } from 'react';
 import { FileText } from 'lucide-react';
 import type { ApplicationRecord } from '@/lib/evaluation-application/workflow';
-import { CompactAction } from '@/components/ui/compact-action';
 import { label } from '@/lib/crm/contracts';
+import { ReportDraftUpload } from './report-draft-upload';
 import { ActivityHistory, PaymentActivity } from './record-details';
 import { FeeBreakdown } from './service-details';
 import { FormalReviewForms } from './review-forms';
@@ -41,8 +41,10 @@ export function FormalOperations({
       await request(base + '/' + endpoint, body);
       await onSaved();
       setNotice(message);
+      return true;
     } catch (e) {
       setError(errorMessage(e));
+      return false;
     } finally {
       setBusy(false);
     }
@@ -71,23 +73,10 @@ export function FormalOperations({
         {tab === 'documents' && (
           <section>
             <h3>Report Delivery</h3>
-            <form
-              className={s.form}
-              onSubmit={(e) => {
-                e.preventDefault();
-                void run('reports', new FormData(e.currentTarget), 'Report draft uploaded.');
-              }}
-            >
-              <label>
-                Final report PDF
-                <input type="file" name="file" accept="application/pdf" required disabled={locked} />
-              </label>
-              <div data-crm-glass-ui="">
-                <CompactAction type="submit" disabled={locked}>
-                  Upload report draft
-                </CompactAction>
-              </div>
-            </form>
+            <ReportDraftUpload
+              disabled={busy || locked}
+              onUpload={(body) => run('reports', body, 'Report draft uploaded.')}
+            />
             <p className={s.helperText}>
               Drafts are private. Release requires confirmed payment, supporting documents and a report matching
               the current materials.

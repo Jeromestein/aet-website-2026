@@ -98,6 +98,9 @@ distinct and silent. Positive fees use the saved applicant and office.
 Both local CRM drawers use the same Confirm Quote form and server pricing
 limits. Translation and customized evaluation share one additional fee.
 Checkout rules are unchanged.
+Both formal CRM drawers share a PDF picker in Documents. Staff can review
+the file name and size, change or remove the selection, then upload a draft.
+Choosing a file does not upload or release it.
 The [Paid At editor](crm-parity-checklist.md#3-paid-at) supports setting,
 changing and clearing dates for Pending and Expired legacy formal payments.
 Current Stripe timestamps are read-only.

@@ -469,6 +469,21 @@
 .detailDocument > div { min-width: 0; overflow-wrap: anywhere; }
 .detailDocument > a, .detailDocument > button { flex-shrink: 0; }
 .liveFieldset .form { margin-top: 14px; }
+.reportUpload { margin-bottom: 14px; }
+.reportActions, .reportSelection { display: flex; align-items: center; gap: 12px; }
+.reportActions { flex-wrap: wrap; color: #5b7183; font-size: 13px; }
+.reportActions button { min-height: 44px; font-size: 14px; font-weight: 600; }
+.reportActions .uploadDraft { color: white; background: #234864; }
+.reportSelection { margin-bottom: 12px; color: #5b7183; }
+.reportSelection > div { min-width: 0; flex: 1; }
+.reportSelection strong { display: block; color: var(--crm-text); font-weight: 600; overflow-wrap: anywhere; }
+.reportSelection small { font-size: 12px; }
+.reportSelection .iconButton { width: 44px; height: 44px; color: #466a88; }
+@media (max-width: 440px) {
+  .reportActions { gap: 10px; font-size: 12px; }
+  .reportActions button { padding-inline: 12px; font-size: 13px; }
+  .reportActions:has(.uploadDraft) button { flex: 1 0 auto; }
+}
 
 /* Match the Review and Status field layout while keeping the drawer palette. */
 .headerActions { display: flex; margin-left: auto; }
