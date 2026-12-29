@@ -238,6 +238,9 @@ preserves migration history and acceptance evidence.
   first-line alignment for short and wrapped titles on mobile and desktop.
   Verify that tapping the close icon or pressing Escape returns focus to the
   original pill, including with reduced motion enabled.
+- [x] Verify native Chrome autofill on Application contact and name fields.
+  Check the full rounded tint at desktop and mobile widths, keyboard focus,
+  editing, error priority and forced colors.
 - [x] Reuse Application controls on Payment and the same radio options on Status.
   Check desktop and mobile layouts, native form values, required fields, amount
   limits, office synchronization and consent reset when the office or provider changes.

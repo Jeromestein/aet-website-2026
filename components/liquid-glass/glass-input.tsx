@@ -42,9 +42,10 @@
 
 import { FieldError } from '@ui-sdk/react/field'
 import { Input, InputGroup, createInputController } from '@ui-sdk/react/input'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 
 import { GlassLayer, type GlassMaterial, type GlassOptics } from './glass-layer'
+import styles from './glass-input.module.css'
 
 export type GlassInputSize = 'sm' | 'md' | 'lg'
 
@@ -202,6 +203,7 @@ export function GlassInput({
   const [typed, setTyped] = useState(() => (defaultValue ?? '') !== '')
   const filled = value !== undefined ? value !== '' : typed
   const out = clearable && filled && !disabled && !readOnly
+  const dropSpace = out ? s.h * APART : 0
 
   const clear = (event: MouseEvent<HTMLButtonElement>) => {
     // As UI SDK's own clear part does: the change says why, and the caret goes back to the field.
@@ -253,8 +255,8 @@ export function GlassInput({
     <InputGroup
       ref={host}
       data-glass-host=""
-      style={{ height: s.h, paddingLeft: s.pad, paddingRight: s.pad }}
-      className={`group/glass relative inline-flex shrink-0 cursor-text items-center gap-2 rounded-full has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-40 ${s.text} ${s.icon} ${width} ${embedded ? '' : fallback[material]} ${className}`}
+      style={{ height: s.h, paddingLeft: s.pad, paddingRight: s.pad, '--glass-input-drop': `${dropSpace}px` } as CSSProperties}
+      className={`${styles.field} group/glass relative inline-flex shrink-0 cursor-text items-center gap-2 rounded-full has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-40 ${s.text} ${s.icon} ${width} ${embedded ? '' : fallback[material]} ${className}`}
     >
       {/* The glass layer must be the host's first child. Still under the pointer, as a field is. */}
       {!embedded && <GlassLayer material={material} tint={tint} blur={blur} swell={false} droplet={clearable ? (out ? 'apart' : 'merged') : 'none'} optics={glass} />}
@@ -277,7 +279,7 @@ export function GlassInput({
         <>
           {/* The text's room closes as the body pulls back from the droplet (a child, so the glass
               re-reading the host's colours never cuts its transition). */}
-          <span aria-hidden className={`-ml-2 shrink-0 transition-[width] duration-300 ${ease}`} style={{ width: out ? s.h * APART - s.pad / 2 : 0 }} />
+          <span aria-hidden className={`-ml-2 shrink-0 transition-[width] duration-300 ${ease}`} style={{ width: out ? dropSpace - s.pad / 2 : 0 }} />
           {/* The droplet: the glass draws it at the host's end while there is text. The button
               rides in it, and its cross comes in out of a blur once the droplet has pinched off. */}
           <button

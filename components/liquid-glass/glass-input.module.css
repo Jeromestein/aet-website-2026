@@ -1,0 +1,35 @@
+/* Keep native highlighting when the browser cannot style the surrounding glass. */
+@supports selector(:has(> input)) {
+  @media (forced-colors: none) {
+    .field[data-glass-tone="dark"] {
+      --autofill-ink: white;
+      --autofill-tint: rgb(100 166 255 / 20%);
+      --autofill-ring: rgb(162 204 255 / 48%);
+    }
+
+    /* Clip the native rectangle to the glyphs. The glass supplies the visible fill. */
+    .field > input:is(:autofill, :-webkit-autofill) {
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: var(--autofill-ink, var(--ink, currentColor));
+      caret-color: var(--autofill-ink, var(--ink, currentColor));
+    }
+
+    /* Above the glass canvas, behind the text and icons. Leave errors and focus to the form. */
+    .field:where(:has(> input:is(:autofill, :-webkit-autofill):not([aria-invalid="true"], :invalid)))::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      border-radius: inherit;
+      background: var(--autofill-tint, rgb(44 126 246 / 11.5%));
+      box-shadow: inset 0 0 0 2px var(--autofill-ring, rgb(66 107 157 / 32%));
+    }
+
+    /* Only rendered glass separates its clear button from the field. */
+    .field[data-glass-ready]::after {
+      right: var(--glass-input-drop);
+    }
+  }
+}
