@@ -531,7 +531,12 @@ These checks do not activate hosted Production.
   map, mobile card controls and FAQ toggles.
 - [x] Check the five trust facts, review anchor and compact 16-logo row on desktop
   and mobile. Verify hover pause, keyboard scrolling and reduced motion. Confirm
-  the homepage, Evaluation and Expert Opinion Letters keep their two rows.
+  Evaluation and Expert Opinion Letters keep their two rows.
+- [x] Verify the localized homepage heading, starting price and standard
+  turnaround on desktop and mobile with the existing hero actions.
+- [x] Move the homepage institution logos below the hero in one scrolling row
+  without visible copy. Verify desktop and mobile layout, hover pause and
+  the localized Evaluation link.
 
 ## AICE calendar — separate frontend preview
 

@@ -9,6 +9,11 @@ Evaluation form through Apply Now and Start Online Application. The old
 application, Status and staff login pages remain active. The legacy Stripe
 handler now filters new-site events and guards against duplicate settlement.
 
+The local homepage hero names both translation and credential evaluations
+and shows the standard evaluation starting price and turnaround above the buttons.
+One scrolling row of 16 institution logos below the hero links to Evaluation in
+the active language.
+
 The local homepage and Evaluation page share a four-step guide with
 [localized screenshots](../ASSETS.md#online-application-screenshots--december-29-2026)
 of the current form and Status uploader. Above 760px the homepage places the

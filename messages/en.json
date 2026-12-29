@@ -162,7 +162,8 @@
     "hero": {
       "line1": "Professional",
       "line2": "Translation &",
-      "line3": "Evaluation Services",
+      "line3": "Credential Evaluations",
+      "price": "Evaluations from {price} in {days} business days.",
       "text": "Professional translations and credential evaluations trusted by USCIS, colleges, and government agencies nationwide.",
       "apply": "Apply for Credential Evaluation",
       "contact": "Contact for Translation & Other services",

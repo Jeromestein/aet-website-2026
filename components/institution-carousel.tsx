@@ -11,11 +11,13 @@ import { useEffect, useState } from "react";
 import { homeInstitutions, type Institution } from "@/lib/institutions";
 import styles from "./institution-carousel.module.css";
 
-type Props = { id?: string; title?: string; institutions?: Institution[]; variant?: "home" | "embedded" | "compact"; contactLabel?: string };
+type Props = { id?: string; title?: string; institutions?: Institution[]; variant?: "home" | "embedded" | "compact" | "logos"; contactLabel?: string };
 
 export function InstitutionCarousel({ id = "institutions", title, institutions = homeInstitutions, variant = "home", contactLabel }: Props) {
   const midpoint = Math.ceil(institutions.length / 2);
-  const compact = variant === "compact";
+  const logosOnly = variant === "logos";
+  const compact = variant === "compact" || logosOnly;
+  const Row = logosOnly ? "a" : "div";
   const rows = compact ? [institutions] : [institutions.slice(0, midpoint), institutions.slice(midpoint)];
   const embedded = variant === "embedded";
   const layout = compact ? styles.compact : embedded ? styles.embedded : "";
@@ -28,7 +30,7 @@ export function InstitutionCarousel({ id = "institutions", title, institutions =
 
   return (
     <section id={id} className={`${styles.section} ${layout}`} aria-labelledby={`${id}-title`} data-ready={ready}>
-      <div className={`wrap ${styles.heading}`}>
+      <div hidden={logosOnly} className={logosOnly ? undefined : `wrap ${styles.heading}`}>
         {variant === "home" && <span className="eyebrow">{t("home.institutions.eyebrow")}</span>}
         <h2 id={`${id}-title`}>{title ?? t("home.institutions.title")}</h2>
         {variant === "home" && <p>{t("home.institutions.text")}</p>}
@@ -36,7 +38,9 @@ export function InstitutionCarousel({ id = "institutions", title, institutions =
       <div className={styles.carousel} role="group" aria-label={compact ? undefined : t("home.institutions.logos")}
         aria-labelledby={compact ? `${id}-title` : undefined} aria-roledescription={t("controls.carousel")}>
         {rows.map((row, rowIndex) => (
-          <div className={styles.row} key={rowIndex} tabIndex={0} role="group" aria-label={t("home.institutions.row", { number: rowIndex + 1 })}>
+          <Row className={styles.row} key={rowIndex} tabIndex={0} role={logosOnly ? undefined : "group"}
+            href={logosOnly ? getPathname({ locale, href: "/evaluation" }) : undefined}
+            aria-label={logosOnly ? t("home.services.learn") : t("home.institutions.row", { number: rowIndex + 1 })}>
             <div className={styles.track}>
               {[false, true].map((duplicate) => (
                 <ul className={`${styles.group} ${duplicate ? styles.duplicate : ""}`} key={String(duplicate)} aria-hidden={duplicate || undefined}>
@@ -50,7 +54,7 @@ export function InstitutionCarousel({ id = "institutions", title, institutions =
                 </ul>
               ))}
             </div>
-          </div>
+          </Row>
         ))}
       </div>
       {!compact && <div className={`wrap ${styles.footer}`}>

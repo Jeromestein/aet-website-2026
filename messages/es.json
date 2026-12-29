@@ -160,9 +160,10 @@
     "skip": "Ir al contenido",
     "contact": "Contáctenos",
     "hero": {
-      "line1": "Servicios profesionales",
-      "line2": "de traducción y",
-      "line3": "evaluación",
+      "line1": "Traducción profesional",
+      "line2": "y evaluación de",
+      "line3": "credenciales",
+      "price": "Evaluaciones desde {price} en {days} días hábiles.",
       "text": "Traducciones profesionales y evaluaciones de credenciales académicas que cuentan con la confianza de USCIS, universidades y organismos gubernamentales de todo el país.",
       "apply": "Solicitar evaluación de credenciales",
       "contact": "Consultar sobre traducción y otros servicios",

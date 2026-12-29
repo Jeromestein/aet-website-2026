@@ -79,7 +79,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 <span>{t("home.hero.line3")}</span>
               </>}
             </h1>
-            <p className="hero-description">{t("home.hero.text")} </p>
+            <p className="hero-description">
+              {t("home.hero.text")}
+              <strong className="hero-price">{t("home.hero.price", {
+                price: formatMoney(documentEvaluationStandard.price, locale),
+                days: documentEvaluationStandard.businessDays,
+              })}</strong>
+            </p>
             <div className="hero-buttons">
               <a className="button primary hero-apply" href={application}>
                 <SquarePen size={19} aria-hidden="true" /> <span>{t("home.hero.apply")}</span> </a>
@@ -100,6 +106,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </div>
         </section>
         </div>
+        <InstitutionCarousel variant="logos" />
         <section className="section wrap" id="services">
           <div className="section-heading" data-reveal>
             <div>
@@ -177,7 +184,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </div>
         </section>
         <ImpactStory />
-        <InstitutionCarousel />
         <ProcessStory applicationHref={application} />
         <section className="section wrap" id="pre-evaluation" aria-labelledby="pre-evaluation-title">
           <div className="preview-panel" data-reveal>

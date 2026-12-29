@@ -28,13 +28,13 @@ it.each(['en', 'zh', 'es'] as const)('renders localized trust facts and a review
 });
 
 it('keeps the same accessible logos in one compact row or two standard rows', () => {
-  for (const variant of ['compact', 'home', 'embedded'] as const) {
+  for (const variant of ['compact', 'logos', 'home', 'embedded'] as const) {
     const html = renderToStaticMarkup(
       <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
         <InstitutionCarousel variant={variant} contactLabel="Contact" />
       </NextIntlClientProvider>,
     );
-    const rows = variant === 'compact' ? 1 : 2;
+    const rows = variant === 'compact' || variant === 'logos' ? 1 : 2;
     expect(html.match(/tabindex="0"/gi)).toHaveLength(rows);
     expect(html.match(/<ul [^>]*aria-hidden="true"/g)).toHaveLength(rows);
     const names = Array.from(html.matchAll(/alt="([^"]+)"/g), match => match[1].replaceAll('&#x27;', "'"));
@@ -42,6 +42,12 @@ it('keeps the same accessible logos in one compact row or two standard rows', ()
     if (variant === 'compact') {
       expect(html).not.toContain(en.home.institutions.logos);
       expect(html).not.toContain('<a ');
+    }
+    if (variant === 'logos') {
+      expect(html).toContain('href="/evaluation"');
+      expect(html).toContain('aria-label="' + en.home.services.learn + '"');
+      expect(html).not.toContain(en.home.institutions.text);
+      expect(html).not.toContain(en.home.institutions.explore);
     }
   }
 });

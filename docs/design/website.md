@@ -10,9 +10,9 @@ Application and CRM rules belong in [business UI](business-ui.md).
 | Order | Section | Requirement |
 | --- | --- | --- |
 | 1 | Hero | Fixed copy, two service-specific actions, professional photo on pale blue |
-| 2 | Services | Foreign Credential Evaluation introduction, benefits, types and other services immediately after Hero |
-| 3 | AET at a glance / Why Choose Us | Five facts: experience, language coverage, ATA membership, BBB A+ and five-star Google reviews |
-| 4 | Institutions | Two logo rows on pale blue, supporting sentence and directory link |
+| 2 | Institutions | One scrolling row of logos linking to the localized Evaluation page |
+| 3 | Services | Foreign Credential Evaluation introduction, benefits, types and other services |
+| 4 | AET at a glance / Why Choose Us | Five facts: experience, language coverage, ATA membership, BBB A+ and five-star Google reviews |
 | 5 | Process | Four numbered online steps, Online/Email methods and prominent orange application action |
 | 6 | Pre-evaluation | Graduation image, complete preliminary-assessment explanation and action |
 | 7 | Questions | [FAQ accordion](../../components/faq-accordion.tsx) with independently expandable glass tiles, native disclosure fallback and contact action |
@@ -23,14 +23,12 @@ Preserve the approved English wording; localized pages use corresponding transla
 
 | Element | Approved copy |
 | --- | --- |
-| Hero heading | Professional Translation & Evaluation Services |
+| Hero heading | Professional Translation & Credential Evaluations |
 | Hero description | Professional translations and credential evaluations trusted by USCIS, colleges, and government agencies nationwide. |
+| Below the description | Evaluations from $100 in 7 business days. Use the standard document evaluation price and turnaround from the shared catalog. |
 | Hero primary | Apply for Credential Evaluation — orange, opens the formal application directly |
 | Hero secondary | Contact for Translation & Other services — navy with white text, localized Contact link |
-| Institution heading | Trusted by Leading Institutions |
-| Institution introduction | Our credential evaluation services are recognized and accepted by educational institutions, government agencies, and professional organizations across the United States. |
-| Below institution logos | Our evaluations are widely accepted by universities, employers, and government agencies nationwide. |
-| Directory action | Explore all institutions |
+| Institution carousel accessible name | Trusted by Leading Institutions |
 
 The primary Hero action is “学历评估申请” in Chinese. These service-specific Hero
 labels supersede the earlier generic Apply Now / Contact Us pair. The header's
@@ -174,13 +172,14 @@ Use about 110px anchor clearance; compact header at ≤1200px and mobile Hero at
   Use the on-page reviews as the rating link when available.
 
 - **Institution carousel** — Use the shared 16 logos from `lib/institutions.ts`.
-  Home and embedded layouts use two rows of eight moving left to right on 72/80-second
-  cycles. The compact layout pairs a short heading with one 108-second row and omits
+  The homepage shows only the compact 108-second row, directly below the hero.
+  Standard and embedded layouts use two rows of eight moving left to right on 72/80-second
+  cycles. The campaign layout pairs a short heading with one 108-second row and omits
   the introduction and footer. Keep all variants free of tiles, borders, shadows
   and visible pause buttons. Pause on hover or focus and hide duplicate groups
   from assistive tools. Reduced motion uses native horizontal scrolling.
 
-- **Home and embedded carousel dimensions:** Slots 232×112px desktop / 156×88px below 600px; square
+- **Standard and embedded carousel dimensions:** Slots 232×112px desktop / 156×88px below 600px; square
   emblems max 80/64px. Contain without cropping. Section padding 72/40px; introduction
   gap 32/24px; row gap 12/8px. Mobile copy 16px/1.6; directory link on its own 44px-high
   line.

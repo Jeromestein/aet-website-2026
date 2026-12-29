@@ -59,6 +59,7 @@
 }
 
 .compact { padding: 0; background: transparent; --logo-gap: 24px; }
+.compact a.row { padding-block: clamp(16px, 2vw, 28px); }
 .compact .heading {
   width: 100%;
   display: flex;
