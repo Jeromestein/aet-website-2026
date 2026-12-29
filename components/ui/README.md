@@ -37,6 +37,7 @@ whose background color comes from a CSS module.
 
 | Need | Use | Keep in the feature |
 | --- | --- | --- |
+| Homepage floating phone link | [FloatingCall](../floating-call.tsx) | Put a tinted GlassLayer inside the fixed native link. Keep pull disabled so the link owns its translation when avoiding nearby controls. |
 | Homepage navigation dropdowns | [NavigationPanel](../navigation-panel.tsx) | Keep native details, summary and links. The shared GlassCard sits behind the scrollable list. Use the tinted variant inside the mobile menu. |
 | Homepage application and contact links | [HomeAction](home-action.tsx) | Pass the localized URL, label, icons and existing layout classes. It renders a tinted GlassButton on a native anchor. |
 | Application fields | [ApplicationInput and ApplicationSelect](../application/form-fields.tsx) | Labels, validation, office eligibility and draft state |

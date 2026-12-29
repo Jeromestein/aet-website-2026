@@ -1,6 +1,7 @@
 import { createTranslator, NextIntlClientProvider } from 'next-intl';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, it, vi } from 'vitest';
+import { getOffice, phoneHref } from '@/lib/contact';
 import Home from '@/app/[locale]/page';
 import { NavigationClient } from '@/components/navigation-client';
 import en from '@/messages/en.json';
@@ -57,7 +58,7 @@ it.each(['en', 'zh', 'es'] as const)('keeps desktop, mobile and hero Apply links
     expect(destinations(messages.home.hero.contact)).toEqual([prefix + '/contact']);
     const glassLinks = anchors.filter(([markup]) => markup.split('>')[0].includes('data-glass-host'));
     expect(glassLinks.map(([, href]) => href).sort()).toEqual(
-      [formal, formal, formal, formal, formal, pre, prefix + '/contact'].sort(),
+      [formal, formal, formal, formal, formal, pre, prefix + '/contact', phoneHref(getOffice('la').phones[0])].sort(),
     );
     expect(destinations(messages.home.process.action)).toEqual([]);
     expect(destinations(messages.home.preEvaluation.action)).toEqual([pre]);

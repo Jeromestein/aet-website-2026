@@ -2,8 +2,11 @@
 
 import { Phone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "@/i18n/navigation";
+import { GlassLayer } from "./liquid-glass/glass-layer";
 import styles from "./site-footer.module.css";
 
+const callOptics = { rim: 1.45, reflection: 1.7, bevel: 1.2, borderColor: "#ffffff", borderAlpha: 0.6 };
 const controls = `:is(main, #site-footer) :is(
   a[href], button, summary, input, select, textarea, label, iframe, [role=button],
   form h2, form h3, legend, [role=alert], [data-stretched-link]
@@ -27,6 +30,7 @@ export function callOffset(top: number, left: number, size: number, bounds: Boun
 type CallLink = { href: string; label: string };
 
 export function FloatingCall({ irvine, boston }: { irvine: CallLink; boston: CallLink }) {
+  const isHome = usePathname() === "/";
   const ref = useRef<HTMLAnchorElement>(null);
   const [isBoston, setIsBoston] = useState(false);
   const { href, label } = isBoston ? boston : irvine;
@@ -72,7 +76,7 @@ export function FloatingCall({ irvine, boston }: { irvine: CallLink; boston: Cal
           else nearby.delete(entry.target);
         }
         place();
-      }, { rootMargin: `-${top}px 0px 0px -${link.offsetLeft}px` });
+      }, { rootMargin: `-${top}px 0px 0px ${-link.offsetLeft}px` });
       for (const item of document.querySelectorAll(controls)) {
         if (item !== link) observer.observe(item);
       }
@@ -92,7 +96,8 @@ export function FloatingCall({ irvine, boston }: { irvine: CallLink; boston: Cal
   }, []);
 
   return (
-    <a ref={ref} className={styles.call} href={href} aria-label={label} title={label}>
+    <a ref={ref} className={styles.call} data-glass-host={isHome ? "" : undefined} href={href} aria-label={label} title={label}>
+      {isHome && <GlassLayer material="tinted" pull={false} optics={callOptics} />}
       <Phone size={24} strokeWidth={1.5} fill="currentColor" aria-hidden="true" />
     </a>
   );

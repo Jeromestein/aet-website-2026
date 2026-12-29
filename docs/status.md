@@ -21,7 +21,9 @@ the active language. Homepage section labels and the featured evaluation card
 are unnumbered. The four application steps retain their numbers.
 
 Customer pages with the shared footer include a localized [call link](../components/floating-call.tsx)
-in the lower right. It defaults to Irvine. The [office lookup](../app/api/call-office/route.ts)
+in the lower right. Only the homepage adds a tinted glass surface. The link
+keeps its native dial target and moves clear of nearby controls with or without
+WebGL. It defaults to Irvine. The [office lookup](../app/api/call-office/route.ts)
 uses Vercel's IP-based city, state and country to switch the link to Boston
 for Boston and the five boroughs of New York City. Local desktop and mobile
 layout checks covered all 134 sitemap URLs and 33 additional customer URLs.
