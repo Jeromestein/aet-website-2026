@@ -14,6 +14,16 @@ import Workspace from '../app/[locale]/admin/CRM/page';
 import Calculator from '../app/[locale]/admin/gpa-calculator/page';
 import Unavailable from '../components/staff/unavailable';
 beforeEach(()=>vi.clearAllMocks());
+it.each([undefined, 'false', 'true'])('passes the production historical link choice to CRM for %s', async flag => {
+  vi.stubEnv('VERCEL_ENV', 'production').stubEnv('PUBLIC_EVALUATION_LINKS_ENABLED', flag);
+  try {
+    m.session.mockResolvedValue({role:'admin',staffRole:'admin',email:'staff@example.invalid'});
+    const page = await Workspace({searchParams:Promise.resolve({})});
+    expect(page.props.legacyStatusLinks).toBe(flag !== 'true');
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
 describe.each([['login',Login],['workspace',Workspace]] as const)('%s service recovery',(name,Page)=>{
   it('renders a retry state instead of a crash or sign-out on a membership outage',async()=>{
     m.session.mockRejectedValue(new AppError('service_unavailable',503));
