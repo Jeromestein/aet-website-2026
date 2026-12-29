@@ -17,8 +17,11 @@ report on Evaluation. Expert Opinion Letters opens its dedicated page.
 Mobile retains the full-width evaluation panel and
 the horizontal rail for other services.
 One scrolling row of 16 institution logos below the hero links to Evaluation in
-the active language. Homepage section labels and the featured evaluation card
-are unnumbered. The four application steps retain their numbers.
+the active language. Evaluation and Expert Opinion Letters show the same logos
+in two rows directly on the page background with the header's localized
+Apply Now button below them.
+Homepage section labels and the featured evaluation card are unnumbered.
+The four application steps retain their numbers.
 
 Customer pages with the shared footer include a localized [call link](../components/floating-call.tsx)
 in the lower right. Its circular button shares the tinted glass style of

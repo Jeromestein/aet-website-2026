@@ -206,7 +206,9 @@ Use about 110px anchor clearance; compact header at ≤1200px and mobile Hero at
 - **Institution carousel** — Use the shared 16 logos from `lib/institutions.ts`.
   The homepage shows only the compact 108-second row, directly below the hero.
   Standard and embedded layouts use two rows of eight moving left to right on 72/80-second
-  cycles. The campaign layout pairs a short heading with one 108-second row and omits
+  cycles. Keep the embedded section transparent and center the header's
+  Apply Now button below the rows.
+  The campaign layout pairs a short heading with one 108-second row and omits
   the introduction and footer. Keep all variants free of tiles, borders, shadows
   and visible pause buttons. Pause on hover or focus and hide duplicate groups
   from assistive tools. Reduced motion uses native horizontal scrolling.

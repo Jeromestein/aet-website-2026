@@ -144,6 +144,6 @@ export default async function EvaluationPage({ params }: Props) {
             <h2 id="sample-title">{c.samples.title}</h2><Copy html={c.samples.html} className={styles.sampleLinks} />
           </section>
           <TestimonialCarousel id="testimonials" variant="embedded" />
-          <InstitutionCarousel id="partners" variant="embedded" title={c.partners.title} contactLabel={t('home.contact')} />
+          <InstitutionCarousel id="partners" variant="embedded" title={c.partners.title} applicationHref={application} />
   </ServicePage>;
 }

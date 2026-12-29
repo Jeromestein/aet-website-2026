@@ -1,6 +1,7 @@
 import { renderVisaPrices } from '@/lib/visa';
 import { VisaPricing } from '@/components/pricing/visa-pricing';
 import { serviceDescription } from '@/lib/service-descriptions';
+import { publicApplicationHref } from '@/lib/public-application';
 import { ServiceStructuredData } from '@/components/service/service-structured-data';
 import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
@@ -97,7 +98,7 @@ export default async function OtherServicePage({ params }: Props) {
     </ShippingOptions> : section.id === 'blog-list' ? <details key={section.id} id={section.id} className={`${styles.section} ${styles.disclosure}`}>
       <summary>{section.title}</summary><ServiceCopy html={section.html} />
     </details> : section.id === 'partners'
-      ? <InstitutionCarousel key={section.id} id={section.id} variant="embedded" title={section.title} contactLabel={t('home.contact')} />
+      ? <InstitutionCarousel key={section.id} id={section.id} variant="embedded" title={section.title} applicationHref={publicApplicationHref(locale, 'evaluation')} />
       : <section key={section.id} id={section.id} className={styles.section} aria-labelledby={`${section.id}-title`}>
         <h2 id={`${section.id}-title`}>{locale === 'en' ? section.englishHeading ?? section.title : section.title}</h2><SectionContent service={service} section={section} />
       </section>)}</div>

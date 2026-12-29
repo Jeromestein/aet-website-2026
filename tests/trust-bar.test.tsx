@@ -2,6 +2,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import { InstitutionCarousel } from '@/components/institution-carousel';
+import navigationStyles from '@/components/navigation.module.css';
 import { TrustBar } from '@/components/trust-bar';
 import { homeInstitutions } from '@/lib/institutions';
 import { organizationFacts } from '@/lib/organization';
@@ -27,11 +28,30 @@ it.each(['en', 'zh', 'es'] as const)('renders localized trust facts and a review
   expect(render()).toContain(`href="${organizationFacts.googleReviews}"`);
 });
 
+it.each(['en', 'zh', 'es'] as const)('uses the header Apply Now link below embedded logos in %s', locale => {
+  const messages = { en, zh, es }[locale];
+  const prefix = locale === 'en' ? '' : '/' + locale;
+  for (const href of [prefix + '/application?service=evaluation', 'https://app.americantranslationservice.com/credential-evaluation-application']) {
+    const html = renderToStaticMarkup(
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
+        <InstitutionCarousel variant="embedded" applicationHref={href} />
+      </NextIntlClientProvider>,
+    );
+    const links = html.match(/<a\b[^>]*>.*?<\/a>/gs) ?? [];
+    expect(links).toHaveLength(1);
+    expect(links[0]).toContain(navigationStyles.application);
+    expect(links[0]).toContain('data-glass-host');
+    expect(links[0]).toContain(`href="${href}"`);
+    expect(links[0]).toContain(messages.navigation.apply);
+  }
+});
+
 it('keeps the same accessible logos in one compact row or two standard rows', () => {
   for (const variant of ['compact', 'logos', 'home', 'embedded'] as const) {
+    const props = variant === 'embedded' ? { variant, applicationHref: '/application?service=evaluation' } : { variant };
     const html = renderToStaticMarkup(
       <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
-        <InstitutionCarousel variant={variant} contactLabel="Contact" />
+        <InstitutionCarousel {...props} />
       </NextIntlClientProvider>,
     );
     const rows = variant === 'compact' || variant === 'logos' ? 1 : 2;

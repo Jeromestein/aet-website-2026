@@ -2,24 +2,28 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/routing";
-import { contactPath } from "@/lib/contact";
 import { getPathname } from "@/i18n/navigation";
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
 import { homeInstitutions, type Institution } from "@/lib/institutions";
+import { ApplyNowLink } from "./ui/home-action";
 import styles from "./institution-carousel.module.css";
 
-type Props = { id?: string; title?: string; institutions?: Institution[]; variant?: "home" | "embedded" | "compact" | "logos"; contactLabel?: string };
+type Props = { id?: string; title?: string; institutions?: Institution[] } & (
+  | { variant: "embedded"; applicationHref: string }
+  | { variant?: "home" | "compact" | "logos" }
+);
 
-export function InstitutionCarousel({ id = "institutions", title, institutions = homeInstitutions, variant = "home", contactLabel }: Props) {
+export function InstitutionCarousel(props: Props) {
+  const { id = "institutions", title, institutions = homeInstitutions, variant = "home" } = props;
   const midpoint = Math.ceil(institutions.length / 2);
   const logosOnly = variant === "logos";
   const compact = variant === "compact" || logosOnly;
   const Row = logosOnly ? "a" : "div";
   const rows = compact ? [institutions] : [institutions.slice(0, midpoint), institutions.slice(midpoint)];
-  const embedded = variant === "embedded";
+  const embedded = props.variant === "embedded";
   const layout = compact ? styles.compact : embedded ? styles.embedded : "";
   const logoSizes = compact ? "(max-width: 600px) 134px, 158px" : "(max-width: 600px) 148px, 200px";
   const emblemSizes = compact ? "(max-width: 600px) 50px, 58px" : "(max-width: 600px) 64px, 80px";
@@ -58,7 +62,7 @@ export function InstitutionCarousel({ id = "institutions", title, institutions =
         ))}
       </div>
       {!compact && <div className={`wrap ${styles.footer}`}>
-        {embedded ? <a className="text-link" href={contactPath(locale)}>{contactLabel} </a> : <p>{t("home.institutions.closing")}{" "}
+        {embedded ? <ApplyNowLink href={props.applicationHref} /> : <p>{t("home.institutions.closing")}{" "}
           <a className="text-link" href={getPathname({ locale, href: '/institutions' })}>{t("home.institutions.explore")} </a>
         </p>}
       </div>}

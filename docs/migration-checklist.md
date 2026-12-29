@@ -563,7 +563,10 @@ These checks do not activate hosted Production.
   in-page applications, both price tables, map, mobile card controls and FAQ toggles.
 - [x] Check the five trust facts, review anchor and compact 16-logo row on desktop
   and mobile. Verify hover pause, keyboard scrolling and reduced motion. Confirm
-  Evaluation and Expert Opinion Letters keep their two rows.
+  Evaluation and Expert Opinion Letters keep their two rows on a transparent
+  background on desktop and mobile. Check the Apply
+  Now button below both carousels against the header in all three languages
+  and verify the formal evaluation selection in the local application.
 - [x] Verify the localized homepage heading, starting price and standard
   turnaround on desktop and mobile with the existing hero actions.
 - [x] Verify the Evaluation hero heading, diploma illustration, standard
