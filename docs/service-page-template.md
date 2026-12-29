@@ -51,7 +51,7 @@ online application link is not an active workflow.
 | `components/faq-accordion.tsx` | Pass unique question IDs and localized answers. Keep legacy anchors and render reviewed HTML with `ServiceCopy`. Set `defaultOpen` when all answers should start expanded. |
 | `components/scroll-stories.tsx` / `ProcessStory` | Credential Evaluation's Online/Email methods only |
 | `components/institution-carousel.tsx` | Shared institution presentation and configured selection |
-| `components/testimonial-carousel.tsx` | Use `variant="embedded"` and a unique section `id` for the five credential evaluation reviews. Use the same ID in the page index. |
+| `components/testimonial-carousel.tsx` | Use `variant="embedded"` and a unique section `id` for the shared client reviews. Use the same ID in the page index. |
 
 Keep locale content in `content/<service>/{en,zh,es}.json` with a provenance README.
 Prefer optional components over a large configuration engine. Extract only when

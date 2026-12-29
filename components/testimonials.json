@@ -1,12 +1,5 @@
 [
   {
-    "name": "xiao h",
-    "image": "/images/testimonials/xiao_h.png",
-    "paragraphs": [
-      "I used their services to evaluate my foreign credentials for employment purposes. The evaluation was excellent and completed in less than a week. I was pleasantly surprised to see they were able to assess my qualifications very accurately. I definitely recommend their services!"
-    ]
-  },
-  {
     "name": "North American Economic Herald",
     "image": "/images/testimonials/North-American-Economic-Herald.png",
     "paragraphs": [
@@ -21,6 +14,13 @@
     ]
   },
   {
+    "name": "xiao h",
+    "image": "/images/testimonials/xiao_h.png",
+    "paragraphs": [
+      "I used their services to evaluate my foreign credentials for employment purposes. The evaluation was excellent and completed in less than a week. I was pleasantly surprised to see they were able to assess my qualifications very accurately. I definitely recommend their services!"
+    ]
+  },
+  {
     "name": "Nicole Truong",
     "image": "/images/testimonials/Nicole-Truong.png",
     "paragraphs": [
@@ -32,6 +32,62 @@
     "image": "/images/testimonials/Niva-E.png",
     "paragraphs": [
       "American Education Translation Services did a great job evaluating my foreign credentials for professional licensing. The evaluator was very friendly, smart and professional. Very fast turnaround time. Will definitely use again. Highly recommendable!"
+    ]
+  },
+  {
+    "name": "Gabriella TenNapel",
+    "image": "/images/testimonials/Gabriella-TenNapel.png",
+    "reviewUrl": "https://share.google/1dF0sYRhhgqE3n5WU",
+    "paragraphs": [
+      "Used AET for my course-by-course evaluation. They were BY FAR the most economical company to work with as a Canadian student."
+    ]
+  },
+  {
+    "name": "Arijit Roy",
+    "image": "/images/testimonials/Arijit-Roy.png",
+    "reviewUrl": "https://share.google/163LMeFFC2ydPC0ss",
+    "paragraphs": [
+      "They completed the evaluation precisely on the date they promised, which speaks volumes about their reliability and commitment to service."
+    ]
+  },
+  {
+    "name": "Alice Rosin",
+    "image": "/images/testimonials/Alice-Rosin.png",
+    "reviewUrl": "https://share.google/lIGlYgAvJ9tV6k3aG",
+    "paragraphs": [
+      "I had an outstanding experience with AET! From the moment I reached out, they responded immediately and were incredibly helpful."
+    ]
+  },
+  {
+    "name": "Alexa PGC",
+    "image": "/images/testimonials/Alexa-PGC.png",
+    "reviewUrl": "https://share.google/DFztWBq9whLXnkOQf",
+    "paragraphs": [
+      "Finally, I applied to two universities, and they received my transcript successfully. Thank you for a good job."
+    ]
+  },
+  {
+    "name": "zaldy magpayo",
+    "image": "/images/testimonials/zaldy-magpayo.png",
+    "reviewUrl": "https://share.google/juHea6rPc4sDSIOeO",
+    "paragraphs": [
+      "This evaluating agency exceeded my expectations. My transcripts were evaluated in a week and they were responsive to all my queries."
+    ]
+  },
+  {
+    "name": "Rogério Miranda",
+    "image": "/images/testimonials/Rogerio-Miranda.png",
+    "reviewUrl": "https://share.google/5ktyp3WY5UjOuF7ZY",
+    "paragraphs": [
+      "The PDF version was ready in less than a week, and the paper copy was on its way as scheduled. I am very satisfied!"
+    ]
+  },
+  {
+    "name": "Johanna Nina",
+    "image": "/images/testimonials/Johanna-Nina.png",
+    "reviewUrl": "https://share.google/AsByBkZ6UWsljJvkg",
+    "paragraphs": [
+      "They worked really fast and the information presented was easy to understand. We highly recommend to work with this company."
     ]
   }
 ]

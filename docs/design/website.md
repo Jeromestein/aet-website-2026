@@ -16,7 +16,7 @@ Application and CRM rules belong in [business UI](business-ui.md).
 | 5 | Process | Four numbered online steps, Online/Email methods and prominent orange application action |
 | 6 | Pre-evaluation | Graduation image, complete preliminary-assessment explanation and action |
 | 7 | Questions | [FAQ accordion](../../components/faq-accordion.tsx) with independently expandable glass tiles, native disclosure fallback and contact action |
-| 8 | Client feedback | Five original testimonials/avatars in a manual carousel |
+| 8 | Client feedback | Manual carousel with five legacy reviews and seven Google excerpts, all with avatars |
 | 9 | Footer | Practical navigation and legal links; no extra closing application panel |
 
 Keep homepage section labels and the featured evaluation card free of decorative
@@ -196,10 +196,15 @@ Use about 110px anchor clearance; compact header at ≤1200px and mobile Hero at
   line.
 
 - **Client feedback:** Two desktop cards; one 88%-width mobile card plus cue at ≤760px.
-  Preserve five reviews/avatars and the second original paragraph for xiao h. Equal
-  tallest natural height per viewport, no truncation/slide height jump. Verified Google
-  5.0 beside heading links to the owner's Google search. Previous/next and visible range
-  above cards, wrapping at either end; no autoplay or undated relative timestamps.
+  Lead with North American Economic Herald, then Andrew Ryan in every locale.
+  Preserve the five legacy reviews and avatars, including only the second paragraph
+  for xiao h. Pair each Google excerpt with its original avatar and identify
+  translated excerpts in Chinese and Spanish. Keep the Google reviews link
+  in the rating header only. Equal
+  tallest natural height per viewport, no truncation/slide height jump. Place the
+  full-color Google wordmark to the left of the 5.0 rating and review link.
+  Keep the wrapping arrows above the cards and announce the range only to screen
+  readers. Omit autoplay and undated relative timestamps.
 
 - **Facts:** Above 850px, sticky panel below header with labeled selectors: 65vh per
   fact + one viewport (425vh total), equal intervals over actual sticky travel so the

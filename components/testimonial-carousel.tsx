@@ -37,14 +37,18 @@ export function TestimonialCarousel({ id, variant = "home", title }: Props) {
           {!embedded && <span className="eyebrow">{t("home.testimonials.eyebrow")}</span>}
           <h2 id={`${id}-title`}>{title ?? t("home.testimonials.title")}</h2>
         </div>
-        <div className={styles.googleRating}>
-          <span className={styles.googleLabel}>{t("home.testimonials.google")}</span>
-          <div className={styles.ratingScore} aria-label={t("home.testimonials.rating")}>
-            <strong aria-hidden="true">{organizationFacts.googleRating.toFixed(1)}</strong>
-            <span className={styles.ratingStars} aria-hidden="true">★★★★★</span>
+        <div className={styles.googleSummary}>
+          <img className={styles.googleWordmark} src="/images/testimonials/google-wordmark.png" width={544} height={184} alt="" loading="lazy" />
+          <div className={styles.googleRating}>
+            <span className={styles.googleLabel}>{t("home.testimonials.google")}</span>
+            <div className={styles.ratingScore} aria-label={t("home.testimonials.rating")}>
+              <strong aria-hidden="true">{organizationFacts.googleRating.toFixed(1)}</strong>
+              <span className={styles.ratingStars} aria-hidden="true">★★★★★</span>
+            </div>
+            <a href={organizationFacts.googleReviews} target="_blank" rel="noopener noreferrer" aria-label={t("home.testimonials.moreLabel")}>
+              {t("home.testimonials.more")}
+            </a>
           </div>
-          <a href={organizationFacts.googleReviews} target="_blank" rel="noopener noreferrer" aria-label={t("home.testimonials.moreLabel")}>{t("home.testimonials.more")}
-          </a>
         </div>
       </div>
       <RailControls
@@ -65,8 +69,12 @@ export function TestimonialCarousel({ id, variant = "home", title }: Props) {
                 <span className={styles.stars} role="img" aria-label={t("home.testimonials.stars")}>★★★★★</span>
               </div>
             </div>
-            <blockquote><p>{t(`home.testimonials.reviews.${index}`)}</p></blockquote>
-            {locale !== "en" && <p className={styles.translationNote}>{t("home.testimonials.translated")}</p>}
+            <blockquote cite={review.reviewUrl}><p>{t(`home.testimonials.reviews.${index}`)}</p></blockquote>
+            {(review.reviewUrl || locale !== "en") && (
+              <p className={styles.reviewNote}>
+                {review.reviewUrl ? t("home.testimonials.excerpt") : t("home.testimonials.translated")}
+              </p>
+            )}
           </article>
         ))}
       </div>

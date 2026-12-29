@@ -27,5 +27,5 @@
 - The footer links to the localized About route. Legacy `e-aboutus.php`,
   `e-aboutus-zh.php`, `e-aboutus-es.php`, `e_aboutus.html`, and `c_aboutus.html`
   permanently redirect to the matching locale; source section IDs are retained.
-  The Testimonials section embeds the [five homepage reviews](../../components/testimonials.json)
+  The Testimonials section embeds the [homepage reviews](../../components/testimonials.json)
   under its original localized heading. Careers links to the localized `/career` route.
