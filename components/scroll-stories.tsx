@@ -7,6 +7,7 @@ import { organizationFacts } from "@/lib/organization";
 import applicationMethods from "@/content/application-methods.json";
 import methodStyles from "./application-methods.module.css";
 import navigationStyles from "./navigation.module.css";
+import { GlassLens } from "./liquid-glass/glass-lens";
 import { HomeAction } from "./ui/home-action";
 
 import Image from "next/image";
@@ -133,7 +134,8 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const email = applicationMethods[locale];
-  const homeApply = variant === "home" ? (
+  const isHome = variant === "home";
+  const homeApply = isHome ? (
     <HomeAction className={`${navigationStyles.application} journey-apply-now`} href={applicationHref}>
       {t("navigation.apply")}
     </HomeAction>
@@ -187,7 +189,9 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
       <div className="journey-heading">
         <span className="eyebrow">{variant === "embedded" && "02 / "}{t("home.process.eyebrow")}</span>
         <h2 id={titleId}>{t("home.process.methodsTitle")}</h2>
-        {ready && <div role="tablist" aria-label={t("home.process.methodsLabel")} className={methodStyles.tabs}>
+        {ready && <div role="tablist" aria-label={t("home.process.methodsLabel")} className={methodStyles.tabs}
+          data-glass-host={isHome ? "" : undefined}>
+          {isHome && <GlassLens value={method} />}
           {(["online", "email"] as const).map((value, index) => <button
             key={value} type="button" role="tab" id={`${id}-${value}-tab`}
             aria-controls={`${id}-${value}-panel`} aria-selected={method === value}
@@ -201,7 +205,10 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
               setMethod(next === 0 ? "online" : "email");
               methodTabs.current[next]?.focus();
             }}
-          >{t(`home.process.${value}`)}</button>)}
+          >
+            {isHome && method === value && <span aria-hidden="true" data-glass-highlight="" />}
+            <span>{t(`home.process.${value}`)}</span>
+          </button>)}
         </div>}
       </div>
       <div id={`${id}-online-panel`} role={ready ? "tabpanel" : undefined}

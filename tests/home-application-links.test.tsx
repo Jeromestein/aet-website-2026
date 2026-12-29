@@ -63,3 +63,17 @@ it.each(['en', 'zh', 'es'] as const)('keeps desktop, mobile and hero Apply links
     expect(html).toContain('id="process"');
   }
 });
+
+it('exposes both application methods before JavaScript enables the tabs', async () => {
+  translations.mockResolvedValue(createTranslator({ locale: 'en', messages: en }));
+  const page = await Home({ params: Promise.resolve({ locale: 'en' }) });
+  const html = renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">{page}</NextIntlClientProvider>,
+  );
+  for (const method of ['online', 'email']) {
+    const panel = html.match(new RegExp(`<div id="process-${method}-panel"[^>]*>`));
+    expect(panel).not.toBeNull();
+    expect(panel?.[0]).not.toContain('hidden');
+    expect(html).not.toContain(`id="process-${method}-tab"`);
+  }
+});

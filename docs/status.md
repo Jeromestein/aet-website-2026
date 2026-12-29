@@ -40,8 +40,11 @@ with the tabs. The homepage header (desktop and mobile), both hero actions,
 the Online introduction and step 4, and the pre-evaluation link share
 [HomeAction](../components/ui/home-action.tsx). These tinted glass links retain
 their localized destinations and solid colors without WebGL.
-Switching methods keeps the heading and tabs in place. Email
-retains its full-width instructions below the tabs at all sizes.
+The homepage uses GlassLens to slide the selection between Online and Email.
+The embedded Evaluation guide keeps its original tabs. Both retain keyboard
+navigation and show both sets of instructions without JavaScript. Switching
+methods keeps the heading and tabs in place. Email retains its full-width
+instructions below the tabs at all sizes.
 Local checks covered three languages, desktop scrolling, short windows,
 reduced motion and mobile navigation.
 The homepage, Certified Translation and English Google Ads landing page share the

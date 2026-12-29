@@ -14,6 +14,11 @@ whose background color comes from a CSS module.
 
 - Use `GlassTabs` for segmented controls. [GlassTabBar](../liquid-glass/glass-tab-bar.tsx)
   is available for a floating navigation preview only. It has no live route.
+- For an existing ARIA tablist with linked panels, reuse the
+  [GlassLens](../liquid-glass/glass-lens.tsx) used by `GlassTabs`, as in
+  [ProcessStory](../scroll-stories.tsx). Keep the original tab IDs, focus
+  management and panel associations. Keep a static `data-glass-highlight`
+  on the selected tab for reduced motion and browsers without WebGL.
 - Search and groups in `GlassSelect` are opt-in. Supply localized `search` and
   `empty` strings, and keep each group's options together. Preserve trigger IDs,
   validation attributes and immediate scrolling for long lists. The popup

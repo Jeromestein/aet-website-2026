@@ -271,6 +271,8 @@ preserves migration history and acceptance evidence.
   Status upload sequence. Verify localized screenshots, Online heading and
   button alignment, full-width Email instructions, stable heading size and tab
   positions when switching methods, desktop scrolling and the mobile carousel.
+- [x] Apply GlassLens to the homepage method tabs only. Check click, drag,
+  keyboard navigation, reduced motion and the fallback without WebGL.
 - [x] Remove diagonal outbound-link arrows sitewide per the design guide; verify
   local CRM sidebar, Calendar details and homepage service cards on desktop/mobile.
 - [x] Retire the old dev/eval working directories after verified local backups;
