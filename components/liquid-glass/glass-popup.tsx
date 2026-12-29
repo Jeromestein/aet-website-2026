@@ -398,10 +398,12 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     const put = (name: string, value: string) => {
       if (st.getPropertyValue(name) !== value) st.setProperty(name, value)
     }
+    put('--glass-out', out.toFixed(3))
     if (content.hasAttribute('data-glass-scrollable')) {
       // The panel still animates. Its scroll window and all options are ready together.
       delete content.dataset.glassArriving
-      put('--glass-out', out.toFixed(3))
+      // A filtered list that fits again must stay visible without replaying its entrance.
+      if (goal) reveal = 99
       return !goal && out > 0
     }
     const items = content.querySelectorAll<HTMLElement>(ITEMS)
@@ -417,7 +419,6 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     const fade = Math.max(TUNE.itemsFade, 0.01)
     const revealEnd = itemRevealEnd(Math.max(lastPlace, count))
     put('--glass-items', (lastPlace < 0 ? reveal : Math.min(reveal, revealEnd)).toFixed(3))
-    put('--glass-out', out.toFixed(3))
     put('--glass-gap', String(TUNE.itemsGap))
     put('--glass-fade', String(fade))
     const arriving = !morphs && !grows && (!!goal || fixed !== undefined) && reveal < revealEnd
@@ -1689,8 +1690,19 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       dirty()
     })
     mo.observe(el, { attributes: true, attributeOldValue: true, attributeFilter: ['data-open', 'data-closed', 'data-ending-style', 'data-side', 'style'] })
-    const ro = new ResizeObserver(dirty)
+    // Measure the untransformed options, including group headings and wrapped labels.
+    // Reuse the panel observer so filtering or resizing also updates the scroll policy.
+    const options = el.querySelector<HTMLElement>('[data-glass-options]')
+    const list = options?.parentElement
+    const ro = new ResizeObserver(() => {
+      if (options && list) el.toggleAttribute('data-glass-scrollable', options.offsetHeight > list.clientHeight)
+      dirty()
+    })
     ro.observe(el)
+    if (options && list) {
+      ro.observe(options)
+      ro.observe(list)
+    }
     const io = new IntersectionObserver((entries) => {
       // One call can carry several changes, oldest first: the last one is where the glass is now.
       view.visible = entries[entries.length - 1].isIntersecting

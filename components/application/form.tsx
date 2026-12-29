@@ -1,6 +1,6 @@
 'use client';
 
-import { Checkbox } from '@/components/liquid-glass/controls/Checkbox';
+import { Checkbox } from '@/components/ui/form-choice';
 import { flushSync } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';

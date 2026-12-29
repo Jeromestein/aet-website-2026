@@ -3,7 +3,7 @@
 import { useState, type ComponentProps } from 'react';
 import { CreditCard } from 'lucide-react';
 import { ApplicationInput, ApplicationSelect, Field } from '@/components/application/form-fields';
-import { Checkbox } from '@/components/liquid-glass/controls/Checkbox';
+import { Checkbox } from '@/components/ui/form-choice';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import type { Locale } from '@/i18n/routing';
 import { applicationCopy } from '@/lib/application/copy';

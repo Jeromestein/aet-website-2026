@@ -81,8 +81,6 @@ const matched = (text: string, query: string) => {
 
 export function GlassSelect({ label, triggerId, accessibleLabel, autoComplete, options, value, defaultValue, onValueChange, placeholder, search, empty = 'No results', disabled, required, invalid, describedBy, name, tempo, surface, className = '' }: GlassSelectProps) {
   const popup = useGlassPopup({ matchWidth: true, tempo, surface })
-  // Six 2.75rem rows fit fully within the list's 18rem scroll window.
-  const scrollable = options.length > 6
   const controlled = value !== undefined ? { value } : {}
   const initial = defaultValue !== undefined ? { defaultValue } : {}
 
@@ -90,11 +88,13 @@ export function GlassSelect({ label, triggerId, accessibleLabel, autoComplete, o
   // follows it, for the letters that stand out. Handed back to it, the highlight comes a letter late, and
   // Enter takes an option that is no longer in the list.
   const [query, setQuery] = useState('')
-  const filter = useMemo(() => {
-    const groups = new Map(options.map((o) => [o.value, o.group ?? '']))
-    return (item: { value: string; label?: string }, typed: string) => !typed.trim() || found(item.label ?? item.value, typed).length > 0 || found(groups.get(item.value) ?? '', typed).length > 0
-  }, [options])
-  const searching = search ? { onQueryChange: (next: string) => setQuery(next), filter } : {}
+  const searching = useMemo(() => {
+    if (!search) return {}
+    const groups = new Map<string, string>()
+    for (const o of options) if (o.group) groups.set(o.value, o.group)
+    const filter = (item: { value: string; label?: string }, typed: string) => !typed.trim() || found(item.label ?? item.value, typed).length > 0 || found(groups.get(item.value) ?? '', typed).length > 0
+    return { onQueryChange: setQuery, filter }
+  }, [options, search])
 
   const item = (o: GlassSelectOption, i: number) => (
     <SelectItem
@@ -102,7 +102,7 @@ export function GlassSelect({ label, triggerId, accessibleLabel, autoComplete, o
       value={o.value}
       label={typeof o.label === 'string' ? o.label : undefined}
       disabled={o.disabled}
-      style={scrollable ? undefined : { '--glass-i': i } as CSSProperties}
+      style={{ '--glass-i': i } as CSSProperties}
       className={`relative flex min-h-11 cursor-pointer items-center rounded-2xl px-3.5 py-2 font-medium outline-none select-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 data-[highlighted]:bg-black/8 data-[selected]:font-semibold dark:data-[highlighted]:bg-white/12${search ? ' justify-between gap-3' : ''}`}
     >
       {search && typeof o.label === 'string' ? <span className="min-w-0 truncate">{matched(o.label, query)}</span> : o.label}
@@ -124,18 +124,20 @@ export function GlassSelect({ label, triggerId, accessibleLabel, autoComplete, o
   })
   const list = (
     <SelectList className="max-h-72 overflow-y-auto overscroll-y-contain rounded-[18px] outline-none">
-      {runs.map(({ group, from, options }) =>
-        group ? (
-          <SelectGroup key={`${group} ${options[0].value}`}>
-            <SelectGroupLabel data-glass-item="" style={{ '--glass-i': from, '--glass-base': 0.55 } as CSSProperties} className="px-3.5 pt-2 pb-1 text-xs font-medium opacity-55 select-none">
-              {group}
-            </SelectGroupLabel>
-            {options.map((o, i) => item(o, from + i))}
-          </SelectGroup>
-        ) : (
-          options.map((o, i) => item(o, from + i))
-        ),
-      )}
+      <div data-glass-options="">
+        {runs.map(({ group, from, options }) =>
+          group ? (
+            <SelectGroup key={`${group} ${options[0].value}`}>
+              <SelectGroupLabel data-glass-item="" style={{ '--glass-i': from, '--glass-base': 0.55 } as CSSProperties} className="px-3.5 pt-2 pb-1 text-xs font-medium opacity-55 select-none">
+                {group}
+              </SelectGroupLabel>
+              {options.map((o, i) => item(o, from + i))}
+            </SelectGroup>
+          ) : (
+            options.map((o, i) => item(o, from + i))
+          ),
+        )}
+      </div>
     </SelectList>
   )
 
@@ -171,7 +173,6 @@ export function GlassSelect({ label, triggerId, accessibleLabel, autoComplete, o
       <SelectContent
         data-glass-popup=""
         data-glass-skip=""
-        data-glass-scrollable={scrollable ? '' : undefined}
         sideOffset={12}
         className="rounded-3xl border-0 p-1.5 text-[15px] text-neutral-900 outline-none data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900"
       >

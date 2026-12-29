@@ -16,10 +16,14 @@ whose background color comes from a CSS module.
   is available for a floating navigation preview only. It has no live route.
 - Search and groups in `GlassSelect` are opt-in. Supply localized `search` and
   `empty` strings, and keep each group's options together. Preserve trigger IDs,
-  validation attributes and immediate scrolling for long lists.
-- Keep the native inputs in `Checkbox` and `Radio`. They own form behavior and
-  keyboard focus. The visible mark uses a canvas or a CSS fallback, with native
-  controls in forced colors.
+  validation attributes and immediate scrolling for long lists. The popup
+  observes the options' natural height and the available list height. Keep
+  the `data-glass-options` wrapper directly inside `SelectList` so grouping,
+  wrapping and filtering can change whether the options animate individually.
+- Import `Checkbox` and `Radio` from [form-choice.tsx](form-choice.tsx). This
+  adapter owns the native input, focus and pointer callbacks. Both controls
+  use [the same glass check](../liquid-glass/controls/Checkbox.tsx), including
+  the CSS fallback. Forced colors show the native input.
 - Keep submission, retry and receipt handling in the application. Update Sweep,
   Gather, the wave renderer and the wave model as a set. Check the
   [upgrade record](../../docs/archive/liquid-glass-2026-12-29.md) for verification scope.
@@ -37,7 +41,7 @@ whose background color comes from a CSS module.
 | Small actions and links | [CompactAction](compact-action.tsx) | A small button with an optional leading icon and no drag. Pass `asChild` with one link for phone numbers, PDFs and CRM shortcuts. |
 | Other buttons and icon actions | [GlassButton and GlassIconButton](../liquid-glass/glass-button.tsx) | Choose the size and interaction. Give icon-only actions an accessible name. |
 | Mobile summary or guide | [DockedPopover](docked-popover.tsx) | Supply localized labels, content and CSS classes. The shared component handles safe-area placement, header, close button and scrolling. Keep visibility, width and height in the feature. |
-| Checkboxes and radio buttons | [Checkbox and Radio](../liquid-glass/controls/Checkbox.tsx) | Use Radio for one choice and Checkbox for independent choices. Both draw a white check. `shape` changes only the outline. |
+| Checkboxes and radio buttons | [Checkbox and Radio](form-choice.tsx) | Use Radio for one choice and Checkbox for independent choices. Both draw a white check. `shape` changes only the outline. |
 | Dates | [ApplicationDatePicker](../application/application-date-picker.tsx) for customer dates, [GlassDateReel](../liquid-glass/glass-date-reel.tsx) for custom editors | Date limits, time zones and confirmation rules |
 | Application review and Status | [ApplicationReviewTemplate](../application/review-template.tsx) | Pass `onEdit` only in the application form. Status stays read-only. |
 | CRM detail tabs and status menus | [CaseDetailTabs](../crm/case-navigation.tsx) and [StatusMenu](../crm/application-status.tsx) | Tab contents, permissions and available actions |
@@ -65,8 +69,8 @@ import { ApplicationInput, ApplicationSelect } from '@/components/application/fo
 </>
 ```
 
-- [glass-presets.ts](glass-presets.ts) owns the shared input shadow, sidebar
-  tint and CRM confirmation surface. Changing a preset affects all its consumers.
+- [glass-presets.ts](glass-presets.ts) owns the choice size and color, input
+  shadow, sidebar tint and CRM confirmation surface. Changing a preset affects all its consumers.
 - [useCompactLayout](use-compact-layout.ts) follows the 850px breakpoint for
   the application summary and Status guide. Keep CSS media queries in sync.
 - Reuse the closest existing control first. Extract shared behavior when a second

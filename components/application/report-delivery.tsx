@@ -11,7 +11,7 @@ import { formatPrice, formatTurnaround } from '@/lib/pricing-format';
 import type { FormErrors } from '@/lib/application/model';
 import type { Locale } from '@/i18n/routing';
 import { ApplicationInput, ApplicationSelect } from './form-fields';
-import { Radio } from '@/components/liquid-glass/controls/Checkbox';
+import { Radio } from '@/components/ui/form-choice';
 import s from './application.module.css';
 
 export function ReportDeliveryFields({ locale, value, errors, onChange }: {

@@ -70,8 +70,8 @@ fieldset > .sectionHint { margin-top: 0; }
 .field select:hover, .field textarea:hover { border-color: #91aabd; }
 .field select:focus, .field textarea:focus { outline: none; border-color: var(--action-blue); box-shadow: 0 0 0 3px #eaf2f8; }
 
-.field .formSelect, .field .officeSelect { width: 100%; min-width: 0; }
-.formSelect button, .field .officeSelect button { height: auto; min-height: 48px; border-style: solid; font-family: inherit; text-align: start; padding-block: 8px; }
+.field .formSelect, .officeSection .officeSelect { width: 100%; min-width: 0; }
+.formSelect button { height: auto; min-height: 48px; border-style: solid; font-family: inherit; text-align: start; padding-block: 8px; }
 .formSelect button > span, .officeSelect button > span { min-width: 0; overflow-wrap: anywhere; }
 .hint { font-size: 12px; color: var(--muted); margin: 7px 0 0; }
 .cutoffNote { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
@@ -80,9 +80,8 @@ fieldset > .sectionHint { margin-top: 0; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
 .nameGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .monthTrigger[data-glass-host] { width: 100%; justify-content: flex-start; font-family: inherit; }
-.monthPopup[data-glass-popup] { width: min(260px, calc(100vw - 32px)); z-index: 60; }
+.monthPopup[data-glass-popup] { width: min(260px, calc(100vw - 32px)); z-index: 60; background-color: rgb(253 254 255 / 93%); }
 .monthPopup [data-glass-list] { position: relative; }
-.monthPopup[data-glass-popup] { background-color: rgb(253 254 255 / 93%); }
 .monthWheel { align-self: center; }
 .monthWheel input[role="spinbutton"] { border: 0; padding: 0; }
 .monthWheel [data-reel] { min-width: 68px; }
@@ -98,18 +97,15 @@ fieldset > .sectionHint { margin-top: 0; }
   --glass-card-shadow: 0 2px 6px rgb(27 48 68 / 5%), 0 6px 16px -7px rgb(27 48 68 / 12%);
 }
 .officeSection { margin: 0; padding: 0; border: 0; min-width: 0; }
-.officeSection .officeSelect { width: 100%; min-width: 0; }
 .officeSection .officeSelect > :first-child { font-size: 17px; font-weight: 600; color: var(--ink); }
-.officeSelect button {
-  background: linear-gradient(165deg, #fff, #f3f8fc);
-  border-radius: 999px;
-}
 .officeSelect button:not([data-glass-ready]) {
   border: 1px solid #c4d4e0;
   box-shadow: 0 1px 3px rgb(43 70 95 / 6%);
 }
 .officeSelect button {
   position: relative;
+  background: linear-gradient(165deg, #fff, #f3f8fc);
+  border-radius: 999px;
   height: 48px;
   padding-inline: 18px;
   font: inherit;

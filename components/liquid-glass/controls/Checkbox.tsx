@@ -1,18 +1,12 @@
 'use client'
 
-import { useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { roundRect, scaleOptics } from './glass/draw'
 import { PRESS, pressedLens, saturate, sliderOptics, stepSpring, type Spring } from './glass/physics'
 import type { Box } from './glass/runtime'
 import { glassTokens, type GlassTokens } from './glass/tokens'
 import { useGlassCanvas } from './glass/useGlassCanvas'
 import styles from './checkbox.module.css'
-
-type ChoiceProps = Omit<ComponentPropsWithoutRef<'input'>, 'type' | 'checked' | 'onChange' | 'defaultChecked'> & {
-  checked: boolean
-  onChange: (checked: boolean) => void
-  shape?: 'rounded' | 'circle'
-}
 
 // A 100-unit glass cap over a recessed box.
 const BOX = 100
@@ -108,6 +102,7 @@ export function useGlassCap({
       {failed && (
         <span
           aria-hidden="true"
+          data-choice-fallback=""
           className={`${styles.fallback} border ${on ? 'border-transparent' : 'border-black/45 dark:border-white/45'}`}
           style={{ borderRadius: (radius / BOX) * box, backgroundColor: on ? (color ?? glassTokens.light.accent) : undefined }}
         >
@@ -144,24 +139,19 @@ const drawCheck: DrawMark = (ctx, progress, cx, cy, b) => {
   ctx.restore()
 }
 
-export function Checkbox(props: ChoiceProps) {
-  return <GlassChoice {...props} type="checkbox" />
-}
-
-export function Radio(props: ChoiceProps) {
-  return <GlassChoice {...props} type="radio" />
-}
-
-function GlassChoice({
-  type, checked, onChange, shape = type === 'radio' ? 'circle' : 'rounded', color = '#284f75', ...inputProps
-}: ChoiceProps & { type: 'checkbox' | 'radio' }) {
-  const box = 22
-  const pressedRef = useRef(false)
-  const canvas = useGlassCap({
+/** Both native choice controls use the same animated check and fallback. */
+export function useGlassCheck({ box, circle, on, pressed, color }: {
+  box: number
+  circle: boolean
+  on: boolean
+  pressed: () => boolean
+  color: string
+}) {
+  return useGlassCap({
     box,
-    radius: shape === 'circle' ? BOX / 2 : 30,
-    on: checked,
-    pressed: () => pressedRef.current,
+    radius: circle ? BOX / 2 : 30,
+    on,
+    pressed,
     swell: 1.18,
     color,
     drawMark: drawCheck,
@@ -171,15 +161,4 @@ function GlassChoice({
       </svg>
     ),
   })
-
-  return (
-    <span className={styles.control} data-shape={shape}>
-      <input {...inputProps} type={type} checked={checked} onChange={event => onChange(event.currentTarget.checked)}
-        onPointerDown={() => { pressedRef.current = true }}
-        onPointerUp={() => { pressedRef.current = false }}
-        onPointerLeave={() => { pressedRef.current = false }}
-        onPointerCancel={() => { pressedRef.current = false }} />
-      {canvas}
-    </span>
-  )
 }

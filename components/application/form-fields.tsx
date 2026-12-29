@@ -1,7 +1,7 @@
 'use client';
 
 import type { ComponentProps, ReactNode } from 'react';
-import { Radio } from '@/components/liquid-glass/controls/Checkbox';
+import { Radio } from '@/components/ui/form-choice';
 import { FormInput, type FormInputProps } from '@/components/ui/form-input';
 import { FormSelect, type FormSelectProps } from '@/components/ui/form-select';
 import s from './application.module.css';

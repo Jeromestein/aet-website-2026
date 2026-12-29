@@ -2,7 +2,7 @@
 
 import { CompactAction } from '@/components/ui/compact-action';
 import { DocumentChecklist } from '@/components/document-requirements/checklist';
-import { Checkbox, Radio } from '@/components/liquid-glass/controls/Checkbox';
+import { Checkbox, Radio } from '@/components/ui/form-choice';
 import { useTranslations } from 'next-intl';
 import { getPathname } from '@/i18n/navigation';
 import { CircleHelp, FileText } from 'lucide-react';
