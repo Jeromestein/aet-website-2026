@@ -8,6 +8,7 @@ import type { Locale } from '@/i18n/routing';
 import { Navigation } from '@/components/navigation';
 import { PageIndexHeading, PageIndexList, type PageIndexItem } from '@/components/page-index';
 import { SiteFooter } from '@/components/site-footer';
+import { HomeAction } from '@/components/ui/home-action';
 import styles from './service-page.module.css';
 
 /** Only reviewed, checked-in legacy content may use this renderer. */
@@ -19,7 +20,7 @@ export function ServiceCopy({ html, className = '' }: { html: string; className?
 export async function ServicePage({ path, locale, title, titleLang, label, eyebrow, nav, actions, heroImage, heroDescription, afterActions, children }: {
   path: string; locale: Locale; title: string; titleLang?: string; label: string; eyebrow?: string;
   heroImage?: ReactNode; heroDescription?: ReactNode; afterActions?: ReactNode;
-  nav: readonly PageIndexItem[]; actions: { label: string; href: string }[]; children: ReactNode;
+  nav: readonly PageIndexItem[]; actions: { label: string; href: string; glass?: boolean }[]; children: ReactNode;
 }) {
   const t = await getTranslations();
   return <>
@@ -34,7 +35,12 @@ export async function ServicePage({ path, locale, title, titleLang, label, eyebr
             {eyebrow && <span className="eyebrow">{eyebrow}</span>}
             <h1 lang={titleLang}>{title}</h1>
             {heroDescription && <p className="hero-description">{heroDescription}</p>}
-            <div className={styles.actions}>{actions.map(action => <a key={action.href} className="button" href={action.href}>{action.label}</a>)}</div>
+            <div className={styles.actions}>
+              {actions.map(action => {
+                const Link = action.glass ? HomeAction : 'a';
+                return <Link key={action.href} className="button" href={action.href}>{action.label}</Link>;
+              })}
+            </div>
             {afterActions && <p className={styles.afterActions}>{afterActions}</p>}
           </div>
           {heroImage && <div className={styles.heroImage}>{heroImage}</div>}

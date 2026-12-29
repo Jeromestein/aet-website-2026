@@ -22,7 +22,8 @@
   .heroGrid .actions a { flex: 1 0 auto; max-width: 100%; white-space: normal; text-align: center; padding-inline: 14px; }
 }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.actions a { border-radius: 8px; min-height: 54px; padding: 14px 24px; box-shadow: none; }
+.actions a { min-height: 54px; padding: 14px 24px; box-shadow: none; }
+.actions a:not([data-glass-host]) { border-radius: 8px; }
 .actions a:first-child { background: var(--orange); color: var(--surface); }
 .actions a:first-child:hover { background: var(--orange-hover); }
 .actions a:not(:first-child) { border: 1px solid var(--action-blue); color: var(--action-blue); }

@@ -82,7 +82,7 @@ export default async function EvaluationPage({ params }: Props) {
       </a>
     </>}
     nav={[...c.nav, { id: 'testimonials', label: t('home.testimonials.title') }]}
-    actions={[{ label: t('home.hero.apply'), href: application }, { label: t('home.contact'), href: contactPath(locale) }]}>
+    actions={[{ label: t('home.hero.apply'), href: application, glass: true }, { label: t('home.contact'), href: contactPath(locale) }]}>
     <ServiceStructuredData service={'evaluation'} locale={locale} />
           <section id="define" aria-labelledby="define-title" className={styles.section}>
             <h2 id="define-title">{c.define.title}</h2><Copy html={c.define.html} />

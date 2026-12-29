@@ -32,6 +32,8 @@ own layout.
 
 The local Evaluation hero shows the standard starting price, turnaround and
 same-day option alongside a [diploma illustration](../ASSETS.md#evaluation-hero).
+Its application button uses the same tinted Liquid Glass link as the
+homepage hero and retains the service-specific label.
 The $19.88 link below the actions opens the localized application with
 pre-evaluation selected.
 

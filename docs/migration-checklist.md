@@ -566,6 +566,9 @@ These checks do not activate hosted Production.
 - [x] Verify the Evaluation hero heading, diploma illustration, standard
   price, turnaround and same-day option on desktop and mobile. Check that
   the $19.88 link preselects pre-evaluation in all three languages.
+- [x] Reuse the homepage Liquid Glass application link in the Evaluation
+  hero. Verify the localized labels on narrow screens and confirm that
+  the button opens the form with Credential Evaluation selected.
 - [x] Share a glass surface for homepage service and language menus. Verify
   localized links, Escape and focus return, the mobile menu lock, short
   windows, reduced motion, and the fallback without WebGL.
