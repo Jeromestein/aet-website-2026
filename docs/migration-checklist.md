@@ -220,9 +220,12 @@ preserves migration history and acceptance evidence.
   and no view for customer status or payment pages.
 - [x] Check the shared breadcrumb on all five templates locally on desktop and
   mobile. Confirm localized home links, accessible labels and unchanged JSON-LD.
-- [x] Verify the floating Irvine phone link locally in all three languages.
+- [x] Verify the floating phone link locally in all three languages.
   Check the dial target without placing a call, keyboard focus, mobile menus,
   application summary, simulated Status guide, page controls and footer links.
+  Simulate Boston and all five NYC boroughs and confirm the Boston number.
+  Verify the Irvine default elsewhere, without location data or JavaScript,
+  and when the lookup fails.
 - [x] Verify shared section links, keyboard focus and numbering on local service,
   Pricing and legal pages. Check unnumbered office links, wrapped Spanish labels
   and the mobile disclosure on Terms and Privacy.
@@ -536,9 +539,9 @@ These checks do not activate hosted Production.
 
 - [x] Verify the [Google Ads page](../content/evaluation/README.md#english-google-ads-page)
   locally on desktop and mobile. Confirm `/fce-google/` loads directly and the
-  old URL redirects with campaign parameters. Check the unlinked logo, Irvine
-  phone links, Apply Now, shared footer, in-page applications, both price tables,
-  map, mobile card controls and FAQ toggles.
+  old URL redirects with campaign parameters. Check the unlinked logo, the
+  Irvine phone links in the header and body, Apply Now, shared footer,
+  in-page applications, both price tables, map, mobile card controls and FAQ toggles.
 - [x] Check the five trust facts, review anchor and compact 16-logo row on desktop
   and mobile. Verify hover pause, keyboard scrolling and reduced motion. Confirm
   Evaluation and Expert Opinion Letters keep their two rows.

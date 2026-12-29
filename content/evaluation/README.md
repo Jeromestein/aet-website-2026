@@ -54,8 +54,10 @@ as the Google Ads final URL. The former `/ads/credential-evaluation` path and
 `/fce-google` redirect to it with campaign parameters intact.
 
 The separate [campaign page](../../app/fce-google/page.tsx) follows
-the owner-supplied *AET Credential Evaluation Landing Page.pdf*. All call links
-use Irvine per the owner's direction. Both office addresses stay visible.
+the owner-supplied *AET Credential Evaluation Landing Page.pdf*. The header and
+in-page call links use Irvine. The floating call link follows the
+[shared footer rules](../../docs/design/website.md#header-and-footer).
+Both office addresses stay visible.
 The shared fee catalog and online pre-evaluation total replace the PDF's old
 pre-evaluation rate and clarify processing fees.
 

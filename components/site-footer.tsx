@@ -10,11 +10,11 @@ import styles from "./site-footer.module.css";
 
 const legacy = "https://www.americantranslationservice.com";
 const irvinePhone = getOffice("la").phones[0];
+const bostonPhone = getOffice("boston").phones[0];
 
 export function SiteFooter() {
   const t = useTranslations();
   const locale = useLocale() as Locale;
-  const callLabel = t("footer.callIrvine", { phone: irvinePhone });
   const services = [
     [t("navigation.certified"), "/certified-translation"],
     [t("navigation.interpretation"), "/interpretation"],
@@ -70,7 +70,10 @@ export function SiteFooter() {
           </nav>
         </div>
       </div>
-      <FloatingCall href={phoneHref(irvinePhone)} label={callLabel} />
+      <FloatingCall
+        irvine={{ href: phoneHref(irvinePhone), label: t("footer.callIrvine", { phone: irvinePhone }) }}
+        boston={{ href: phoneHref(bostonPhone), label: t("footer.callBoston", { phone: bostonPhone }) }}
+      />
     </footer>
   );
 }

@@ -308,6 +308,7 @@
   },
   "footer": {
     "callIrvine": "致电尔湾（Irvine）办公室 {phone}",
+    "callBoston": "致电波士顿（Boston）办公室 {phone}",
     "socialLabel": "AET 社交媒体与评价",
     "label": "页脚导航",
     "top": "核心服务",

@@ -1,7 +1,7 @@
 "use client";
 
 import { Phone } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./site-footer.module.css";
 
 const controls = `:is(main, #site-footer) :is(
@@ -24,8 +24,27 @@ export function callOffset(top: number, left: number, size: number, bounds: Boun
   return top - y > 2 * (size + gap) || y < headerClearance ? null : Math.floor(y - top);
 }
 
-export function FloatingCall({ href, label }: { href: string; label: string }) {
+type CallLink = { href: string; label: string };
+
+export function FloatingCall({ irvine, boston }: { irvine: CallLink; boston: CallLink }) {
   const ref = useRef<HTMLAnchorElement>(null);
+  const [isBoston, setIsBoston] = useState(false);
+  const { href, label } = isBoston ? boston : irvine;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/call-office", {
+      signal: controller.signal,
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+    })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (data?.office === "boston" && !controller.signal.aborted) setIsBoston(true);
+      })
+      .catch(() => { /* Keep the original Irvine link when the lookup fails. */ });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const link = ref.current;

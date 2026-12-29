@@ -20,9 +20,13 @@ One scrolling row of 16 institution logos below the hero links to Evaluation in
 the active language. Homepage section labels and the featured evaluation card
 are unnumbered. The four application steps retain their numbers.
 
-Customer pages with the shared footer include a localized [Irvine call link](../components/floating-call.tsx)
-in the lower right. Local desktop and mobile checks covered all 134 sitemap
-URLs and 33 additional customer URLs. Staff pages retain their own layout.
+Customer pages with the shared footer include a localized [call link](../components/floating-call.tsx)
+in the lower right. It defaults to Irvine. The [office lookup](../app/api/call-office/route.ts)
+uses Vercel's IP-based city, state and country to switch the link to Boston
+for Boston and the five boroughs of New York City. Local desktop and mobile
+layout checks covered all 134 sitemap URLs and 33 additional customer URLs.
+Local routing tests used simulated request headers. Staff pages retain their
+own layout.
 
 The local homepage lists pre-evaluation results within 24 hours at less than
 20% of the cost of a Credential Evaluation. The Evaluation rate table still
@@ -281,8 +285,9 @@ Production enables the gallery for staff. Preview keeps it closed. See
 
 The [English landing page](../content/evaluation/README.md#english-google-ads-page)
 at `/fce-google/` has a dedicated header with an unlinked AET logo,
-the Irvine phone number and Apply Now. It retains the shared footer, routes all
-calls to Irvine and opens the formal or preliminary service through the public link setting.
+the Irvine phone number and Apply Now. In-page phone links also dial Irvine.
+The floating link follows the shared footer's city rules. The page opens the
+formal or preliminary service through the public link setting.
 The trust bar below the hero shares the five homepage facts and links the Google
 score to the page's reviews. A compact carousel shows the 16 homepage logos in one row.
 The page accepts campaign parameters without locale redirects
