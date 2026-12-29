@@ -261,6 +261,13 @@ def import_article(row):
    details=soup.new_tag('details');details['class']='source-archive';figure.wrap(details)
    summary=soup.new_tag('summary');summary.string=IMAGE_TEXT[name];details.insert(0,summary)
    caption=soup.new_tag('figcaption');caption.string='Historical image from the original article. Ratings, addresses and promotional details shown may be outdated.';figure.append(caption)
+  elif slug == 'credential-evaluation-for-education' and name == 'FCE Education.jpg':
+   caption = soup.new_tag('figcaption')
+   caption.append('Image reference: ')
+   link = soup.new_tag('a', href='https://wallpapers.com/wallpapers/study-4k-and-school-supplies-js8w0qz7lr90apnf.html', rel='nofollow')
+   link.string = 'Study 4K And School Supplies on Wallpapers.com'
+   caption.append(link)
+   figure.append(caption)
  for p in list(main.find_all('p')):
   if p.find(['figure', 'details']): p.unwrap()
  for table in main.find_all('table'):

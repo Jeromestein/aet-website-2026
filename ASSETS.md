@@ -241,6 +241,11 @@ and 16 placements. Final generated collection: 79 bodies, 93 unique image files,
 191 placements, plus the separate pilot. Institution/agency website screenshots
 remain historical source captures; no new endorsement is asserted by migration.
 
+The [education article](content/blog/posts/credential-evaluation-for-education.json)
+retains its Unsplash credit for `fce-education.jpg`. The caption links to the
+[Wallpapers.com listing](https://wallpapers.com/wallpapers/study-4k-and-school-supplies-js8w0qz7lr90apnf.html)
+as an additional image reference. The original photo and its link to `/evaluation` are unchanged.
+
 ## Credential evaluation landing page
 
 `public/ads/evaluation-us-map.svg` contains the state outlines, coast colors
