@@ -39,7 +39,7 @@ it('uses the same five detail tabs for formal and pre-evaluation applications', 
 
 it('links supported historical pre-evaluations to the same Status page as formal cases', () => {
   const id = 'eeeeeeee-2354-4abc-8def-123456789000';
-  function drawer(overrides: Partial<WorkspaceRow>) {
+  function drawer(overrides: Partial<WorkspaceRow>, legacyStatusLinks = false) {
     const row: WorkspaceRow = {
       id, kind: 'preeval', localCurrent: false, name: 'Test Applicant', email: '', office: null,
       service: 'Pre-Evaluation', purpose: '', country: '', educations: [], status: 'completed',
@@ -47,7 +47,7 @@ it('links supported historical pre-evaluations to the same Status page as formal
       attention: false, ...overrides,
     };
     return renderToStaticMarkup(
-      <HistoryDrawer row={row} initialTab="overview" onClose={() => {}} onRefresh={() => {}} />,
+      <HistoryDrawer row={row} legacyStatusLinks={legacyStatusLinks} initialTab="overview" onClose={() => {}} onRefresh={() => {}} />,
     );
   }
   const link = `href="/status?applicationId=${id}" target="_blank" rel="noopener noreferrer"`;
@@ -57,6 +57,11 @@ it('links supported historical pre-evaluations to the same Status page as formal
   expect(drawer({ kind: 'formal' })).toContain(link);
   expect(drawer({ kind: 'formal', localCurrent: true })).toContain(link);
   expect(drawer({ kind: 'formal', localCurrent: undefined })).toContain(link);
+  expect(drawer({ kind: 'formal', localCurrent: undefined }, true))
+    .toContain(`href="https://app.americantranslationservice.com/status?applicationId=${id}"`);
+  expect(drawer({ kind: 'formal', localCurrent: false }, true)).toContain(link);
+  expect(drawer({ kind: 'formal', localCurrent: true }, true)).toContain(link);
+  expect(drawer({ localCurrent: undefined }, true)).not.toContain('/status?applicationId=');
   expect(drawer({ status: 'draft' })).not.toContain('/status?applicationId=');
   expect(drawer({ localCurrent: undefined })).not.toContain('/status?applicationId=');
   expect(drawer({ kind: 'external' })).not.toContain('/status?applicationId=');

@@ -108,7 +108,7 @@ script reads either naming scheme and writes the new database keys going forward
 | Variables | Requirement and current purpose |
 | --- | --- |
 | `APPLICATIONS_ENABLED` | Controls direct application access and APIs. See [release protection](../README.md#application-release-protection). |
-| `PUBLIC_EVALUATION_LINKS_ENABLED` | Only `true` switches both Production marketing destinations to the unified form. Rebuild and deploy after changing this setting. |
+| `PUBLIC_EVALUATION_LINKS_ENABLED` | Only `true` switches Production Apply links and the historical formal Status links in CRM and fee emails. Redeploy after changing this setting. |
 | `APP_ENV`, `APP_ORIGIN` | Select local, configured Preview, or the six-table Production runtime and its trusted origin. See [Production runtime](pre-evaluation-local.md#production-runtime). |
 | `APPLICATION_DATABASE_MODE`, `APPLICATION_DATABASE_URL` | Shared application storage. URL is required; mode defaults to local when absent, but cloud-preview must be explicit. Keep mode explicit in the template. This is separate from the live CRM connection. |
 | `APPLICATION_TEST_EMAIL` | Controlled recipient for application mail and test Checkout on the six-table local/Preview runtime. Both services use the saved applicant email in Production. |
@@ -310,9 +310,10 @@ ports were not changed. Never commit credentials or connection strings.
 Use `https://www.americantranslationservice.com` as the Production site and
 verify `APP_ORIGIN` before launch. The existing application and staff origin
 checks still allow the bare and legacy hosts. Keep local and Preview origins
-separate. The fee update email uses the canonical site in Production and the
-validated application origin elsewhere. CRM opens the relative Status path
-with the original ID. This also keeps a Preview or local record on its own host.
+separate. Before cutover, Production CRM and fee notices link historical formal
+orders to the legacy portal. After cutover, fee notices use the canonical site
+and CRM opens the relative Status path with the original ID. Local and Preview
+keep these records on their own host throughout.
 
 [Public evaluation links](../lib/public-application.ts) select the formal or
 pre-evaluation service on the localized `/application` page. In Vercel Production

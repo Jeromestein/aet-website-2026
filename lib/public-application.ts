@@ -8,8 +8,12 @@ type EvaluationService = (typeof selectableServices)[number];
 
 // Public traffic moves only after both services pass acceptance. Direct access
 // and API availability remain controlled separately by applicationsEnabled().
+export function legacyEvaluationLinks(production = process.env.VERCEL_ENV === 'production') {
+  return production && process.env.PUBLIC_EVALUATION_LINKS_ENABLED !== 'true';
+}
+
 export function publicApplicationHref(locale: Locale, service: EvaluationService) {
-  if (process.env.VERCEL_ENV === 'production' && process.env.PUBLIC_EVALUATION_LINKS_ENABLED !== 'true') {
+  if (legacyEvaluationLinks()) {
     return legacyAppOrigin + (service === 'evaluation'
       ? '/credential-evaluation-application' : '/degree-equivalency-tool');
   }

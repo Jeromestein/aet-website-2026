@@ -7,12 +7,13 @@ pre-evaluation and formal credential evaluation with `APPLICATIONS_ENABLED=true`
 Signed-out English and Chinese visitors saw both choices. The public website
 Apply buttons still lead to the legacy portal.
 
-The local migration branch routes desktop and mobile Apply Now, the campaign
+The migration routes desktop and mobile Apply Now, the campaign
 header and 39 in-page actions across 16 pages through [one selector](../lib/public-application.ts).
 Local and Preview open the localized form with the requested service selected.
 Production public cutover requires `PUBLIC_EVALUATION_LINKS_ENABLED=true`
-after acceptance. Historical formal CRM links and new fee updates open Status
-with the original ID. The customer page retains historical file and fee handling
+after acceptance. The same setting moves historical formal CRM links and new
+fee notices from the old portal to Status with the original ID.
+The customer page retains historical file and fee handling
 and offers office contact when online payment is unavailable. These changes
 have been checked locally. Hosted release and live payment checks remain open.
 
