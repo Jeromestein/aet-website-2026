@@ -86,11 +86,11 @@ private application link. The memo alone never proves receipt.
    completion and expiry events, asynchronous success and failure events and
    `charge.refunded`. Verify access to retrieve the account, Checkout session,
    PaymentIntent and latest charge, and create and expire Checkout sessions.
-3. Apply [legacy-status-payment.sql](../scripts/database/legacy-status-payment.sql)
-   as the database owner on the Production project. It adds a partial unique
-   index on the existing payments table and two narrowly scoped functions in
-   a private schema. Keep the schema outside the public API. Only the application
-   runtime needs execution rights. No direct legacy table grants are needed.
+3. Production migration `20261229170008` installed the
+   [historical payment functions and index](../scripts/database/legacy-status-payment.sql).
+   Verify the index is valid and the backend can execute both functions.
+   Keep the schema outside the public API. The functions reject end-user JWT
+   contexts. The backend needs no direct grants on legacy tables.
    Verify the [CRM payment grants](crm-payment-access.md) for staff. Refresh
    [the local Live reader](../scripts/database/crm-local-current.sql) to
    include current Zelle receipts in the restricted read-only projection.
