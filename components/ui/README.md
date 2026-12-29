@@ -3,6 +3,27 @@
 Start here when adding a control or updating Liquid Glass. See the
 [business UI guide](../../docs/design/business-ui.md) for layout and interaction rules.
 
+## Registry baseline
+
+AET vendors the components it uses from [Liquid Glass 4.0.7](https://liquidglass.onemorethink.dev/changelog#v4.0.7).
+The [shared document](../site-document.tsx) sets `GlassSurfaceProvider` to
+`liquid` to preserve the existing appearance. Upstream defaults to `hybrid`.
+Use a local `surface` override to preview `hybrid` or `frosted`. Keep the
+provider and engine shared. Set `material="tinted"` explicitly for button groups
+whose background color comes from a CSS module.
+
+- Use `GlassTabs` for segmented controls. [GlassTabBar](../liquid-glass/glass-tab-bar.tsx)
+  is available for a floating navigation preview only. It has no live route.
+- Search and groups in `GlassSelect` are opt-in. Supply localized `search` and
+  `empty` strings, and keep each group's options together. Preserve trigger IDs,
+  validation attributes and immediate scrolling for long lists.
+- Keep the native inputs in `Checkbox` and `Radio`. They own form behavior and
+  keyboard focus. The visible mark uses a canvas or a CSS fallback, with native
+  controls in forced colors.
+- Keep submission, retry and receipt handling in the application. Update Sweep,
+  Gather, the wave renderer and the wave model as a set. Check the
+  [upgrade record](../../docs/archive/liquid-glass-2026-12-29.md) for verification scope.
+
 ## Choose an existing component
 
 | Need | Use | Keep in the feature |

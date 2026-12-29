@@ -250,6 +250,9 @@ preserves migration history and acceptance evidence.
 - [x] Share the shipping disclosure across the three service pages and Payment.
   Verify both groups, six rates, localized labels, native keyboard controls and
   existing fragment links locally on desktop and mobile in English, Chinese and Spanish.
+- [x] Check [shared glass controls](archive/liquid-glass-2026-12-29.md) locally on
+  desktop and mobile, including form validation, date wheels, popup selection,
+  mock submission recovery and rendering fallbacks.
 - [x] Verify the shared FAQ accordion on the localized home and Certified Translation
   pages and English Google Ads page on desktop and mobile. Check per-page defaults,
   question anchors, sample links, turnaround, keyboard toggles, multiple open

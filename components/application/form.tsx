@@ -470,13 +470,13 @@ export function GeneralApplication({ locale, initialService, production = false 
         <div className={s.actions}>
           <GlassButtonGroup aria-label={c.progress} className={s.stepGroup} loop={false}>
             {step > 0 && (
-              <GlassButtonGroup size="lg" className={s.stepBack}>
+              <GlassButtonGroup size="lg" material="tinted" className={s.stepBack}>
                 <GlassButtonGroupItem reveal={c.back} disabled={submitting} onClick={() => navigate(step - 1)}>
                   <ArrowLeft aria-hidden="true" />
                 </GlassButtonGroupItem>
               </GlassButtonGroup>
             )}
-            {step < 2 && <GlassButtonGroup size="lg" className={s.stepForward}>
+            {step < 2 && <GlassButtonGroup size="lg" material="tinted" className={s.stepForward}>
               <GlassButtonGroupItem type="submit" reveal={step === 1 ? c.review : c.next} disabled={!ready || submitting}>
                 <ArrowRight aria-hidden="true" />
               </GlassButtonGroupItem>
@@ -492,7 +492,7 @@ export function GeneralApplication({ locale, initialService, production = false 
         <div className={s.draftBar}>
           <span><Save size={14} aria-hidden="true" />{saved ? c.saved : c.notSaved}</span>
           <GlassDialog alert>
-            <GlassButtonGroup size="lg" className={s.startOver} aria-label={c.clear}>
+            <GlassButtonGroup size="lg" material="tinted" className={s.startOver} aria-label={c.clear}>
               <GlassDialogTrigger asChild disabled={!ready || submitting}>
                 <GlassButtonGroupItem reveal={c.clear}><RotateCcw aria-hidden="true" /></GlassButtonGroupItem>
               </GlassDialogTrigger>

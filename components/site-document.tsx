@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { GlassSurfaceProvider } from "@/components/liquid-glass/glass-surface";
 import { ClarityTag } from "@/components/clarity-tag";
 import { SiteAnalytics } from "@/components/site-analytics";
 import { OpenAiAdsPixel } from "@/components/openai-ads-pixel";
@@ -37,7 +38,9 @@ export function SiteDocument({ children, locale }: { children: React.ReactNode; 
     <html lang={locale === "zh" ? "zh-Hans" : locale}>
       <head><ClarityTag /></head>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <GlassSurfaceProvider surface="liquid">{children}</GlassSurfaceProvider>
+        </NextIntlClientProvider>
         <SiteAnalytics />
         <OpenAiAdsPixel />
       </body>

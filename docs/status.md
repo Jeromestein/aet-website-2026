@@ -209,7 +209,9 @@ autofilled values with a translucent blue tint and inset ring across the
 rounded field. Editing clears the tint. Focus remains visible, validation
 errors take priority and forced colors use the browser's styling.
 Date and month pickers support wheel input with reduced motion enabled.
-Shared glass controls reuse background snapshots during distant pointer movement
+Shared controls use the [Liquid Glass 4.0.7 baseline](archive/liquid-glass-2026-12-29.md)
+with the existing liquid surface. The optional floating tab bar has no live placement.
+Glass controls reuse background snapshots during distant pointer movement
 and omit unused WebGL depth and stencil buffers.
 Glass buttons keep their shadows stable during pulls and refresh rim reflections
 after nearby scrolling stops. CRM menus expand from the trigger and settle into
