@@ -560,5 +560,33 @@
     "city": null,
     "path": "/e-credential-evaluation-for-uscis.html",
     "sourceType": "standalone"
+  },
+  {
+    "slug": "education-credential-evaluation-purposes",
+    "title": "Educational Equivalency Evaluation: How It Works in 2025?",
+    "topic": "evaluation",
+    "city": null,
+    "path": "/education-credential-evaluation-purposes.html"
+  },
+  {
+    "slug": "foreign-credential-evaluation-for-immigration",
+    "title": "10 FAQs for USCIS Approved Education Evaluation",
+    "topic": "evaluation",
+    "city": null,
+    "path": "/foreign-credential-evaluation-for-immigration.html"
+  },
+  {
+    "slug": "credential-evaluation-for-employment",
+    "title": "Credential Evaluation for Employment [A Full Guide]",
+    "topic": "evaluation",
+    "city": null,
+    "path": "/credential-evaluation-for-emloyment.html"
+  },
+  {
+    "slug": "education-evaluation-h1b",
+    "title": "H1B Education Evaluation: Everything to Know (2025)",
+    "topic": "evaluation",
+    "city": null,
+    "path": "/education-evaluation-h1b.html"
   }
 ]

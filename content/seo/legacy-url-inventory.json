@@ -160,6 +160,16 @@
     "sourceExists": true
   },
   {
+    "path": "/best-education-credential-evaluation-agencies.html",
+    "sources": [
+      "app redirect"
+    ],
+    "status": "redirect",
+    "destination": "/blog/best-credential-evaluation-services",
+    "reason": "Retained equivalent page or section",
+    "sourceExists": false
+  },
+  {
     "path": "/blog",
     "sources": [
       "Apache target"
@@ -252,13 +262,24 @@
     "sourceExists": true
   },
   {
+    "path": "/blog/best-education-credential-evaluation-agencies",
+    "sources": [
+      "app redirect"
+    ],
+    "status": "redirect",
+    "destination": "/blog/best-credential-evaluation-services",
+    "reason": "Retained equivalent page or section",
+    "sourceExists": false
+  },
+  {
     "path": "/blog/best-education-credential-evaluation-agencies.php",
     "sources": [
+      "app redirect",
       "source file"
     ],
-    "status": "review content",
-    "destination": null,
-    "reason": "Deferred by owner on October 1, 2026; possible future page, not a current release blocker",
+    "status": "redirect",
+    "destination": "/blog/best-credential-evaluation-services",
+    "reason": "Retained equivalent page or section",
     "sourceExists": true
   },
   {
@@ -484,15 +505,26 @@
     "sourceExists": true
   },
   {
+    "path": "/blog/credential-evaluation-for-emloyment",
+    "sources": [
+      "app redirect"
+    ],
+    "status": "redirect",
+    "destination": "/blog/credential-evaluation-for-employment",
+    "reason": "Retained equivalent page or section",
+    "sourceExists": false
+  },
+  {
     "path": "/blog/credential-evaluation-for-emloyment.php",
     "sources": [
       "Apache target",
+      "app redirect",
       "sitemap",
       "source file"
     ],
-    "status": "review content",
-    "destination": null,
-    "reason": "Deferred by owner on October 1, 2026; possible future page, not a current release blocker",
+    "status": "redirect",
+    "destination": "/blog/credential-evaluation-for-employment",
+    "reason": "Retained equivalent page or section",
     "sourceExists": true
   },
   {
@@ -568,12 +600,13 @@
     "path": "/blog/education-credential-evaluation-purposes.php",
     "sources": [
       "Apache target",
+      "app redirect",
       "sitemap",
       "source file"
     ],
-    "status": "review content",
-    "destination": null,
-    "reason": "Deferred by owner on October 1, 2026; possible future page, not a current release blocker",
+    "status": "redirect",
+    "destination": "/blog/education-credential-evaluation-purposes",
+    "reason": "Retained equivalent page or section",
     "sourceExists": true
   },
   {
@@ -593,12 +626,13 @@
     "path": "/blog/education-evaluation-h1b.php",
     "sources": [
       "Apache target",
+      "app redirect",
       "sitemap",
       "source file"
     ],
-    "status": "review content",
-    "destination": null,
-    "reason": "Deferred by owner on October 1, 2026; possible future page, not a current release blocker",
+    "status": "redirect",
+    "destination": "/blog/education-evaluation-h1b",
+    "reason": "Retained equivalent page or section",
     "sourceExists": true
   },
   {
@@ -638,12 +672,13 @@
     "path": "/blog/foreign-credential-evaluation-for-immigration.php",
     "sources": [
       "Apache target",
+      "app redirect",
       "sitemap",
       "source file"
     ],
-    "status": "review content",
-    "destination": null,
-    "reason": "Deferred by owner on October 1, 2026; possible future page, not a current release blocker",
+    "status": "redirect",
+    "destination": "/blog/foreign-credential-evaluation-for-immigration",
+    "reason": "Retained equivalent page or section",
     "sourceExists": true
   },
   {
@@ -2112,11 +2147,12 @@
     "path": "/credential-evaluation-for-emloyment.html",
     "sources": [
       "Apache alias",
+      "app redirect",
       "source file"
     ],
-    "status": "review content",
-    "destination": null,
-    "reason": "Deferred by owner on October 1, 2026; possible future page, not a current release blocker",
+    "status": "redirect",
+    "destination": "/blog/credential-evaluation-for-employment",
+    "reason": "Retained equivalent page or section",
     "sourceExists": true
   },
   {
@@ -3745,11 +3781,12 @@
     "path": "/education-credential-evaluation-purposes.html",
     "sources": [
       "Apache alias",
+      "app redirect",
       "source file"
     ],
-    "status": "review content",
-    "destination": null,
-    "reason": "Deferred by owner on October 1, 2026; possible future page, not a current release blocker",
+    "status": "redirect",
+    "destination": "/blog/education-credential-evaluation-purposes",
+    "reason": "Retained equivalent page or section",
     "sourceExists": true
   },
   {
@@ -3768,11 +3805,12 @@
     "path": "/education-evaluation-h1b.html",
     "sources": [
       "Apache alias",
+      "app redirect",
       "source file"
     ],
-    "status": "review content",
-    "destination": null,
-    "reason": "Deferred by owner on October 1, 2026; possible future page, not a current release blocker",
+    "status": "redirect",
+    "destination": "/blog/education-evaluation-h1b",
+    "reason": "Retained equivalent page or section",
     "sourceExists": true
   },
   {
@@ -3883,11 +3921,12 @@
     "path": "/foreign-credential-evaluation-for-immigration.html",
     "sources": [
       "Apache alias",
+      "app redirect",
       "source file"
     ],
-    "status": "review content",
-    "destination": null,
-    "reason": "Deferred by owner on October 1, 2026; possible future page, not a current release blocker",
+    "status": "redirect",
+    "destination": "/blog/foreign-credential-evaluation-for-immigration",
+    "reason": "Retained equivalent page or section",
     "sourceExists": true
   },
   {

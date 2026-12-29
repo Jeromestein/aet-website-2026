@@ -8,8 +8,9 @@ The **109 article PHP entry points** (excluding the index) now have these outcom
 
 | Outcome | Articles |
 | --- | ---: |
-| Local English body migration complete (original 60 + restored 18) | 78 |
-| Other historical matches; separate content decision still required | 30 |
+| Local English body migration complete (60 original + 18 biography reviews + 4 evaluation guides) | 82 |
+| Other historical matches requiring review | 25 |
+| Superseded agency list with a redirect to the 2026 guide | 1 |
 | Visa-service topic; separate service-scope disposition required | 1 |
 
 The owner confirmed that the founder's past employment at a NACES agency is not
@@ -18,7 +19,7 @@ comments and its associated NACES link. Georgia's bare `AES` comment labels a
 Foreign Credential Evaluations, Inc. section and is not verified evidence of
 Academic Evaluation Services. These corrections restored 18 candidates; all 18 are now migrated locally.
 
-The remaining 30 contain other organization references, links, recommendations
+The remaining 25 contain other organization references, links, recommendations
 or membership statements beyond the biography. This narrow reassessment does not
 clear those additional findings, but they are **not established AICE violations**:
 the supplied application does not impose a blanket ban on mentioning competitors.
@@ -26,7 +27,7 @@ See the screening report for the distinction between selection and publication.
 
 - [x] Original batch: 60/60 English bodies migrated locally.
 - [x] Reassess all 48 previously excluded article families and seven standalone sources.
-- [x] Restored batch: all 18 migrated; **78/78 candidate bodies are local**.
+- [x] Restore all 18 biography-only articles and the four evaluation guides below.
 - [x] Expand the catalog and replace biography rejection with reviewed source hashes
   in `biography-review.json`. Preserve biography prose and associated NACES links.
 - [x] Verify 240 locale/article routes, 95 image paths and 157 legacy redirects
@@ -129,22 +130,34 @@ existing redirect. Titles below are source metadata and may need updating.
 - [x] **MIGRATED LOCALLY** — [3 Local Credential Evaluation Agencies in San Francisco \[2024\]](../../server-54.213.58.23/americantranslationservice.com/blog/san-francisco-best-education-credential-evaluation-agencies.php) — `/blog/san-francisco-best-education-credential-evaluation-agencies.php`. Root HTML candidate: `/san-francisco-best-education-credential-evaluation-agencies.html`. Previous exclusion withdrawn: founder/director past employment only. Local route: `/blog/san-francisco-best-education-credential-evaluation-agencies`.
 - [x] **MIGRATED LOCALLY** — [Credential Evaluation & Certified Translations in San Francisco - AET](../../server-54.213.58.23/americantranslationservice.com/blog/san-francisco-credential-evaluation-and-translations.php) — `/blog/san-francisco-credential-evaluation-and-translations.php`. Root HTML candidate: `/san-francisco-credential-evaluation-and-translations.html`. Previous exclusion withdrawn: founder/director past employment only. Local route: `/blog/san-francisco-credential-evaluation-and-translations`.
 
-## Other historical matches — 30 articles requiring a separate decision
+## Restored evaluation guides
 
-Biography-only reasoning is withdrawn for every article, including these 30.
+The PHP includes have organization matches only in comments. The importer
+checks the separate root copies but does not use their text. See the
+[reviewed sources](../content/blog/hidden-source-review.json).
+
+- [x] [Educational Equivalency Evaluation: How It Works in 2026?](../../server-54.213.58.23/americantranslationservice.com/blog/education-credential-evaluation-purposes.php) → `/blog/education-credential-evaluation-purposes`
+- [x] [10 FAQs for USCIS Approved Education Evaluation](../../server-54.213.58.23/americantranslationservice.com/blog/foreign-credential-evaluation-for-immigration.php) → `/blog/foreign-credential-evaluation-for-immigration`
+- [x] [A Full Guide to Credential Evaluation for Employment](../../server-54.213.58.23/americantranslationservice.com/blog/credential-evaluation-for-emloyment.php) → `/blog/credential-evaluation-for-employment`
+- [x] [H1B Education Evaluation: 7 Key Things to Know in 2026](../../server-54.213.58.23/americantranslationservice.com/blog/education-evaluation-h1b.php) → `/blog/education-evaluation-h1b`
+
+## Superseded agency list
+
+The 2025 [15-agency article](../../server-54.213.58.23/americantranslationservice.com/blog/best-education-credential-evaluation-agencies.php)
+remains in the old checkout. Its PHP URL and the HTML link from the service
+pages redirect to the 2026 ten-agency guide at `/blog/best-credential-evaluation-services`.
+
+## Other historical matches — 25 articles requiring a separate decision
+
+Biography-only reasoning is withdrawn for every article, including these 25.
 The remaining matches need their own assessment; they do not prove disqualification.
 
-- **REVIEW REQUIRED** — [15 Best USA Credential Evaluation Services (2025)](../../server-54.213.58.23/americantranslationservice.com/blog/best-education-credential-evaluation-agencies.php) — `/blog/best-education-credential-evaluation-agencies.php`. No same-stem root HTML file found. Historical matches (biography mentions no longer count as an exclusion): Educational Credential Evaluators; Foundation for International Services; Globe Language Services; NACES; The Evaluation Company / SpanTran; World Education Services.
 - **REVIEW REQUIRED** — [Best Places to Get Your Foreign Degree Evaluated for U.S. Employment - AET](../../server-54.213.58.23/americantranslationservice.com/blog/best-places-to-get-your-foreign-degree-evaluated-for-us-employment.php) — `/blog/best-places-to-get-your-foreign-degree-evaluated-for-us-employment.php`. No same-stem root HTML file found. Historical matches (biography mentions no longer count as an exclusion): NACES.
 - **REVIEW REQUIRED** — [13 Cheap Credential Evaluation Services in USA (2025)](../../server-54.213.58.23/americantranslationservice.com/blog/cheap-credential-evaluation-services.php) — `/blog/cheap-credential-evaluation-services.php`. Root HTML candidate: `/cheap-credential-evaluation-services.html`. Historical matches (biography mentions no longer count as an exclusion): Educational Credential Evaluators; Josef Silny & Associates; The Evaluation Company / SpanTran; Transcript Research.
-- **REVIEW REQUIRED** — [Credential Evaluation for Employment \[A Full Guide\]](../../server-54.213.58.23/americantranslationservice.com/blog/credential-evaluation-for-emloyment.php) — `/blog/credential-evaluation-for-emloyment.php`. Root HTML candidate: `/credential-evaluation-for-emloyment.html`. Historical matches (biography mentions no longer count as an exclusion): Educational Credential Evaluators; Josef Silny & Associates; NACES.
 - **REVIEW REQUIRED** — [3 Best Credential Evaluation Agencies for Dallas \[2025\]](../../server-54.213.58.23/americantranslationservice.com/blog/dallas-best-education-credential-evaluation-agencies.php) — `/blog/dallas-best-education-credential-evaluation-agencies.php`. Root HTML candidate: `/dallas-best-education-credential-evaluation-agencies.html`. Historical matches (biography mentions no longer count as an exclusion): NACES; Transcript Research.
 - **REVIEW REQUIRED** — [Translations vs Foreign Diploma Evaluation: What's the Difference?](../../server-54.213.58.23/americantranslationservice.com/blog/diploma-translation-and-evaluation.php) — `/blog/diploma-translation-and-evaluation.php`. Root HTML candidate: `/diploma-translation-and-evaluation.html`. Historical matches (biography mentions no longer count as an exclusion): Educational Credential Evaluators; Josef Silny & Associates; NACES; The Evaluation Company / SpanTran; Transcript Research.
 - **REVIEW REQUIRED** — [EB-2 NIW Credential Evaluation: 9 Key Things to Know](../../server-54.213.58.23/americantranslationservice.com/blog/eb-2-niw-credential-evaluation.php) — `/blog/eb-2-niw-credential-evaluation.php`. Root HTML candidate: `/eb-2-niw-credential-evaluation.html`. Historical matches (biography mentions no longer count as an exclusion): Educational Credential Evaluators; Josef Silny & Associates; NACES; World Education Services.
-- **REVIEW REQUIRED** — [Educational Equivalency Evaluation: How It Works in 2025?](../../server-54.213.58.23/americantranslationservice.com/blog/education-credential-evaluation-purposes.php) — `/blog/education-credential-evaluation-purposes.php`. Root HTML candidate: `/education-credential-evaluation-purposes.html`. Historical matches (biography mentions no longer count as an exclusion): Educational Credential Evaluators; Josef Silny & Associates; NACES; World Education Services.
-- **REVIEW REQUIRED** — [H1B Education Evaluation: Everything to Know (2025)](../../server-54.213.58.23/americantranslationservice.com/blog/education-evaluation-h1b.php) — `/blog/education-evaluation-h1b.php`. Root HTML candidate: `/education-evaluation-h1b.html`. Historical matches (biography mentions no longer count as an exclusion): Educational Credential Evaluators; Josef Silny & Associates; NACES; World Education Services.
 - **REVIEW REQUIRED** — [5 Credential Evaluation Agencies in FL (2025)](../../server-54.213.58.23/americantranslationservice.com/blog/florida-credential-evaluation-services.php) — `/blog/florida-credential-evaluation-services.php`. Root HTML candidate: `/florida-credential-evaluation-services.html`. Historical matches (biography mentions no longer count as an exclusion): Academic Evaluation Services; Josef Silny & Associates; NACES; The Evaluation Company / SpanTran.
-- **REVIEW REQUIRED** — [10 FAQs for USCIS Approved Education Evaluation](../../server-54.213.58.23/americantranslationservice.com/blog/foreign-credential-evaluation-for-immigration.php) — `/blog/foreign-credential-evaluation-for-immigration.php`. Root HTML candidate: `/foreign-credential-evaluation-for-immigration.html`. Historical matches (biography mentions no longer count as an exclusion): Educational Credential Evaluators; NACES.
 - **REVIEW REQUIRED** — [GCE Credential Evaluation in USA: 7 Key Things to Know - AET](../../server-54.213.58.23/americantranslationservice.com/blog/foreign-credential-evaluation-in-usa-gce.php) — `/blog/foreign-credential-evaluation-in-usa-gce.php`. Root HTML candidate: `/foreign-credential-evaluation-in-usa-gce.html`. Historical matches (biography mentions no longer count as an exclusion): NACES; World Education Services.
 - **REVIEW REQUIRED** — [WAEC Equivalent in USA \[Ultimate Guide in 2025\] - AET](../../server-54.213.58.23/americantranslationservice.com/blog/foreign-credential-evaluation-in-usa-waec.php) — `/blog/foreign-credential-evaluation-in-usa-waec.php`. Root HTML candidate: `/foreign-credential-evaluation-in-usa-waec.html`. Historical matches (biography mentions no longer count as an exclusion): NACES; The Evaluation Company / SpanTran.
 - **REVIEW REQUIRED** — [Foreign High School Evaluation in USA \[2025\]](../../server-54.213.58.23/americantranslationservice.com/blog/foreign-high-school-diploma-evaluation-in-usa.php) — `/blog/foreign-high-school-diploma-evaluation-in-usa.php`. Root HTML candidate: `/foreign-high-school-diploma-evaluation-in-usa.html`. Historical matches (biography mentions no longer count as an exclusion): Educational Credential Evaluators; Josef Silny & Associates; NACES.

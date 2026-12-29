@@ -43,6 +43,37 @@ def check_html(slug,body):
 
 for slug,post in POSTS.items():check_html(slug,post['html'])
 print('Static:', len(POSTS), 'complete English bodies, safe HTML, unique IDs, valid contents links and image files.')
+
+evaluation_guides = [
+ '/blog/education-credential-evaluation-purposes', '/blog/credential-evaluation-for-education',
+ '/blog/foreign-credential-evaluation-for-immigration', '/blog/credential-evaluation-for-employment',
+ '/blog/best-credential-evaluation-services', '/blog/education-evaluation-h1b',
+]
+article_paths = {'/blog/' + row['slug'] for row in CATALOG + AUTHORED}
+assert set(evaluation_guides) <= article_paths
+
+def check_guide_links(section, source):
+ items = section.select('ul > li')
+ assert len(items) == len(evaluation_guides), source
+ for item, path in zip(items, evaluation_guides):
+  links = item.select('a[href]')
+  assert len(links) == 1 and links[0]['href'] == path and links[0].get_text(strip=True), (source, path)
+
+def check_evaluation_intro(section, source):
+ links = [a['href'] for a in section.select('a[href^="/blog/"]')]
+ assert links == [evaluation_guides[i] for i in (5, 2, 3, 0)], (source, links)
+
+for lang in ['en', 'zh', 'es']:
+ for service in ['evaluation', 'expert-opinion-letters']:
+  source = ROOT / 'content' / service / f'{lang}.json'
+  content = json.loads(source.read_text())
+  section = content['blog'] if service == 'evaluation' else next(s for s in content['sections'] if s['id'] == 'blog-list')
+  check_guide_links(parse_blog_fragment(section['html']), source)
+  if service == 'evaluation': check_evaluation_intro(parse_blog_fragment(content['define']['html']), source)
+for slug, post in POSTS.items():
+ for a in parse_blog_fragment(post['html']).select('a[href^="/blog/"]'):
+  assert urlsplit(a['href']).path in article_paths, (slug, a['href'])
+print('Static: all six service lists and internal article destinations passed.')
 parser=argparse.ArgumentParser();parser.add_argument('--url');parser.add_argument('--expect-noindex', action='store_true', help='English pages must be noindexed on public staging hosts');parser.add_argument('--skip-redirects', action='store_true', help='Check routes/images separately when the preview has stale startup configuration');args=parser.parse_args()
 if not args.url:raise SystemExit(0)
 base=args.url.rstrip('/')
@@ -53,6 +84,17 @@ rendered=json.loads(subprocess.check_output(['node', str(ROOT/'scripts/render-bl
 def fetch(path, headers=None):
  with urlopen(Request(base+path,headers=headers or {'Accept-Language':'en'}),timeout=45) as response:
   return response.status,response.read(),response.headers
+
+for prefix in ['', '/zh', '/es']:
+ for service in ['/evaluation', '/expert-opinion-letters']:
+  path = prefix + service
+  status, raw, _ = fetch(path)
+  soup = BeautifulSoup(raw, 'lxml')
+  section = soup.select_one('main #blog-list')
+  assert status == 200 and section, path
+  check_guide_links(section, path)
+  if service == '/evaluation': check_evaluation_intro(soup.select_one('main #define'), path)
+print('HTTP: 36 list links and 12 introductory links passed across all three languages.')
 
 for language in ['zh', 'es']:
  for path in ['/blog', '/blog/'+PILOT]:

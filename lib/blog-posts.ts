@@ -27,58 +27,62 @@ import post23 from '@/content/blog/posts/san-francisco-best-education-credential
 import post24 from '@/content/blog/posts/san-francisco-credential-evaluation-and-translations.json';
 import post25 from '@/content/blog/posts/best-credential-evaluation-services.json';
 import post26 from '@/content/blog/posts/e-credential-evaluation-for-uscis.json';
-import post27 from '@/content/blog/posts/ata-certified-translation-services.json';
-import post28 from '@/content/blog/posts/boston-affordable-cheap-translation-services.json';
-import post29 from '@/content/blog/posts/boston-ata-certified-translation-and-interpretation.json';
-import post30 from '@/content/blog/posts/boston-best-certified-translation-services-companies.json';
-import post31 from '@/content/blog/posts/boston-certified-and-notarized-translation-services.json';
-import post32 from '@/content/blog/posts/boston-certified-chinese-translation-service.json';
-import post33 from '@/content/blog/posts/boston-certified-spanish-translation-services.json';
-import post34 from '@/content/blog/posts/boston-foreign-language-interpreter-agency.json';
-import post35 from '@/content/blog/posts/boston-interpreting-agencies-companies.json';
-import post36 from '@/content/blog/posts/boston-professional-translation-services-agency.json';
-import post37 from '@/content/blog/posts/boston-technical-translation-services-company.json';
-import post38 from '@/content/blog/posts/boston-top-certified-translation-companies.json';
-import post39 from '@/content/blog/posts/boston-uscis-certified-translation-services.json';
-import post40 from '@/content/blog/posts/h1b-expert-opinion-letters.json';
-import post41 from '@/content/blog/posts/how-to-find-translation-services-online.json';
-import post42 from '@/content/blog/posts/los-angeles-affordable-cheap-translation-services.json';
-import post43 from '@/content/blog/posts/los-angeles-ata-certified-translation-and-interpretation.json';
-import post44 from '@/content/blog/posts/los-angeles-best-certified-translation-services-companies.json';
-import post45 from '@/content/blog/posts/los-angeles-certified-and-notorized-translation.json';
-import post46 from '@/content/blog/posts/los-angeles-certified-chinese-translation-service.json';
-import post47 from '@/content/blog/posts/los-angeles-certified-spanish-translation-services.json';
-import post48 from '@/content/blog/posts/los-angeles-foreign-language-interpreter-agency.json';
-import post49 from '@/content/blog/posts/los-angeles-uscis-certified-translation-services.json';
-import post50 from '@/content/blog/posts/miami-affordable-cheap-translation-services.json';
-import post51 from '@/content/blog/posts/miami-ata-certified-translation-and-interpretation.json';
-import post52 from '@/content/blog/posts/miami-certified-and-notorized-translation.json';
-import post53 from '@/content/blog/posts/miami-certified-chinese-translation-service.json';
-import post54 from '@/content/blog/posts/miami-certified-spanish-translation-services.json';
-import post55 from '@/content/blog/posts/miami-interpreting-agencies-companies.json';
-import post56 from '@/content/blog/posts/miami-language-translation-services.json';
-import post57 from '@/content/blog/posts/miami-uscis-certified-translation-services.json';
-import post58 from '@/content/blog/posts/new-york-affordable-cheap-translation-services.json';
-import post59 from '@/content/blog/posts/new-york-ata-certified-translation-and-interpretation.json';
-import post60 from '@/content/blog/posts/new-york-best-certified-translation-services-companies.json';
-import post61 from '@/content/blog/posts/new-york-certified-and-notarized-translation-services.json';
-import post62 from '@/content/blog/posts/new-york-certified-chinese-translation-service.json';
-import post63 from '@/content/blog/posts/new-york-certified-spanish-translation-services.json';
-import post64 from '@/content/blog/posts/new-york-foreign-language-interpreter-agency.json';
-import post65 from '@/content/blog/posts/new-york-interpreting-agencies-companies.json';
-import post66 from '@/content/blog/posts/new-york-professional-translation-services-agency.json';
-import post67 from '@/content/blog/posts/new-york-technical-translation-services-company.json';
-import post68 from '@/content/blog/posts/new-york-uscis-certified-translation-services.json';
-import post69 from '@/content/blog/posts/san-francisco-affordable-cheap-translation-services.json';
-import post70 from '@/content/blog/posts/san-francisco-ata-certified-translation-and-interpretation.json';
-import post71 from '@/content/blog/posts/san-francisco-certified-chinese-translation-service.json';
-import post72 from '@/content/blog/posts/san-francisco-certified-spanish-translation-services.json';
-import post73 from '@/content/blog/posts/san-francisco-interpreting-agencies-companies.json';
-import post74 from '@/content/blog/posts/san-francisco-professional-translation-services-agency.json';
-import post75 from '@/content/blog/posts/san-francisco-uscis-certified-translation-services.json';
-import post76 from '@/content/blog/posts/san-fransico-certified-and-notorized-translation.json';
-import post77 from '@/content/blog/posts/e-aet-expert-opinion-letter.json';
-import post78 from '@/content/blog/posts/eb-2-niw-expert-opinion-letters.json';
+import post27 from '@/content/blog/posts/education-credential-evaluation-purposes.json';
+import post28 from '@/content/blog/posts/foreign-credential-evaluation-for-immigration.json';
+import post29 from '@/content/blog/posts/credential-evaluation-for-employment.json';
+import post30 from '@/content/blog/posts/education-evaluation-h1b.json';
+import post31 from '@/content/blog/posts/ata-certified-translation-services.json';
+import post32 from '@/content/blog/posts/boston-affordable-cheap-translation-services.json';
+import post33 from '@/content/blog/posts/boston-ata-certified-translation-and-interpretation.json';
+import post34 from '@/content/blog/posts/boston-best-certified-translation-services-companies.json';
+import post35 from '@/content/blog/posts/boston-certified-and-notarized-translation-services.json';
+import post36 from '@/content/blog/posts/boston-certified-chinese-translation-service.json';
+import post37 from '@/content/blog/posts/boston-certified-spanish-translation-services.json';
+import post38 from '@/content/blog/posts/boston-foreign-language-interpreter-agency.json';
+import post39 from '@/content/blog/posts/boston-interpreting-agencies-companies.json';
+import post40 from '@/content/blog/posts/boston-professional-translation-services-agency.json';
+import post41 from '@/content/blog/posts/boston-technical-translation-services-company.json';
+import post42 from '@/content/blog/posts/boston-top-certified-translation-companies.json';
+import post43 from '@/content/blog/posts/boston-uscis-certified-translation-services.json';
+import post44 from '@/content/blog/posts/h1b-expert-opinion-letters.json';
+import post45 from '@/content/blog/posts/how-to-find-translation-services-online.json';
+import post46 from '@/content/blog/posts/los-angeles-affordable-cheap-translation-services.json';
+import post47 from '@/content/blog/posts/los-angeles-ata-certified-translation-and-interpretation.json';
+import post48 from '@/content/blog/posts/los-angeles-best-certified-translation-services-companies.json';
+import post49 from '@/content/blog/posts/los-angeles-certified-and-notorized-translation.json';
+import post50 from '@/content/blog/posts/los-angeles-certified-chinese-translation-service.json';
+import post51 from '@/content/blog/posts/los-angeles-certified-spanish-translation-services.json';
+import post52 from '@/content/blog/posts/los-angeles-foreign-language-interpreter-agency.json';
+import post53 from '@/content/blog/posts/los-angeles-uscis-certified-translation-services.json';
+import post54 from '@/content/blog/posts/miami-affordable-cheap-translation-services.json';
+import post55 from '@/content/blog/posts/miami-ata-certified-translation-and-interpretation.json';
+import post56 from '@/content/blog/posts/miami-certified-and-notorized-translation.json';
+import post57 from '@/content/blog/posts/miami-certified-chinese-translation-service.json';
+import post58 from '@/content/blog/posts/miami-certified-spanish-translation-services.json';
+import post59 from '@/content/blog/posts/miami-interpreting-agencies-companies.json';
+import post60 from '@/content/blog/posts/miami-language-translation-services.json';
+import post61 from '@/content/blog/posts/miami-uscis-certified-translation-services.json';
+import post62 from '@/content/blog/posts/new-york-affordable-cheap-translation-services.json';
+import post63 from '@/content/blog/posts/new-york-ata-certified-translation-and-interpretation.json';
+import post64 from '@/content/blog/posts/new-york-best-certified-translation-services-companies.json';
+import post65 from '@/content/blog/posts/new-york-certified-and-notarized-translation-services.json';
+import post66 from '@/content/blog/posts/new-york-certified-chinese-translation-service.json';
+import post67 from '@/content/blog/posts/new-york-certified-spanish-translation-services.json';
+import post68 from '@/content/blog/posts/new-york-foreign-language-interpreter-agency.json';
+import post69 from '@/content/blog/posts/new-york-interpreting-agencies-companies.json';
+import post70 from '@/content/blog/posts/new-york-professional-translation-services-agency.json';
+import post71 from '@/content/blog/posts/new-york-technical-translation-services-company.json';
+import post72 from '@/content/blog/posts/new-york-uscis-certified-translation-services.json';
+import post73 from '@/content/blog/posts/san-francisco-affordable-cheap-translation-services.json';
+import post74 from '@/content/blog/posts/san-francisco-ata-certified-translation-and-interpretation.json';
+import post75 from '@/content/blog/posts/san-francisco-certified-chinese-translation-service.json';
+import post76 from '@/content/blog/posts/san-francisco-certified-spanish-translation-services.json';
+import post77 from '@/content/blog/posts/san-francisco-interpreting-agencies-companies.json';
+import post78 from '@/content/blog/posts/san-francisco-professional-translation-services-agency.json';
+import post79 from '@/content/blog/posts/san-francisco-uscis-certified-translation-services.json';
+import post80 from '@/content/blog/posts/san-fransico-certified-and-notorized-translation.json';
+import post81 from '@/content/blog/posts/e-aet-expert-opinion-letter.json';
+import post82 from '@/content/blog/posts/eb-2-niw-expert-opinion-letters.json';
 
 export type MigratedPost = { slug: string; title: string; description: string; toc: { id: string; title: string }[]; html: string };
 export const blogPosts: Record<string, MigratedPost> = {
@@ -109,56 +113,60 @@ export const blogPosts: Record<string, MigratedPost> = {
   'san-francisco-credential-evaluation-and-translations': post24,
   'best-credential-evaluation-services': post25,
   'e-credential-evaluation-for-uscis': post26,
-  'ata-certified-translation-services': post27,
-  'boston-affordable-cheap-translation-services': post28,
-  'boston-ata-certified-translation-and-interpretation': post29,
-  'boston-best-certified-translation-services-companies': post30,
-  'boston-certified-and-notarized-translation-services': post31,
-  'boston-certified-chinese-translation-service': post32,
-  'boston-certified-spanish-translation-services': post33,
-  'boston-foreign-language-interpreter-agency': post34,
-  'boston-interpreting-agencies-companies': post35,
-  'boston-professional-translation-services-agency': post36,
-  'boston-technical-translation-services-company': post37,
-  'boston-top-certified-translation-companies': post38,
-  'boston-uscis-certified-translation-services': post39,
-  'h1b-expert-opinion-letters': post40,
-  'how-to-find-translation-services-online': post41,
-  'los-angeles-affordable-cheap-translation-services': post42,
-  'los-angeles-ata-certified-translation-and-interpretation': post43,
-  'los-angeles-best-certified-translation-services-companies': post44,
-  'los-angeles-certified-and-notorized-translation': post45,
-  'los-angeles-certified-chinese-translation-service': post46,
-  'los-angeles-certified-spanish-translation-services': post47,
-  'los-angeles-foreign-language-interpreter-agency': post48,
-  'los-angeles-uscis-certified-translation-services': post49,
-  'miami-affordable-cheap-translation-services': post50,
-  'miami-ata-certified-translation-and-interpretation': post51,
-  'miami-certified-and-notorized-translation': post52,
-  'miami-certified-chinese-translation-service': post53,
-  'miami-certified-spanish-translation-services': post54,
-  'miami-interpreting-agencies-companies': post55,
-  'miami-language-translation-services': post56,
-  'miami-uscis-certified-translation-services': post57,
-  'new-york-affordable-cheap-translation-services': post58,
-  'new-york-ata-certified-translation-and-interpretation': post59,
-  'new-york-best-certified-translation-services-companies': post60,
-  'new-york-certified-and-notarized-translation-services': post61,
-  'new-york-certified-chinese-translation-service': post62,
-  'new-york-certified-spanish-translation-services': post63,
-  'new-york-foreign-language-interpreter-agency': post64,
-  'new-york-interpreting-agencies-companies': post65,
-  'new-york-professional-translation-services-agency': post66,
-  'new-york-technical-translation-services-company': post67,
-  'new-york-uscis-certified-translation-services': post68,
-  'san-francisco-affordable-cheap-translation-services': post69,
-  'san-francisco-ata-certified-translation-and-interpretation': post70,
-  'san-francisco-certified-chinese-translation-service': post71,
-  'san-francisco-certified-spanish-translation-services': post72,
-  'san-francisco-interpreting-agencies-companies': post73,
-  'san-francisco-professional-translation-services-agency': post74,
-  'san-francisco-uscis-certified-translation-services': post75,
-  'san-fransico-certified-and-notorized-translation': post76,
-  'e-aet-expert-opinion-letter': post77,
-  'eb-2-niw-expert-opinion-letters': post78,
+  'education-credential-evaluation-purposes': post27,
+  'foreign-credential-evaluation-for-immigration': post28,
+  'credential-evaluation-for-employment': post29,
+  'education-evaluation-h1b': post30,
+  'ata-certified-translation-services': post31,
+  'boston-affordable-cheap-translation-services': post32,
+  'boston-ata-certified-translation-and-interpretation': post33,
+  'boston-best-certified-translation-services-companies': post34,
+  'boston-certified-and-notarized-translation-services': post35,
+  'boston-certified-chinese-translation-service': post36,
+  'boston-certified-spanish-translation-services': post37,
+  'boston-foreign-language-interpreter-agency': post38,
+  'boston-interpreting-agencies-companies': post39,
+  'boston-professional-translation-services-agency': post40,
+  'boston-technical-translation-services-company': post41,
+  'boston-top-certified-translation-companies': post42,
+  'boston-uscis-certified-translation-services': post43,
+  'h1b-expert-opinion-letters': post44,
+  'how-to-find-translation-services-online': post45,
+  'los-angeles-affordable-cheap-translation-services': post46,
+  'los-angeles-ata-certified-translation-and-interpretation': post47,
+  'los-angeles-best-certified-translation-services-companies': post48,
+  'los-angeles-certified-and-notorized-translation': post49,
+  'los-angeles-certified-chinese-translation-service': post50,
+  'los-angeles-certified-spanish-translation-services': post51,
+  'los-angeles-foreign-language-interpreter-agency': post52,
+  'los-angeles-uscis-certified-translation-services': post53,
+  'miami-affordable-cheap-translation-services': post54,
+  'miami-ata-certified-translation-and-interpretation': post55,
+  'miami-certified-and-notorized-translation': post56,
+  'miami-certified-chinese-translation-service': post57,
+  'miami-certified-spanish-translation-services': post58,
+  'miami-interpreting-agencies-companies': post59,
+  'miami-language-translation-services': post60,
+  'miami-uscis-certified-translation-services': post61,
+  'new-york-affordable-cheap-translation-services': post62,
+  'new-york-ata-certified-translation-and-interpretation': post63,
+  'new-york-best-certified-translation-services-companies': post64,
+  'new-york-certified-and-notarized-translation-services': post65,
+  'new-york-certified-chinese-translation-service': post66,
+  'new-york-certified-spanish-translation-services': post67,
+  'new-york-foreign-language-interpreter-agency': post68,
+  'new-york-interpreting-agencies-companies': post69,
+  'new-york-professional-translation-services-agency': post70,
+  'new-york-technical-translation-services-company': post71,
+  'new-york-uscis-certified-translation-services': post72,
+  'san-francisco-affordable-cheap-translation-services': post73,
+  'san-francisco-ata-certified-translation-and-interpretation': post74,
+  'san-francisco-certified-chinese-translation-service': post75,
+  'san-francisco-certified-spanish-translation-services': post76,
+  'san-francisco-interpreting-agencies-companies': post77,
+  'san-francisco-professional-translation-services-agency': post78,
+  'san-francisco-uscis-certified-translation-services': post79,
+  'san-fransico-certified-and-notorized-translation': post80,
+  'e-aet-expert-opinion-letter': post81,
+  'eb-2-niw-expert-opinion-letters': post82,
 };

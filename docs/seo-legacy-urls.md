@@ -7,7 +7,7 @@ Local source audit, September 30, 2026. Includes all 208 sitemap entries (dedupl
 - `redirect`, `normalize`, and `retained asset` have implemented destinations.
 - `removed scope`, `archive`, `internal source`, and `retired endpoint` are intentionally absent from the new public page catalog. They return a genuine 404 unless mapped above. Do not redirect them to the homepage.
 - Owner decision, October 1, 2026: `review content` and `review asset` are deferred for possible future pages. They are not current tasks or release blockers. Preserve sources and inventory; no migration, permanent retirement or deletion is approved by this deferral.
-- The existing blog review lists 30 held article families plus one visa family. Chinese source-only variants and other standalone findings also remain explicit below.
+- See the [Blog inventory](migration-blog-inventory.md) for outstanding source reviews and the held visa article. Chinese source-only variants and other standalone findings also remain explicit below.
 - `owner verification` requires the owner to confirm Search Console verification. No token is copied or account access changed by this audit.
 - Root PDF samples differ from the already retained `/down/` versions. They are not treated as byte-identical aliases.
 
@@ -17,13 +17,13 @@ Local source audit, September 30, 2026. Includes all 208 sitemap entries (dedupl
 | internal source | 54 |
 | normalize | 1 |
 | owner verification | 1 |
-| redirect | 277 |
+| redirect | 289 |
 | removed scope | 24 |
 | retained asset | 6 |
 | retained page | 1 |
 | retired endpoint | 2 |
 | review asset | 9 |
-| review content | 71 |
+| review content | 62 |
 
 ## Complete inventory
 
@@ -44,6 +44,7 @@ Local source audit, September 30, 2026. Includes all 208 sitemap entries (dedupl
 | `/ata-certified-translation-services.html` | redirect | `/blog/ata-certified-translation-services` | app redirect, sitemap, source file. Retained equivalent page or section |
 | `/backup-best-education-credential-evaluation-agencies.html` | archive | — | source file. Historical backup; excluded from index and migration |
 | `/best-credential-evaluation-services.html` | redirect | `/blog/best-credential-evaluation-services` | app redirect, sitemap, source file. Retained equivalent page or section |
+| `/best-education-credential-evaluation-agencies.html` | redirect | `/blog/best-credential-evaluation-services` | app redirect. Retained equivalent page or section |
 | `/blog` | retained page | — | Apache target. Canonical blog index |
 | `/blog/` | normalize | `/blog` | sitemap. Framework trailing-slash normalization |
 | `/blog/GCSE-equivalent-in-the-USA.php` | review content | — | Apache target, sitemap, source file. Deferred by owner on October 1, 2026; possible future page, not a current release blocker |
@@ -52,7 +53,8 @@ Local source audit, September 30, 2026. Includes all 208 sitemap entries (dedupl
 | `/blog/Pakistani-degree-equivalency-in-USA.php` | redirect | `/blog/Pakistani-degree-equivalency-in-USA` | Apache target, app redirect, sitemap, source file. Retained equivalent page or section |
 | `/blog/Philippine-high-school-diploma-equivalent-in-USA.php` | review content | — | Apache target, sitemap, source file. Deferred by owner on October 1, 2026; possible future page, not a current release blocker |
 | `/blog/ata-certified-translation-services.php` | redirect | `/blog/ata-certified-translation-services` | app redirect, source file. Retained equivalent page or section |
-| `/blog/best-education-credential-evaluation-agencies.php` | review content | — | source file. Deferred by owner on October 1, 2026; possible future page, not a current release blocker |
+| `/blog/best-education-credential-evaluation-agencies` | redirect | `/blog/best-credential-evaluation-services` | app redirect. Retained equivalent page or section |
+| `/blog/best-education-credential-evaluation-agencies.php` | redirect | `/blog/best-credential-evaluation-services` | app redirect, source file. Retained equivalent page or section |
 | `/blog/best-places-to-get-your-foreign-degree-evaluated-for-us-employment.php` | review content | — | sitemap, source file. Deferred by owner on October 1, 2026; possible future page, not a current release blocker |
 | `/blog/boston-affordable-cheap-translation-services.php` | redirect | `/blog/boston-affordable-cheap-translation-services` | app redirect, source file. Retained equivalent page or section |
 | `/blog/boston-ata-certified-translation-and-interpretation.php` | redirect | `/blog/boston-ata-certified-translation-and-interpretation` | app redirect, source file. Retained equivalent page or section |
@@ -73,20 +75,21 @@ Local source audit, September 30, 2026. Includes all 208 sitemap entries (dedupl
 | `/blog/california-best-education-credential-evaluation-services.php` | redirect | `/blog/california-best-education-credential-evaluation-services` | app redirect, source file. Retained equivalent page or section |
 | `/blog/cheap-credential-evaluation-services.php` | review content | — | source file. Deferred by owner on October 1, 2026; possible future page, not a current release blocker |
 | `/blog/credential-evaluation-for-education.php` | redirect | `/blog/credential-evaluation-for-education` | Apache target, app redirect, sitemap, source file. Retained equivalent page or section |
-| `/blog/credential-evaluation-for-emloyment.php` | review content | — | Apache target, sitemap, source file. Deferred by owner on October 1, 2026; possible future page, not a current release blocker |
+| `/blog/credential-evaluation-for-emloyment` | redirect | `/blog/credential-evaluation-for-employment` | app redirect. Retained equivalent page or section |
+| `/blog/credential-evaluation-for-emloyment.php` | redirect | `/blog/credential-evaluation-for-employment` | Apache target, app redirect, sitemap, source file. Retained equivalent page or section |
 | `/blog/dallas-best-education-credential-evaluation-agencies.php` | review content | — | source file. Deferred by owner on October 1, 2026; possible future page, not a current release blocker |
 | `/blog/diploma-translation-and-evaluation.php` | review content | — | Apache target, sitemap, source file. Deferred by owner on October 1, 2026; possible future page, not a current release blocker |
 | `/blog/down/applicationform.pdf` | redirect | `/down/applicationform.pdf` | app redirect, sitemap. Retained equivalent page or section |
 | `/blog/e-aet-expert-opinion-letter.php` | redirect | `/blog/e-aet-expert-opinion-letter` | app redirect, source file. Retained equivalent page or section |
 | `/blog/eb-2-niw-credential-evaluation.php` | review content | — | Apache target, sitemap, source file. Deferred by owner on October 1, 2026; possible future page, not a current release blocker |
 | `/blog/eb-2-niw-expert-opinion-letters.php` | redirect | `/blog/eb-2-niw-expert-opinion-letters` | Apache target, app redirect, sitemap, source file. Retained equivalent page or section |
-| `/blog/education-credential-evaluation-purposes.php` | review content | — | Apache target, sitemap, source file. Deferred by owner on October 1, 2026; possible future page, not a current release blocker |
+| `/blog/education-credential-evaluation-purposes.php` | redirect | `/blog/education-credential-evaluation-purposes` | Apache target, app redirect, sitemap, source file. Retained equivalent page or section |
 | `/blog/education-evaluation-h1b-for-india.php` | redirect | `/blog/education-evaluation-h1b-for-india` | Apache target, app redirect, sitemap, source file. Retained equivalent page or section |
-| `/blog/education-evaluation-h1b.php` | review content | — | Apache target, sitemap, source file. Deferred by owner on October 1, 2026; possible future page, not a current release blocker |
+| `/blog/education-evaluation-h1b.php` | redirect | `/blog/education-evaluation-h1b` | Apache target, app redirect, sitemap, source file. Retained equivalent page or section |
 | `/blog/evaluation_report.pdf` | redirect | `/evaluation_report.pdf` | app redirect, sitemap. Retained equivalent page or section |
 | `/blog/fastest-uscis-ready-credential-evaluation-services-2026.php` | redirect | `/blog/fastest-uscis-ready-credential-evaluation-services-2026` | app redirect, sitemap, source file. Retained equivalent page or section |
 | `/blog/florida-credential-evaluation-services.php` | review content | — | source file. Deferred by owner on October 1, 2026; possible future page, not a current release blocker |
-| `/blog/foreign-credential-evaluation-for-immigration.php` | review content | — | Apache target, sitemap, source file. Deferred by owner on October 1, 2026; possible future page, not a current release blocker |
+| `/blog/foreign-credential-evaluation-for-immigration.php` | redirect | `/blog/foreign-credential-evaluation-for-immigration` | Apache target, app redirect, sitemap, source file. Retained equivalent page or section |
 | `/blog/foreign-credential-evaluation-in-usa-China.php` | redirect | `/blog/foreign-credential-evaluation-in-usa-China` | Apache target, app redirect, sitemap, source file. Retained equivalent page or section |
 | `/blog/foreign-credential-evaluation-in-usa-csec.php` | redirect | `/blog/foreign-credential-evaluation-in-usa-csec` | Apache target, app redirect, sitemap, source file. Retained equivalent page or section |
 | `/blog/foreign-credential-evaluation-in-usa-gce.php` | review content | — | Apache target, sitemap, source file. Deferred by owner on October 1, 2026; possible future page, not a current release blocker |
@@ -216,7 +219,7 @@ Local source audit, September 30, 2026. Includes all 208 sitemap entries (dedupl
 | `/cheap-credential-evaluation-services.html` | review content | — | sitemap, source file. Deferred by owner on October 1, 2026; possible future page, not a current release blocker |
 | `/chinese.html` | redirect | `/zh` | Apache alias, app redirect, source file. Retained equivalent page or section |
 | `/credential-evaluation-for-education.html` | redirect | `/blog/credential-evaluation-for-education` | Apache alias, app redirect, source file. Retained equivalent page or section |
-| `/credential-evaluation-for-emloyment.html` | review content | — | Apache alias, source file. Deferred by owner on October 1, 2026; possible future page, not a current release blocker |
+| `/credential-evaluation-for-emloyment.html` | redirect | `/blog/credential-evaluation-for-employment` | Apache alias, app redirect, source file. Retained equivalent page or section |
 | `/dallas-best-education-credential-evaluation-agencies.html` | review content | — | sitemap, source file. Deferred by owner on October 1, 2026; possible future page, not a current release blocker |
 | `/diploma-translation-and-evaluation.html` | review content | — | Apache alias, source file. Deferred by owner on October 1, 2026; possible future page, not a current release blocker |
 | `/down/BachelorDegreeCertificate.pdf` | retained asset | — | sitemap. Served at the original URL |
@@ -364,9 +367,9 @@ Local source audit, September 30, 2026. Includes all 208 sitemap entries (dedupl
 | `/e_writing.html` | removed scope | — | Apache alias, source file. Visa, editing or consular-authentication content excluded from rebuilt site; no unrelated redirect |
 | `/eb-2-niw-credential-evaluation.html` | review content | — | Apache alias, source file. Deferred by owner on October 1, 2026; possible future page, not a current release blocker |
 | `/eb-2-niw-expert-opinion-letters.html` | redirect | `/blog/eb-2-niw-expert-opinion-letters` | Apache alias, app redirect, source file. Retained equivalent page or section |
-| `/education-credential-evaluation-purposes.html` | review content | — | Apache alias, source file. Deferred by owner on October 1, 2026; possible future page, not a current release blocker |
+| `/education-credential-evaluation-purposes.html` | redirect | `/blog/education-credential-evaluation-purposes` | Apache alias, app redirect, source file. Retained equivalent page or section |
 | `/education-evaluation-h1b-for-india.html` | redirect | `/blog/education-evaluation-h1b-for-india` | Apache alias, app redirect, source file. Retained equivalent page or section |
-| `/education-evaluation-h1b.html` | review content | — | Apache alias, source file. Deferred by owner on October 1, 2026; possible future page, not a current release blocker |
+| `/education-evaluation-h1b.html` | redirect | `/blog/education-evaluation-h1b` | Apache alias, app redirect, source file. Retained equivalent page or section |
 | `/english.html` | redirect | `/en` | Apache alias, app redirect, source file. Retained equivalent page or section |
 | `/es-evaluation.html` | redirect | `/es/evaluation` | app redirect, source file. Retained equivalent page or section |
 | `/es/privacy` | redirect | `/privacy` | app redirect. Retained equivalent page or section |
@@ -377,7 +380,7 @@ Local source audit, September 30, 2026. Includes all 208 sitemap entries (dedupl
 | `/footer-es.html` | internal source | — | source file. PHP include/partial; not a standalone migration target |
 | `/footer-zh.html` | internal source | — | source file. PHP include/partial; not a standalone migration target |
 | `/footer.html` | internal source | — | source file. PHP include/partial; not a standalone migration target |
-| `/foreign-credential-evaluation-for-immigration.html` | review content | — | Apache alias, source file. Deferred by owner on October 1, 2026; possible future page, not a current release blocker |
+| `/foreign-credential-evaluation-for-immigration.html` | redirect | `/blog/foreign-credential-evaluation-for-immigration` | Apache alias, app redirect, source file. Retained equivalent page or section |
 | `/foreign-credential-evaluation-in-usa-China.html` | redirect | `/blog/foreign-credential-evaluation-in-usa-China` | Apache alias, app redirect, source file. Retained equivalent page or section |
 | `/foreign-credential-evaluation-in-usa-csec.html` | redirect | `/blog/foreign-credential-evaluation-in-usa-csec` | Apache alias, app redirect, source file. Retained equivalent page or section |
 | `/foreign-credential-evaluation-in-usa-gce.html` | review content | — | Apache alias, source file. Deferred by owner on October 1, 2026; possible future page, not a current release blocker |

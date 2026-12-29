@@ -1,0 +1,13 @@
+{
+  "reason": "Only comments in the PHP includes and separate, unused root copies contain the screened organization references. Import only visible include content.",
+  "sources": {
+    "blog/education-credential-evaluation-purposes-content.html": "e89585a0a755fdff67136144e4b96b7bb167a3d92b0ddcd94ab0a428700d4e1e",
+    "education-credential-evaluation-purposes.html": "87712f3d6df3e3a5d8e5225668c1b9580861093a006b82b6870918597d973b25",
+    "blog/foreign-credential-evaluation-for-immigration-content.html": "211cc71afc2b12a314114aeb63c65cead8bd10fb0dc53275c281909fc11b314f",
+    "foreign-credential-evaluation-for-immigration.html": "1aa114dd349c25c36ee717b55a1c89eeb677ea65d36116e93b8afc9321938fc2",
+    "blog/credential-evaluation-for-emloyment-content.html": "0054f3bb8f0a9552b85142404dcfd28a0248432fe60104435ae0c1e8a63d3493",
+    "credential-evaluation-for-emloyment.html": "2910d19cf3187924dbdf19caa2bfdab639d50c8f66e8450f775a4dfd01dbd079",
+    "blog/education-evaluation-h1b-content.html": "01e98bbeabce0b4d72e761cb74d554ce40f346fb5096ef29c1bc0410512e28a6",
+    "education-evaluation-h1b.html": "ee9762760e678ff2c9ad708f7d2772786e25fb4b7cbc949af41760573d511bc5"
+  }
+}

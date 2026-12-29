@@ -214,7 +214,7 @@ preserves migration history and acceptance evidence.
 - [x] Verify Blog and institution search on desktop and mobile, including
   multiword queries, empty results, reset defaults and directory section links.
   Confirm compact Calendar search preserves the organizer filter when cleared.
-- [x] Share the Blog article layout. Compare all 81 local pages for body, links,
+- [x] Share the Blog article layout. Compare all 85 local pages for body, links,
   metadata and matching desktop/mobile contents. Check first-line numbering in
   both Boston articles, the report sample, CSLB AI and inquiry links, and pages
   without contents. Verify the education article’s lead image still opens
@@ -579,6 +579,10 @@ These checks do not activate hosted Production.
 - [x] Reuse the homepage Liquid Glass application link in the Evaluation
   hero. Verify the localized labels on narrow screens and confirm that
   the button opens the form with Credential Evaluation selected.
+- [x] Restore the four [evaluation guides](migration-blog-inventory.md#restored-evaluation-guides)
+  and link the 2026 ten-agency article. Check all six links on Evaluation
+  and Expert Opinion Letters in all three languages, the four introductory
+  links, related articles, mobile contents and redirects from old URLs.
 - [x] Verify the six Evaluation fee summaries and 22 rate rows locally in
   English, Chinese and Spanish on desktop and mobile. Check independent
   keyboard toggles, rush cutoffs, pre-evaluation fees and phone clearance.

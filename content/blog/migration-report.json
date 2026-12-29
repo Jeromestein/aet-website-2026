@@ -34,8 +34,8 @@
       "topic": "evaluation",
       "source": "blog/los-angeles-foreign-credential-evaluation-services-content.html",
       "sourceSha256": "008e7e7ad286e63c775dc9668e03faec5cdc99f9af9f3f59b861f798bfe7d627",
-      "proseSha256": "ec07a4f646f80475b04cb8cd0f6208ebe50a60c74070d750bacf7e16d38c2525",
-      "proseCharacters": 2368,
+      "proseSha256": "fd993b5e3923a0fe3b8d87f0eb68e8add2d813dca5e53d574a9e56884aafe56a",
+      "proseCharacters": 2362,
       "images": 1,
       "tables": 0,
       "headings": 3,
@@ -118,7 +118,7 @@
       "topic": "evaluation",
       "source": "blog/california-barbercosmo-credential-evaluation-and-translations-content.html",
       "sourceSha256": "c545362afc9b78fb01c4d4f10c2a5ea0d7f85debd940a3450ef36b9e5a32312b",
-      "proseSha256": "ac3b59872b7309fcd46509634eff7bac7d31d6a353b0386bc461ff7e160db722",
+      "proseSha256": "fbf3ff7e5b69629c0eec99d835457411af3683cb3922095adf1a765a02788421",
       "proseCharacters": 3551,
       "images": 4,
       "tables": 0,
@@ -136,7 +136,7 @@
       "topic": "evaluation",
       "source": "blog/california-best-education-credential-evaluation-services-content.html",
       "sourceSha256": "28d103118b890f529004aed3df6c20df2f16e827c3068079dd11ee0c162f19af",
-      "proseSha256": "2e2fc37c62634534aaad02d97d1be4140eea90e9bd4858e2417c77212cbdd3fe",
+      "proseSha256": "ff20ff3ccb5586563663891bbd5e35f64bba2a5163d0807b73a843e99d6bf966",
       "proseCharacters": 6642,
       "images": 7,
       "tables": 5,
@@ -152,8 +152,8 @@
       "topic": "evaluation",
       "source": "blog/credential-evaluation-for-education-content.html",
       "sourceSha256": "33199b586395833c0987c06d1ad86648cc1b955eebef1fa72629845a8967c44d",
-      "proseSha256": "ab4d2b106717af58758d7f57014dea8599bc7dc6be57dea887663fc12708c989",
-      "proseCharacters": 4655,
+      "proseSha256": "11d81c7788b6c3329c6a2be22a1ff531649fd5b17401e7c2541cb835e345bd80",
+      "proseCharacters": 4665,
       "images": 4,
       "tables": 0,
       "headings": 8,
@@ -169,7 +169,7 @@
       "topic": "evaluation",
       "source": "blog/education-evaluation-h1b-for-india-content.html",
       "sourceSha256": "674ba71c8e9b7e59f8c066d5eb7bc6ef605a89c3af51185b3b78973dde26e83f",
-      "proseSha256": "24a4cb4b07de75298321613585752468e10da3e54b175e1e27958b7e453ca285",
+      "proseSha256": "4c0bd43a35c960e1e9701b2afffc7d231a718e8f6693affa235e6f302b35e4e8",
       "proseCharacters": 5797,
       "images": 3,
       "tables": 0,
@@ -237,7 +237,7 @@
       "topic": "evaluation",
       "source": "blog/georgia-best-education-credential-evaluation-agencies-content.html",
       "sourceSha256": "5033fa1e4e980d27b772968b872930eab39da464bed2cad5f06b472f5fd10756",
-      "proseSha256": "ab8619fd7370983594d5c2715cfeddbd368b8d2848bc0252c4b20bf0435678d9",
+      "proseSha256": "58e53e3692b5545da236e1e5e596271c0520e848da0fa275dd0922d78796ef72",
       "proseCharacters": 3964,
       "images": 4,
       "tables": 2,
@@ -253,7 +253,7 @@
       "topic": "evaluation",
       "source": "blog/illinois-credential-evaluation-and-translations-content.html",
       "sourceSha256": "9829e1d770693b5374fc54a80de11123a35f94d8385c3e8da4ae24005816f394",
-      "proseSha256": "bc2822e76a74ad08487184b5bc953cf5d30bd93305968d222a9c5959a9f75044",
+      "proseSha256": "e4e039ecc263ddf9d2be670c75fcf66c612c828ab4f1b44abfa182174eb6d0ed",
       "proseCharacters": 3395,
       "images": 4,
       "tables": 0,
@@ -270,7 +270,7 @@
       "topic": "evaluation",
       "source": "blog/los-angeles-best-education-credential-evaluation-agencies-content.html",
       "sourceSha256": "2b0f2799be773668f3c94a91a6b021ff9bee81673e8c308fe6f7b944b9bdd32e",
-      "proseSha256": "acb137d4493a19d7401c1c81efdd7f752315c0499519247c2bf4da8d5f7fbcc5",
+      "proseSha256": "0e7d1d3d8dc9dd2ea08b5877055321e77adb8fda84b127da51554697ff975cec",
       "proseCharacters": 4843,
       "images": 5,
       "tables": 3,
@@ -282,7 +282,7 @@
       "topic": "evaluation",
       "source": "blog/los-angeles-credential-evaluation-and-translations-content.html",
       "sourceSha256": "7be92714e3ea6908960d26d4e8bb9b351ff3f66bfa52b0bf4099d434f0432172",
-      "proseSha256": "91d26fd9050e3c184174e245dfa8fba9faa4a07e47fd5581792ab3073ea0907f",
+      "proseSha256": "892b6b21c58ddbb97f8e4aafd8adb6daecc0934ed1da1d782ed51d739f84a8f3",
       "proseCharacters": 4368,
       "images": 4,
       "tables": 0,
@@ -300,7 +300,7 @@
       "topic": "evaluation",
       "source": "blog/miami-credential-evaluation-and-translations-content.html",
       "sourceSha256": "55b4b75249c5917191eddec7898cc4770ee98a9fee093e28f258f1e4cc869cb1",
-      "proseSha256": "a2e064830475c2ac5a99e255cc38b99ddd2c71e0af041879dcc4502f3cc1c0a0",
+      "proseSha256": "050d2377709a8e96b67f2ffb07bd79691a3bb3d51e1bca66ed9c34d602f0bc27",
       "proseCharacters": 4472,
       "images": 4,
       "tables": 0,
@@ -347,7 +347,7 @@
       "topic": "evaluation",
       "source": "blog/san-francisco-best-education-credential-evaluation-agencies-content.html",
       "sourceSha256": "6ff296a0ec78b4200490d5d02dcf7ef9d465adc7b984e6f8f171b82550f4e9dd",
-      "proseSha256": "d4a051f17e42382cb1de41bfcbc2435173f2e8c0d809ad4cad080a65951c806f",
+      "proseSha256": "bc0c657662b353796d86080dff85e516ce86ed6cc2f485586255d2b13ba13ded",
       "proseCharacters": 4729,
       "images": 4,
       "tables": 3,
@@ -359,7 +359,7 @@
       "topic": "evaluation",
       "source": "blog/san-francisco-credential-evaluation-and-translations-content.html",
       "sourceSha256": "f6d64ad9f9f99c8e8afb8e6586700147ab0cc06bdfdc2188432746a12f7fd6e6",
-      "proseSha256": "957a5ee862abaf655d56ff23b84d43e392fae55e4e82a7b26c8bf5d1c0b34d0d",
+      "proseSha256": "e018c822fcf3802a005c277a3d49acf725f05f08a4b9b9bc4a29771d51f4dc35",
       "proseCharacters": 4349,
       "images": 4,
       "tables": 0,
@@ -377,8 +377,8 @@
       "topic": "evaluation",
       "source": "best-credential-evaluation-services.html",
       "sourceSha256": "4d9c570189497d20e8628459d2cb72dbf1dd6b982ade3e6697344c5a215511f6",
-      "proseSha256": "55c5ccfe104b6287f93cbb6998256022e6f64cca47ecc63b3de2cf90557b86b7",
-      "proseCharacters": 13057,
+      "proseSha256": "dd11fcaf55d54dbb2dca27a23c1a0af87fa12dd5180860932d09626a86f1ac20",
+      "proseCharacters": 13040,
       "images": 13,
       "tables": 11,
       "headings": 15,
@@ -393,7 +393,7 @@
       "topic": "evaluation",
       "source": "e-credential-evaluation-for-uscis.html",
       "sourceSha256": "f7c1782539ff2692931c294674c2a680de31b8e532ef735cfe7640d65498e638",
-      "proseSha256": "92ac1a90c1ff4836cd759120e547ffe86332d93cff7804b1b2852020a6016442",
+      "proseSha256": "7057448b4d8dba1b15bebf40b77d25e55df2df08cb7c3c9c5f12b112d06e6f50",
       "proseCharacters": 4033,
       "images": 3,
       "tables": 0,
@@ -408,6 +408,76 @@
           "text-center"
         ],
         "script"
+      ]
+    },
+    {
+      "slug": "education-credential-evaluation-purposes",
+      "topic": "evaluation",
+      "source": "blog/education-credential-evaluation-purposes-content.html",
+      "sourceSha256": "e89585a0a755fdff67136144e4b96b7bb167a3d92b0ddcd94ab0a428700d4e1e",
+      "proseSha256": "b1a4306530d07733ac16e5e588b0bdca9992f19df8ed039265f20faaf0058a91",
+      "proseCharacters": 5521,
+      "images": 6,
+      "tables": 0,
+      "headings": 6,
+      "removedChrome": [
+        [
+          "ai-share-buttons"
+        ],
+        "duplicate table of contents"
+      ]
+    },
+    {
+      "slug": "foreign-credential-evaluation-for-immigration",
+      "topic": "evaluation",
+      "source": "blog/foreign-credential-evaluation-for-immigration-content.html",
+      "sourceSha256": "211cc71afc2b12a314114aeb63c65cead8bd10fb0dc53275c281909fc11b314f",
+      "proseSha256": "45f257a7600e08a7ce37e59a406fd5d63ac4e38055d632c661a922f5f4f9d9f0",
+      "proseCharacters": 6901,
+      "images": 4,
+      "tables": 0,
+      "headings": 16,
+      "removedChrome": [
+        [
+          "ai-share-buttons"
+        ],
+        "iframe",
+        "duplicate table of contents"
+      ]
+    },
+    {
+      "slug": "credential-evaluation-for-employment",
+      "topic": "evaluation",
+      "source": "blog/credential-evaluation-for-emloyment-content.html",
+      "sourceSha256": "0054f3bb8f0a9552b85142404dcfd28a0248432fe60104435ae0c1e8a63d3493",
+      "proseSha256": "a41d9ddeaf1bdd8fc382b8355b7be39ab0fac4dcefefc84a5e97f1c551a12771",
+      "proseCharacters": 5717,
+      "images": 3,
+      "tables": 0,
+      "headings": 8,
+      "removedChrome": [
+        [
+          "ai-share-buttons"
+        ],
+        "iframe",
+        "duplicate table of contents"
+      ]
+    },
+    {
+      "slug": "education-evaluation-h1b",
+      "topic": "evaluation",
+      "source": "blog/education-evaluation-h1b-content.html",
+      "sourceSha256": "01e98bbeabce0b4d72e761cb74d554ce40f346fb5096ef29c1bc0410512e28a6",
+      "proseSha256": "10783a6cd4e241e198ef7e1b118b0ecc50baab451a703d62148ef03f8ea8394f",
+      "proseCharacters": 4229,
+      "images": 2,
+      "tables": 0,
+      "headings": 10,
+      "removedChrome": [
+        [
+          "ai-share-buttons"
+        ],
+        "duplicate table of contents"
       ]
     },
     {
@@ -571,8 +641,8 @@
       "topic": "expert",
       "source": "blog/h1b-expert-opinion-letters-content.html",
       "sourceSha256": "af3066eceebaabfb19564e474de92c48f4894e54e81972649eac606f12341dd9",
-      "proseSha256": "bd6fef11c69ba174716ddbec10c7711c0c3e9d084ca2f6814e561dc3ebf7839f",
-      "proseCharacters": 5306,
+      "proseSha256": "3a309f2c52d4d22f46829fc0f9f000372497b6eafe22f3cbc57314cbf105d6c2",
+      "proseCharacters": 5307,
       "images": 4,
       "tables": 2,
       "headings": 10,
@@ -1024,7 +1094,7 @@
       "topic": "expert",
       "source": "blog/e-aet-expert-opinion-letter-content.html",
       "sourceSha256": "9af3014deb368b44641dcc26015a81b64511f525fb8a1181190a5a02c51c9d7d",
-      "proseSha256": "294248799c9c1b30f34045d342df6da1c6c69f2edc6db3b8fc5efc7919ffbf12",
+      "proseSha256": "65ea65659b8fda95e7855313e042ad199835d785e749c25829c29e5981c38aa1",
       "proseCharacters": 4049,
       "images": 5,
       "tables": 2,
@@ -1041,8 +1111,8 @@
       "topic": "expert",
       "source": "blog/eb-2-niw-expert-opinion-letters-content.html",
       "sourceSha256": "d66d7fd52ecf063fe935f43b772e6aa17cf41806d5789f5b355220fa8a3428a6",
-      "proseSha256": "9183e0f7bd55e24816201866e299e80e005b19f37163814ba1cf696da6f7ba56",
-      "proseCharacters": 5329,
+      "proseSha256": "071b845d79eb06c36ab47654f85057298fb71fca1e7637f51537d592adc71b8f",
+      "proseCharacters": 5330,
       "images": 4,
       "tables": 2,
       "headings": 11,
@@ -1373,6 +1443,30 @@
       "width": 820,
       "height": 312
     },
+    "/images/degreeevaluation.jpg": {
+      "path": "/images/blog/legacy/degreeevaluation.jpg",
+      "sha256": "56837a6447a3dcd5a853917f893c670a5e9de6c197a3dcfdd8bcdcc64692282d",
+      "width": 1080,
+      "height": 1080
+    },
+    "/images/USCIS.png": {
+      "path": "/images/blog/legacy/uscis.png",
+      "sha256": "27a406cc38aad806b6c8ee03bcb96b4bb8b3f9fe31b51c4fe1f5733f87ceb789",
+      "width": 1129,
+      "height": 797
+    },
+    "/images/employment.jpg": {
+      "path": "/images/blog/legacy/employment.jpg",
+      "sha256": "8ab1f53eff2ec463317e05ab44a352eed1e22a233bebed0e7d241a7d661b51c3",
+      "width": 5081,
+      "height": 3387
+    },
+    "/images/h1b-people.jpg": {
+      "path": "/images/blog/legacy/h1b-people.jpg",
+      "sha256": "22b29033fd8f64f7486c577d0d8d28efc64e29a7a845345e43c97d67683d9715",
+      "width": 1024,
+      "height": 1024
+    },
     "/images/ata.jpg": {
       "path": "/images/blog/legacy/ata.jpg",
       "sha256": "2362148ea0c90fc43a85ca6939007c2f748636332b233e8919525c5cdf620df9",
@@ -1616,48 +1710,8 @@
   },
   "unlinkedExcludedArticles": [
     {
-      "article": "los-angeles-foreign-credential-evaluation-services",
-      "href": "https://americantranslationservice.com/blog/education-credential-evaluation-purposes.php"
-    },
-    {
-      "article": "los-angeles-international-credential-evaluation-services",
-      "href": "/blog/credential-evaluation-for-emloyment.php"
-    },
-    {
-      "article": "los-angeles-international-credential-evaluation-services",
-      "href": "/blog/education-evaluation-h1b.php"
-    },
-    {
-      "article": "los-angeles-international-credential-evaluation-services",
-      "href": "/blog/foreign-credential-evaluation-for-immigration.php"
-    },
-    {
-      "article": "california-barbercosmo-credential-evaluation-and-translations",
-      "href": "/blog/education-evaluation-h1b.php"
-    },
-    {
-      "article": "california-barbercosmo-credential-evaluation-and-translations",
-      "href": "/blog/foreign-credential-evaluation-for-immigration.php"
-    },
-    {
-      "article": "california-barbercosmo-credential-evaluation-and-translations",
-      "href": "/blog/credential-evaluation-for-emloyment.php"
-    },
-    {
-      "article": "california-barbercosmo-credential-evaluation-and-translations",
-      "href": "/blog/education-credential-evaluation-purposes.php"
-    },
-    {
       "article": "california-barbercosmo-credential-evaluation-and-translations",
       "href": "/blog/diploma-translation-and-evaluation.php"
-    },
-    {
-      "article": "california-barbercosmo-credential-evaluation-and-translations",
-      "href": "/blog/credential-evaluation-for-emloyment.php"
-    },
-    {
-      "article": "california-barbercosmo-credential-evaluation-and-translations",
-      "href": "/blog/education-credential-evaluation-purposes.php"
     },
     {
       "article": "california-barbercosmo-credential-evaluation-and-translations",
@@ -1668,20 +1722,8 @@
       "href": "/blog/how-to-get-an-international-evaluation.php"
     },
     {
-      "article": "california-barbercosmo-credential-evaluation-and-translations",
-      "href": "/blog/foreign-credential-evaluation-for-immigration.php"
-    },
-    {
       "article": "california-best-education-credential-evaluation-services",
       "href": "https://americantranslationservice.com/blog/diploma-translation-and-evaluation.php"
-    },
-    {
-      "article": "california-best-education-credential-evaluation-services",
-      "href": "https://americantranslationservice.com/blog/credential-evaluation-for-emloyment.php"
-    },
-    {
-      "article": "california-best-education-credential-evaluation-services",
-      "href": "https://americantranslationservice.com/blog/education-credential-evaluation-purposes.php"
     },
     {
       "article": "california-best-education-credential-evaluation-services",
@@ -1692,24 +1734,24 @@
       "href": "https://americantranslationservice.com/blog/how-to-get-an-international-evaluation.php"
     },
     {
-      "article": "california-best-education-credential-evaluation-services",
-      "href": "https://americantranslationservice.com/blog/foreign-credential-evaluation-for-immigration.php"
+      "article": "education-evaluation-h1b-for-india",
+      "href": "https://americantranslationservice.com/Indian-degree-evaluation-in-USA.html"
     },
     {
-      "article": "credential-evaluation-for-education",
-      "href": "best-education-credential-evaluation-agencies.html"
+      "article": "education-evaluation-h1b-for-india",
+      "href": "https://americantranslationservice.com/diploma-translation-and-evaluation.html"
+    },
+    {
+      "article": "education-evaluation-h1b-for-india",
+      "href": "https://americantranslationservice.com/how-to-avoid-delays-with-foreign-credential-evaluation.html"
+    },
+    {
+      "article": "education-evaluation-h1b-for-india",
+      "href": "https://americantranslationservice.com/how-to-get-an-international-evaluation.html"
     },
     {
       "article": "georgia-best-education-credential-evaluation-agencies",
       "href": "https://americantranslationservice.com/blog/diploma-translation-and-evaluation.php"
-    },
-    {
-      "article": "georgia-best-education-credential-evaluation-agencies",
-      "href": "https://americantranslationservice.com/blog/credential-evaluation-for-emloyment.php"
-    },
-    {
-      "article": "georgia-best-education-credential-evaluation-agencies",
-      "href": "https://americantranslationservice.com/blog/education-credential-evaluation-purposes.php"
     },
     {
       "article": "georgia-best-education-credential-evaluation-agencies",
@@ -1720,36 +1762,20 @@
       "href": "https://americantranslationservice.com/blog/how-to-get-an-international-evaluation.php"
     },
     {
-      "article": "georgia-best-education-credential-evaluation-agencies",
-      "href": "https://americantranslationservice.com/blog/foreign-credential-evaluation-for-immigration.php"
+      "article": "illinois-credential-evaluation-and-translations",
+      "href": "https://americantranslationservice.com/diploma-translation-and-evaluation.html"
     },
     {
       "article": "illinois-credential-evaluation-and-translations",
-      "href": "/blog/education-evaluation-h1b.php"
+      "href": "https://americantranslationservice.com/how-to-avoid-delays-with-foreign-credential-evaluation.html"
     },
     {
       "article": "illinois-credential-evaluation-and-translations",
-      "href": "/blog/foreign-credential-evaluation-for-immigration.php"
-    },
-    {
-      "article": "illinois-credential-evaluation-and-translations",
-      "href": "/blog/credential-evaluation-for-emloyment.php"
-    },
-    {
-      "article": "illinois-credential-evaluation-and-translations",
-      "href": "/blog/education-credential-evaluation-purposes.php"
+      "href": "https://americantranslationservice.com/how-to-get-an-international-evaluation.html"
     },
     {
       "article": "los-angeles-best-education-credential-evaluation-agencies",
       "href": "https://americantranslationservice.com/blog/diploma-translation-and-evaluation.php"
-    },
-    {
-      "article": "los-angeles-best-education-credential-evaluation-agencies",
-      "href": "https://americantranslationservice.com/blog/credential-evaluation-for-emloyment.php"
-    },
-    {
-      "article": "los-angeles-best-education-credential-evaluation-agencies",
-      "href": "https://americantranslationservice.com/blog/education-credential-evaluation-purposes.php"
     },
     {
       "article": "los-angeles-best-education-credential-evaluation-agencies",
@@ -1760,72 +1786,32 @@
       "href": "https://americantranslationservice.com/blog/how-to-get-an-international-evaluation.php"
     },
     {
-      "article": "los-angeles-best-education-credential-evaluation-agencies",
-      "href": "https://americantranslationservice.com/blog/foreign-credential-evaluation-for-immigration.php"
+      "article": "los-angeles-credential-evaluation-and-translations",
+      "href": "https://americantranslationservice.com/diploma-translation-and-evaluation.html"
     },
     {
       "article": "los-angeles-credential-evaluation-and-translations",
-      "href": "/blog/education-evaluation-h1b.php"
+      "href": "https://americantranslationservice.com/how-to-avoid-delays-with-foreign-credential-evaluation.html"
     },
     {
       "article": "los-angeles-credential-evaluation-and-translations",
-      "href": "/blog/foreign-credential-evaluation-for-immigration.php"
-    },
-    {
-      "article": "los-angeles-credential-evaluation-and-translations",
-      "href": "/blog/credential-evaluation-for-emloyment.php"
-    },
-    {
-      "article": "los-angeles-credential-evaluation-and-translations",
-      "href": "/blog/education-credential-evaluation-purposes.php"
+      "href": "https://americantranslationservice.com/how-to-get-an-international-evaluation.html"
     },
     {
       "article": "miami-credential-evaluation-and-translations",
-      "href": "/blog/education-evaluation-h1b.php"
+      "href": "https://americantranslationservice.com/diploma-translation-and-evaluation.html"
     },
     {
       "article": "miami-credential-evaluation-and-translations",
-      "href": "/blog/foreign-credential-evaluation-for-immigration.php"
+      "href": "https://americantranslationservice.com/how-to-avoid-delays-with-foreign-credential-evaluation.html"
     },
     {
       "article": "miami-credential-evaluation-and-translations",
-      "href": "/blog/credential-evaluation-for-emloyment.php"
-    },
-    {
-      "article": "miami-credential-evaluation-and-translations",
-      "href": "/blog/education-credential-evaluation-purposes.php"
-    },
-    {
-      "article": "miami-foreign-credential-evaluation-services",
-      "href": "https://americantranslationservice.com/blog/foreign-credential-evaluation-for-immigration.php"
-    },
-    {
-      "article": "Pakistani-degree-equivalency-in-USA",
-      "href": "/blog/credential-evaluation-for-emloyment.php"
-    },
-    {
-      "article": "Pakistani-degree-equivalency-in-USA",
-      "href": "/blog/foreign-credential-evaluation-for-immigration.php"
-    },
-    {
-      "article": "Pakistani-degree-equivalency-in-USA",
-      "href": "/blog/education-evaluation-h1b.php"
-    },
-    {
-      "article": "Pakistani-degree-equivalency-in-USA",
-      "href": "/blog/foreign-credential-evaluation-for-immigration.php"
+      "href": "https://americantranslationservice.com/how-to-get-an-international-evaluation.html"
     },
     {
       "article": "san-francisco-best-education-credential-evaluation-agencies",
       "href": "https://americantranslationservice.com/blog/diploma-translation-and-evaluation.php"
-    },
-    {
-      "article": "san-francisco-best-education-credential-evaluation-agencies",
-      "href": "https://americantranslationservice.com/blog/credential-evaluation-for-emloyment.php"
-    },
-    {
-      "article": "san-francisco-best-education-credential-evaluation-agencies",
-      "href": "https://americantranslationservice.com/blog/education-credential-evaluation-purposes.php"
     },
     {
       "article": "san-francisco-best-education-credential-evaluation-agencies",
@@ -1836,40 +1822,76 @@
       "href": "https://americantranslationservice.com/blog/how-to-get-an-international-evaluation.php"
     },
     {
-      "article": "san-francisco-best-education-credential-evaluation-agencies",
-      "href": "https://americantranslationservice.com/blog/foreign-credential-evaluation-for-immigration.php"
+      "article": "san-francisco-credential-evaluation-and-translations",
+      "href": "https://americantranslationservice.com/diploma-translation-and-evaluation.html"
     },
     {
       "article": "san-francisco-credential-evaluation-and-translations",
-      "href": "/blog/education-evaluation-h1b.php"
+      "href": "https://americantranslationservice.com/how-to-avoid-delays-with-foreign-credential-evaluation.html"
     },
     {
       "article": "san-francisco-credential-evaluation-and-translations",
-      "href": "/blog/foreign-credential-evaluation-for-immigration.php"
+      "href": "https://americantranslationservice.com/how-to-get-an-international-evaluation.html"
     },
     {
-      "article": "san-francisco-credential-evaluation-and-translations",
-      "href": "/blog/credential-evaluation-for-emloyment.php"
+      "article": "best-credential-evaluation-services",
+      "href": "https://americantranslationservice.com/international-transcript-evaluation.html"
     },
     {
-      "article": "san-francisco-credential-evaluation-and-translations",
-      "href": "/blog/education-credential-evaluation-purposes.php"
+      "article": "best-credential-evaluation-services",
+      "href": "https://americantranslationservice.com/how-to-get-an-international-evaluation.html"
+    },
+    {
+      "article": "best-credential-evaluation-services",
+      "href": "https://americantranslationservice.com/how-to-avoid-delays-with-foreign-credential-evaluation.html"
     },
     {
       "article": "e-credential-evaluation-for-uscis",
       "href": "link-in"
     },
     {
+      "article": "e-credential-evaluation-for-uscis",
+      "href": "https://americantranslationservice.com/diploma-translation-and-evaluation.html"
+    },
+    {
+      "article": "e-credential-evaluation-for-uscis",
+      "href": "https://americantranslationservice.com/how-to-avoid-delays-with-foreign-credential-evaluation.html"
+    },
+    {
+      "article": "e-credential-evaluation-for-uscis",
+      "href": "https://americantranslationservice.com/how-to-get-an-international-evaluation.html"
+    },
+    {
+      "article": "foreign-credential-evaluation-for-immigration",
+      "href": "/blog/how-to-avoid-delays-with-foreign-credential-evaluation.php"
+    },
+    {
+      "article": "foreign-credential-evaluation-for-immigration",
+      "href": "https://americantranslationservice.com/diploma-translation-and-evaluation.html"
+    },
+    {
+      "article": "foreign-credential-evaluation-for-immigration",
+      "href": "https://americantranslationservice.com/how-to-avoid-delays-with-foreign-credential-evaluation.html"
+    },
+    {
+      "article": "foreign-credential-evaluation-for-immigration",
+      "href": "https://americantranslationservice.com/how-to-get-an-international-evaluation.html"
+    },
+    {
+      "article": "education-evaluation-h1b",
+      "href": "https://americantranslationservice.com/diploma-translation-and-evaluation.html"
+    },
+    {
+      "article": "education-evaluation-h1b",
+      "href": "https://americantranslationservice.com/how-to-avoid-delays-with-foreign-credential-evaluation.html"
+    },
+    {
+      "article": "education-evaluation-h1b",
+      "href": "https://americantranslationservice.com/how-to-get-an-international-evaluation.html"
+    },
+    {
       "article": "h1b-expert-opinion-letters",
       "href": "/blog/diploma-translation-and-evaluation.php"
-    },
-    {
-      "article": "h1b-expert-opinion-letters",
-      "href": "/blog/credential-evaluation-for-emloyment.php"
-    },
-    {
-      "article": "h1b-expert-opinion-letters",
-      "href": "/blog/education-credential-evaluation-purposes.php"
     },
     {
       "article": "h1b-expert-opinion-letters",
@@ -1880,20 +1902,8 @@
       "href": "/blog/how-to-get-an-international-evaluation.php"
     },
     {
-      "article": "h1b-expert-opinion-letters",
-      "href": "/blog/foreign-credential-evaluation-for-immigration.php"
-    },
-    {
       "article": "e-aet-expert-opinion-letter",
       "href": "https://americantranslationservice.com/blog/diploma-translation-and-evaluation.php"
-    },
-    {
-      "article": "e-aet-expert-opinion-letter",
-      "href": "https://americantranslationservice.com/blog/credential-evaluation-for-emloyment.php"
-    },
-    {
-      "article": "e-aet-expert-opinion-letter",
-      "href": "https://americantranslationservice.com/blog/education-credential-evaluation-purposes.php"
     },
     {
       "article": "e-aet-expert-opinion-letter",
@@ -1904,8 +1914,16 @@
       "href": "https://americantranslationservice.com/blog/how-to-get-an-international-evaluation.php"
     },
     {
-      "article": "e-aet-expert-opinion-letter",
-      "href": "https://americantranslationservice.com/blog/foreign-credential-evaluation-for-immigration.php"
+      "article": "eb-2-niw-expert-opinion-letters",
+      "href": "https://americantranslationservice.com/diploma-translation-and-evaluation.html"
+    },
+    {
+      "article": "eb-2-niw-expert-opinion-letters",
+      "href": "https://americantranslationservice.com/how-to-avoid-delays-with-foreign-credential-evaluation.html"
+    },
+    {
+      "article": "eb-2-niw-expert-opinion-letters",
+      "href": "https://americantranslationservice.com/how-to-get-an-international-evaluation.html"
     }
   ],
   "titleDifferences": [
@@ -1983,6 +2001,21 @@
       "slug": "e-credential-evaluation-for-uscis",
       "catalog": "Quick Credential Evaluation Service for H1B (2025) - AET",
       "body": "Quick Credential Evaluation Service for H1B that Help You Succeed in USA"
+    },
+    {
+      "slug": "education-credential-evaluation-purposes",
+      "catalog": "Educational Equivalency Evaluation: How It Works in 2025?",
+      "body": "Educational Equivalency Evaluation: How It Works in 2026?"
+    },
+    {
+      "slug": "credential-evaluation-for-employment",
+      "catalog": "Credential Evaluation for Employment [A Full Guide]",
+      "body": "A Full Guide to Credential Evaluation for Employment"
+    },
+    {
+      "slug": "education-evaluation-h1b",
+      "catalog": "H1B Education Evaluation: Everything to Know (2025)",
+      "body": "H1B Education Evaluation: 7 Key Things to Know in 2026"
     },
     {
       "slug": "boston-affordable-cheap-translation-services",

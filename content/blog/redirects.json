@@ -783,5 +783,65 @@
     "source": "/e-credential-evaluation-for-uscis.html",
     "destination": "/blog/e-credential-evaluation-for-uscis",
     "permanent": true
+  },
+  {
+    "source": "/blog/education-credential-evaluation-purposes.php",
+    "destination": "/blog/education-credential-evaluation-purposes",
+    "permanent": true
+  },
+  {
+    "source": "/education-credential-evaluation-purposes.html",
+    "destination": "/blog/education-credential-evaluation-purposes",
+    "permanent": true
+  },
+  {
+    "source": "/blog/foreign-credential-evaluation-for-immigration.php",
+    "destination": "/blog/foreign-credential-evaluation-for-immigration",
+    "permanent": true
+  },
+  {
+    "source": "/foreign-credential-evaluation-for-immigration.html",
+    "destination": "/blog/foreign-credential-evaluation-for-immigration",
+    "permanent": true
+  },
+  {
+    "source": "/blog/credential-evaluation-for-emloyment.php",
+    "destination": "/blog/credential-evaluation-for-employment",
+    "permanent": true
+  },
+  {
+    "source": "/credential-evaluation-for-emloyment.html",
+    "destination": "/blog/credential-evaluation-for-employment",
+    "permanent": true
+  },
+  {
+    "source": "/blog/credential-evaluation-for-emloyment",
+    "destination": "/blog/credential-evaluation-for-employment",
+    "permanent": true
+  },
+  {
+    "source": "/blog/education-evaluation-h1b.php",
+    "destination": "/blog/education-evaluation-h1b",
+    "permanent": true
+  },
+  {
+    "source": "/education-evaluation-h1b.html",
+    "destination": "/blog/education-evaluation-h1b",
+    "permanent": true
+  },
+  {
+    "source": "/best-education-credential-evaluation-agencies.html",
+    "destination": "/blog/best-credential-evaluation-services",
+    "permanent": true
+  },
+  {
+    "source": "/blog/best-education-credential-evaluation-agencies.php",
+    "destination": "/blog/best-credential-evaluation-services",
+    "permanent": true
+  },
+  {
+    "source": "/blog/best-education-credential-evaluation-agencies",
+    "destination": "/blog/best-credential-evaluation-services",
+    "permanent": true
   }
 ]

@@ -9,9 +9,11 @@ The owner confirmed that the founder/director's past employment at a NACES agenc
 is **not an exclusion reason**. This correction also applies to biography text in
 old copies/comments and the NACES link embedded in that biography.
 
-Of the **109 blog articles**, **78 are migrated locally (60 original + 18 restored)**, **30 have other historical findings requiring a
-separate content decision**, and **1 visa article remains held for service scope**.
-The 30 are not declared ineligible under AICE rules merely because they mention
+Of the **109 blog articles**, 82 have local bodies, 25 await further review,
+one agency list has been superseded and one visa article remains held.
+The four additional evaluation guides passed a [source review](../content/blog/hidden-source-review.json).
+Only HTML comments and separate root copies contained the historical matches.
+The other articles are not declared ineligible under AICE rules merely because they mention
 another agency. The original blanket name-matching policy was an editorial filter,
 not a requirement stated in the supplied AICE application.
 
@@ -190,7 +192,7 @@ blog in this scan already has a NACES/current-member exclusion.
 
 ### best-education-credential-evaluation-agencies
 
-**REVIEW REQUIRED — additional historical findings beyond the cleared biography; not an established AICE prohibition.** Match location: Article content/metadata/assets.
+**SUPERSEDED** — The 2026 ten-agency article receives the old URLs. The 2025 body remains excluded.
 
 | Matched organization | Source block | Evidence |
 | --- | --- | --- |
@@ -246,7 +248,7 @@ blog in this scan already has a NACES/current-member exclusion.
 
 ### credential-evaluation-for-emloyment
 
-**REVIEW REQUIRED — additional historical findings beyond the cleared biography; not an established AICE prohibition.** Match location: Blog source comments; also inspect legacy copies.
+**MIGRATED LOCALLY** — Screening matches occur only in source comments and older root copies.
 
 | Matched organization | Source block | Evidence |
 | --- | --- | --- |
@@ -304,7 +306,7 @@ blog in this scan already has a NACES/current-member exclusion.
 
 ### education-credential-evaluation-purposes
 
-**REVIEW REQUIRED — additional historical findings beyond the cleared biography; not an established AICE prohibition.** Match location: Blog source comments; also inspect legacy copies.
+**MIGRATED LOCALLY** — Screening matches occur only in source comments and older root copies.
 
 | Matched organization | Source block | Evidence |
 | --- | --- | --- |
@@ -323,7 +325,7 @@ blog in this scan already has a NACES/current-member exclusion.
 
 ### education-evaluation-h1b
 
-**REVIEW REQUIRED — additional historical findings beyond the cleared biography; not an established AICE prohibition.** Match location: Blog source comments; also inspect legacy copies.
+**MIGRATED LOCALLY** — Screening matches occur only in source comments and older root copies.
 
 | Matched organization | Source block | Evidence |
 | --- | --- | --- |
@@ -345,7 +347,7 @@ blog in this scan already has a NACES/current-member exclusion.
 
 ### foreign-credential-evaluation-for-immigration
 
-**REVIEW REQUIRED — additional historical findings beyond the cleared biography; not an established AICE prohibition.** Match location: Blog source comments; also inspect legacy copies.
+**MIGRATED LOCALLY** — Screening matches occur only in source comments and older root copies.
 
 | Matched organization | Source block | Evidence |
 | --- | --- | --- |

@@ -270,6 +270,15 @@ retains its Unsplash credit for `fce-education.jpg`. The caption links to the
 [Wallpapers.com listing](https://wallpapers.com/wallpapers/study-4k-and-school-supplies-js8w0qz7lr90apnf.html)
 as an additional image reference. The original photo and its link to `/evaluation` are unchanged.
 
+## Restored evaluation guides
+
+The four guides add 15 image placements, reusing 11 existing images.
+The importer copies `degreeevaluation.jpg`, `employment.jpg`, `h1b-people.jpg`
+and `USCIS.png` from the legacy site's `images/` directory to
+`public/images/blog/legacy/` with lowercase filenames. The USCIS Policy Manual
+screenshot appears in a historical disclosure. See the
+[migration report](content/blog/migration-report.json) for dimensions and hashes.
+
 ## Credential evaluation landing page
 
 `public/ads/evaluation-us-map.svg` contains the state outlines, coast colors

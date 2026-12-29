@@ -59,7 +59,7 @@ lines=['# Legacy SEO URL Reconciliation','',
 '- `redirect`, `normalize`, and `retained asset` have implemented destinations.',
 '- `removed scope`, `archive`, `internal source`, and `retired endpoint` are intentionally absent from the new public page catalog. They return a genuine 404 unless mapped above. Do not redirect them to the homepage.',
 '- Owner decision, October 1, 2026: `review content` and `review asset` are deferred for possible future pages. They are not current tasks or release blockers. Preserve sources and inventory; no migration, permanent retirement or deletion is approved by this deferral.',
-'- The existing blog review lists 30 held article families plus one visa family. Chinese source-only variants and other standalone findings also remain explicit below.',
+'- See the [Blog inventory](migration-blog-inventory.md) for outstanding source reviews and the held visa article. Chinese source-only variants and other standalone findings also remain explicit below.',
 '- `owner verification` requires the owner to confirm Search Console verification. No token is copied or account access changed by this audit.',
 '- Root PDF samples differ from the already retained `/down/` versions. They are not treated as byte-identical aliases.',
 '', '| Status | URLs |','| --- | ---: |']

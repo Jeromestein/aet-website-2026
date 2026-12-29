@@ -18,12 +18,17 @@ CATALOG = json.loads((ROOT / 'content/blog/articles.json').read_text())
 PILOT = 'boston-foreign-credential-evaluation-services'
 # The separately maintained Boston pilot has no date in its source.
 DATES = {PILOT: None}
-SLUGS = {row['slug'] for row in CATALOG}
+# The original employment URL misspells "employment". Use the catalog path
+# for legacy files and keep the corrected spelling on the public route.
+LEGACY_SLUGS = {Path(row['path']).stem: row['slug'] for row in CATALOG}
+SUPERSEDED = {'best-education-credential-evaluation-agencies': 'best-credential-evaluation-services'}
+ARTICLE_LINKS = {**LEGACY_SLUGS, **SUPERSEDED}
 OUT = ROOT / 'content/blog/posts'
 ASSETS = ROOT / 'public/images/blog/legacy'
 ORIGIN = 'https://www.americantranslationservice.com'
 REPORT = {'articles': [], 'assets': {}, 'unlinkedExcludedArticles': [], 'titleDifferences': [], 'missingAssets': [], 'repairedFragments': [], 'repairedIds': []}
 BIOGRAPHY_REVIEW = json.loads((ROOT / 'content/blog/biography-review.json').read_text())
+HIDDEN_REVIEW = json.loads((ROOT / 'content/blog/hidden-source-review.json').read_text())['sources']
 # Historical selection aliases; reviewed biography exceptions below are allowed.
 # This is not a statement of AICE policy or a live membership lookup.
 BLOCKED = re.compile(r'\bNACES\b|National Association of Credential Evaluation Services|Academic Evaluation Services|Center for Educational Documentation|Center for Applied Research.{0,10}Evaluation|Educational Credential Evaluators|Educational Perspectives|Educational Records Evaluation Service|Foreign Academic Credential Service|Foundation for International Services|Global Credential Evaluators|Globe Language Services|Institute of Foreign Credential Services|International Consultants of Delaware|International Education Evaluations|International Education Research Foundation|Josef Silny|JS&A|The Evaluation Company|SpanTran|Transcript Research|World(?:wide)? Education Services|\b(?:WES|ECE|IERF|IEE)\b|naces\.org|aes-edu\.org|cedevaluations\.com|iescaree\.com|ece\.org|edperspective\.org|eres\.com|facsusa\.com|fis-web\.com|gceus\.com|globelanguage\.com|ifcsevals\.com|icdeval\.com|myiee\.org|iee123\.org|ierf\.org|jsilny\.(?:com|org)|evalcompany\.com|spantran\.com|transcriptresearch\.com|wes\.org', re.I)
@@ -36,10 +41,16 @@ SERVICE_PATHS = {
  '/e-evaluation.php': '/evaluation', '/e-expert-opinion-letter.php': '/expert-opinion-letters',
  '/los-angeles-office.html': '/contact#la', '/miami-office.html': '/contact#miami',
  '/san-francisco-office.html': '/contact#sf',
+ '/san-fransisco-office.html': '/contact#sf', '/e-office-miami.php': '/offices/miami',
+ '/e_testimonials.html': '/#stories', '/evaluation_report.pdf': '/evaluation_report.pdf',
 }
 # Actual image contents were reviewed on contact sheets; legacy "Office" alt text
 # was often incorrect for report, event and review images.
 IMAGE_TEXT = {
+ 'degreeevaluation.jpg': 'Graduates holding diplomas under an educational equivalency sign',
+ 'employment.jpg': 'Two people shaking hands across a desk',
+ 'USCIS.png': 'Historical USCIS Policy Manual page on evaluation of education credentials',
+ 'h1b-people.jpg': 'Illustration of three people holding H-1B education evaluations',
  '944.jpg': 'Passport and permanent resident card', 'AET Trans.jpg': 'Credential evaluation and translation promotional illustration',
  'Boston-1.jpg': 'Historical 2016 Yelp recognition', 'Boston1.jpg': 'Building exterior from the original Boston article',
  'Boston10.jpg': 'Two people at an event in the original article', 'Boston11.jpg': 'Historical Google review screenshot',
@@ -106,36 +117,82 @@ def safe_link(value, slug):
  full = urlsplit(urljoin(ORIGIN + '/blog/', value))
  if full.scheme in ('mailto', 'tel'): return value
  if full.scheme not in ('https', 'http'): raise ValueError(f'Unsafe link {value}')
+ if full.hostname == 'app.americantranslationservice.com' and full.path in (
+  '/credential-evaluation-application', '/apply-credential-evaluation-for-uscis'):
+  return '/application?service=evaluation'
  if full.hostname in ('americantranslationservice.com', 'www.americantranslationservice.com'):
   path = unquote(full.path)
   stem = Path(path).stem
-  if stem in SLUGS: target = '/blog/' + stem
+  if stem in ARTICLE_LINKS: target = '/blog/' + ARTICLE_LINKS[stem]
   elif path in SERVICE_PATHS: target = SERVICE_PATHS[path]
-  elif path.startswith('/blog/'):
+  elif path.startswith('/blog/') or (LEGACY / 'blog' / (stem + '.php')).is_file():
    REPORT['unlinkedExcludedArticles'].append({'article': slug, 'href': value})
    return None
   else: return ORIGIN + full.path + (('?' + full.query) if full.query else '') + (('#' + full.fragment) if full.fragment else '')
+  # The immigration article's own entry in its reading list should return
+  # readers to the first FAQ without reloading the page.
+  if slug == 'foreign-credential-evaluation-for-immigration' and target == '/blog/' + slug and not full.fragment and not full.query:
+   return '#q1'
   return target + (('?' + full.query) if full.query else '') + (('#' + full.fragment) if full.fragment and '#' not in target else '')
  return value if value.startswith(('https://', 'http://')) else full.geturl()
 
 
+def align_evaluation_labels(main, slug, title):
+ # Several old captions describe earlier versions of the linked articles.
+ captions = {
+  'A 4-Step Guide to Credential Evaluation for Employment': 'A 5-Step Guide to Credential Evaluation for Employment',
+  'A 4-Step Guide to Expert Opinion Letter for Employment': 'A 5-Step Guide to Credential Evaluation for Employment',
+  'list of 5 recommended agencies': 'list of 10 credential evaluation services',
+  'Education Evaluation for H1B: 6 Things You Need to Know': 'H-1B Credential Evaluation Guide',
+  'Educational Equivalency Evaluation: How It Works in 2025?': 'How Does Educational Equivalency Evaluation Work?',
+ }
+ for link in main.select('a[href]'):
+  label = link.get_text(' ', strip=True)
+  if label in captions:
+   assert link.string is not None, (slug, label)
+   link.string.replace_with(captions[label])
+ if slug == 'education-evaluation-h1b':
+  # The author hid question 3. Keep q4–q8 anchors for existing bookmarks,
+  # number the seven visible questions and leave the hidden material out.
+  assert not main.select_one('#q3')
+  for n in range(4, 9):
+   heading = main.select_one(f'#q{n} h2 strong')
+   assert heading.string.startswith(f'{n}. ')
+   heading.string = heading.string.replace(f'{n}. ', f'{n-1}. ', 1)
+  for old, new in [('into 8 things', 'into 7 things'), ('6 major questions', '7 major questions')]:
+   sentence = main.find(string=lambda text: text and old in text)
+   sentence.replace_with(sentence.replace(old, new))
+  title = title.replace('8 Key Things', '7 Key Things')
+ return title
+
+
 def import_article(row):
  slug = row['slug']
+ legacy_slug = Path(row['path']).stem
  if row.get('sourceType') == 'standalone':
   entry = source = LEGACY / (slug + '.html')
   source_files = [source]
  else:
-  entry = LEGACY / 'blog' / f'{slug}.php'
+  entry = LEGACY / 'blog' / f'{legacy_slug}.php'
   includes = [s for s in re.findall(r"include\s*['\"]([^'\"]+)['\"]", entry.read_text()) if not s.startswith('../')]
   assert len(includes) == 1, slug
   source = entry.parent / includes[0]
   source_files = [entry, source]
-  root_copy = LEGACY / f'{slug}.html'
+  root_copy = LEGACY / f'{legacy_slug}.html'
   if root_copy.exists(): source_files.append(root_copy)
  for p in source_files:
   matches = list(BLOCKED.finditer(html.unescape(p.read_text())))
   if not matches: continue
-  reviewed = BIOGRAPHY_REVIEW['sources'].get(str(p.relative_to(LEGACY)))
+  relative = str(p.relative_to(LEGACY))
+  # These four includes contain matches only in HTML comments. Their old
+  # root copies are scanned for drift but never supply article content.
+  if relative in HIDDEN_REVIEW:
+   assert HIDDEN_REVIEW[relative] == digest(p.read_bytes()), f'Review changed source: {relative}'
+   if p == source:
+    visible = re.sub(r'<!--.*?-->', '', p.read_text(), flags=re.S)
+    assert not BLOCKED.search(html.unescape(visible)), f'Visible source match: {relative}'
+   continue
+  reviewed = BIOGRAPHY_REVIEW['sources'].get(relative)
   biography_terms = {'naces', 'naces.org', 'national association of credential evaluation services'}
   assert (slug in BIOGRAPHY_REVIEW['slugs'] and reviewed == digest(p.read_bytes())
           and all(m.group().lower() in biography_terms for m in matches)), f'Unreviewed source match: {p.name}: {[m.group() for m in matches]}'
@@ -159,6 +216,7 @@ def import_article(row):
  title_node = main.find(['h1', 'h2'])
  title = title_node.get_text(' ', strip=True)
  title_node.decompose()
+ title = align_evaluation_labels(main, slug, title)
  # Only the leading article date/byline is publication metadata. Dates in prose,
  # titles, copyright notices and filesystem timestamps are not substitutes.
  date_match = re.match(r'^(?:Written by [^|]+\|\s*)?(\d{2}\s*/\s*\d{2}\s*/\s*\d{4})(?=\s|$)', main.get_text(' ', strip=True))
@@ -295,9 +353,15 @@ for row in sorted(CATALOG,key=lambda r:r['topic']!='evaluation'): import_article
 assert len(REPORT['articles']) == len(CATALOG) - 1
 redirects=[]
 for row in CATALOG:
- paths=[] if row.get('sourceType') == 'standalone' else [f"/blog/{row['slug']}.php"]
- if (LEGACY/f"{row['slug']}.html").exists(): paths.append(f"/{row['slug']}.html")
+ legacy_slug = Path(row['path']).stem
+ paths=[] if row.get('sourceType') == 'standalone' else [f"/blog/{legacy_slug}.php"]
+ if (LEGACY/f"{legacy_slug}.html").exists(): paths.append(f"/{legacy_slug}.html")
+ if legacy_slug != row['slug']: paths.append(f'/blog/{legacy_slug}')
  redirects.extend({'source':path,'destination':'/blog/'+row['slug'],'permanent':True} for path in paths)
+for old, current in SUPERSEDED.items():
+ assert current in LEGACY_SLUGS.values() and old not in LEGACY_SLUGS
+ redirects.extend({'source':path,'destination':'/blog/'+current,'permanent':True}
+                  for path in [f'/{old}.html', f'/blog/{old}.php', f'/blog/{old}'])
 write(ROOT/'content/blog/redirects.json',json.dumps(redirects,indent=2)+'\n')
 imports=[];entries=[]
 for i,row in enumerate(REPORT['articles']):
@@ -309,5 +373,5 @@ titles[PILOT]=json.loads((ROOT/'content/blog'/f'{PILOT}.en.json').read_text())['
 write(ROOT/'content/blog/titles.json',json.dumps(titles,ensure_ascii=False,indent=2)+'\n')
 write(ROOT/'content/blog/dates.json',json.dumps(DATES,ensure_ascii=False,indent=2,sort_keys=True)+'\n')
 write(ROOT/'content/blog/migration-report.json',json.dumps(REPORT,ensure_ascii=False,indent=2)+'\n')
-print(('Checked' if CHECK else 'Imported'),len(REPORT['articles']),'articles;',len(REPORT['assets']),'unique assets;',len(REPORT['unlinkedExcludedArticles']),'links to excluded articles unlinked; source prose unchanged.')
+print(('Checked' if CHECK else 'Imported'),len(REPORT['articles']),'articles;',len(REPORT['assets']),'unique assets;',len(REPORT['unlinkedExcludedArticles']),'links to excluded articles unlinked.')
 print('Topics:',dict(collections.Counter(r['topic'] for r in REPORT['articles'])))

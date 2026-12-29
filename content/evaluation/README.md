@@ -8,7 +8,7 @@ Imported September 29, 2026 from the local legacy website:
 
 Descriptions come from the corresponding PHP wrappers. Whitespace and markup
 were normalized; prose, headings, report descriptions,
-related article labels, sample labels, and locale-specific claims were retained
+sample labels and locale-specific claims were retained
 as requested. Application instructions use the homepage’s shared `ProcessStory`
 module with Online and Email tabs. Online contains the current four-step flow;
 Email retains the source three-step list in `content/application-methods.json`.
@@ -35,8 +35,10 @@ Price labels and formatting follow the new Pricing module. Competitor figures
 in localized comparison text are not AET catalog rates.
 
 Retained internal links use current local routes and the active interface locale.
-References to held articles retain their text without a hyperlink; their content
-review remains open. Original external AI-summary links remain supplied.
+The four introductory links and six related articles point directly to the
+English Blog. Expert Opinion Letters uses the same reading list. Labels follow
+the available guides, including the 2026 ten-agency comparison. See the
+[Blog source notes](../blog/README.md). Original external AI-summary links remain supplied.
 The application form, two sample reports, and FCE client image were copied unchanged
 into `public/` at their existing paths. The client montage is retained only as a
 source asset; the owner marked it outdated and requested the homepage
