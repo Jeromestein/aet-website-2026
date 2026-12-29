@@ -45,7 +45,7 @@ try{
  await sendIntakeEmail(id,transport);check(calls===1,'sent email is not resent');
  const replay=await http('/api/application-intake',input);check(replay.id===id&&!replay.created,'HTTP replay returns original saved ID');
  const lookup=await http('/api/customer-status?source=preview',{applicationId:id});check(lookup.id===id&&!('access_hash' in lookup)&&!('staff_notes' in lookup),'status returns explicit customer fields only');
- check(lookup.source==='preview'&&lookup.portalUrl===null&&lookup.deadline===null,'test status has no production payment destination or synthetic deadline');
+ check(lookup.source==='preview'&&lookup.isLegacyFormal===false&&!('portalUrl' in lookup)&&lookup.deadline===null,'test status has no production payment destination or synthetic deadline');
  check(lookup.client.name===data.contactName&&lookup.educations.length===2&&lookup.details.quote.min===57000&&lookup.details.request.services.course.educationIndexes[0]===1,'shared status contract preserves contact, education, selected service and frozen quote');
  await http('/api/customer-status',{applicationId:id},404);
  await http('/api/customer-status?source=preview',{applicationId:randomUUID()},404);

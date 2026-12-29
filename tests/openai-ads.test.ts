@@ -55,7 +55,17 @@ describe('formal application click measurement', () => {
   }
   afterEach(() => vi.useRealTimers());
 
-  it('matches only the HTTPS formal portal, including query/trailing slash variants', () => {
+  it('matches localized formal intake links and excludes unrelated destinations', () => {
+    for (const prefix of ['', '/zh', '/es', '/en', 'https://americantranslationservice.com', 'https://www.americantranslationservice.com/zh']) {
+      expect(isFormalApplicationLink(prefix + '/application?service=evaluation')).toBe(true);
+    }
+    for (const href of ['/application', '/application?service=pre-evaluation', '/application?service=evaluation&service=translation',
+      '/status?service=evaluation', '//other.invalid/application?service=evaluation', 'https://other.invalid/application?service=evaluation',
+      'https://user@www.americantranslationservice.com/application?service=evaluation', 'http://localhost:3021/application?service=evaluation'])
+      expect(isFormalApplicationLink(href)).toBe(false);
+  });
+
+  it('keeps pre-cutover HTTPS formal clicks measurable', () => {
     for (const href of [destination, destination + '/', destination + '?source=website']) expect(isFormalApplicationLink(href)).toBe(true);
     for (const href of ['#process', '/#process', '/apply', destination + '/success',
       'https://app.americantranslationservice.com/degree-equivalency-tool',

@@ -472,30 +472,20 @@ export function OrderPayment({ record, locale, expired, now = Date.now(), onRefr
                   {c.expired} {contact}
                 </p>
               ) : (
-                pending &&
+                (pending || (formal?.isLegacyFormal && payment === 'unpaid' &&
+                  ['submitted', 'processing'].includes(record.status))) &&
                 (amount === 0 ? (
                   <p>{m.zero}</p>
                 ) : amount === null ? (
                   <p>
                     {t.pendingQuote} {contact}
                   </p>
-                ) : !state && formal?.portalUrl ? null : (
+                ) : (
                   <p>
                     {m.unavailable} {contact}
                   </p>
                 ))
               )}
-              {!state &&
-                !expired &&
-                formal?.source === 'live' &&
-                formal?.portalUrl &&
-                amount !== 0 &&
-                ['submitted', 'processing'].includes(record.status) &&
-                ['pending', 'unpaid', 'failed'].includes(payment) && (
-                  <a className={s.portal} href={formal?.portalUrl} target="_blank" rel="noreferrer">
-                    {t.portal}
-                  </a>
-                )}
             </>
           )}
         </>

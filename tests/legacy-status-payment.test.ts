@@ -162,7 +162,11 @@ describe.skipIf(!bin)('Historical Status settlement with disposable PostgreSQL a
     const init = readFileSync('scripts/database/initialize-production.sql', 'utf8');
     await admin.unsafe(`
       create role aet_runtime login; create role anon; create role authenticated;
-      create role aet_crm_runtime; create role aet_preview_runtime;
+      create role aet_crm_runtime; create role aet_preview_runtime; create role service_role;
+      create schema auth;
+      create function auth.uid() returns uuid language sql stable as $$
+        select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+      $$;
       create schema aet_crm; create schema aet_private;
       create table aet_private.staff_accounts(auth_user_id uuid primary key,active boolean,offices text[],include_unassigned boolean);
       create table public.aet_core_applications(id uuid primary key);
@@ -214,6 +218,38 @@ describe.skipIf(!bin)('Historical Status settlement with disposable PostgreSQL a
       });
     });
     m.retrieve.mockImplementation(async () => session);
+  });
+  it('rejects end-user context even on a connection with backend privileges', async () => {
+    await runLegacyAction(input);
+    const receipt = await payment();
+    await admin`update aet.aet_payments set payment_status='paid', paid_at=now(),
+      payment_intent_id='pi_synthetic' where id=${receipt.id}`;
+    await m.sql!.begin(async (tx) => {
+      await tx`select set_config('request.jwt.claim.sub', ${id}, true)`;
+      expect(await tx`select * from aet_status_payment.lock_case(${id})`).toHaveLength(0);
+      const [result] = await tx`select aet_status_payment.apply_receipt(${receipt.id}) as applied`;
+      expect(result.applied).toBe(false);
+    });
+    expect((await getCase()).payment_status).toBe('pending');
+    expect(await m.sql!`select * from aet_status_payment.lock_case(${id})`).toHaveLength(1);
+    const [result] = await m.sql!`select aet_status_payment.apply_receipt(${receipt.id}) as applied`;
+    expect(result.applied).toBe(true);
+  });
+  it('limits checkout uniqueness to active or settled historical payments for the same ID', async () => {
+    const insert = (status: string, source = 'legacy-formal-status') =>
+      admin`insert into aet.aet_payments (source, amount_cents, payment_status, payer_snapshot)
+        values (${source}, 12550, ${status}, jsonb_build_object('legacyId', ${id}::text))`;
+    await insert('expired');
+    await insert('failed');
+    await insert('pending', 'formal-evaluation');
+    for (const status of ['creating', 'open', 'pending', 'paid', 'partially_refunded', 'refunded']) {
+      await insert(status);
+      await expect(insert('creating')).rejects.toMatchObject({
+        code: '23505',
+        constraint_name: 'legacy_status_one_checkout',
+      });
+      await admin`delete from aet.aet_payments where source='legacy-formal-status' and payment_status=${status}`;
+    }
   });
   it('isolates the old case, refuses Preview, and never grants direct updates', async () => {
     await expect(m.sql!`update public.fce_applications set payment_status='paid'`).rejects.toMatchObject({

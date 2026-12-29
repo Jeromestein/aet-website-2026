@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import StaffUnavailable from '@/components/staff/unavailable';
 import { AppError } from '@/lib/preeval/domain';
 import { emailPreviewEnabled } from '@/lib/email/preview-release';
+import { legacyEvaluationLinks } from '@/lib/public-application';
 import CRMWorkspace from '@/components/crm/workspace';
 import { canAccessCrmTest } from '@/lib/crm/test-access';
 import { staffSession as session } from '@/lib/staff/session';
@@ -29,5 +30,5 @@ export default async function CRMPage({ searchParams }: { searchParams: Promise<
   }
   const view = z.enum(['applications','formal','equivalency','payments','documents']).catch('applications').parse(query.view) as WorkspaceView;
   const target = z.object({ id: z.uuid(), kind: z.enum(['formal','preeval']) }).safeParse({ id: query.application, kind: query.kind });
-  return <CRMWorkspace emailPreviewEnabled={emailPreviewEnabled()} canAccessTest={canAccessTest} preview={preview} initialView={view} initialCase={target.success ? target.data as CaseReference : null} />;
+  return <CRMWorkspace legacyStatusLinks={legacyEvaluationLinks()} emailPreviewEnabled={emailPreviewEnabled()} canAccessTest={canAccessTest} preview={preview} initialView={view} initialCase={target.success ? target.data as CaseReference : null} />;
 }

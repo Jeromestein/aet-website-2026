@@ -7,6 +7,16 @@ pre-evaluation and formal credential evaluation with `APPLICATIONS_ENABLED=true`
 Signed-out English and Chinese visitors saw both choices. The public website
 Apply buttons still lead to the legacy portal.
 
+The migration routes desktop and mobile Apply Now, the campaign
+header and 39 in-page actions across 16 pages through [one selector](../lib/public-application.ts).
+Local and Preview open the localized form with the requested service selected.
+Production public cutover requires `PUBLIC_EVALUATION_LINKS_ENABLED=true`
+after acceptance. The same setting moves historical formal CRM links and new
+fee notices from the old portal to Status with the original ID.
+The customer page retains historical file and fee handling
+and offers office contact when online payment is unavailable. These changes
+have been checked locally. Hosted release and live payment checks remain open.
+
 Both services passed end-to-end testing on main Preview. The
 [pre-evaluation check](archive/unified-preeval-preview-2026-11-12.md) covered
 document transfer, AI assessment, Sandbox payment, result release and email.
@@ -230,7 +240,7 @@ Production enables the gallery for staff. Preview keeps it closed. See
 The [English landing page](../content/evaluation/README.md#english-google-ads-page)
 at `/fce-google/` has a dedicated header with an unlinked AET logo,
 the Irvine phone number and Apply Now. It retains the shared footer, routes all
-calls to Irvine and links in-page applications to the existing formal portal.
+calls to Irvine and opens the formal or preliminary service through the public link setting.
 It accepts campaign parameters without locale redirects
 and uses `noindex, follow`. [Local checks](migration-checklist.md#credential-evaluation-advertising)
 passed. Deployment and Google Ads activation remain separate.
@@ -324,7 +334,9 @@ Zelle and current Zelle require Production opt-in. Historical orders retain
 their existing portal until cutover. Reported transfers block new checkout
 until the office confirms or dismisses the report in CRM. Desktop and mobile
 checks used synthetic cases. Signed Stripe simulations and transfer review
-passed against disposable PostgreSQL. Production activation is pending.
+passed against disposable PostgreSQL. Production has the private settlement
+functions and the unique index for historical checkouts. Customer payment
+activation and live acceptance are still pending.
 
 The customer Status production path now also handles unmigrated
 `degree-equivalency` records after a current and a historical formal miss.

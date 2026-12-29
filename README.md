@@ -58,14 +58,17 @@ select Preview. The dedicated testing alias is separate from the Production
 ## Application release protection
 
 Development now centers on `main`; use local testing or an explicitly configured
-Preview deployment before pushing. Production application pages redirect to fixed
-legacy entry URLs, and their APIs return 503, unless `APPLICATIONS_ENABLED=true`
-and the Production deployment settings agree. Setting it to `false` closes the
-new application workflows in any environment. Leave it unset for configured
+Preview deployment before pushing. Production requires `APPLICATIONS_ENABLED=true`
+and the approved runtime settings. Setting it to `false` closes the workflows in
+any environment. Closed pages show local contact information and retain the URL
+for retry. The application APIs return 503. Leave this variable unset for configured
 local/Preview testing. The gate never migrates data or configures providers.
 
-Public website application buttons continue to use the legacy portal. Staff
-accounts and office permissions protect CRM; `/admin/calendar` remains public.
+Production Apply links and historical formal Status links in CRM and fee emails
+stay on the legacy portal until an approved deployment
+sets `PUBLIC_EVALUATION_LINKS_ENABLED=true`. Local and Preview links open the
+localized unified form. See [link cutover](docs/development.md#application-domains-and-staff-urls).
+Staff accounts and office permissions protect CRM. `/admin/calendar` remains public.
 Standalone `/payment` and the existing expiry Cron are outside the new gate.
 Preview still requires its exact configured origin, restricted database role,
 test payments and unchanged employee cutover settings; the branch name alone

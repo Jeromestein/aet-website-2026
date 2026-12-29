@@ -1,3 +1,4 @@
+import { publicApplicationHref } from '@/lib/public-application';
 import { graph, organizationSchema } from '@/lib/structured-data';
 import { StructuredData } from '@/components/structured-data';
 import { pageMetadata } from '@/lib/seo';
@@ -26,8 +27,6 @@ import {
   CircleCheck,
 } from "lucide-react";
 import { Navigation, RevealObserver } from "@/components/navigation";
-const pre =
-  "https://app.americantranslationservice.com/degree-equivalency-tool";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
@@ -43,6 +42,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations();
+  const application = publicApplicationHref(locale, 'evaluation');
   const services = [
     { icon: Languages, number: "02", title: t("navigation.certified"), text: t("home.services.certifiedText"), href: "/certified-translation", tag: t("home.services.translationTag") },
     { icon: MessageCircle, number: "03", title: t("navigation.interpretation"), text: t("home.services.interpretationText"), href: "/interpretation", tag: t("navigation.interpretation") },
@@ -89,7 +89,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             </h1>
             <p className="hero-description">{t("home.hero.text")} </p>
             <div className="hero-buttons">
-              <a className="button primary hero-apply" href="#process">
+              <a className="button primary hero-apply" href={application}>
                 <SquarePen size={19} aria-hidden="true" /> <span>{t("home.hero.apply")}</span> </a>
               <a className="button hero-contact" href={contactPath(locale)}>
                 <Phone size={18} aria-hidden="true" /> <span>{t("home.hero.contact")}</span> </a>
@@ -186,7 +186,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </section>
         <ImpactStory />
         <InstitutionCarousel />
-        <ProcessStory />
+        <ProcessStory applicationHref={application} />
         <section className="section wrap" id="pre-evaluation" aria-labelledby="pre-evaluation-title">
           <div className="preview-panel" data-reveal>
             <div className="preview-photo">
@@ -212,7 +212,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 </ul>
               </div>
               <p>{t("home.preEvaluation.closing")} </p>
-              <a href={pre} className="button preview-action">{t("home.preEvaluation.action")} </a>
+              <a href={publicApplicationHref(locale, 'pre-evaluation')} className="button preview-action">{t("home.preEvaluation.action")} </a>
             </div>
           </div>
         </section>

@@ -13,7 +13,7 @@ export type DirectoryEntry = {
   article?: { href: string; label: string };
 };
 export type DirectorySection = { id: string; title: string; description: string; entries: DirectoryEntry[] };
-export type DirectoryContent = { title: string; intro: string; closing: string; applyUrl: string; sections: DirectorySection[] };
+export type DirectoryContent = { title: string; intro: string; closing: string; sections: DirectorySection[] };
 export const institutionDirectory: Record<Locale, DirectoryContent> = { en, zh, es };
 
 export const directoryCopy = {

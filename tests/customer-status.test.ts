@@ -48,8 +48,8 @@ describe('shared status source adapters',()=>{
   expect(result.details?.request.services.document.educationIndexes).toEqual([0]);
  });
  it('never sends isolated IDs to the live portal or invents payment deadlines',()=>{
-  const result=projectIntakeStatus(intakeFixture());expect(result.portalUrl).toBeNull();expect(result.deadline).toBeNull();expect(result.completion).toBeNull();
-  const legacy=projectStatus({id:result.id,status:'submitted',created_at:'2026-10-17T12:00:00Z',service_type:{}},[],'preview');expect(legacy.portalUrl).toBeNull();expect(legacy.deadline).toBeNull();
+  const result=projectIntakeStatus(intakeFixture());expect(result.isLegacyFormal).toBe(false);expect(result.deadline).toBeNull();expect(result.completion).toBeNull();
+  const legacy=projectStatus({id:result.id,status:'submitted',created_at:'2026-10-17T12:00:00Z',service_type:{}},[],'preview');expect(legacy.isLegacyFormal).toBe(false);expect(legacy.deadline).toBeNull();
  });
  it('does not expose extra receipt or internal email metadata',()=>{
   const receipt={...intakeFixture(),access_hash:'secret',staff_notes:'secret'};Object.assign(receipt.email,{providerId:'private'});

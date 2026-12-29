@@ -1,4 +1,5 @@
-import { requireApplicationPage } from '@/lib/application-page-access';
+import { applicationsEnabled } from '@/lib/application-release';
+import { ApplicationUnavailable } from '@/components/application/unavailable';
 import { copy } from "@/lib/preeval/copy";
 import type { Metadata } from "next";
 import ApplicationShell from "@/components/evaluation-application/shell";
@@ -20,9 +21,8 @@ export default async function Page({
 }: {
   params: Promise<{ locale: string }>;
 }) {
-  requireApplicationPage(true);
-
   const { locale } = await params;
+  if (!applicationsEnabled()) return <ApplicationUnavailable locale={locale} />;
   return (
     <ApplicationShell locale={locale} languages={false}>
       <EvaluationAccess locale={locale} preEvaluation />

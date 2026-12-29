@@ -204,12 +204,12 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
   await expect(saveApplication({...raw,data:{...raw.data,notes:'changed'}})).rejects.toMatchObject({code:'idempotency_conflict'});
   const r=await application(a.id,true);expect(r.quote).toEqual(quote(raw.data));expect(r.data.educations).toEqual(raw.data.educations);expect(r.payment_status).toBe('unpaid');expect(r.audit).toEqual([]);
   const legacy=await formalLegacy(a.id);expect(legacy.educations).toHaveLength(1);
-  expect(await readLocalPreviewStatus(a.id)).toMatchObject({id:a.id, source:'preview', portalUrl:null,
+  expect(await readLocalPreviewStatus(a.id)).toMatchObject({id:a.id, source:'preview', isLegacyFormal:false,
     details:{delivery:{report:'pdf'},quote:{min:r.quote.min}},workflow:{readOnly:true,canPay:false}});
   const lookup=await lookupStatus(new Request('https://aet-test.vercel.app/api/customer-status?source=preview',{method:'POST',
     headers:{origin:'https://aet-test.vercel.app','content-type':'application/json'},body:JSON.stringify({applicationId:a.id})}));
   expect(lookup.status).toBe(200);
-  expect(await lookup.json()).toMatchObject({id:a.id, portalUrl:null, client:{name:raw.data.client.name},
+  expect(await lookup.json()).toMatchObject({id:a.id, isLegacyFormal:false, client:{name:raw.data.client.name},
     educations:[{school:raw.data.educations[0].school}], details:{delivery:{report:'pdf'},quote:{min:r.quote.min}},
     workflow:{canPay:true}});
   const workspace=await projectWorkspaceRecords(sql(),formalRecords(sql()),{view:'formal',q:a.id},{email:'staff@example.invalid',offices:['Miami'],include_unassigned:false},true);expect(workspace.total).toBe(1);expect(workspace.rows[0].amount).toBe(r.total);

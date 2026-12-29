@@ -4,7 +4,7 @@ import {UploadedFileRow, UploadedFilesPanel} from '@/components/documents/upload
 import fileStyles from '@/components/documents/documents.module.css';
 import {FileManager} from '@/components/documents/file-manager';
 import { DocumentChecklist } from '@/components/document-requirements/checklist';
-import {Upload,Files,ArrowRight} from 'lucide-react';
+import {Upload,Files,RefreshCw} from 'lucide-react';
 import type {Locale} from '@/i18n/routing';
 import type {CustomerStatus} from '@/lib/customer-status/model';
 import {sectionsCopy} from '@/lib/customer-status/sections-copy';
@@ -23,7 +23,7 @@ import { countryLabel } from '@/lib/legacy-application/countries';
 export function StatusSections({record,locale,serviceLabel,expired,now=Date.now(),returnCheck,onRefreshPayment,uploadArrival=false}:{record:CustomerStatus;locale:Locale;serviceLabel?:string;expired:boolean;now?:number;returnCheck?:'idle'|'checking'|'error';onRefreshPayment:()=>Promise<void>;uploadArrival?:boolean}) {
  const t=sectionsCopy[locale];
  const documents=useTranslations('documents');
- const portal = record.portalUrl;
+ const historical = record.isLegacyFormal && !record.workflow;
  const readOnlyLive = record.source === 'live' && record.workflow?.readOnly && !record.localTest;
  const justSubmitted = uploadArrival && record.source === 'preview' && !!record.email && record.status === 'submitted'
    && (!record.workflow?.readOnly || !!record.localTest);
@@ -61,7 +61,9 @@ export function StatusSections({record,locale,serviceLabel,expired,now=Date.now(
       </UploadedFilesPanel>
     : <><p className={s.sectionNotice} role="status">{documents('errors.unavailable')}</p>
        {justSubmitted && <UploadLater/>}
-       {portal && <a className={s.portal} href={portal} target="_blank" rel="noreferrer">{t.refresh}<ArrowRight size={17}/></a>}</>}
+       {historical && <button type="button" className={s.portal} onClick={() => location.reload()}>
+         <RefreshCw size={17} aria-hidden="true"/>{documents('refresh')}
+       </button>}</>}
 
   </StatusSection>
   {returnCheck && returnCheck !== 'idle' ? <StatusSection id="status-payment">
@@ -99,7 +101,7 @@ export function StatusSections({record,locale,serviceLabel,expired,now=Date.now(
     fees={<>
       {record.details?.quote ? <SavedServiceDetails record={record} locale={locale} />
         : <FeeTotal label={t.total} amount={money} />}
-      {!record.workflow?.confirmedQuote && !record.zelle && record.payment !== 'paid' && (!portal || record.amount === null) && <p>{t.quote}</p>}
+      {!record.workflow?.confirmedQuote && !record.zelle && record.payment !== 'paid' && (!historical || record.amount === null) && <p>{t.quote}</p>}
     </>}
   />
  </>;

@@ -404,16 +404,34 @@ These checks do not activate hosted Production.
 - [ ] Complete one controlled Production formal evaluation from the direct link.
   Verify staff review, supporting documents, final quote, live payment, applicant
   emails and customer download of the PDF published by the assigned office.
-- [ ] After both journeys pass, review the release diff and rollback procedure,
-  then switch both public evaluation buttons together with owner approval.
-  Keep translation and unresolved historical links on the old site.
+- [x] Verify direct Apply links in the shared desktop and mobile headers, the
+  campaign header and 16 page bodies (32 formal and seven pre-evaluation links).
+  Cover Home, About, Evaluation and Institutions in all three languages, the
+  campaign page and three Blog articles. Check the formal click measurement rule and
+  the separate closed-page notice, including Status with an original ID.
+- [ ] After both journeys pass, review the diff and [rollback procedure](development.md#application-domains-and-staff-urls).
+  With owner approval, verify the www application origin and direct access, then
+  deploy with `PUBLIC_EVALUATION_LINKS_ENABLED=true`. Recheck both services and
+  formal click measurement on the published pages. Keep translation unchanged.
 - [ ] At public launch, remind the owner to replace the old AET App's evaluation
   application and Status pages on `app.americantranslationservice.com` with a
   short migration notice. Link applicants to [Apply](https://www.americantranslationservice.com/application)
   or [Check Status](https://www.americantranslationservice.com/status) as appropriate.
   Preserve the original `applicationId` in the Status link when present.
+  Coordinate the separate old app switch with [payment rollout](legacy-status-payment.md).
+  Verify old login and CRM bookmarks open the new `/admin/CRM` and retained
+  standalone staff tools still require their existing authentication.
 
 ### Legacy formal Status links
+
+- [x] Verify hosted-style historical formal CRM links with a synthetic case and
+  the four fee email links with a mocked transport. Confirm the original ID,
+  Preview isolation, historical Dropbox context, saved amount, file retry and
+  office contact when payment is unavailable. No live messages or charges.
+- [ ] Before enabling `PUBLIC_EVALUATION_LINKS_ENABLED`, verify signed-out
+  historical Status, file access and payment readiness or a staffed fallback
+  on the main site. The same setting switches Apply links, historical formal
+  CRM links and all four Status links in new fee notices.
 
 - [x] Open Status from a historical formal case in the local CRM on desktop
   and mobile. Confirm the new tab shows the same application on the AET site.
@@ -442,6 +460,9 @@ These checks do not activate hosted Production.
   on desktop and mobile. Use disposable PostgreSQL to verify Stripe settlement,
   Zelle report, dismissal and confirmation, office scope, duplicate prevention
   and the assessment publication guard.
+- [x] Install the private historical payment functions and partial unique
+  index in Production. Verify backend permissions, index validity and
+  unchanged access for the legacy portal.
 - [ ] Complete the [Status payment rollout](legacy-status-payment.md).
   Verify both signed merchant endpoints, historical portal cutover, CRM
   permissions, customer return, settlement, refund and Zelle confirmation

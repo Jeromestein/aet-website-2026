@@ -25,7 +25,7 @@ Preserve the approved English wording; localized pages use corresponding transla
 | --- | --- |
 | Hero heading | Professional Translation & Evaluation Services |
 | Hero description | Professional translations and credential evaluations trusted by USCIS, colleges, and government agencies nationwide. |
-| Hero primary | Apply for Credential Evaluation — orange, links to `#process` |
+| Hero primary | Apply for Credential Evaluation — orange, opens the formal application directly |
 | Hero secondary | Contact for Translation & Other services — navy with white text, localized Contact link |
 | Institution heading | Trusted by Leading Institutions |
 | Institution introduction | Our credential evaluation services are recognized and accepted by educational institutions, government agencies, and professional organizations across the United States. |
@@ -51,7 +51,8 @@ Start Your Pre-Evaluation action without an arrow.
 
 - Use the full logo, translucent cool-white/blue sticky header, centered desktop
   navigation, separate language selector and orange Apply Now at the far right.
-  Its destination is the localized homepage `#process` (Steps for Credential Evaluation).
+  Both desktop and mobile Apply Now use the same [formal application destination](../development.md#application-domains-and-staff-urls)
+  as the homepage Hero. Keep `#process` available for links to the instructions.
 - Navigation order: Home, Evaluation, Translation, Other Services, Contact, Payment,
   Blog. Translation contains Certified Translation, Technical Translation,
   Interpretation, General Translation. Other Services contains Expert Opinion

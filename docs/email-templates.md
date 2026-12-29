@@ -132,7 +132,9 @@ that now retain a handling office. All email flows share the sender environment 
 ## Payment and fee delivery
 
 The legacy CRM [Due Amount editor](crm-parity-checklist.md#2-due-amount)
-uses the saved contact, office CC, service, amount and legacy Status link.
+uses the saved contact, office CC, service, amount and original order ID.
+In Production, all four Status links use the legacy portal until
+`PUBLIC_EVALUATION_LINKS_ENABLED=true` switches them to the main site.
 Only a positive saved change triggers a fee update. The audit ID is the
 delivery idempotency key. A missing or unknown office prevents sending.
 The audit records the delivery outcome separately from the fee edit.

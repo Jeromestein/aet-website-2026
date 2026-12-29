@@ -25,7 +25,7 @@ export async function readLocalLiveStatus(id: string) {
       const {row,educations} = formal;
       if (row.status === 'draft') throw new AppError('not_found',404);
       const record = projectStatus(row,educations);
-      return { ...record, portalUrl:null, deadline:null,
+      return { ...record, deadline:null,
         workflow:{readOnly:true,production:true,canPay:false,report:null,confirmedQuote:null,message:''} };
     }
     const {summary:r,detail:d} = current;

@@ -1,4 +1,5 @@
-import { requireApplicationPage } from '@/lib/application-page-access';
+import { applicationsEnabled } from '@/lib/application-release';
+import { ApplicationUnavailable } from '@/components/application/unavailable';
 import type { Metadata } from 'next';
 import { Navigation } from '@/components/navigation';
 import { SiteFooter } from '@/components/site-footer';
@@ -14,9 +15,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: applicationCopy[locale].title + ' | AET', robots: { index: false, follow: false }, referrer: 'no-referrer' };
 }
 export default async function ApplicationPage({ params, searchParams }: Props) {
-  requireApplicationPage(false);
-
   const [{ locale }, query] = await Promise.all([params, searchParams]);
+  if (!applicationsEnabled()) return <ApplicationUnavailable locale={locale} />;
   return <>
     <a className={s.skip} href="#application-main">{applicationCopy[locale].skip}</a>
     <Navigation />
