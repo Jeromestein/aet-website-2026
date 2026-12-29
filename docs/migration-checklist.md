@@ -432,6 +432,9 @@ These checks do not activate hosted Production.
   on desktop and mobile. Use disposable PostgreSQL to verify Stripe settlement,
   Zelle report, dismissal and confirmation, office scope, duplicate prevention
   and the assessment publication guard.
+- [x] Install the private historical payment functions and partial unique
+  index in Production. Verify backend permissions, index validity and
+  unchanged access for the legacy portal.
 - [ ] Complete the [Status payment rollout](legacy-status-payment.md).
   Verify both signed merchant endpoints, historical portal cutover, CRM
   permissions, customer return, settlement, refund and Zelle confirmation

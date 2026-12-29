@@ -312,7 +312,9 @@ Zelle and current Zelle require Production opt-in. Historical orders retain
 their existing portal until cutover. Reported transfers block new checkout
 until the office confirms or dismisses the report in CRM. Desktop and mobile
 checks used synthetic cases. Signed Stripe simulations and transfer review
-passed against disposable PostgreSQL. Production activation is pending.
+passed against disposable PostgreSQL. Production has the private settlement
+functions and the unique index for historical checkouts. Customer payment
+activation and live acceptance are still pending.
 
 The customer Status production path now also handles unmigrated
 `degree-equivalency` records after a current and a historical formal miss.
