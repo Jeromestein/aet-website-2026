@@ -48,6 +48,7 @@ online application link is not an active workflow.
 | `components/card-rail.tsx` | Peer cards with native scrolling, position and previous/next buttons |
 | `components/benefit-card.tsx` | Homepage/story and compact service benefits |
 | `components/pricing/pricing-table.tsx` | Price and shipping presentation from shared catalog records |
+| `components/faq-accordion.tsx` | Pass unique question IDs and localized answers. Keep legacy anchors and render reviewed HTML with `ServiceCopy`. Set `defaultOpen` when all answers should start expanded. |
 | `components/scroll-stories.tsx` / `ProcessStory` | Credential Evaluation's Online/Email methods only |
 | `components/institution-carousel.tsx` | Shared institution presentation and configured selection |
 | `components/testimonial-carousel.tsx` | Use `variant="embedded"` and a unique section `id` for the five credential evaluation reviews. Use the same ID in the page index. |
@@ -69,7 +70,8 @@ A single card stays full width. Do not truncate copy or hide the final action.
 
 Continuous explanations, document requirements, and Email instruction lists can
 remain vertical. Price/shipping tables retain their existing responsive treatment;
-comparison tables scroll within their container. FAQ uses native disclosure.
+comparison tables scroll within their container. FAQs use a vertical glass accordion
+with native disclosures before the controls load and without JavaScript.
 No page-wide horizontal overflow. Desktop layouts remain independent of rails.
 
 ## Verification and delivery

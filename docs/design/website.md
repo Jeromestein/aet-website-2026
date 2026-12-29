@@ -15,7 +15,7 @@ Application and CRM rules belong in [business UI](business-ui.md).
 | 4 | Institutions | Two logo rows on pale blue, supporting sentence and directory link |
 | 5 | Process | Four numbered online steps, Online/Email methods and prominent orange application action |
 | 6 | Pre-evaluation | Graduation image, complete preliminary-assessment explanation and action |
-| 7 | Questions | Native disclosures and contact action |
+| 7 | Questions | [FAQ accordion](../../components/faq-accordion.tsx) with independently expandable glass tiles, native disclosure fallback and contact action |
 | 8 | Client feedback | Five original testimonials/avatars in a manual carousel |
 | 9 | Footer | Practical navigation and legal links; no extra closing application panel |
 

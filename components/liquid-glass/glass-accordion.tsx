@@ -71,7 +71,12 @@ export type GlassAccordionProps = {
 
 export type GlassAccordionListProps = { children?: ReactNode; className?: string } & Omit<ComponentProps<'div'>, 'children' | 'className'>
 
-export type GlassAccordionItemProps = { children?: ReactNode; className?: string } & Omit<ComponentProps<typeof AccordionItem>, 'children' | 'className' | 'render'>
+export type GlassAccordionItemProps = {
+  children?: ReactNode
+  className?: string
+  /** Limit the glass to this ancestor when adjacent content moves with the accordion. */
+  backdrop?: string
+} & Omit<ComponentProps<typeof AccordionItem>, 'children' | 'className' | 'render'>
 
 export type GlassAccordionTriggerProps = { children?: ReactNode; className?: string } & Omit<ComponentProps<typeof AccordionTrigger>, 'children' | 'className' | 'render'>
 
@@ -708,13 +713,13 @@ export function GlassAccordionList({ children, className = '', ...rest }: GlassA
 }
 
 /** One item: a trigger and the content it opens. `value` names it in the accordion's `value`. */
-export function GlassAccordionItem({ children, className = '', style, value, ...rest }: GlassAccordionItemProps) {
+export function GlassAccordionItem({ children, className = '', style, value, backdrop, ...rest }: GlassAccordionItemProps) {
   const glass = useContext(GlassContext)
   if (glass?.variant === 'tiles')
     return (
       <AccordionItem data-glass-host="" data-glass-accordion-item="" className={`${TILE} ${FALLBACK} ${className}`} style={{ ...glass?.look, ...(style as CSSProperties) }} value={value} {...rest}>
         {/* The glass layer must be the host's first child. */}
-        <GlassLayer material="clear" tint={glass?.tint ?? TINT} blur={glass?.blur ?? BLUR} swell={false} slack={SLACK} except={TILES} optics={glass?.optics ?? OPTICS} />
+        <GlassLayer material="clear" backdrop={backdrop} tint={glass?.tint ?? TINT} blur={glass?.blur ?? BLUR} swell={false} slack={SLACK} except={TILES} optics={glass?.optics ?? OPTICS} />
         {/* A slight shadow, under the glass: an outer box-shadow never paints inside its own box. */}
         <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[0_1px_2px_rgb(0_0_0/0.05)]" style={{ zIndex: -2 }} />
         {children}
@@ -723,7 +728,7 @@ export function GlassAccordionItem({ children, className = '', style, value, ...
   return (
     <AccordionItem role="listitem" data-glass-host="" data-glass-accordion-item={value ?? ''} className={`${PILL} ${FROST} ${className}`} style={{ ...glass?.look, ...(style as CSSProperties) }} value={value} {...rest}>
       {/* The glass layer must be the host's first child. */}
-      <GlassLayer material="clear" tint={glass?.tint ?? TINT} blur={glass?.blur ?? BLUR} swell={false} slack={ROOM} except={PILLS} optics={glass?.optics ?? OPTICS} />
+      <GlassLayer material="clear" backdrop={backdrop} tint={glass?.tint ?? TINT} blur={glass?.blur ?? BLUR} swell={false} slack={ROOM} except={PILLS} optics={glass?.optics ?? OPTICS} />
       {/* A slight shadow, under the glass: an outer box-shadow never paints inside its own box. */}
       <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[0_1px_2px_rgb(0_0_0/0.05)]" style={{ zIndex: -2 }} />
       {/* What the pill shows is cut to its shape while it grows. (Not the pill itself: its glass reaches past its edge.) */}

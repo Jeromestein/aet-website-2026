@@ -10,6 +10,7 @@ import { contactPath } from '@/lib/contact';
 import { ServicePage, ServiceCopy as Copy } from '@/components/service/service-page';
 import { CardRail } from '@/components/card-rail';
 import { BenefitCard } from '@/components/benefit-card';
+import { FaqAccordion } from '@/components/faq-accordion';
 import { ShippingOptions } from '@/components/pricing/shipping-options';
 import { PricingTable } from '@/components/pricing/pricing-table';
 import { certifiedTranslationContent } from '@/lib/certified-translation';
@@ -64,8 +65,10 @@ export default async function CertifiedTranslationPage({ params }: Props) {
     </section>)}
     <section id="faq" className={styles.section} aria-labelledby="faq-title">
       <h2 id="faq-title">{c.faq.title}</h2>
-      {c.faq.items.map(item => <details id={item.id} key={item.id} className={styles.faq}><summary>{item.question}</summary><Copy html={item.html} /></details>)}
-      <Copy html={c.faq.closingHtml} />
+      <FaqAccordion items={c.faq.items.map(({ id, question, html }) => ({
+        id, question, answer: <Copy html={html} />,
+      }))} />
+      <Copy html={c.faq.closingHtml} className={styles.faqClosing} />
     </section>
   </ServicePage>;
 }

@@ -27,7 +27,7 @@
     padding-block: 4px 10px;
   }
   .headerActions { margin-inline-start: 0; flex-wrap: wrap; gap: 6px clamp(16px, 6vw, 32px); }
-  .page, .trust, .reviews { scroll-margin-top: 32px; }
+  .page, .trust, .reviews, .faq { scroll-margin-top: 32px; }
 }
 
 /* The campaign artwork has its own palette and compact page width. */
@@ -59,7 +59,7 @@
 .page blockquote { margin: 0; padding: 0; }
 :is(.intro, .purposes) ul { margin: 0; padding: 0; list-style: none; font-weight: 500; }
 :is(.intro, .purposes) li { display: flex; gap: 12px; align-items: flex-start; }
-.page a:focus-visible, .page summary:focus-visible { outline-offset: 3px; }
+.page a:focus-visible { outline-offset: 3px; }
 .page a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .page .primary, .page .secondary {
   display: inline-flex;
@@ -303,22 +303,6 @@
 .officeGrid p { margin-top: 10px; color: var(--subtle); font-size: .875rem; }
 .officeGrid a { display: inline-flex; align-items: center; min-height: 44px; font-size: 1.1875rem; font-weight: 700; }
 .faq { display: grid; grid-template-columns: 1fr 1.8fr; gap: 48px; margin-bottom: var(--section-gap); }
-.faq details { border-bottom: 1px solid var(--rule); }
-.faq summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-block: 14px;
-  list-style: none;
-  font-size: 1.125rem;
-  font-weight: 600;
-}
-.faq summary::-webkit-details-marker { display: none; }
-.faq summary:hover { color: var(--rust); }
-.faq summary::after { content: '+'; color: var(--navy); line-height: 1; font-size: 1.5rem; }
-.faq details[open] summary::after { content: '–'; }
-.faq p { padding: 0 0 21px; font-size: 1rem; color: var(--subtle); line-height: 1.65; }
 .closing { padding-block: 80px 72px; background: var(--sky); }
 .closing p { margin-top: 24px; color: var(--copy); font-size: 1.125rem; }
 .closing .actions { justify-content: center; margin-top: 20px; }
@@ -395,7 +379,6 @@
   .rating { font-size: 1rem; margin: 14px 0; }
   .officeGrid { gap: 20px; margin-top: 30px; }
   .faq { gap: 18px; }
-  .faq summary { font-size: 1.0625rem; }
   .closing { padding-block: var(--section-gap); }
   .closing p { font-size: 1rem; }
 }

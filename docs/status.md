@@ -8,6 +8,10 @@ and Spanish. Public Apply buttons still lead to the legacy portal. The old
 application, Status and staff login pages remain active. The legacy Stripe
 handler now filters new-site events and guards against duplicate settlement.
 
+The homepage, Certified Translation and English Google Ads landing page share the
+[FAQ accordion](../components/faq-accordion.tsx) locally. All four answers start
+expanded on the ads page and collapsed on the other two, including without JavaScript.
+
 The migration routes desktop and mobile Apply Now, the campaign
 header and 39 in-page actions across 16 pages through [one selector](../lib/public-application.ts).
 Local and Preview open the localized form with the requested service selected.

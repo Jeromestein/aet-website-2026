@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { Check, Phone } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CardRail } from '@/components/card-rail';
+import { FaqAccordion } from '@/components/faq-accordion';
 import { InstitutionCarousel } from '@/components/institution-carousel';
 import { TrustBar } from '@/components/trust-bar';
 import navigation from '@/components/navigation.module.css';
@@ -210,16 +211,30 @@ function Offices() {
 
 function Questions({ standard, rush }: { standard: string; rush: string }) {
   const questions = [
-    ['What is a foreign credential evaluation?', "It's a report that compares education, test scores, or professional experience earned outside the U.S. to its U.S. equivalent, for immigration, employment, or education."],
-    ['Document-by-document or course-by-course: which do I need?', 'Document-by-Document gives your U.S. degree equivalency and often works for jobs and immigration. Course-by-Course adds credits, grades, and GPA, which schools, licensing boards, and USCIS RFEs usually ask for.'],
-    ['How long does a transcript evaluation take?', `Standard Course-by-Course takes ${standard}. Rush options include ${rush}.`],
-    ['Can you translate my diploma and transcripts too?', 'Yes. AET provides certified translation from more than 100 languages, so you can order your translation and evaluation together.'],
+    {
+      id: 'credential-evaluation',
+      question: 'What is a foreign credential evaluation?',
+      answer: "It's a report that compares education, test scores, or professional experience earned outside the U.S. to its U.S. equivalent, for immigration, employment, or education.",
+    },
+    {
+      id: 'report-type',
+      question: 'Document-by-document or course-by-course: which do I need?',
+      answer: 'Document-by-Document gives your U.S. degree equivalency and often works for jobs and immigration. Course-by-Course adds credits, grades, and GPA, which schools, licensing boards, and USCIS RFEs usually ask for.',
+    },
+    {
+      id: 'turnaround',
+      question: 'How long does a transcript evaluation take?',
+      answer: `Standard Course-by-Course takes ${standard}. Rush options include ${rush}.`,
+    },
+    {
+      id: 'certified-translation',
+      question: 'Can you translate my diploma and transcripts too?',
+      answer: 'Yes. AET provides certified translation from more than 100 languages, so you can order your translation and evaluation together.',
+    },
   ];
-  return <section className={`${styles.wrap} ${styles.faq}`}>
-    <h2>Questions About Degree Evaluation</h2>
-    <div>{questions.map(([question, answer]) => <details key={question} open>
-      <summary>{question}</summary><p>{answer}</p>
-    </details>)}</div>
+  return <section id="faq" className={`${styles.wrap} ${styles.faq}`} aria-labelledby="faq-title">
+    <h2 id="faq-title">Questions About Degree Evaluation</h2>
+    <FaqAccordion items={questions} defaultOpen />
   </section>;
 }
 

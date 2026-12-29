@@ -11,6 +11,7 @@ import { routing } from "@/i18n/routing";
 import { getPathname } from "@/i18n/navigation";
 import { contactPath } from "@/lib/contact";
 import Image from "next/image";
+import { FaqAccordion } from "@/components/faq-accordion";
 import { TestimonialCarousel } from "@/components/testimonial-carousel";
 import { SiteFooter } from "@/components/site-footer";
 import { CardRail } from "@/components/card-rail";
@@ -21,7 +22,6 @@ import {
   Languages,
   FileCheck2,
   MessageCircle,
-  Plus,
   SquarePen,
   Phone,
   CircleCheck,
@@ -49,22 +49,14 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     { icon: FileCheck2, number: "04", title: t("navigation.technical"), text: t("home.services.technicalText"), href: "/technical-translation", tag: t("home.services.specializedTag") },
   ];
   const faqs = [
-    [
-      t("home.faq.q1"),
-      t("home.faq.a1"),
-    ],
-    [
-      t("home.faq.q2"),
-      t("home.faq.a2", { days: documentEvaluationStandard.businessDays }),
-    ],
-    [
-      t("home.faq.q3"),
-      t("home.faq.a3"),
-    ],
-    [
-      t("home.faq.q4"),
-      t("home.faq.a4"),
-    ],
+    { id: "report-type", question: t("home.faq.q1"), answer: t("home.faq.a1") },
+    {
+      id: "turnaround",
+      question: t("home.faq.q2"),
+      answer: t("home.faq.a2", { days: documentEvaluationStandard.businessDays }),
+    },
+    { id: "online-application", question: t("home.faq.q3"), answer: t("home.faq.a3") },
+    { id: "languages", question: t("home.faq.q4"), answer: t("home.faq.a4") },
   ];
 
   return (
@@ -216,23 +208,15 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             </div>
           </div>
         </section>
-        <section className="faq-section wrap" id="questions">
+        <section className="faq-section wrap" id="questions" aria-labelledby="questions-title">
           <div data-reveal>
             <span className="eyebrow">{t("home.faq.eyebrow")}</span>
-            <h2>{t("home.faq.title")} </h2>
+            <h2 id="questions-title">{t("home.faq.title")}</h2>
             <a href={contactPath(locale)} className="text-link">{t("home.contact")}
             </a>
           </div>
           <div className="faq-list" data-reveal>
-            {faqs.map(([q, a]) => (
-              <details className="faq-item" key={q}>
-                <summary>
-                  {q}
-                  <Plus size={20} />
-                </summary>
-                <p>{a}</p>
-              </details>
-            ))}
+            <FaqAccordion items={faqs} />
           </div>
         </section>
         <TestimonialCarousel id="stories" />

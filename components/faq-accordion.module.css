@@ -1,0 +1,66 @@
+.list {
+  --inset: clamp(16px, 2vw, 26px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  /* Contain a glass canvas that is still sized for the previous viewport. */
+  overflow: clip;
+  overflow-clip-margin: 10px;
+}
+.list .item {
+  padding: 0;
+  border: 1px solid var(--line);
+}
+.list h3 { margin: 0; text-wrap: wrap; }
+.list .question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  min-height: 72px;
+  padding: 18px var(--inset);
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+  font: 600 clamp(1rem, 1.25vw, 1.125rem)/1.5 "Poppins", Arial, sans-serif;
+  text-align: left;
+}
+.list .question > svg {
+  width: 30px;
+  height: 30px;
+  padding: 5px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--blue);
+  color: var(--action-blue);
+  opacity: 1;
+}
+.list .question:hover { text-decoration: none; color: var(--action-blue); }
+.list .question:hover > svg,
+.list .question[aria-expanded="true"] > svg,
+.list [open] > summary > svg {
+  background: var(--action-blue);
+  color: var(--surface);
+}
+.list .question:focus-visible {
+  outline: 3px solid var(--focus-border);
+  outline-offset: -5px;
+}
+.list .answer {
+  padding: 0 var(--inset) 22px;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--muted);
+}
+.list .answer a { color: var(--action-blue); text-decoration: underline; }
+.list .answer p:last-child { margin-bottom: 0; }
+
+.list:not([data-faq-glass]) { display: flex; flex-direction: column; }
+.list details { background: var(--surface); }
+.list details:first-child, .list details[open] + details { border-start-start-radius: 18px; border-start-end-radius: 18px; }
+.list details:last-child, .list details:has(+ details[open]) { border-end-start-radius: 18px; border-end-end-radius: 18px; }
+.list details:not([open]) + details:not([open]) { margin-top: -1px; }
+.list details[open] { margin-block: 10px; border-radius: 18px; }
+.list summary::-webkit-details-marker { display: none; }
+.list [open] > summary > svg { transform: rotate(180deg); }

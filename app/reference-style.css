@@ -80,10 +80,7 @@ h2 { font-size: clamp(32px,3.3vw,46px); line-height: 1.2; letter-spacing: -1.7px
 .review-person > svg { color: #6489a6; }
 .avatar { background: #d6e5f0; color: #41647d; }
 .faq-section { gap: 65px; }
-.faq-list { display: flex; flex-direction: column; gap: 12px; }
-.faq-item, .faq-item:first-child { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding-inline: 22px; }
-.faq-item summary { font-size: 12px; padding-block: 20px; }
-.faq-item[open] { background: var(--blue); }
+.faq-list { min-width: 0; }
 .closing { flex-direction: column; text-align: center; padding: 74px 40px; border-radius: 40px; background: radial-gradient(circle at 10% 10%,#759dbb30,transparent 38%),linear-gradient(125deg,#1c3b58,#355b7e); color: var(--surface); gap: 27px; }
 .closing .eyebrow { justify-content: center; color: #bad4e7; font-size: 9px; }
 .closing h2 { font-size: 58px; }
@@ -166,8 +163,6 @@ h2 { font-size: clamp(32px,3.3vw,46px); line-height: 1.2; letter-spacing: -1.7px
   .review-card { padding: 27px; }
   .faq-section { gap: 28px; }
   .faq-section h2 { font-size: 30px; }
-  .faq-item,.faq-item:first-child { padding-inline: 17px; }
-  .faq-item summary { font-size: 12px; line-height: 1.6; }
   .closing { padding: 50px 25px; border-radius: 28px; gap: 22px; }
   .closing h2 { font-size: 43px; }
   .closing .eyebrow { font-size: 7px; }

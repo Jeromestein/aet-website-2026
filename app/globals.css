@@ -817,36 +817,6 @@ h2 {
   font-size: 33px;
   margin: 18px 0 26px;
 }
-.faq-item {
-  border-bottom: 1px solid var(--line);
-}
-.faq-item:first-child {
-  border-top: 1px solid var(--line);
-}
-.faq-item summary {
-  list-style: none;
-  font-size: 13px;
-  padding: 24px 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  font-weight: 550;
-}
-.faq-item summary::-webkit-details-marker {
-  display: none;
-}
-.faq-item summary svg {
-  transition: transform 0.2s;
-}
-.faq-item[open] summary svg {
-  transform: rotate(45deg);
-}
-.faq-item p {
-  font-size: 12px;
-  color: var(--muted);
-  padding: 0 25px 24px 0;
-}
 .closing {
   position: relative;
   display: flex;
@@ -1423,10 +1393,6 @@ h2 {
   }
   .faq-section h2 {
     font-size: 33px;
-  }
-  .faq-item summary {
-    font-size: 12px;
-    padding-block: 23px;
   }
   .closing {
     padding: 34px 26px;
