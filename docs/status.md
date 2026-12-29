@@ -2,10 +2,11 @@
 
 ## Current stage
 
-**November 20, 2026.** Production accepts direct visits to `/application` for
-pre-evaluation and formal credential evaluation with `APPLICATIONS_ENABLED=true`.
-Signed-out English and Chinese visitors saw both choices. The public website
-Apply buttons still lead to the legacy portal.
+**December 29, 2026.** Production runs website `e6ba155` and AET App `16fa9a9`.
+Direct application links preselect the requested service in English, Chinese
+and Spanish. Public Apply buttons still lead to the legacy portal. The old
+application, Status and staff login pages remain active. The legacy Stripe
+handler now filters new-site events and guards against duplicate settlement.
 
 The migration routes desktop and mobile Apply Now, the campaign
 header and 39 in-page actions across 16 pages through [one selector](../lib/public-application.ts).
@@ -14,8 +15,9 @@ Production public cutover requires `PUBLIC_EVALUATION_LINKS_ENABLED=true`
 after acceptance. The same setting moves historical formal CRM links and new
 fee notices from the old portal to Status with the original ID.
 The customer page retains historical file and fee handling
-and offers office contact when online payment is unavailable. These changes
-have been checked locally. Hosted release and live payment checks remain open.
+and offers office contact when online payment is unavailable. The production
+walkthrough reached service details for each flow without submitting an order.
+Live payments, delivery and the historical order handoff remain open.
 
 Both services passed end-to-end testing on main Preview. The
 [pre-evaluation check](archive/unified-preeval-preview-2026-11-12.md) covered

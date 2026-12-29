@@ -390,6 +390,11 @@ These checks do not activate hosted Production.
 - [x] Reopen the Production direct link on November 20. Verify that English and
   Chinese applicants can see both evaluation options and that both homepages
   still point to the legacy applications.
+- [x] Verify the December 29 Production deployments in order. Confirm both
+  service selections in all three languages, desktop and mobile office choices,
+  required fields and both service detail steps with synthetic contact data.
+  Confirm switching to pre-evaluation clears Boston. Verify the old application,
+  pre-evaluation and Status pages and signed-out CRM login. No order was submitted.
 
 - [x] Prepare an additive, empty Production copy of the current accepted Preview
   six-table structure and a restricted runtime role; compare schema parity and
@@ -413,9 +418,9 @@ These checks do not activate hosted Production.
   With owner approval, verify the www application origin and direct access, then
   deploy with `PUBLIC_EVALUATION_LINKS_ENABLED=true`. Recheck both services and
   formal click measurement on the published pages. Keep translation unchanged.
-- [ ] At public launch, remind the owner to replace the old AET App's evaluation
-  application and Status pages on `app.americantranslationservice.com` with a
-  short migration notice. Link applicants to [Apply](https://www.americantranslationservice.com/application)
+- [ ] At public launch, enable the deployed AET App notices with
+  `AET_MIGRATION_ENABLED=true` after owner approval. Verify the notices on
+  `app.americantranslationservice.com` link applicants to [Apply](https://www.americantranslationservice.com/application)
   or [Check Status](https://www.americantranslationservice.com/status) as appropriate.
   Preserve the original `applicationId` in the Status link when present.
   Coordinate the separate old app switch with [payment rollout](legacy-status-payment.md).
