@@ -3,11 +3,14 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { organizationFacts } from "@/lib/organization";
+import { GlassCard } from "./liquid-glass/glass-card";
 import { RailControls } from "./rail-controls";
 import reviews from "./testimonials.json";
 import styles from "./testimonial-carousel.module.css";
 
 type Props = { id: string; variant?: "home" | "embedded"; title?: string };
+
+const cardOptics = { frame: true, light: 0.45, refraction: 0.45, saturation: 1 };
 
 export function TestimonialCarousel({ id, variant = "home", title }: Props) {
   const t = useTranslations();
@@ -61,20 +64,22 @@ export function TestimonialCarousel({ id, variant = "home", title }: Props) {
       />
       <div ref={rail} className={styles.rail} id={railId} role="region" aria-label={t("home.testimonials.label")} tabIndex={0}>
         {reviews.map((review, index) => (
-          <article data-rail-card className={styles.card} key={review.name} aria-label={t("home.testimonials.position", { index: index + 1, total: reviews.length, name: review.name })}>
-            <div className={styles.person}>
-              <img src={review.image} width={48} height={48} alt="" loading="lazy" />
-              <div>
-                <h3>{review.name}</h3>
-                <span className={styles.stars} role="img" aria-label={t("home.testimonials.stars")}>★★★★★</span>
+          <article data-rail-card className={styles.slide} key={review.name} aria-label={t("home.testimonials.position", { index: index + 1, total: reviews.length, name: review.name })}>
+            <GlassCard className={styles.card} surface="liquid" tint={0} blur={8} optics={cardOptics}>
+              <div className={styles.person}>
+                <img src={review.image} width={48} height={48} alt="" loading="lazy" />
+                <div>
+                  <h3>{review.name}</h3>
+                  <span className={styles.stars} role="img" aria-label={t("home.testimonials.stars")}>★★★★★</span>
+                </div>
               </div>
-            </div>
-            <blockquote cite={review.reviewUrl}><p>{t(`home.testimonials.reviews.${index}`)}</p></blockquote>
-            {(review.reviewUrl || locale !== "en") && (
-              <p className={styles.reviewNote}>
-                {review.reviewUrl ? t("home.testimonials.excerpt") : t("home.testimonials.translated")}
-              </p>
-            )}
+              <blockquote cite={review.reviewUrl}><p>{t(`home.testimonials.reviews.${index}`)}</p></blockquote>
+              {(review.reviewUrl || locale !== "en") && (
+                <p className={styles.reviewNote}>
+                  {review.reviewUrl ? t("home.testimonials.excerpt") : t("home.testimonials.translated")}
+                </p>
+              )}
+            </GlassCard>
           </article>
         ))}
       </div>

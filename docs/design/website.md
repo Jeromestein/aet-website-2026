@@ -208,8 +208,10 @@ Use about 110px anchor clearance; compact header at ≤1200px and mobile Hero at
   Preserve the five legacy reviews and avatars, including only the second paragraph
   for xiao h. Pair each Google excerpt with its original avatar and identify
   translated excerpts in Chinese and Spanish. Keep the Google reviews link
-  in the rating header only. Equal
-  tallest natural height per viewport, no truncation/slide height jump. Place the
+  in the rating header only. Use the shared GlassCard with zero tint and no
+  background fill. Keep all cards as tall as the longest review at each viewport.
+  Scroll to adjacent cards and jump directly between ends to avoid rendering
+  every intermediate glass surface when wrapping. Place the
   full-color Google wordmark to the left of the 5.0 rating and review link.
   Keep the wrapping arrows above the cards and announce the range only to screen
   readers. Omit autoplay and undated relative timestamps.

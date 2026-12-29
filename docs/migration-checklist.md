@@ -239,8 +239,9 @@ preserves migration history and acceptance evidence.
 - [x] Share 12 homepage reviews with Credential Evaluation and About.
   Keep the five legacy cards and verify the seven Google excerpts, original
   avatars, source citations and translations. Check the single Google reviews
-  link in the header, opening pair, Google
-  wordmark and screen-reader-only counter on desktop and mobile.
+  link in the header, opening pair, Google wordmark and screen-reader-only
+  counter on desktop and mobile. Verify untinted GlassCards, equal heights
+  and direct wraparound without drawing the intermediate cards.
   Verify both page indexes, desktop and mobile layouts, localized links to
   `#stories` and `#testimonials` when changing languages, and the About careers link.
 - [x] Reuse the Status ID field and lookup button on Documents. Verify all three

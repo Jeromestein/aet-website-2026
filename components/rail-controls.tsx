@@ -83,10 +83,13 @@ export function RailControls({ variant, rail, railId, className, previousLabel, 
     ? { "aria-live": "polite" as const, "aria-atomic": true }
     : { "aria-hidden": true };
   const move = (left: number | null) => {
-    if (left === null) return;
-    rail.current?.scrollTo({
+    const element = rail.current;
+    if (!element || left === null) return;
+    // Wrapping should not bring every intermediate glass card into view.
+    const wraps = testimonials && Math.abs(left - element.scrollLeft) >= element.scrollWidth - element.clientWidth - tolerance;
+    element.scrollTo({
       left,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      behavior: wraps || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
     });
   };
   return (
