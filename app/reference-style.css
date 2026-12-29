@@ -188,8 +188,6 @@ h2 { font-size: clamp(32px,3.3vw,46px); line-height: 1.2; letter-spacing: -1.7px
 .hero-buttons .button { gap: 10px; border-radius: 8px; font-size: 14px; min-height: 54px; padding: 15px 25px; }
 .hero-buttons .hero-apply { background: var(--orange); }
 .hero-buttons .hero-apply:hover { background: var(--orange-hover); }
-.hero-contact { border: 2px solid var(--action-blue); color: var(--action-blue); background: transparent; }
-.hero-contact:hover { background: #dcebf6; }
 .hero-credentials { margin-top: 30px; }
 .hero-credentials img { display: block; width: 180px; height: auto; mix-blend-mode: multiply; }
 @media (max-width: 760px) {

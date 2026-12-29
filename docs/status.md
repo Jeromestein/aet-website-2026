@@ -21,7 +21,8 @@ the active language. Homepage section labels and the featured evaluation card
 are unnumbered. The four application steps retain their numbers.
 
 Customer pages with the shared footer include a localized [call link](../components/floating-call.tsx)
-in the lower right. Only the homepage adds a tinted glass surface. The link
+in the lower right. Its circular button shares the tinted glass style of
+[contact and quote buttons](../components/ui/contact-us-link.tsx). The link
 keeps its native dial target and moves clear of nearby controls with or without
 WebGL. It defaults to Irvine. The [office lookup](../app/api/call-office/route.ts)
 uses Vercel's IP-based city, state and country to switch the link to Boston
@@ -45,7 +46,7 @@ The local homepage and Evaluation page share a four-step guide with
 [localized screenshots](../ASSETS.md#online-application-screenshots--december-29-2026)
 of the current form and Status uploader. Above 760px the homepage places the
 Online introduction beside the main heading and aligns the application button
-with the tabs. Both hero actions, the Online introduction and step 4,
+with the tabs. The hero application button, the Online introduction and step 4,
 and the pre-evaluation link share
 [HomeAction](../components/ui/home-action.tsx). These tinted glass links retain
 their localized destinations and solid colors without WebGL.
@@ -68,8 +69,9 @@ expanded and the other two start collapsed, including without JavaScript.
 The homepage has six questions. The online application, pricing and USCIS
 answers use the same [Apply Now button](../components/ui/home-action.tsx) as
 the header and the online guide. The price and turnaround come from
-[shared rates](../lib/pricing.ts). The localized Contact Us
-link uses the shared [GlassButton](../components/liquid-glass/glass-button.tsx).
+[shared rates](../lib/pricing.ts). The homepage, service pages, office pages,
+Pricing, application help, Blog and campaign page share the contact button
+style. Inline links retain their text styling.
 
 The migration routes desktop and mobile Apply Now, the campaign
 header and in-page application links through [one selector](../lib/public-application.ts).

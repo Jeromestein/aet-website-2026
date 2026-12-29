@@ -78,8 +78,10 @@ it.each(['en', 'zh', 'es'] as const)('keeps navigation, hero and FAQ Apply links
     const contact = prefix + '/contact';
     expect(destinations(messages.home.hero.contact)).toEqual([contact]);
     const glassLinks = anchors.filter(([markup]) => markup.split('>')[0].includes('data-glass-host'));
-    const faqContact = glassLinks.find(([markup]) => markup.includes('faq-contact'));
-    expect(faqContact?.[1]).toBe(contact);
+    const contactButtons = glassLinks.filter(([markup]) => markup.includes('data-contact-action="message"'));
+    expect(contactButtons.map(([, href]) => href)).toEqual([contact, contact]);
+    expect(faq).toContain(messages.home.contact);
+    expect(faq).toContain('data-contact-action="message"');
     expect(glassLinks.map(([, href]) => href).sort()).toEqual(
       [...Array(8).fill(formal), pre, contact, contact, phoneHref(getOffice('la').phones[0])].sort(),
     );

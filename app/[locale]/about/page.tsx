@@ -36,7 +36,7 @@ export default async function AboutPage({ params }: Props) {
   return <ServicePage path={'/about'} locale={locale} title={c.title} label={t('footer.about')} eyebrow={c.eyebrow}
     nav={Object.entries(c.sections).map(([id, label]) => ({ id, label }))}
     actions={[{ label: t('home.hero.apply'), href: publicApplicationHref(locale, 'evaluation') },
-      { label: t('home.contact'), href: contact }]}>
+      { contact: true }]}>
     <StructuredData data={graph([organizationSchema()])} />
     <p className={styles.intro}>{c.intro}</p>
     <section id="history" className={styles.section} aria-labelledby="history-title">

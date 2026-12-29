@@ -1,5 +1,6 @@
 import { publicApplicationHref } from '@/lib/public-application';
-import { MessageCircle, Phone, SquarePen } from 'lucide-react';
+import { SquarePen } from 'lucide-react';
+import { ContactButton } from '@/components/ui/contact-us-link';
 import { getOffice, phoneHref, contactPath } from '@/lib/contact';
 import { authoredBlogCopy } from '@/lib/authored-blog-copy';
 import type { AuthoredPost } from '@/lib/authored-blog-posts';
@@ -17,8 +18,16 @@ export function ArticleInquiry({ post, locale }: { post: AuthoredPost; locale: L
     <p>{c.introduction}</p>
     <ul>{c.details.map(detail => <li key={detail}>{detail}</li>)}</ul>
     <div className={styles.actions}>
-      <ArticleAction className="button" href={phoneHref(office.phones[0])} tracking={{ ...tracking, method: 'phone' }}><Phone size={19} aria-hidden="true" />{copy.phone.replace('{phone}', office.phones[0])}</ArticleAction>
-      <ArticleAction className="button" href={contactPath(locale, c.office)} tracking={{ ...tracking, method: 'contact_page' }}><MessageCircle size={19} aria-hidden="true" />{copy.contact}</ArticleAction>
+      <ContactButton kind="phone">
+        <ArticleAction href={phoneHref(office.phones[0])} tracking={{ ...tracking, method: 'phone' }}>
+          {copy.phone.replace('{phone}', office.phones[0])}
+        </ArticleAction>
+      </ContactButton>
+      <ContactButton>
+        <ArticleAction href={contactPath(locale, c.office)} tracking={{ ...tracking, method: 'contact_page' }}>
+          {copy.contact}
+        </ArticleAction>
+      </ContactButton>
       <ArticleAction className={`button ${styles.primary}`} href={publicApplicationHref(locale, 'evaluation')} tracking={{ ...tracking, method: 'application' }}><SquarePen size={19} aria-hidden="true" />{copy.apply}</ArticleAction>
     </div>
     <p className={styles.notice}>{c.notice}</p>

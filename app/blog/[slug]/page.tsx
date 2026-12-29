@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { ArrowRight } from 'lucide-react';
+import { ContactUsLink } from '@/components/ui/contact-us-link';
 import { ArticleLayout } from '@/components/blog/article-layout';
 import { ArticleStructuredData } from '@/components/blog/article-structured-data';
 import { AuthoredArticle, AuthoredIntro } from '@/components/blog/authored-article';
@@ -44,7 +44,7 @@ function ImportedArticle({ post }: { post: MigratedPost }) {
     <article aria-label={post.title} lang={locale} className={styles.imported}
       dangerouslySetInnerHTML={{ __html: renderContactReferences(applicationContentLinks(post.html, locale), locale) }} />
     <div className={styles.closing}>
-      <a className="button" href="/contact">Contact AET<ArrowRight size={17} aria-hidden="true" /></a>
+      <ContactUsLink>Contact AET</ContactUsLink>
     </div>
   </>;
 }

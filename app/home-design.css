@@ -51,8 +51,7 @@ h2, .faq-section h2 { font-size: clamp(2.15rem, 4.3vw, 4.5rem); line-height: 1.1
 .hero-buttons .button { font-size: 1rem; min-height: 54px; max-width: 100%; padding-block: 12px; white-space: normal; text-align: center; }
 .hero-buttons .button svg { flex-shrink: 0; }
 .hero-buttons .hero-apply { border: 2px solid transparent; }
-.hero-buttons .hero-contact { background: var(--ink); border-color: var(--ink); color: var(--surface); }
-.hero-buttons .hero-contact:hover { background: var(--action-blue); border-color: var(--action-blue); }
+.hero-buttons a[data-contact-action] { min-height: 54px; font-size: 1rem; }
 .hero-image:after { background: linear-gradient(90deg,var(--blue),rgba(234,244,252,.92) 12%,rgba(234,244,252,.4) 32%,transparent 58%),linear-gradient(0deg,var(--blue),transparent 24%); }
 .trust-inner { flex-wrap: wrap; gap: 32px; }
 .trust-inner > p, .stat > span, .membership > span { font-size: .875rem; }
@@ -303,8 +302,6 @@ h2, .faq-section h2 { font-size: clamp(2.15rem, 4.3vw, 4.5rem); line-height: 1.1
 .faq-section .eyebrow { font-size: .75rem; }
 .faq-application { display: grid; justify-items: start; gap: 16px; }
 .faq-application p { margin: 0; }
-.faq-contact { background: var(--action-blue); color: var(--surface); text-decoration: none; }
-.faq-contact:hover { background: var(--ink); }
 .closing { padding: 96px 48px; }
 .closing h2 { font-size: clamp(2.8rem, 5.1vw, 5.35rem); line-height: 1.1; }
 .closing p { font-size: 1.125rem; }
@@ -352,6 +349,7 @@ h2, .faq-section h2 { font-size: clamp(2.15rem, 4.3vw, 4.5rem); line-height: 1.1
   .hero .hero-description, header .hero-description { font-size: 1rem; margin-bottom: 28px; max-width: 480px; }
   .hero-buttons { gap: 12px; }
   .hero-buttons .button { min-height: 50px; padding: 12px 18px; }
+  .hero-buttons a[data-contact-action] { min-height: 50px; padding: 12px 18px; font-size: .875rem; }
   .hero-visual { position: absolute; inset: 0; width: 100%; height: 100%; }
   .hero-image:after { background: linear-gradient(90deg,rgba(234,244,252,.97),rgba(234,244,252,.86) 42%,rgba(234,244,252,.36)),linear-gradient(0deg,var(--blue) 5%,rgba(234,244,252,.8) 38%,transparent 80%); }
   .hero-image > img { object-position: 18% top; }
@@ -410,7 +408,7 @@ h2, .faq-section h2 { font-size: clamp(2.15rem, 4.3vw, 4.5rem); line-height: 1.1
   .nav-shell { padding-inline: 16px; gap: 4px; }
   .brand { width: 170px; }
   .language summary > svg:first-child { display: none; }
-  .hero-buttons .button { padding-inline: 14px; }
+  .hero-buttons .button, .hero-buttons a[data-contact-action] { padding-inline: 14px; }
   .impact-fact { padding-inline: 16px; }
   .review-person { gap: 8px; }
 }

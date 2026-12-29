@@ -1,6 +1,6 @@
 import { Navigation } from '@/components/navigation';
 import { SiteFooter } from '@/components/site-footer';
-import { contactPath } from '@/lib/contact';
+import { ContactUsLink } from '@/components/ui/contact-us-link';
 import s from './application.module.css';
 
 const copy = {
@@ -33,7 +33,7 @@ export function ApplicationUnavailable({ locale }: { locale: string }) {
           <h1>{t.title}</h1>
           <p>{t.help}</p>
         </div>
-        <a className="button primary" href={contactPath(language)}>{t.contact}</a>
+        <ContactUsLink>{t.contact}</ContactUsLink>
       </div>
     </main>
     <SiteFooter />

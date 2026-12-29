@@ -8,6 +8,7 @@ import type { Locale } from '@/i18n/routing';
 import { Navigation } from '@/components/navigation';
 import { PageIndexHeading, PageIndexList, type PageIndexItem } from '@/components/page-index';
 import { SiteFooter } from '@/components/site-footer';
+import { ContactUsLink } from '@/components/ui/contact-us-link';
 import { HomeAction } from '@/components/ui/home-action';
 import styles from './service-page.module.css';
 
@@ -17,10 +18,12 @@ export function ServiceCopy({ html, className = '' }: { html: string; className?
   return <div className={`${styles.copy} ${className}`} dangerouslySetInnerHTML={{ __html: renderContactReferences(html, locale) }} />;
 }
 
+type HeroAction = { contact: true; label?: string; href?: string } | { contact?: false; label: string; href: string; glass?: boolean };
+
 export async function ServicePage({ path, locale, title, titleLang, label, eyebrow, nav, actions, heroImage, heroDescription, afterActions, children }: {
   path: string; locale: Locale; title: string; titleLang?: string; label: string; eyebrow?: string;
   heroImage?: ReactNode; heroDescription?: ReactNode; afterActions?: ReactNode;
-  nav: readonly PageIndexItem[]; actions: { label: string; href: string; glass?: boolean }[]; children: ReactNode;
+  nav: readonly PageIndexItem[]; actions: HeroAction[]; children: ReactNode;
 }) {
   const t = await getTranslations();
   return <>
@@ -37,6 +40,9 @@ export async function ServicePage({ path, locale, title, titleLang, label, eyebr
             {heroDescription && <p className="hero-description">{heroDescription}</p>}
             <div className={styles.actions}>
               {actions.map(action => {
+                if (action.contact) {
+                  return <ContactUsLink key={action.href ?? 'contact'} href={action.href}>{action.label}</ContactUsLink>;
+                }
                 const Link = action.glass ? HomeAction : 'a';
                 return <Link key={action.href} className="button" href={action.href}>{action.label}</Link>;
               })}

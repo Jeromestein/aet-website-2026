@@ -6,7 +6,7 @@ import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
-import { contactPath } from '@/lib/contact';
+import { ContactUsLink } from '@/components/ui/contact-us-link';
 import { Navigation } from '@/components/navigation';
 import { PageIndexHeading, PageIndexList } from '@/components/page-index';
 import { SiteFooter } from '@/components/site-footer';
@@ -36,7 +36,7 @@ export default async function PricingPage({ params }: Props) {
         <Breadcrumb locale={locale} title={t('title')} className={styles.breadcrumb} />
         <span className="eyebrow">{t('eyebrow')}</span>
         <h1>{t('title')}</h1><p>{t('description')}</p>
-        <div className={styles.heroBottom}><span className={styles.currency}>{t('currency')}</span><a className="button primary" href={contactPath(locale)}>{t('quote')}</a></div>
+        <div className={styles.heroBottom}><span className={styles.currency}>{t('currency')}</span><ContactUsLink>{t('quote')}</ContactUsLink></div>
       </div></div>
       <div className={`wrap ${styles.layout}`}>
         <nav className={styles.index} aria-label={t('onPage')}>
@@ -46,7 +46,7 @@ export default async function PricingPage({ params }: Props) {
           }))} />
         </nav>
         <div>{pricingSections.map(section => <PricingSection key={section} section={section} />)}
-          <div className={styles.closing}><p>{t('notes.disclaimer')}</p><a className="button" href={contactPath(locale)}>{t('quote')}</a></div>
+          <div className={styles.closing}><p>{t('notes.disclaimer')}</p><ContactUsLink>{t('quote')}</ContactUsLink></div>
         </div>
       </div>
     </main>

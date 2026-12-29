@@ -1,6 +1,6 @@
 .intro { margin-top: 24px; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; }
-.actions a { min-height: 48px; padding: 12px 20px; border-radius: 8px; gap: 10px; white-space: normal; }
+.actions a:where(:not([data-contact-action])) { min-height: 48px; padding: 12px 20px; border-radius: 8px; gap: 10px; white-space: normal; }
 .actions svg { flex-shrink: 0; }
 .actions .primary { background: var(--orange); color: var(--surface); }
 .actions .primary:hover { background: var(--orange-hover); }
@@ -37,4 +37,5 @@
   .inquiry { padding: 24px; }
   .actions { align-items: stretch; flex-direction: column; }
   .actions a { justify-content: center; text-align: center; }
+  .actions a[data-contact-action="phone"] { padding-inline: 12px; }
 }

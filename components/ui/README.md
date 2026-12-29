@@ -39,7 +39,8 @@ whose background color comes from a CSS module.
 
 | Need | Use | Keep in the feature |
 | --- | --- | --- |
-| Homepage floating phone link | [FloatingCall](../floating-call.tsx) | Put a tinted GlassLayer inside the fixed native link. Keep pull disabled so the link owns its translation when avoiding nearby controls. |
+| Contact and quote buttons | [ContactUsLink and ContactButton](contact-us-link.tsx) | Use `<ContactUsLink />` for the localized label and destination. Pass custom text or an office URL when needed. Wrap a tracked link or a phone link in `ContactButton` to preserve its behavior. Keep inline links as text. |
+| Floating phone link | [FloatingCall](../floating-call.tsx) | Use the circular `ContactButton` on customer pages. Keep office routing, the accessible name and collision handling in FloatingCall. |
 | Public and campaign headers | [NavigationHeader](../navigation-panel.tsx) | Keep the glass behind the controls. `data-glass-skip` excludes the header from backdrop snapshots. Preserve the engine's `data-glass-isolate` boundary so buttons behind the header cannot blend into it. |
 | Service and language menus | [NavigationPanel](../navigation-panel.tsx) | Keep native details, summary and links. The shared GlassCard sits behind the scrollable list. Use the tinted variant inside the mobile menu. |
 | Apply Now | [ApplyNowLink](home-action.tsx) | Pass the application URL. Public headers, the homepage online guide and FAQ use the same localized orange glass link. |

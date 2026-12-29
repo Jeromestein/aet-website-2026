@@ -11,6 +11,7 @@ import { contactPath, featuredOffices, officePath } from '@/lib/contact';
 import { contactContent } from '@/lib/contact-content';
 import { officeContent } from '@/lib/office-content';
 import { ServicePage } from '@/components/service/service-page';
+import { ContactUsLink } from '@/components/ui/contact-us-link';
 import { OfficeCard } from '@/components/offices/office-card';
 import styles from './office.module.css';
 
@@ -37,7 +38,7 @@ export default async function OfficePage({ params }: Props) {
   const services = office.id === 'bj' ? c.beijingServices : c.serviceItems;
   return <ServicePage path={`/offices/${slug}`} locale={locale} title={name} label={name} eyebrow={contact.offices[office.id].title}
     nav={(['about', 'contact', 'services', 'history', 'guarantee'] as const).map(id => ({ id, label: c[id] }))}
-    actions={[{ label: c.quote, href: '#contact' }, { label: c.all, href: contactPath(locale, 'offices') }]}>
+    actions={[{ contact: true, label: c.quote, href: '#contact' }, { label: c.all, href: contactPath(locale, 'offices') }]}>
     <StructuredData data={officeGraph(locale, [office])} />
     <section id="about" className={styles.section} aria-labelledby="about-title">
       <h2 id="about-title">{c.about}</h2>
@@ -58,7 +59,7 @@ export default async function OfficePage({ params }: Props) {
     </section>
     <section id="guarantee" className={`${styles.section} ${styles.guarantee}`} aria-labelledby="guarantee-title">
       <h2 id="guarantee-title">{c.guarantee}</h2><ul>{[...c.promises, office.id === 'bj' ? c.coordination : c.evaluator].map(item => <li key={item}>{item}</li>)}</ul>
-      <a className="button" href={`mailto:${office.emails[0]}`}>{c.quote}</a>
+      <ContactUsLink href={`mailto:${office.emails[0]}`}>{c.quote}</ContactUsLink>
     </section>
     <nav className={styles.otherOffices} aria-label={contact.sections.offices}>
       {featuredOffices.filter(item => item.id !== office.id).map(item => <a key={item.id} href={officePath(locale, item)}>{contact.offices[item.id].name}</a>)}

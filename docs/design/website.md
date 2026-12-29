@@ -30,7 +30,7 @@ Preserve the approved English wording; localized pages use corresponding transla
 | Hero description | Professional translations and credential evaluations trusted by USCIS, colleges, and government agencies nationwide. |
 | Below the description | Evaluations from $100 in 7 business days (rush available). We reply to emails within 30 minutes. Use the standard document evaluation price and turnaround from the shared catalog. |
 | Hero primary | Apply for Credential Evaluation — orange, opens the formal application directly |
-| Hero secondary | Contact for Translation & Other services — navy with white text, localized Contact link |
+| Hero secondary | Contact for Translation & Other services — blue glass contact button with a localized destination |
 | Institution carousel accessible name | Trusted by Leading Institutions |
 
 The primary Hero action is “学历评估申请” in Chinese. These service-specific Hero
@@ -89,7 +89,7 @@ Start Your Pre-Evaluation action without an arrow.
   all content remains in normal flow with 44px targets. Footer office links are
   Miami, Boston, Los Angeles and Beijing; form office eligibility is a separate rule.
   Use recognizable social-brand icons and omit diagonal arrows throughout the footer.
-- Keep the call link at the lower right on customer pages. Respect device
+- Keep the circular glass call link at the lower right on customer pages. Respect device
   safe areas and place it above the application summary or Status guide. Move
   it clear of nearby controls and hide it while space is tight or a menu or
   dialog covers the page. Keep the accessible label and tooltip in sync with
@@ -128,10 +128,12 @@ between figures/labels and keep explanations 16px. Widen cards instead of shrink
   pale-blue gradient strongest behind text/actions. On phones, allow 24px above
   the rating and 52px below actions, 20–28px before the paragraph and 28–36px before
   buttons. No fixed mobile height or separate photo block beneath the copy.
-- Hero buttons: 8px radius, 54px desktop / 50px mobile height; allow long translated
-  text to wrap. Standard promotional Apply Now uses orange/edit icon and Contact
-  Us uses outlined blue/phone icon; the service-specific Hero pair follows its
-  own navy-secondary rule above. Other actions use blue/text, pale on dark sections.
+- Give hero buttons a minimum height of 54px on desktop and 50px on mobile.
+  Allow long translated text to wrap. Keep Apply Now orange with an edit icon.
+- Use the [shared contact button](../../components/ui/contact-us-link.tsx)
+  for contact and quote actions. Use a blue glass pill with white text and a
+  leading message icon. Use a phone icon for direct calls. Preserve each
+  action's wording and destination. Keep inline and navigation links as text.
 - Images: education, office and document-review scenes with natural color/subtle
   blue overlays. Keep selected graduation imagery at useful resolution, faces and
   documents in consultation crops, and unrelated school logos unobtrusive. Stock

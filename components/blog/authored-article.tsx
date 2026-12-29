@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { authoredBlogCopy as copy } from '@/lib/authored-blog-copy';
 import type { AuthoredPost } from '@/lib/authored-blog-posts';
 import { contactPath } from '@/lib/contact';
+import { ContactButton } from '@/components/ui/contact-us-link';
 import { renderContactReferences } from '@/lib/contact-html';
 import { absoluteUrl } from '@/lib/seo';
 import { ArticleAction } from './article-action';
@@ -21,10 +22,12 @@ export function AuthoredIntro({ post }: { post: AuthoredPost }) {
     <div className={authoredStyles.intro} lang={locale}>
       <p>{post.introduction}</p>
       <div className={authoredStyles.actions}>
-        <ArticleAction className={`button ${authoredStyles.primary}`} href={contactPath(locale, post.inquiry.office)}
-          tracking={{ event: 'blog_contact_click', article_slug: slug, article_locale: locale, method: 'contact_page', placement: 'intro' }}>
-          {copy.primary}
-        </ArticleAction>
+        <ContactButton>
+          <ArticleAction href={contactPath(locale, post.inquiry.office)}
+            tracking={{ event: 'blog_contact_click', article_slug: slug, article_locale: locale, method: 'contact_page', placement: 'intro' }}>
+            {copy.primary}
+          </ArticleAction>
+        </ContactButton>
         <a className={authoredStyles.secondary} href="#documents">{copy.documents}</a>
       </div>
       <span className={authoredStyles.reviewed}>{copy.reviewed} <time dateTime={reviewedAt}>{reviewedDate}</time></span>

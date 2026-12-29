@@ -9,7 +9,6 @@ import { notFound } from 'next/navigation';
 import { ArrowRight, GraduationCap, ListOrdered, BriefcaseBusiness, FileCheck2, Clock3, CreditCard, ShieldCheck } from 'lucide-react';
 import { routing } from '@/i18n/routing';
 import { getPathname } from '@/i18n/navigation';
-import { contactPath } from '@/lib/contact';
 import { localizeContentLinks } from '@/lib/content-links';
 import { ServicePage, ServiceCopy as Copy } from '@/components/service/service-page';
 import { ProcessStory } from '@/components/scroll-stories';
@@ -82,7 +81,7 @@ export default async function EvaluationPage({ params }: Props) {
       </a>
     </>}
     nav={[...c.nav, { id: 'testimonials', label: t('home.testimonials.title') }]}
-    actions={[{ label: t('home.hero.apply'), href: application, glass: true }, { label: t('home.contact'), href: contactPath(locale) }]}>
+    actions={[{ label: t('home.hero.apply'), href: application, glass: true }, { contact: true }]}>
     <ServiceStructuredData service={'evaluation'} locale={locale} />
           <section id="define" aria-labelledby="define-title" className={styles.section}>
             <h2 id="define-title">{c.define.title}</h2><Copy html={c.define.html} />

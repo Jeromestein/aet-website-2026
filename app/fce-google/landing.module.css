@@ -56,7 +56,7 @@
 :is(.intro, .purposes) li { display: flex; gap: 12px; align-items: flex-start; }
 .page a:focus-visible { outline-offset: 3px; }
 .page a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.page .primary, .page .secondary {
+.page .primary {
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -72,11 +72,9 @@
   line-height: 1.4;
   transition: background .18s, color .18s, transform .18s;
 }
-.page .secondary { border-color: var(--navy); color: var(--navy); background: white; }
 .page .primary:hover { background: #943013; text-decoration: none; }
-.page .secondary:hover, .types .secondary { color: white; background: var(--navy); text-decoration: none; }
-.types .secondary:hover { background: var(--action-blue); }
-.page :is(.primary, .secondary):active { transform: scale(.98); }
+.number { white-space: nowrap; }
+.page .primary:active { transform: scale(.98); }
 .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
 .hero .actions a, .closing .actions a { min-height: 54px; font-size: 1.0625rem; }
 
@@ -399,7 +397,7 @@
   .wrap { width: calc(100% - 32px); }
   .page { --panel-padding: 20px; }
   .intro h1 { font-size: 9.8vw; }
-  .hero .actions .secondary { font-size: .9375rem; }
+  .hero .actions .secondary { font-size: .875rem; padding-inline: 10px; }
   .illustration { padding-inline: 4px; }
   .report { padding: 16px; }
   .reportTitle { font-size: 1rem; }
@@ -410,6 +408,6 @@
   .page h2 { font-size: 1.75rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .page :is(.primary, .secondary) { transition: none; }
-  .page :is(.primary, .secondary):active { transform: none; }
+  .page .primary { transition: none; }
+  .page .primary:active { transform: none; }
 }

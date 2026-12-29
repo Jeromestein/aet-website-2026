@@ -10,7 +10,6 @@ import { notFound } from 'next/navigation';
 import { Languages } from 'lucide-react';
 import { routing } from '@/i18n/routing';
 import { getPathname } from '@/i18n/navigation';
-import { contactPath } from '@/lib/contact';
 import { getOtherServiceContent, serviceSlugs, type ServiceSlug, type ServiceSection } from '@/lib/other-services';
 import { interpretation, expertOpinion, generalTranslation, visaFees } from '@/lib/pricing';
 import { ServicePage, ServiceCopy } from '@/components/service/service-page';
@@ -90,7 +89,7 @@ export default async function OtherServicePage({ params }: Props) {
 
   return <ServicePage path={`/${service}`} locale={locale} title={content.title} titleLang={hasLocaleContent ? undefined : 'en'} label={t(`navigation.${serviceLabels[service]}`)}
     nav={[...sections.map(({ id, title }) => ({ id, label: title })), ...(service === 'visa-service' ? [{ id: 'price', label: t('pricing.title') }] : [])]}
-    actions={[action, { label: t('home.contact'), href: contactPath(locale) }]}>
+    actions={[action, { contact: true }]}>
     <ServiceStructuredData service={service} locale={locale} />
     {!hasLocaleContent && <p className={styles.languageNotice} lang="es">El contenido de este servicio está disponible en inglés; la traducción al español aún no está disponible.</p>}
     <div lang={hasLocaleContent ? undefined : 'en'}>{sections.map(section => section.id === 'shipping-options' ? <ShippingOptions key={section.id}>

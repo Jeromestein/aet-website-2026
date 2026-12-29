@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { ArrowRight } from 'lucide-react';
+import { ContactUsLink } from '@/components/ui/contact-us-link';
 import { getOffice, officePath } from '@/lib/contact';
 import article from '@/content/blog/boston-foreign-credential-evaluation-services.en.json';
 import styles from './article.module.css';
@@ -41,7 +41,7 @@ export function PilotArticle() {
           <Image src="/images/blog/boston-reviews-archive.jpg" alt="Historical Boston Google review screenshot from the original article" width={606} height={948} sizes="(max-width: 760px) 85vw, 480px" />
         </details>
       </section>
-      <div className={styles.closing}><p lang="en">{article.closing}</p><a className="button" href={officePath('en', getOffice('boston'))}>{copy.contact}<ArrowRight size={17} aria-hidden="true" /></a></div>
+      <div className={styles.closing}><p lang="en">{article.closing}</p><ContactUsLink href={officePath('en', getOffice('boston'))}>{copy.contact}</ContactUsLink></div>
     </article>
   );
 }

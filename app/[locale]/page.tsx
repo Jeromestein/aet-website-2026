@@ -9,11 +9,10 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { getPathname } from "@/i18n/navigation";
-import { contactPath } from "@/lib/contact";
 import Image from "next/image";
 import { ApplyNowLink, HomeAction } from "@/components/ui/home-action";
 import { FaqAccordion } from "@/components/faq-accordion";
-import { GlassButton } from "@/components/liquid-glass/glass-button";
+import { ContactUsLink } from "@/components/ui/contact-us-link";
 import { TestimonialCarousel } from "@/components/testimonial-carousel";
 import { SiteFooter } from "@/components/site-footer";
 import { CardRail } from "@/components/card-rail";
@@ -23,9 +22,7 @@ import {
   GraduationCap,
   Languages,
   ArrowRight,
-  MessageCircleMore,
   SquarePen,
-  Phone,
   CircleCheck,
 } from "lucide-react";
 import { Navigation, RevealObserver } from "@/components/navigation";
@@ -123,9 +120,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <HomeAction className="button primary hero-apply" href={application}>
                 <SquarePen size={19} aria-hidden="true" /><span>{t("home.hero.apply")}</span>
               </HomeAction>
-              <HomeAction className="button hero-contact" href={contactPath(locale)}>
-                <Phone size={18} aria-hidden="true" /><span>{t("home.hero.contact")}</span>
-              </HomeAction>
+              <ContactUsLink>{t("home.hero.contact")}</ContactUsLink>
             </div>
           </div>
           <div className="hero-visual">
@@ -230,13 +225,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </div>
         </section>
         <section className="faq-section wrap" id="questions" aria-labelledby="questions-title">
-          <div data-reveal data-faq-glass="">
+          <div data-reveal>
             <span className="eyebrow">{t("home.faq.eyebrow")}</span>
             <h2 id="questions-title">{t("home.faq.title")}</h2>
-            <GlassButton asChild size="lg" material="tinted" className="faq-contact" pull={false}
-              icon={<MessageCircleMore aria-hidden="true" />} iconPosition="start">
-              <a href={contactPath(locale)}>{t("home.contact")}</a>
-            </GlassButton>
+            <ContactUsLink />
           </div>
           <div className="faq-list" data-reveal>
             <FaqAccordion items={faqs} />

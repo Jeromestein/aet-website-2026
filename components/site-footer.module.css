@@ -57,21 +57,12 @@ html:has(.call) {
   place-items: center;
   width: var(--call-size);
   height: var(--call-size);
-  border: 1px solid #ffffffad;
+  padding: 0;
   border-radius: 50%;
-  background: var(--action-blue);
-  color: var(--surface);
-  box-shadow: inset 0 1px 2px #ffffff40, 0 4px 16px #142e4538;
-  transition: background-color 160ms ease, scale 160ms ease;
-}
-
-.footer .call:hover { background: var(--ink); }
-.footer .call[data-glass-host] {
-  background: color-mix(in srgb, var(--action-blue) 70%, var(--accent));
   transition: none;
 }
-.footer .call[data-glass-host]:hover { background: var(--action-blue); }
-.footer .call:where(:not([data-glass-ready])):active { scale: .95; }
+
+.footer .call svg { width: 24px; height: 24px; }
 .footer .call:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; border-radius: 50%; }
 .call[data-obstructed]:not(:focus-visible),
 .footer[inert] .call,

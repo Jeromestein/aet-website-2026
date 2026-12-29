@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import receiptLayout from './receipt-actions.module.css';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, CircleHelp, ClipboardCheck, FileCheck2, GraduationCap, Info, Phone, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CircleHelp, ClipboardCheck, FileCheck2, GraduationCap, Info, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
 import { applicationCopy } from '@/lib/application/copy';
 import { evaluationPurposeLabel, evaluationPurposeOptions } from '@/lib/application/purpose';
 import { evaluationCopy } from '@/lib/application/evaluation-copy';
@@ -23,6 +23,7 @@ import { getOffice, phoneHref } from '@/lib/contact';
 import { siteOrigin } from '@/lib/seo';
 import { getPathname } from '@/i18n/navigation';
 import { CompactAction } from '@/components/ui/compact-action';
+import { ContactButton } from '@/components/ui/contact-us-link';
 import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass/glass-button-group';
 import { GlassNotices } from '@/components/liquid-glass/glass-notices';
 import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog';
@@ -525,9 +526,9 @@ export function GeneralApplication({ locale, initialService, production = false 
         <section className={s.help}>
           <h3>{c.helpTitle}</h3>
           <p>{c.helpBody}</p>
-          <CompactAction asChild className={s.glassAction} icon={<Phone aria-hidden="true" />}>
+          <ContactButton kind="phone">
             <a href={phoneHref(irvinePhone)} aria-label={`${c.la} · ${irvinePhone}`}>{irvinePhone}</a>
-          </CompactAction>
+          </ContactButton>
         </section>
       </aside>
     </div>

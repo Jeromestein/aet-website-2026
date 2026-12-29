@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { Check, Phone } from 'lucide-react';
+import { ContactButton } from '@/components/ui/contact-us-link';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CardRail } from '@/components/card-rail';
 import { FaqAccordion } from '@/components/faq-accordion';
@@ -75,7 +76,11 @@ function CampaignHeader() {
 function Actions({ estimate = false }: { estimate?: boolean }) {
   return <div className={styles.actions}>
     <a className={styles.primary} href={apply}>Start Online Application</a>
-    <a className={styles.secondary} href={dial}>{estimate ? 'Free Estimate · ' : 'Call '}{number}</a>
+    <ContactButton kind="phone">
+      <a className={styles.secondary} href={dial}>
+        <span>{estimate ? 'Free Estimate · ' : 'Call '}<span className={styles.number}>{number}</span></span>
+      </a>
+    </ContactButton>
   </div>;
 }
 
