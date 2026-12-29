@@ -5,7 +5,9 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CardRail } from '@/components/card-rail';
 import { FaqAccordion } from '@/components/faq-accordion';
 import { InstitutionCarousel } from '@/components/institution-carousel';
+import { NavigationHeader } from '@/components/navigation-panel';
 import { TrustBar } from '@/components/trust-bar';
+import { ApplyNowLink } from '@/components/ui/home-action';
 import navigation from '@/components/navigation.module.css';
 import { SiteFooter } from '@/components/site-footer';
 import { publicApplicationHref } from '@/lib/public-application';
@@ -55,22 +57,19 @@ const testimonials = [
   ['North American Economic Herald', 'Even when we needed revisions during the process, they handled everything professionally.'],
 ];
 
-async function CampaignHeader() {
-  const t = await getTranslations('navigation');
-  return <header className={navigation.header}>
-    <div className={`${navigation.shell} ${styles.headerBar}`}>
-      <span className={navigation.brand}>
-        <Image src="/brand/aet-logo-header.svg" width={520} height={120}
-          alt="American Education and Translation Services,CORP (AET)" loading="eager" />
-      </span>
-      <div className={styles.headerActions}>
-        <a className={styles.phone} href={dial} aria-label={`Call our Irvine office at ${number}`}>
-          <Phone size={18} aria-hidden="true" />{number}
-        </a>
-        <a className={navigation.application} href={apply}>{t('apply')}</a>
-      </div>
+function CampaignHeader() {
+  return <NavigationHeader shellClassName={styles.headerBar}>
+    <span className={navigation.brand}>
+      <Image src="/brand/aet-logo-header.svg" width={520} height={120}
+        alt="American Education and Translation Services,CORP (AET)" loading="eager" />
+    </span>
+    <div className={styles.headerActions}>
+      <a className={`${navigation.navLink} ${styles.phone}`} href={dial} aria-label={`Call our Irvine office at ${number}`}>
+        <Phone size={18} aria-hidden="true" />{number}
+      </a>
+      <ApplyNowLink href={apply} />
     </div>
-  </header>;
+  </NavigationHeader>;
 }
 
 function Actions({ estimate = false }: { estimate?: boolean }) {

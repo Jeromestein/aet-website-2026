@@ -13,7 +13,7 @@ import { contactPath } from '@/lib/contact';
 import { LanguageSwitcher, LanguageOptions } from "./language-switcher";
 import styles from "./navigation.module.css";
 import { GlassLayer } from "./liquid-glass/glass-layer";
-import { NavigationPanel } from "./navigation-panel";
+import { NavigationHeader, NavigationPanel } from "./navigation-panel";
 import { ApplyNowLink } from "./ui/home-action";
 
 export function NavigationClient({ applicationHref, allowLanguageSwitch = true }: {
@@ -56,10 +56,10 @@ export function NavigationClient({ applicationHref, allowLanguageSwitch = true }
   };
 
   const serviceLinks = (children: { label: string; href: string; icon: LucideIcon }[], mobile = false) => (
-    <NavigationPanel glass={isHome} mobile={mobile} className={mobile ? styles.mobileSubmenu : styles.submenu}>
+    <NavigationPanel mobile={mobile} className={mobile ? styles.mobileSubmenu : styles.submenu}>
       {children.map(({ label, href, icon: Icon }) => (
         <a key={href} href={href} onClick={mobile ? () => closeMenu() : undefined}>
-          {isHome && <Icon size={18} strokeWidth={1.75} aria-hidden="true" />}{label}
+          <Icon size={18} strokeWidth={1.75} aria-hidden="true" />{label}
         </a>
       ))}
     </NavigationPanel>
@@ -124,60 +124,58 @@ export function NavigationClient({ applicationHref, allowLanguageSwitch = true }
   }, [menuOpen]);
 
   return (
-    <header className={styles.header} ref={header} data-home={isHome || undefined}>
-      <div className={styles.shell}>
-        <a href={home} className={styles.brand} aria-label={t("navigation.homeLabel")} onClick={() => closeMenu(false)}>
-          <Image src="/brand/aet-logo-header.svg" width={520} height={120}
-            alt="American Education and Translation Services,CORP (AET)" loading="eager" />
-        </a>
-        <nav aria-label={t("navigation.mainLabel")} className={styles.desktop}>
-          <ul className={styles.desktopList}>
-            {links.map((link) => (
-              <li key={link.label}>
-                {link.children ? (
-                  <details className={styles.dropdown} name="desktop-navigation" data-desktop>
-                    <summary className={styles.navLink}>{link.label}<ChevronDown size={14} aria-hidden="true" /></summary>
-                    {serviceLinks(link.children)}
-                  </details>
-                ) : <a className={styles.navLink} href={link.href} aria-current={link.href === home && isHome ? "page" : undefined}>{link.label}</a>}
-              </li>
-            ))}
-          </ul>
-        </nav>
-        {allowLanguageSwitch && <LanguageSwitcher glass={isHome} onOpen={() => closeMenu(false)} />}
-        <ApplyNowLink glass={isHome} className={styles.desktopApplication} href={applicationHref} />
-        <details className={styles.mobileMenu} name="desktop-navigation" ref={menu} onToggle={(event) => {
-          setMenuOpen(event.currentTarget.open);
-          if (!event.currentTarget.open) event.currentTarget.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((item) => { item.open = false; });
-        }}>
-          <summary className={styles.menuToggle} data-glass-host={isHome ? "" : undefined} aria-label={t("navigation.menuLabel")} aria-controls="mobile-navigation">
-            {isHome && <GlassLayer pull={false} />}
-            <span /><span />
-          </summary>
-          <div className={styles.mobilePanel} id="mobile-navigation">
-            <nav aria-label={t("navigation.mobileLabel")}>
-              <ul className={styles.mobileList}>
-                {links.map((link, index) => (
-                  <li key={link.label}>
-                    {link.children ? (
-                      <details className={styles.mobileServices}>
-                        <summary className={styles.mobileLink}><span className={styles.number} aria-hidden="true">0{index + 1}</span>{link.label}<ChevronDown size={20} aria-hidden="true" /></summary>
-                        {serviceLinks(link.children, true)}
-                      </details>
-                    ) : <a className={styles.mobileLink} href={link.href} aria-current={link.href === home && isHome ? "page" : undefined} onClick={() => closeMenu()}><span className={styles.number} aria-hidden="true">0{index + 1}</span>{link.label}</a>}
-                  </li>
-                ))}
-              </ul>
-            </nav>
-            <ApplyNowLink glass={isHome} href={applicationHref} onClick={() => closeMenu()} />
-            {allowLanguageSwitch && <div className={styles.mobileLanguages} aria-label={t("languageSwitcher.label")}>
-              <span className={styles.languageLabel}><Globe2 size={17} aria-hidden="true" />{t("languageSwitcher.label")}</span>
-              <LanguageOptions onSelect={() => closeMenu()} />
-            </div>}
-          </div>
-        </details>
-      </div>
-    </header>
+    <NavigationHeader ref={header}>
+      <a href={home} className={styles.brand} aria-label={t("navigation.homeLabel")} onClick={() => closeMenu(false)}>
+        <Image src="/brand/aet-logo-header.svg" width={520} height={120}
+          alt="American Education and Translation Services,CORP (AET)" loading="eager" />
+      </a>
+      <nav aria-label={t("navigation.mainLabel")} className={styles.desktop}>
+        <ul className={styles.desktopList}>
+          {links.map((link) => (
+            <li key={link.label}>
+              {link.children ? (
+                <details className={styles.dropdown} name="desktop-navigation" data-desktop>
+                  <summary className={styles.navLink}>{link.label}<ChevronDown size={14} aria-hidden="true" /></summary>
+                  {serviceLinks(link.children)}
+                </details>
+              ) : <a className={styles.navLink} href={link.href} aria-current={link.href === home && isHome ? "page" : undefined}>{link.label}</a>}
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {allowLanguageSwitch && <LanguageSwitcher onOpen={() => closeMenu(false)} />}
+      <ApplyNowLink className={styles.desktopApplication} href={applicationHref} />
+      <details className={styles.mobileMenu} name="desktop-navigation" ref={menu} onToggle={(event) => {
+        setMenuOpen(event.currentTarget.open);
+        if (!event.currentTarget.open) event.currentTarget.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((item) => { item.open = false; });
+      }}>
+        <summary className={styles.menuToggle} data-glass-host="" aria-label={t("navigation.menuLabel")} aria-controls="mobile-navigation">
+          <GlassLayer pull={false} tint={0.62} blur={8} />
+          <span /><span />
+        </summary>
+        <div className={styles.mobilePanel} id="mobile-navigation">
+          <nav aria-label={t("navigation.mobileLabel")}>
+            <ul className={styles.mobileList}>
+              {links.map((link, index) => (
+                <li key={link.label}>
+                  {link.children ? (
+                    <details className={styles.mobileServices}>
+                      <summary className={styles.mobileLink}><span className={styles.number} aria-hidden="true">0{index + 1}</span>{link.label}<ChevronDown size={20} aria-hidden="true" /></summary>
+                      {serviceLinks(link.children, true)}
+                    </details>
+                  ) : <a className={styles.mobileLink} href={link.href} aria-current={link.href === home && isHome ? "page" : undefined} onClick={() => closeMenu()}><span className={styles.number} aria-hidden="true">0{index + 1}</span>{link.label}</a>}
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <ApplyNowLink href={applicationHref} onClick={() => closeMenu()} />
+          {allowLanguageSwitch && <div className={styles.mobileLanguages} aria-label={t("languageSwitcher.label")}>
+            <span className={styles.languageLabel}><Globe2 size={17} aria-hidden="true" />{t("languageSwitcher.label")}</span>
+            <LanguageOptions onSelect={() => closeMenu()} />
+          </div>}
+        </div>
+      </details>
+    </NavigationHeader>
   );
 }
 

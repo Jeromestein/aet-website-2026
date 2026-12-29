@@ -569,12 +569,13 @@ These checks do not activate hosted Production.
 - [x] Reuse the homepage Liquid Glass application link in the Evaluation
   hero. Verify the localized labels on narrow screens and confirm that
   the button opens the form with Credential Evaluation selected.
-- [x] Share a glass surface for homepage service and language menus. Verify
-  localized links, Escape and focus return, the mobile menu lock, short
-  windows, reduced motion, and the fallback without WebGL.
-- [x] Share tinted glass links across the homepage header, hero, Online
+- [x] Use Liquid Glass from first paint across public headers, service menus
+  and language menus. Check delayed scripts, native disclosures without
+  JavaScript, reduced motion, short windows, localized links, Escape and
+  focus return. Verify the mobile menu lock and button edges over page controls.
+- [x] Share tinted glass links across public headers, the homepage hero, Online
   introduction, step 4 and pre-evaluation. Verify localized destinations,
-  desktop and mobile layouts, and the solid-color fallback without WebGL.
+  desktop and mobile layouts and first-paint styling without WebGL.
 - [x] Move rush availability, email response time and the BBB rating into the
   homepage hero. Remove the evaluation benefits panel and trailing contact row.
   Check the localized introduction about AET’s work since 2009 and other contact links.

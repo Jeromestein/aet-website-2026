@@ -3711,8 +3711,8 @@ function createEngine(): GlassEngine | null {
   // depends on), and each takes the ones within reach, nearest first, four at most. `nears` holds
   // what its shader is given for them (uNear… in FRAGMENT): NEAR_VALUES numbers (nine vec4) for each.
   type Melt = {
-    /** The dialog it is in (null: none), once it has been asked for (`dialogOf`). */
-    dialog?: Element | null
+    /** The nearest isolated layer, cached for this measurement. */
+    layer?: Element | null
     v: GlassView
     m: GlassLens
     host: Element
@@ -3776,8 +3776,10 @@ function createEngine(): GlassEngine | null {
       du: m.unit * g,
     }
   }
-  /** The dialog a button is in, if any. */
-  const dialogOf = (it: Melt) => (it.dialog === undefined ? (it.dialog = it.host.closest('dialog, [role="dialog"], [role="alertdialog"]')) : it.dialog)
+  const layerOf = (it: Melt) => {
+    if (it.layer === undefined) it.layer = it.host.closest('dialog, [role="dialog"], [role="alertdialog"], [data-glass-isolate]')
+    return it.layer
+  }
   /** A host's own z-index (0 when it has none): read for the glasses that melt only, two a pair. */
   const stackOf = (host: Element) => Number.parseInt(getComputedStyle(host).zIndex) || 0
   /**
@@ -3840,8 +3842,8 @@ function createEngine(): GlassEngine | null {
         const gap = Math.max(Math.abs(b.x - a.x) - a.hx - b.hx, Math.abs(b.y - a.y) - a.hy - b.hy)
         // (Most pairs of a page are nowhere near each other: the page is asked about the others only.)
         if (gap >= Math.max(soft, NEARBY)) continue
-        // Buttons behind a dialog can share its screen coordinates, but not its glass.
-        if (dialogOf(a) !== dialogOf(b) || a.host.contains(b.host) || b.host.contains(a.host)) continue
+        // A sticky header or a dialog may cover buttons that belong to another layer.
+        if (layerOf(a) !== layerOf(b) || a.host.contains(b.host) || b.host.contains(a.host)) continue
         if (gap < NEARBY) {
           const need = needOf(a.m, true, false)
           if (!nearby.has(need)) {

@@ -45,8 +45,8 @@ The local homepage and Evaluation page share a four-step guide with
 [localized screenshots](../ASSETS.md#online-application-screenshots--december-29-2026)
 of the current form and Status uploader. Above 760px the homepage places the
 Online introduction beside the main heading and aligns the application button
-with the tabs. The homepage header (desktop and mobile), both hero actions,
-the Online introduction and step 4, and the pre-evaluation link share
+with the tabs. Both hero actions, the Online introduction and step 4,
+and the pre-evaluation link share
 [HomeAction](../components/ui/home-action.tsx). These tinted glass links retain
 their localized destinations and solid colors without WebGL.
 The homepage uses GlassLens to slide the selection between Online and Email.
@@ -54,10 +54,13 @@ The embedded Evaluation guide keeps its original tabs. Both retain keyboard
 navigation and show both sets of instructions without JavaScript. Switching
 methods keeps the heading and tabs in place. Email retains its full-width
 instructions below the tabs at all sizes.
-Homepage Translation, Other Services and language disclosures share a glass
-panel. Service links include icons on desktop and mobile. Other pages keep
-their original navigation. Local checks covered three languages, keyboard
-access, desktop scrolling, short windows, reduced motion and mobile navigation.
+
+Public pages, including the Blog and campaign page, share a sticky
+[Liquid Glass header](../components/navigation-panel.tsx) and Apply Now link.
+Service and language menus use one glass panel each. The first paint uses
+matching CSS glass until WebGL draws, or throughout the visit without WebGL.
+Local checks covered 19 URLs, three languages, desktop and mobile menus,
+delayed scripts and the mobile Apply Now link above the hidden phone button.
 
 The homepage, Certified Translation and English Google Ads landing page share the
 [FAQ accordion](../components/faq-accordion.tsx) locally. The ads page starts

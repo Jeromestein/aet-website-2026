@@ -5,19 +5,14 @@
   gap: clamp(16px, 3vw, 32px);
   margin-inline-start: auto;
 }
-.phone {
-  display: inline-flex;
-  align-items: center;
+.headerActions .phone {
   gap: 8px;
   min-height: 46px;
   font-size: 1.0625rem;
-  font-weight: 600;
-  white-space: nowrap;
 }
-.phone:hover { color: var(--action-blue); text-decoration: underline; text-underline-offset: 4px; }
 
 @media (max-width: 600px) {
-  .phone { font-size: .9375rem; }
+  .headerActions .phone { font-size: .9375rem; }
   header .headerBar {
     display: grid;
     justify-content: center;

@@ -62,6 +62,10 @@ Start Your Pre-Evaluation action without an arrow.
   navigation, separate language selector and orange Apply Now at the far right.
   Both desktop and mobile Apply Now use the same [formal application destination](../development.md#application-domains-and-staff-urls)
   as the homepage Hero. Keep `#process` available for links to the instructions.
+- Use [Liquid Glass](../../components/ui/README.md) from first paint on every
+  public header, including the campaign layout. Give each menu one glass surface.
+  Match its tint, blur and edges before the first WebGL frame and when WebGL
+  is unavailable. Keep page controls from blending into the sticky navigation.
 - Navigation order: Home, Evaluation, Translation, Other Services, Contact, Payment,
   Blog. Translation contains Certified Translation, Technical Translation,
   Interpretation, General Translation. Other Services contains Expert Opinion

@@ -36,7 +36,7 @@ export function LanguageOptions({ onSelect }: { onSelect?: () => void }) {
   </div>;
 }
 
-export function LanguageSwitcher({ onOpen, glass = false }: { onOpen?: () => void; glass?: boolean }) {
+export function LanguageSwitcher({ onOpen }: { onOpen?: () => void }) {
   const locale = useLocale() as Locale;
   const t = useTranslations("languageSwitcher");
   const disclosure = useRef<HTMLDetailsElement>(null);
@@ -44,7 +44,7 @@ export function LanguageSwitcher({ onOpen, glass = false }: { onOpen?: () => voi
   return <details ref={disclosure} className={`${styles.dropdown} ${styles.language}`} name="desktop-navigation" data-desktop
     onToggle={(event) => { if (event.currentTarget.open) onOpen?.(); }}>
     <summary aria-label={t("choose")}><Globe2 size={18} aria-hidden="true" /><span>{languageLabels[locale]}</span><ChevronDown size={13} aria-hidden="true" /></summary>
-    <NavigationPanel glass={glass} className={`${styles.submenu} ${styles.languageOptions}`}>
+    <NavigationPanel className={`${styles.submenu} ${styles.languageOptions}`}>
       <LanguageOptions onSelect={() => {
         if (!disclosure.current) return;
         disclosure.current.open = false;
