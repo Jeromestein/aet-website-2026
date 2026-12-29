@@ -379,6 +379,12 @@
       "shipping": "Delivery time is separate from service processing time.",
       "visa": "Visa service fees, consular/application charges, and photo services."
     },
+    "evaluationFees": {
+      "document": "Document-by-Document",
+      "course": "Course-by-Course with GPA",
+      "expert": "Professional Experience / Expert Opinion Letters",
+      "addOns": "Additional Degrees and Reports"
+    },
     "shippingToggle": "Click to See Shipping Options",
     "shippingGroups": {
       "domestic": "Domestic",

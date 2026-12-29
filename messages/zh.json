@@ -379,6 +379,12 @@
       "shipping": "配送时间与服务处理时间分开计算。",
       "visa": "签证服务费、领馆及申请费用和照片服务。"
     },
+    "evaluationFees": {
+      "document": "逐份文件评估",
+      "course": "逐门课程评估（含 GPA）",
+      "expert": "工作经验评估与专家意见信",
+      "addOns": "额外学历与报告费用"
+    },
     "shippingToggle": "点击查看邮寄选项",
     "shippingGroups": {
       "domestic": "美国境内邮寄",

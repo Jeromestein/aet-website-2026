@@ -40,6 +40,9 @@ Its application button uses the same tinted Liquid Glass link as the
 homepage hero and retains the service-specific label.
 The $19.88 link below the actions opens the localized application with
 pre-evaluation selected.
+On Evaluation, the six [fee tables](../components/pricing/evaluation-fees.tsx)
+open independently. Each summary shows the starting or fixed fee and the
+corresponding turnaround or report format. Pricing keeps its tables open.
 
 The local homepage lists pre-evaluation results within 24 hours at less than
 20% of the cost of a Credential Evaluation. The Evaluation rate table still

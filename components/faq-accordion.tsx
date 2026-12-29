@@ -5,7 +5,7 @@ import { ChevronDown } from 'lucide-react';
 import './ui/glass-utilities.css';
 import styles from './faq-accordion.module.css';
 
-export type FaqItem = { id: string; question: string; answer: ReactNode };
+export type FaqItem = { id: string; question: ReactNode; answer: ReactNode };
 type FaqAccordionProps = { items: readonly FaqItem[]; defaultOpen?: boolean };
 type GlassState = { components: typeof import('./liquid-glass/glass-accordion'); openIds: string[] };
 

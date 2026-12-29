@@ -575,6 +575,9 @@ These checks do not activate hosted Production.
 - [x] Reuse the homepage Liquid Glass application link in the Evaluation
   hero. Verify the localized labels on narrow screens and confirm that
   the button opens the form with Credential Evaluation selected.
+- [x] Verify the six Evaluation fee summaries and 22 rate rows locally in
+  English, Chinese and Spanish on desktop and mobile. Check independent
+  keyboard toggles, rush cutoffs, pre-evaluation fees and phone clearance.
 - [x] Use Liquid Glass from first paint across public headers, service menus
   and language menus. Check delayed scripts, native disclosures without
   JavaScript, reduced motion, short windows, localized links, Escape and

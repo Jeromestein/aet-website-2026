@@ -379,6 +379,12 @@
       "shipping": "El plazo de envío es independiente del tiempo de procesamiento del servicio.",
       "visa": "Tarifas del servicio de visado, tasas consulares y de solicitud, y fotografías."
     },
+    "evaluationFees": {
+      "document": "Documento por documento",
+      "course": "Curso por curso con GPA",
+      "expert": "Experiencia laboral y cartas de expertos",
+      "addOns": "Títulos adicionales e informes"
+    },
     "shippingToggle": "Haga clic para ver las opciones de envío",
     "shippingGroups": {
       "domestic": "Nacional",

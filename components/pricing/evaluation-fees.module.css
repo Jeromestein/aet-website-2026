@@ -1,0 +1,37 @@
+.fees {
+  container-type: inline-size;
+  margin-bottom: 24px;
+}
+.summary, .values {
+  display: grid;
+  align-items: center;
+  gap: 20px;
+}
+.summary {
+  flex: 1;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.values {
+  grid-template-columns: 7.5rem 9rem;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.amount { color: var(--action-blue); }
+.detail { color: var(--muted); font-size: .9375rem; font-weight: 400; }
+.description { margin-bottom: 12px; }
+.fees .description > a { display: inline; margin: 0; }
+.fees .note { margin: 14px 0 0; font-size: .875rem; }
+.fees table { color: var(--ink); }
+
+@container (max-width: 700px) {
+  .summary { grid-template-columns: 1fr; gap: 4px; }
+  .values { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: .9375rem; }
+  .detail { font-size: .875rem; }
+}
+@media (max-width: 600px) {
+  /* Keep the right-aligned amounts clear of the floating phone link. */
+  .fees table tr { padding-inline-end: 36px; }
+  .fees table td { gap: 10px; }
+  .fees table td::before { flex-basis: 42%; overflow-wrap: normal; }
+}

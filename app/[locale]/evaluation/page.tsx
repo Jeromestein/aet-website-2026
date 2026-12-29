@@ -9,7 +9,6 @@ import { notFound } from 'next/navigation';
 import { ArrowRight, GraduationCap, ListOrdered, BriefcaseBusiness, FileCheck2, Clock3, CreditCard, ShieldCheck } from 'lucide-react';
 import { routing } from '@/i18n/routing';
 import { getPathname } from '@/i18n/navigation';
-import { localizeContentLinks } from '@/lib/content-links';
 import { ServicePage, ServiceCopy as Copy } from '@/components/service/service-page';
 import { ProcessStory } from '@/components/scroll-stories';
 import { InstitutionCarousel } from '@/components/institution-carousel';
@@ -17,12 +16,12 @@ import { TestimonialCarousel } from '@/components/testimonial-carousel';
 import { CardRail } from '@/components/card-rail';
 import { BenefitCard } from '@/components/benefit-card';
 import { ShippingOptions } from '@/components/pricing/shipping-options';
-import { PricingTable } from '@/components/pricing/pricing-table';
+import { EvaluationFees } from '@/components/pricing/evaluation-fees';
 import { evaluationContent } from '@/lib/evaluation';
-import { evaluationGroups, evaluationAddOns, preEvaluation, documentEvaluationStandard, evaluationExtraCopy, pricingPolicy } from '@/lib/pricing';
+import { documentEvaluationStandard, evaluationExtraCopy } from '@/lib/pricing';
 import { cslbBlogPath, cslbEntry } from '@/lib/cslb';
 import { formatMoney, formatPrice } from '@/lib/pricing-format';
-import { FEE_CENTS, TOTAL_CENTS } from '@/lib/preeval/domain';
+import { TOTAL_CENTS } from '@/lib/preeval/domain';
 import styles from '@/components/service/service-page.module.css';
 import cslbStyles from '@/components/service/cslb.module.css';
 
@@ -56,10 +55,8 @@ export default async function EvaluationPage({ params }: Props) {
     documentPrice: formatMoney(documentEvaluationStandard.price, locale),
     extraCopyPrice: formatPrice(evaluationExtraCopy, locale, pricing),
     standardDays: String(documentEvaluationStandard.businessDays),
-    cutoff: pricingPolicy.sameDayCutoff,
   };
   const copy = (html: string) => html.replace(/\{\{(\w+)\}\}/g, (_, key: string) => replacements[key] ?? '');
-  const groups = [...evaluationGroups, { id: 'preEvaluation', rates: preEvaluation }];
 
   return <ServicePage path={'/evaluation'} locale={locale} title={t('evaluationHero.title')} label={t('navigation.evaluation')} eyebrow={c.eyebrow}
     heroImage={<Image
@@ -119,21 +116,9 @@ export default async function EvaluationPage({ params }: Props) {
               </table>
             </div>}
           </section>
-          <section id="price" aria-labelledby="price-title" className={styles.section}>
+          <section id="price" aria-labelledby="price-title" className={`${styles.section} ${styles.evaluationFees}`}>
             <h2 id="price-title">{c.fees.title}</h2>
-            {groups.map(group => {
-              const label = c.fees.groups.find(item => item.id === group.id)!;
-              return <div className={styles.rateGroup} key={group.id}>
-                <h3 dangerouslySetInnerHTML={{ __html: localizeContentLinks(label.html, locale) }} />
-                <PricingTable rates={group.rates} caption={pricing(`services.${group.id}`)} showService={false} />
-                {group.id === 'course' && <Copy html={copy(c.fees.noteHtml)} />}
-                {group.id === 'preEvaluation' && <p className={styles.feeNote}>{pricing('notes.preEvaluationFee', {
-                  fee: formatMoney(FEE_CENTS / 100, locale),
-                  total: formatMoney(TOTAL_CENTS / 100, locale),
-                })}</p>}
-              </div>;
-            })}
-            <PricingTable rates={evaluationAddOns} caption={t('evaluationApplication.deliveryHeading')} showTime={false} />
+            <EvaluationFees />
             <a className="button" href={getPathname({ locale, href: '/pricing' })}>{pricing('title')}</a>
           </section>
           <ShippingOptions><Copy html={c.shipping.noteHtml} /></ShippingOptions>

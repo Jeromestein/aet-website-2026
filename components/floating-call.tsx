@@ -7,7 +7,7 @@ import styles from "./site-footer.module.css";
 
 const controls = `:is(main, #site-footer) :is(
   a[href], button, summary, input, select, textarea, label, iframe, [role=button],
-  form h2, form h3, legend, [role=alert], [data-stretched-link]
+  form h2, form h3, legend, [role=alert], [data-stretched-link], [data-call-clearance]
 )`;
 const gap = 8;
 const headerClearance = 90;
