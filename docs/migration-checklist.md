@@ -221,6 +221,9 @@ preserves migration history and acceptance evidence.
   and no view for customer status or payment pages.
 - [x] Check the shared breadcrumb on all five templates locally on desktop and
   mobile. Confirm localized home links, accessible labels and unchanged JSON-LD.
+- [x] Add tinted glass to the homepage phone link only. Check desktop and
+  mobile placement, narrow window resizing, menu visibility, keyboard focus,
+  collision avoidance and fallback without WebGL.
 - [x] Verify the floating phone link locally in all three languages.
   Check the dial target without placing a call, keyboard focus, mobile menus,
   application summary, simulated Status guide, page controls and footer links.
@@ -273,6 +276,8 @@ preserves migration history and acceptance evidence.
   Status upload sequence. Verify localized screenshots, Online heading and
   button alignment, full-width Email instructions, stable heading size and tab
   positions when switching methods, desktop scrolling and the mobile carousel.
+- [x] Apply GlassLens to the homepage method tabs only. Check click, drag,
+  keyboard navigation, reduced motion and the fallback without WebGL.
 - [x] Remove diagonal outbound-link arrows sitewide per the design guide; verify
   local CRM sidebar, Calendar details and homepage service cards on desktop/mobile.
 - [x] Retire the old dev/eval working directories after verified local backups;
@@ -549,8 +554,12 @@ These checks do not activate hosted Production.
   Evaluation and Expert Opinion Letters keep their two rows.
 - [x] Verify the localized homepage heading, starting price and standard
   turnaround on desktop and mobile with the existing hero actions.
-- [x] Match both homepage Online guide links to the header Apply Now button.
-  Verify the introduction and step 4 on desktop and mobile.
+- [x] Share a glass surface for homepage service and language menus. Verify
+  localized links, Escape and focus return, the mobile menu lock, short
+  windows, reduced motion, and the fallback without WebGL.
+- [x] Share tinted glass links across the homepage header, hero, Online
+  introduction, step 4 and pre-evaluation. Verify localized destinations,
+  desktop and mobile layouts, and the solid-color fallback without WebGL.
 - [x] Move rush availability, email response time and the BBB rating into the
   homepage hero. Remove the evaluation benefits panel and trailing contact row.
   Check the localized introduction about AET’s work since 2009 and other contact links.

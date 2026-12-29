@@ -21,7 +21,9 @@ the active language. Homepage section labels and the featured evaluation card
 are unnumbered. The four application steps retain their numbers.
 
 Customer pages with the shared footer include a localized [call link](../components/floating-call.tsx)
-in the lower right. It defaults to Irvine. The [office lookup](../app/api/call-office/route.ts)
+in the lower right. Only the homepage adds a tinted glass surface. The link
+keeps its native dial target and moves clear of nearby controls with or without
+WebGL. It defaults to Irvine. The [office lookup](../app/api/call-office/route.ts)
 uses Vercel's IP-based city, state and country to switch the link to Boston
 for Boston and the five boroughs of New York City. Local desktop and mobile
 layout checks covered all 134 sitemap URLs and 33 additional customer URLs.
@@ -36,12 +38,19 @@ The local homepage and Evaluation page share a four-step guide with
 [localized screenshots](../ASSETS.md#online-application-screenshots--december-29-2026)
 of the current form and Status uploader. Above 760px the homepage places the
 Online introduction beside the main heading and aligns the application button
-with the tabs. The homepage Online introduction and step 4 use the same
-Apply Now button style, label and destination as the header.
-Switching methods keeps the heading and tabs in place. Email
-retains its full-width instructions below the tabs at all sizes.
-Local checks covered three languages, desktop scrolling, short windows,
-reduced motion and mobile navigation.
+with the tabs. The homepage header (desktop and mobile), both hero actions,
+the Online introduction and step 4, and the pre-evaluation link share
+[HomeAction](../components/ui/home-action.tsx). These tinted glass links retain
+their localized destinations and solid colors without WebGL.
+The homepage uses GlassLens to slide the selection between Online and Email.
+The embedded Evaluation guide keeps its original tabs. Both retain keyboard
+navigation and show both sets of instructions without JavaScript. Switching
+methods keeps the heading and tabs in place. Email retains its full-width
+instructions below the tabs at all sizes.
+Homepage Translation, Other Services and language disclosures share a glass
+panel. Service links include icons on desktop and mobile. Other pages keep
+their original navigation. Local checks covered three languages, keyboard
+access, desktop scrolling, short windows, reduced motion and mobile navigation.
 
 The homepage, Certified Translation and English Google Ads landing page share the
 [FAQ accordion](../components/faq-accordion.tsx) locally. All four answers start

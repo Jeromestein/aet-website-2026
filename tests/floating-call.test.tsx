@@ -6,7 +6,9 @@ import { callOffset } from '@/components/floating-call';
 import { SiteFooter } from '@/components/site-footer';
 import { getOffice, phoneHref } from '@/lib/contact';
 
+const pathname = vi.hoisted(() => vi.fn(() => '/'));
 vi.mock('@/i18n/navigation', () => ({
+  usePathname: pathname,
   getPathname: ({ href }: { href: string }) => href,
 }));
 
@@ -52,8 +54,22 @@ it.each(['en', 'zh', 'es'] as const)('renders one localized Irvine dial link wit
   const phone = getOffice('la').phones[0];
   const links = html.match(/<a [^>]*href="tel:[^>]+>/g);
   expect(links).toHaveLength(1);
+  expect(links![0]).toContain('data-glass-host');
   expect(links![0]).toContain(`href="${phoneHref(phone)}"`);
   expect(links![0]).toContain(`aria-label="${messages.footer.callIrvine.replace('{phone}', phone)}"`);
+});
+
+it('keeps the original call link on service pages', async () => {
+  pathname.mockReturnValueOnce('/evaluation');
+  const { default: messages } = await import('../messages/en.json');
+  const html = renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <SiteFooter />
+    </NextIntlClientProvider>,
+  );
+  const link = html.match(/<a [^>]*href="tel:[^>]+>/)?.[0];
+  expect(link).toContain(phoneHref(getOffice('la').phones[0]));
+  expect(link).not.toContain('data-glass-host');
 });
 
 it('stays above the mobile guide and clears stacked actions in either order', () => {

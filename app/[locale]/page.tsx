@@ -11,6 +11,7 @@ import { routing } from "@/i18n/routing";
 import { getPathname } from "@/i18n/navigation";
 import { contactPath } from "@/lib/contact";
 import Image from "next/image";
+import { HomeAction } from "@/components/ui/home-action";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { TestimonialCarousel } from "@/components/testimonial-carousel";
@@ -99,10 +100,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <span className="hero-reply">{t("home.hero.emailReply")}</span>
             </p>
             <div className="hero-buttons">
-              <a className="button primary hero-apply" href={application}>
-                <SquarePen size={19} aria-hidden="true" /> <span>{t("home.hero.apply")}</span> </a>
-              <a className="button hero-contact" href={contactPath(locale)}>
-                <Phone size={18} aria-hidden="true" /> <span>{t("home.hero.contact")}</span> </a>
+              <HomeAction className="button primary hero-apply" href={application}>
+                <SquarePen size={19} aria-hidden="true" /><span>{t("home.hero.apply")}</span>
+              </HomeAction>
+              <HomeAction className="button hero-contact" href={contactPath(locale)}>
+                <Phone size={18} aria-hidden="true" /><span>{t("home.hero.contact")}</span>
+              </HomeAction>
             </div>
           </div>
           <div className="hero-visual">
@@ -200,7 +203,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                   </li>
                 </ul>
               </div>
-              <a href={publicApplicationHref(locale, 'pre-evaluation')} className="button preview-action">{t("home.preEvaluation.action")} </a>
+              <HomeAction href={publicApplicationHref(locale, 'pre-evaluation')} className="button preview-action">
+                {t("home.preEvaluation.action")}
+              </HomeAction>
             </div>
           </div>
         </section>

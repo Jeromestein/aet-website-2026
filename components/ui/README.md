@@ -14,6 +14,11 @@ whose background color comes from a CSS module.
 
 - Use `GlassTabs` for segmented controls. [GlassTabBar](../liquid-glass/glass-tab-bar.tsx)
   is available for a floating navigation preview only. It has no live route.
+- For an existing ARIA tablist with linked panels, reuse the
+  [GlassLens](../liquid-glass/glass-lens.tsx) used by `GlassTabs`, as in
+  [ProcessStory](../scroll-stories.tsx). Keep the original tab IDs, focus
+  management and panel associations. Keep a static `data-glass-highlight`
+  on the selected tab for reduced motion and browsers without WebGL.
 - Search and groups in `GlassSelect` are opt-in. Supply localized `search` and
   `empty` strings, and keep each group's options together. Preserve trigger IDs,
   validation attributes and immediate scrolling for long lists. The popup
@@ -32,6 +37,9 @@ whose background color comes from a CSS module.
 
 | Need | Use | Keep in the feature |
 | --- | --- | --- |
+| Homepage floating phone link | [FloatingCall](../floating-call.tsx) | Put a tinted GlassLayer inside the fixed native link. Keep pull disabled so the link owns its translation when avoiding nearby controls. |
+| Homepage navigation dropdowns | [NavigationPanel](../navigation-panel.tsx) | Keep native details, summary and links. The shared GlassCard sits behind the scrollable list. Use the tinted variant inside the mobile menu. |
+| Homepage application and contact links | [HomeAction](home-action.tsx) | Pass the localized URL, label, icons and existing layout classes. It renders a tinted GlassButton on a native anchor. |
 | Application fields | [ApplicationInput and ApplicationSelect](../application/form-fields.tsx) | Labels, validation, office eligibility and draft state |
 | Application ID lookup | [ApplicationIdField and LookupButton](application-lookup.tsx) | Keep validation, request state and any extra verification fields with each form. |
 | Other customer text fields | [FormInput](form-input.tsx) | Width overrides, field layout and error text |

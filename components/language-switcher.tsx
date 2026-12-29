@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Check, ChevronDown, Globe2 } from "lucide-react";
 import { getPathname, Link, usePathname } from "@/i18n/navigation";
 import { languageLabels, languageNames, routing, type Locale } from "@/i18n/routing";
+import { NavigationPanel } from "./navigation-panel";
 import styles from "./navigation.module.css";
 
 export function LanguageOptions({ onSelect }: { onSelect?: () => void }) {
@@ -35,7 +36,7 @@ export function LanguageOptions({ onSelect }: { onSelect?: () => void }) {
   </div>;
 }
 
-export function LanguageSwitcher({ onOpen }: { onOpen?: () => void }) {
+export function LanguageSwitcher({ onOpen, glass = false }: { onOpen?: () => void; glass?: boolean }) {
   const locale = useLocale() as Locale;
   const t = useTranslations("languageSwitcher");
   const disclosure = useRef<HTMLDetailsElement>(null);
@@ -43,12 +44,12 @@ export function LanguageSwitcher({ onOpen }: { onOpen?: () => void }) {
   return <details ref={disclosure} className={`${styles.dropdown} ${styles.language}`} name="desktop-navigation" data-desktop
     onToggle={(event) => { if (event.currentTarget.open) onOpen?.(); }}>
     <summary aria-label={t("choose")}><Globe2 size={18} aria-hidden="true" /><span>{languageLabels[locale]}</span><ChevronDown size={13} aria-hidden="true" /></summary>
-    <div className={`${styles.submenu} ${styles.languageOptions}`}>
+    <NavigationPanel glass={glass} className={`${styles.submenu} ${styles.languageOptions}`}>
       <LanguageOptions onSelect={() => {
         if (!disclosure.current) return;
         disclosure.current.open = false;
         disclosure.current.querySelector("summary")?.focus({ preventScroll: true });
       }} />
-    </div>
+    </NavigationPanel>
   </details>;
 }
