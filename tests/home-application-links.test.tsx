@@ -51,9 +51,9 @@ it.each(['en', 'zh', 'es'] as const)('keeps desktop, mobile and hero Apply links
     const destinations = (label: string) => anchors
       .filter(([, , body]) => body.replace(/<[^>]*>/g, '').trim() === label)
       .map(([, href]) => href);
-    expect(destinations(messages.navigation.apply)).toEqual([formal, formal]);
+    expect(destinations(messages.navigation.apply)).toEqual([formal, formal, formal, formal]);
     expect(destinations(messages.home.hero.apply)).toEqual([formal]);
-    expect(destinations(messages.home.process.action)).toEqual([formal, formal]);
+    expect(destinations(messages.home.process.action)).toEqual([]);
     expect(destinations(messages.home.preEvaluation.action)).toEqual([pre]);
     expect(html).toContain('id="process"');
   }

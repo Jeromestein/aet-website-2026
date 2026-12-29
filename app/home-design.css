@@ -184,7 +184,8 @@ h2, .faq-section h2 { font-size: clamp(2.15rem, 4.3vw, 4.5rem); line-height: 1.1
 .journey-story:not(.is-enhanced) .journey-card { opacity: 1; transform: none; border-radius: 0 0 28px 28px; }
 .journey-heading .journey-apply { margin-top:32px;min-height:68px;padding:18px 28px;gap:14px;background:var(--orange);color:var(--surface);border:2px solid #ffffffb3;border-radius:12px;font-size:clamp(1rem,1.7vw,1.35rem);box-shadow:0 12px 30px #081c3340; }
 .journey-heading .journey-apply:hover { background:var(--orange-hover); }
-.journey-heading .journey-apply:focus-visible { outline:3px solid var(--surface);outline-offset:5px; }
+.journey-apply-now { margin-top: 24px; align-self: center; }
+.journey-heading .journey-apply:focus-visible, .journey-heading .journey-apply-now:focus-visible { outline:3px solid var(--surface);outline-offset:5px; }
 .journey-story:not(.is-enhanced) .journey-mobile-image { height:auto;aspect-ratio:725 / 690;background:var(--paper);max-height:640px; }
 .journey-mobile-image .journey-screen { inset:58px 12px 18px; }
 @media (min-width: 761px) {
@@ -225,7 +226,6 @@ h2, .faq-section h2 { font-size: clamp(2.15rem, 4.3vw, 4.5rem); line-height: 1.1
       margin: 0;
     }
     .journey-story[data-variant="home"] .journey-heading h3 { margin-bottom: 10px; }
-    .journey-story[data-variant="home"] .journey-apply { min-height: 62px; padding-block: 12px; margin-top: 24px; }
     .journey-story[data-variant="home"] > .wrap > .journey-heading {
       grid-area: 1 / 1 / span 3;
       z-index: 1;

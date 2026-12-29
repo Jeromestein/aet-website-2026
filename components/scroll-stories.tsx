@@ -6,6 +6,7 @@ import { renderContactReferences } from "@/lib/contact-html";
 import { organizationFacts } from "@/lib/organization";
 import applicationMethods from "@/content/application-methods.json";
 import methodStyles from "./application-methods.module.css";
+import navigationStyles from "./navigation.module.css";
 
 import Image from "next/image";
 import { CardRail } from "./card-rail";
@@ -131,6 +132,11 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const email = applicationMethods[locale];
+  const homeApply = variant === "home" ? (
+    <a className={`${navigationStyles.application} journey-apply-now`} href={applicationHref}>
+      {t("navigation.apply")}
+    </a>
+  ) : null;
   const [method, setMethod] = useState<"online" | "email">("online");
   const [ready, setReady] = useState(false);
   useEffect(() => { setReady(true); }, []);
@@ -205,9 +211,9 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
             <h3 className={methodStyles.methodTitle}>{t("home.process.title")}</h3>
             <p>{t("home.process.text")}</p>
           </div>
-          <a className="button journey-apply" href={applicationHref}>
+          {homeApply ?? <a className="button journey-apply" href={applicationHref}>
             <SquarePen size={24} aria-hidden="true" />{t("home.process.action")}
-          </a>
+          </a>}
         </div>
         <div className="journey-layout">
           <div className="journey-media">
@@ -220,7 +226,7 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
             <div className="journey-mobile-image"><StepVisual {...step} /></div>
             <div className="journey-card"><span className="journey-number">0{i + 1}</span><div>
               <span className="eyebrow">{step.label}</span><h3>{step.title}</h3><p>{step.text}</p>
-              {i === steps.length - 1 && <a className="text-link" href={applicationHref}>{t("home.process.action")} </a>}
+              {i === steps.length - 1 && (homeApply ?? <a className="text-link" href={applicationHref}>{t("home.process.action")}</a>)}
             </div></div>
           </article>)}</CardRail>
         </div>

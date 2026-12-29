@@ -138,7 +138,9 @@ between figures/labels and keep explanations 16px. Widen cards instead of shrink
   Support keyboard selection and expose both methods without JavaScript.
 - Above 760px on the homepage, give the section label its own row. Align the
   tops of the main heading and Online introduction heading. Place the method
-  tabs and application button on the same row, even when text wraps. Preserve
+  tabs and application button on the same row, even when text wraps. Reuse
+  the header Apply Now label, style and link in the homepage Online
+  introduction and the fourth step. Preserve
   the heading size, line breaks and tab positions when switching methods.
   Leave 64px before the online steps. Align screenshots and descriptions
   with those two columns even in short windows
