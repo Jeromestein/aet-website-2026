@@ -175,10 +175,7 @@
       "eyebrow": "WHAT WE DO",
       "title": "Foreign Credential Evaluation",
       "intro": "Since 2009, AET has been providing evaluation of international educational credentials for employment, immigration, and education purposes in the U.S.",
-      "whatTitle": "What Is Foreign Credential Evaluation?",
-      "whatText": "Foreign Credential Evaluation is a service provided by professional evaluation agencies to evaluate educational backgrounds, test scores, and professional experiences obtained outside the United States. It's essential for foreign nationals seeking work authorization (H1B), immigration status, employment, education, and other purposes in the US.",
-      "expertise": "OUR CORE EXPERTISE",
-      "types": "Types of Evaluations We Offer",
+      "types": "Credential Evaluation",
       "document": "Document by Document Evaluation",
       "documentText": "Basic evaluation that includes U.S. degree equivalency only. Often satisfies requirements for employment and immigration.",
       "course": "Course by Course Evaluation",
@@ -188,17 +185,15 @@
       "other": "Other Services",
       "otherLabel": "Other services",
       "certifiedText": "Certified / Notarized Translation. Used for: USCIS / Colleges / DMV etc.",
-      "translationTag": "Translation",
       "interpretationText": "Professional Interpretation covers most metropolitan areas.",
-      "technicalText": "Including Scientific / Industrial / Medical / Business / Legal / Education Translation.",
-      "specializedTag": "Specialized translation"
+      "technicalText": "Including Scientific / Industrial / Medical / Business / Legal / Education Translation."
     },
     "preEvaluation": {
       "image": "Graduates celebrating their academic achievement",
       "eyebrow": "YOUR EDUCATIONAL QUALIFICATIONS",
       "title": "Pre-Evaluation Services",
       "question": "Not sure what your foreign degree is equivalent to in the U.S.?",
-      "intro": "Our pre-evaluation service helps you understand how your international credentials compare with U.S. degrees.",
+      "intro": "A pre-evaluation gives you an estimate of your degree’s U.S. equivalent, helping you plan for school or work before you apply for a full credential evaluation.",
       "provide": "We Provide:",
       "turnaround": "Quick Turnaround:",
       "turnaroundText": "Get a preliminary assessment of your degree’s U.S. equivalency within {hours} hours",
@@ -206,7 +201,6 @@
       "feeText": "Less than 20% of the cost of a <strong>Credential Evaluation</strong>",
       "guidance": "Professional Guidance:",
       "guidanceText": "Expert advice on next steps for <strong>Credential Evaluation</strong>",
-      "closing": "Our pre-evaluation tool helps you understand your educational background before proceeding with formal credential evaluation, saving you time and providing valuable insights for your academic or professional journey in the United States.",
       "action": "Start Your Pre-Evaluation"
     },
     "faq": {

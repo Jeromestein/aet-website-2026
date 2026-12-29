@@ -20,8 +20,7 @@ import { ImpactStory, ProcessStory } from "@/components/scroll-stories";
 import {
   GraduationCap,
   Languages,
-  FileCheck2,
-  MessageCircle,
+  ArrowRight,
   SquarePen,
   Phone,
   CircleCheck,
@@ -44,10 +43,16 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const t = await getTranslations();
   const evaluationEmphasis = { strong: (text: React.ReactNode) => <strong>{text}</strong> };
   const application = publicApplicationHref(locale, 'evaluation');
+  const evaluationPath = getPathname({ locale, href: "/evaluation" });
+  const evaluations = [
+    { title: t("home.services.document"), text: t("home.services.documentText"), href: evaluationPath + "#document-by-document" },
+    { title: t("home.services.course"), text: t("home.services.courseText"), href: evaluationPath + "#course-by-course" },
+    { title: t("navigation.expert"), text: t("home.services.expertText"), href: getPathname({ locale, href: "/expert-opinion-letters" }) },
+  ];
   const services = [
-    { icon: Languages, title: t("navigation.certified"), text: t("home.services.certifiedText"), href: "/certified-translation", tag: t("home.services.translationTag") },
-    { icon: MessageCircle, title: t("navigation.interpretation"), text: t("home.services.interpretationText"), href: "/interpretation", tag: t("navigation.interpretation") },
-    { icon: FileCheck2, title: t("navigation.technical"), text: t("home.services.technicalText"), href: "/technical-translation", tag: t("home.services.specializedTag") },
+    { title: t("navigation.certified"), text: t("home.services.certifiedText"), href: "/certified-translation" },
+    { title: t("navigation.interpretation"), text: t("home.services.interpretationText"), href: "/interpretation" },
+    { title: t("navigation.technical"), text: t("home.services.technicalText"), href: "/technical-translation" },
   ];
   const faqs = [
     { id: "report-type", question: t("home.faq.q1"), answer: t("home.faq.a1") },
@@ -120,51 +125,40 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             </div>
             <p>{t("home.services.intro")} </p>
           </div>
-          <div className="fce-introduction">
-            <h3>{t("home.services.whatTitle")}</h3>
-            <p>{t("home.services.whatText")}</p>
-          </div>
-          <div className="services-grid">
-            <a
-              href={getPathname({ locale, href: "/evaluation" })}
-              className="featured-service"
-              data-reveal
-            >
-              <div className="card-top">
-                <GraduationCap size={26} aria-hidden="true" />
-                <span className="small-label">{t("home.services.expertise")}</span>
+          <div className="services-grid" data-reveal>
+            <div className="featured-service">
+              <h3 className="service-heading">
+                <GraduationCap size={30} aria-hidden="true" />
+                {t("home.services.types")}
+              </h3>
+              <div className="evaluation-types">
+                {evaluations.map((item) => (
+                  <a key={item.href} href={item.href}>
+                    <h4>{item.title}<ArrowRight size={20} aria-hidden="true" /></h4>
+                    <p>{item.text}</p>
+                  </a>
+                ))}
               </div>
-              <h3>{t("home.services.types")}</h3>
-              <dl className="evaluation-types">
-                <div><dt>{t("home.services.document")}</dt><dd>{t("home.services.documentText")}</dd></div>
-                <div><dt>{t("home.services.course")}</dt><dd>{t("home.services.courseText")}</dd></div>
-                <div><dt>{t("navigation.expert")}</dt><dd>{t("home.services.expertText")}</dd></div>
-              </dl>
-              <div className="card-bottom">
-                <span>{t("home.services.learn")}</span>
-              </div>
-            </a>
-            <div className="other-services"><h3 className="rail-heading">{t("home.services.other")}</h3>
-            <CardRail className="service-list" label={t("home.services.otherLabel")}>
-              {services.map((s) => (
-                <a
-                  href={getPathname({ locale, href: s.href })}
-                  className="service-row"
-                  key={s.href}
-                  data-rail-card
-                  data-reveal
-                >
-                  <span className="service-icon">
-                    <s.icon size={24} />
-                  </span>
-                  <div>
-                    <span className="small-label">{s.tag}</span>
-                    <h3>{s.title}</h3>
+            </div>
+            <div className="other-services">
+              <h3 className="service-heading">
+                <Languages size={30} aria-hidden="true" />
+                {t("home.services.other")}
+              </h3>
+              <CardRail className="service-list" label={t("home.services.otherLabel")}>
+                {services.map((s) => (
+                  <a
+                    href={getPathname({ locale, href: s.href })}
+                    className="service-row"
+                    key={s.href}
+                    data-rail-card
+                  >
+                    <h4>{s.title}<ArrowRight size={20} aria-hidden="true" /></h4>
                     <p>{s.text}</p>
-                  </div>
-                </a>
-              ))}
-            </CardRail></div>
+                  </a>
+                ))}
+              </CardRail>
+            </div>
           </div>
         </section>
         <ImpactStory />
@@ -183,7 +177,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <span className="eyebrow">{t("home.preEvaluation.eyebrow")}</span>
               <h2 id="pre-evaluation-title">{t("home.preEvaluation.title")} </h2>
               <h3 className="preview-question">{t("home.preEvaluation.question")} </h3>
-              <p>{t("home.preEvaluation.intro")} </p>
+              <p>{t("home.preEvaluation.intro")}</p>
               <div className="preview-provisions">
                 <h3>{t("home.preEvaluation.provide")}</h3>
                 <ul>
@@ -204,7 +198,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                   </li>
                 </ul>
               </div>
-              <p>{t("home.preEvaluation.closing")} </p>
               <a href={publicApplicationHref(locale, 'pre-evaluation')} className="button preview-action">{t("home.preEvaluation.action")} </a>
             </div>
           </div>

@@ -28,7 +28,12 @@ import cslbStyles from '@/components/service/cslb.module.css';
 
 type Props = { params: Promise<{ locale: string }> };
 
-const icons = [GraduationCap, ListOrdered, BriefcaseBusiness, FileCheck2];
+const reportTypes = [
+  { Icon: GraduationCap, id: 'document-by-document' },
+  { Icon: ListOrdered, id: 'course-by-course' },
+  { Icon: BriefcaseBusiness },
+  { Icon: FileCheck2 },
+];
 const benefitIcons = [BriefcaseBusiness, CreditCard, Clock3, ShieldCheck];
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -74,8 +79,8 @@ export default async function EvaluationPage({ params }: Props) {
           <section id="service" aria-labelledby="service-title" className={styles.section}>
             <h2 id="service-title">{c.types.title}</h2>
             <CardRail className={styles.cards} label={c.types.title}>{c.types.items.map((item, i) => {
-              const Icon = icons[i];
-              return <article data-rail-card className={styles.card} key={item.title}><Icon size={30} aria-hidden="true" /><h3>{item.title}</h3><Copy html={item.html} /></article>;
+              const { Icon, id } = reportTypes[i];
+              return <article id={id} data-rail-card className={styles.card} key={item.title}><Icon size={30} aria-hidden="true" /><h3>{item.title}</h3><Copy html={item.html} /></article>;
             })}</CardRail>
           </section>
           <section id="aet" aria-labelledby="aet-title" className={styles.section}>

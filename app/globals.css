@@ -513,13 +513,10 @@ h2 {
   border-radius: 9px;
   position: relative;
   overflow: hidden;
-  transition: background 0.3s;
-}
-.featured-service:hover {
-  background: #20465c;
 }
 .featured-service:before {
   content: "";
+  pointer-events: none;
   width: 280px;
   height: 280px;
   position: absolute;
@@ -569,15 +566,6 @@ h2 {
   padding: 7px 10px;
   border: 1px solid #ffffff30;
   border-radius: 4px;
-}
-.card-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-top: 1px solid #ffffff20;
-  margin-top: 27px;
-  padding-top: 20px;
-  font-size: 11px;
 }
 .service-list {
   display: flex;

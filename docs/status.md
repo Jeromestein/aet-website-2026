@@ -11,8 +11,11 @@ handler now filters new-site events and guards against duplicate settlement.
 
 The local homepage hero displays the BBB A+ rating, standard evaluation
 starting price, turnaround, rush availability and 30-minute email response time.
-On desktop the services section pairs the introduction to AET’s work since 2009 with the definition
-above the service cards. The separate benefits panel and rating row are gone.
+The introduction to AET’s work since 2009 sits above two equal desktop panels
+with six linked service rows. The first two links highlight the matching
+report on Evaluation. Expert Opinion Letters opens its dedicated page.
+Mobile retains the full-width evaluation panel and
+the horizontal rail for other services.
 One scrolling row of 16 institution logos below the hero links to Evaluation in
 the active language. Homepage section labels and the featured evaluation card
 are unnumbered. The four application steps retain their numbers.

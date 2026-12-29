@@ -46,7 +46,6 @@ h2 { font-size: clamp(32px,3.3vw,46px); line-height: 1.2; letter-spacing: -1.7px
 .section-heading > p { font-size: 14px; }
 .services-grid { grid-template-columns: 1fr 1.25fr; gap: 28px; }
 .featured-service { border-radius: 30px; background: radial-gradient(circle at 100% 0%,#5f8eaf66,transparent 55%),linear-gradient(140deg,#1b3b57,#315b7e); box-shadow: 0 18px 50px #213e5312; padding: 36px; }
-.featured-service:hover { background: radial-gradient(circle at 100% 0%,#5f8eaf88,transparent 55%),linear-gradient(140deg,#1b3b57,#315b7e); }
 .featured-service h3 { font-size: 30px; }
 .featured-service p { font-size: 13px; line-height: 1.85; }
 .service-tags span { border-radius: 999px; padding: 8px 12px; }

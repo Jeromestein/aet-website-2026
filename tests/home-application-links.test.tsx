@@ -10,11 +10,27 @@ vi.mock('server-only', () => ({}));
 const translations = vi.hoisted(() => vi.fn());
 vi.mock('next-intl/server', () => ({ getTranslations: translations, setRequestLocale: vi.fn() }));
 vi.mock('@/i18n/navigation', () => ({
-  getPathname: ({ href }: { href: string }) => href,
+  getPathname: ({ locale, href }: { locale: string; href: string }) => locale === 'en' ? href : '/' + locale + href,
   usePathname: () => '/',
 }));
 vi.mock('@/components/language-switcher', () => ({ LanguageSwitcher: () => null, LanguageOptions: () => null }));
 afterEach(() => vi.unstubAllEnvs());
+
+it.each(['en', 'zh', 'es'] as const)('links each evaluation row to its localized destination in %s', async locale => {
+  const messages = { en, zh, es }[locale];
+  translations.mockResolvedValue(createTranslator({ locale, messages }));
+  const page = await Home({ params: Promise.resolve({ locale }) });
+  const html = renderToStaticMarkup(
+    <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">{page}</NextIntlClientProvider>,
+  );
+  const panel = html.split('class="featured-service"')[1].split('class="other-services"')[0];
+  const prefix = locale === 'en' ? '' : '/' + locale;
+  expect([...panel.matchAll(/href="([^"]+)"/g)].map(match => match[1])).toEqual([
+    prefix + '/evaluation#document-by-document',
+    prefix + '/evaluation#course-by-course',
+    prefix + '/expert-opinion-letters',
+  ]);
+});
 
 it.each(['en', 'zh', 'es'] as const)('keeps desktop, mobile and hero Apply links in sync with the form in %s', async locale => {
   const messages = { en, zh, es }[locale];

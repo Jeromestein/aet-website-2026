@@ -175,10 +175,7 @@
       "eyebrow": "NUESTROS SERVICIOS",
       "title": "Evaluación de credenciales extranjeras",
       "intro": "Desde 2009, AET evalúa credenciales académicas extranjeras para fines laborales, migratorios y educativos en Estados Unidos.",
-      "whatTitle": "¿Qué es la evaluación de credenciales extranjeras?",
-      "whatText": "La evaluación de credenciales extranjeras es un servicio de agencias especializadas que evalúan la formación académica, las calificaciones de exámenes y la experiencia profesional adquiridas fuera de Estados Unidos. Es esencial para extranjeros que solicitan autorización de trabajo (H1B), estatus migratorio, empleo, admisión académica y otros fines en Estados Unidos.",
-      "expertise": "NUESTRA ESPECIALIDAD",
-      "types": "Tipos de evaluación que ofrecemos",
+      "types": "Evaluación de credenciales",
       "document": "Evaluación documento por documento",
       "documentText": "Evaluación básica que solo incluye la equivalencia del título en Estados Unidos. Suele cumplir los requisitos laborales y migratorios.",
       "course": "Evaluación curso por curso",
@@ -188,17 +185,15 @@
       "other": "Otros servicios",
       "otherLabel": "Otros servicios",
       "certifiedText": "Traducción certificada o notarizada para USCIS, universidades, el Departamento de Vehículos Motorizados (DMV), entre otros.",
-      "translationTag": "Traducción",
       "interpretationText": "Interpretación profesional disponible en la mayoría de las áreas metropolitanas.",
-      "technicalText": "Incluye traducciones científicas, industriales, médicas, comerciales, jurídicas y educativas.",
-      "specializedTag": "Traducción especializada"
+      "technicalText": "Incluye traducciones científicas, industriales, médicas, comerciales, jurídicas y educativas."
     },
     "preEvaluation": {
       "image": "Graduados celebrando sus logros académicos",
       "eyebrow": "SU FORMACIÓN ACADÉMICA",
       "title": "Servicios de evaluación preliminar",
       "question": "¿No sabe a qué equivale su título extranjero en Estados Unidos?",
-      "intro": "Nuestro servicio de evaluación preliminar le ayuda a comprender a qué equivale su título en el sistema educativo estadounidense.",
+      "intro": "Antes de solicitar una evaluación de credenciales, conozca la equivalencia de su título en Estados Unidos para planificar sus estudios o su búsqueda de empleo.",
       "provide": "Ofrecemos:",
       "turnaround": "Resultados rápidos:",
       "turnaroundText": "Reciba una evaluación preliminar de la equivalencia de su título en EE. UU. en un plazo de {hours} horas",
@@ -206,7 +201,6 @@
       "feeText": "Menos del 20 % del costo de una <strong>evaluación de credenciales</strong>",
       "guidance": "Orientación profesional:",
       "guidanceText": "Asesoramiento experto sobre los próximos pasos para la <strong>evaluación de credenciales</strong>",
-      "closing": "Nuestra herramienta de evaluación preliminar le ayuda a comprender su formación antes de iniciar una evaluación formal de credenciales, ahorrándole tiempo y aportando información valiosa para su trayectoria académica o profesional en Estados Unidos.",
       "action": "Iniciar evaluación preliminar"
     },
     "faq": {

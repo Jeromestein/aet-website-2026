@@ -11,7 +11,7 @@ Application and CRM rules belong in [business UI](business-ui.md).
 | --- | --- | --- |
 | 1 | Hero | Fixed copy, two service-specific actions, professional photo on pale blue |
 | 2 | Institutions | One scrolling row of logos linking to the localized Evaluation page |
-| 3 | Services | Foreign Credential Evaluation introduction and definition, followed by evaluation types and other services |
+| 3 | Services | Foreign Credential Evaluation introduction above the Credential Evaluation and Other Services panels |
 | 4 | AET at a glance / Why Choose Us | Five facts: experience, language coverage, ATA membership, BBB A+ and five-star Google reviews |
 | 5 | Process | Four numbered online steps, Online/Email methods and prominent orange application action |
 | 6 | Pre-evaluation | Graduation image, complete preliminary-assessment explanation and action |
@@ -40,12 +40,17 @@ Us, Other Services and What Our Clients Say, and original testimonial attributio
 
 Place the transparent BBB A+ artwork above the Hero heading, aligned with the
 copy. Keep the service cards free of a trailing rating and contact row.
-At desktop widths of 1000px and above, place the introduction beside the
-definition and align the two service columns below. In short windows, tighten
-the spacing while preserving all service descriptions.
+Keep the title and introduction above two equal-width panels. Align their
+headings, service rows and dividers. Make all six rows individual links with
+arrows. Link the first two evaluations to the corresponding report cards and
+Expert Opinion Letters to its own page. Omit a separate evaluation footer link.
+At widths of 1000px and above, fill the viewport below the sticky header and
+allow longer content to extend naturally. Keep the mobile service rail.
 
 Use the full-resolution graduation photo without a caption or gradient in the
 homepage pre-evaluation panel. Its tall crop needs the original image height.
+Place one short explanation below the question. Leave the list free of
+dividers and place the application button directly after it.
 List turnaround, relative cost and professional guidance. Bold “Credential Evaluation”
 in the cost and guidance lines. Emphasize “Not sure what your foreign degree is equivalent to in the U.S.?”
 in pale blue and “We provide:” in bold. Use an orange, text-only

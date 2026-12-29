@@ -33,6 +33,8 @@
 .pricingNote { margin: 22px 0; line-height: 1.7; color: var(--muted); }
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 28px; }
+.cards .card[id] { scroll-margin-top: 80px; }
+.cards .card:target { border-color: var(--action-blue); box-shadow: inset 0 0 0 1px var(--action-blue); }
 .card > svg { color: var(--accent); margin-bottom: 22px; }
 .card h3 { font-size: 21px; font-weight: 500; line-height: 1.4; margin: 0 0 16px; }
 .card p { margin-bottom: 0; color: var(--muted); }

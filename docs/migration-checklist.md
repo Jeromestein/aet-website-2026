@@ -539,12 +539,16 @@ These checks do not activate hosted Production.
   turnaround on desktop and mobile with the existing hero actions.
 - [x] Move rush availability, email response time and the BBB rating into the
   homepage hero. Remove the evaluation benefits panel and trailing contact row.
-  Check the localized introduction about AET’s work since 2009, compact
-  desktop layout, mobile stacking and other contact links.
+  Check the localized introduction about AET’s work since 2009 and other contact links.
+- [x] Replace the definition and separate service cards with aligned desktop
+  panels. Check viewport fit, localized links and mobile service rail controls.
+- [x] Verify the three evaluation links, including the selected report card
+  on the mobile rail and the separate Expert Opinion Letters page.
 - [x] Remove decorative numbers from the homepage service, process and review
   labels and the featured evaluation card. Verify that steps 01–04 remain.
-- [x] Check the full-resolution graduation photo without a caption and the
-  localized turnaround, fee comparison and service name emphasis on desktop and mobile.
+- [x] Check the full-resolution graduation photo without a caption, single
+  introduction, divider-free list and application button on desktop and mobile.
+  Verify the localized turnaround, fee comparison and service name emphasis.
 - [ ] Reconcile the homepage's 24-hour pre-evaluation turnaround with the
   24–48 hours in the Evaluation rate table.
 - [x] Move the homepage institution logos below the hero in one scrolling row
