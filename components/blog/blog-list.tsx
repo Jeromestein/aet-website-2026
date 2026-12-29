@@ -41,7 +41,7 @@ export function BlogList({ articles, copy }: { articles: BlogArticle[]; copy: Bl
     </div>
     <div id="blog-results">
       {visible.length ? <ul className={styles.grid}>{visible.map(article => <li key={article.slug}>
-        <article className={styles.card}>
+        <article className={styles.card} data-stretched-link="">
           <div className={styles.cardMeta}><span>{copy.topics[article.topic]}</span><span lang={article.city ? 'en' : undefined}>{article.city ?? copy.general}</span></div>
           <h3><a href={articleUrl(article)}>{article.title}</a></h3>
           <span className={styles.read} aria-hidden="true">{copy.read}</span>

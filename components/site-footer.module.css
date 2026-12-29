@@ -40,6 +40,42 @@
 .bottom nav { display: flex; flex-wrap: wrap; column-gap: 28px; }
 .bottom a { display: inline-flex; align-items: center; min-height: 44px; }
 
+html:has(.call) {
+  --call-size: 56px;
+  --call-inset: 24px;
+  --call-bottom: calc(var(--call-inset) + var(--docked-popover-space, 0px) + env(safe-area-inset-bottom));
+  --call-clearance: calc(var(--call-bottom) + var(--call-size) + 16px);
+  scroll-padding-bottom: var(--call-clearance);
+}
+
+.footer .call {
+  position: fixed;
+  z-index: 30;
+  right: max(var(--call-inset), env(safe-area-inset-right));
+  bottom: var(--call-bottom);
+  display: grid;
+  place-items: center;
+  width: var(--call-size);
+  height: var(--call-size);
+  border: 1px solid #ffffffad;
+  border-radius: 50%;
+  background: var(--action-blue);
+  color: var(--surface);
+  box-shadow: inset 0 1px 2px #ffffff40, 0 4px 16px #142e4538;
+  transition: background-color 160ms ease, scale 160ms ease;
+}
+
+.footer .call:hover { background: var(--ink); }
+.footer .call:active { scale: .95; }
+.footer .call:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; border-radius: 50%; }
+.call[data-obstructed]:not(:focus-visible),
+.footer[inert] .call,
+body:has([data-glass-popup], [data-glass-dialog], dialog[open]) .call { visibility: hidden; }
+
+@media (min-width: 1101px) and (max-width: 1480px) {
+  .bottom { padding-right: 48px; }
+}
+
 @media (max-width: 1100px) {
   .main { grid-template-columns: 1fr; gap: 48px; padding-bottom: 48px; }
   .brand { display: flex; align-items: center; justify-content: space-between; gap: 40px; }
@@ -47,8 +83,13 @@
   .bottom { align-items: flex-start; flex-direction: column; gap: 12px; }
 }
 
+@media (max-width: 850px) {
+  html:has(.call) { --call-size: 48px; --call-inset: 16px; }
+  .footer { padding-bottom: var(--call-clearance); }
+}
+
 @media (max-width: 600px) {
-  .footer { padding: 56px 0 24px; }
+  .footer { padding-top: 56px; }
   .main { gap: 40px; padding-bottom: 32px; }
   .brand { display: block; }
   .logo { width: 270px; }
@@ -63,5 +104,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .footer a { transition: none; }
+  .footer a, .footer .call { transition: none; }
+  .footer .call:active { scale: 1; }
+}
+
+@media print {
+  .footer .call { display: none; }
 }

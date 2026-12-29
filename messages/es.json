@@ -307,6 +307,7 @@
     }
   },
   "footer": {
+    "callIrvine": "Llamar a la oficina de Irvine al {phone}",
     "socialLabel": "Redes sociales y reseñas de AET",
     "label": "Navegación del pie de página",
     "top": "Servicio principal",

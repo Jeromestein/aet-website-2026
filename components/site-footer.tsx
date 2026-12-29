@@ -1,18 +1,20 @@
 import { socialLinks } from "@/lib/organization";
+import { FloatingCall } from "./floating-call";
 import { useLocale, useTranslations } from "next-intl";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import Image from "next/image";
-import { contactPath, featuredOffices, officePath } from "@/lib/contact";
+import { contactPath, featuredOffices, getOffice, officePath, phoneHref } from "@/lib/contact";
 import { SocialIcon } from "./social-icon";
 import styles from "./site-footer.module.css";
 
 const legacy = "https://www.americantranslationservice.com";
-
+const irvinePhone = getOffice("la").phones[0];
 
 export function SiteFooter() {
   const t = useTranslations();
   const locale = useLocale() as Locale;
+  const callLabel = t("footer.callIrvine", { phone: irvinePhone });
   const services = [
     [t("navigation.certified"), "/certified-translation"],
     [t("navigation.interpretation"), "/interpretation"],
@@ -68,6 +70,7 @@ export function SiteFooter() {
           </nav>
         </div>
       </div>
+      <FloatingCall href={phoneHref(irvinePhone)} label={callLabel} />
     </footer>
   );
 }

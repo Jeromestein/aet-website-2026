@@ -1,3 +1,6 @@
+/* Leave the 48px trigger and a gap below other floating actions. */
+html:has(.dock) { --docked-popover-space: 60px; }
+
 .dock {
   position: fixed;
   z-index: 40;

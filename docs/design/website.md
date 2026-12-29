@@ -85,6 +85,10 @@ Start Your Pre-Evaluation action without an arrow.
   all content remains in normal flow with 44px targets. Footer office links are
   Miami, Boston, Los Angeles and Beijing; form office eligibility is a separate rule.
   Use recognizable social-brand icons and omit diagonal arrows throughout the footer.
+- Keep the Irvine call link at the lower right on customer pages. Respect device
+  safe areas and place it above the application summary or Status guide. Move
+  it clear of nearby controls and hide it while space is tight or a menu or
+  dialog covers the page. Keep the office and number in the accessible label.
 
 ## Display typography
 

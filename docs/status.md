@@ -20,6 +20,10 @@ One scrolling row of 16 institution logos below the hero links to Evaluation in
 the active language. Homepage section labels and the featured evaluation card
 are unnumbered. The four application steps retain their numbers.
 
+Customer pages with the shared footer include a localized [Irvine call link](../components/floating-call.tsx)
+in the lower right. Local desktop and mobile checks covered all 134 sitemap
+URLs and 33 additional customer URLs. Staff pages retain their own layout.
+
 The local homepage lists pre-evaluation results within 24 hours at less than
 20% of the cost of a Credential Evaluation. The Evaluation rate table still
 lists 24–48 hours.

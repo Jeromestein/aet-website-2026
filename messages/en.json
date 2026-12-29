@@ -307,6 +307,7 @@
     }
   },
   "footer": {
+    "callIrvine": "Call our Irvine office at {phone}",
     "socialLabel": "AET social media and reviews",
     "label": "Footer navigation",
     "top": "Top Service",

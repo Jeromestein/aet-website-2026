@@ -220,6 +220,9 @@ preserves migration history and acceptance evidence.
   and no view for customer status or payment pages.
 - [x] Check the shared breadcrumb on all five templates locally on desktop and
   mobile. Confirm localized home links, accessible labels and unchanged JSON-LD.
+- [x] Verify the floating Irvine phone link locally in all three languages.
+  Check the dial target without placing a call, keyboard focus, mobile menus,
+  application summary, simulated Status guide, page controls and footer links.
 - [x] Verify shared section links, keyboard focus and numbering on local service,
   Pricing and legal pages. Check unnumbered office links, wrapped Spanish labels
   and the mobile disclosure on Terms and Privacy.
