@@ -42,9 +42,12 @@ Switching methods keeps the heading and tabs in place. Email
 retains its full-width instructions below the tabs at all sizes.
 Local checks covered three languages, desktop scrolling, short windows,
 reduced motion and mobile navigation.
+
 The homepage, Certified Translation and English Google Ads landing page share the
 [FAQ accordion](../components/faq-accordion.tsx) locally. All four answers start
 expanded on the ads page and collapsed on the other two, including without JavaScript.
+The homepage FAQ uses the shared [GlassButton](../components/liquid-glass/glass-button.tsx)
+for the localized Contact Us link.
 
 The migration routes desktop and mobile Apply Now, the campaign
 header and 39 in-page actions across 16 pages through [one selector](../lib/public-application.ts).

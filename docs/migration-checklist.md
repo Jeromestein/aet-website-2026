@@ -267,7 +267,8 @@ preserves migration history and acceptance evidence.
 - [x] Verify the shared FAQ accordion on the localized home and Certified Translation
   pages and English Google Ads page on desktop and mobile. Check per-page defaults,
   question anchors, sample links, turnaround, keyboard toggles, multiple open
-  answers, reduced motion and the native fallback without JavaScript.
+  answers, reduced motion and the native fallback without JavaScript. Check the
+  homepage contact button in all three languages and verify keyboard navigation.
 - [x] Match the homepage and Evaluation online guide to the unified form and
   Status upload sequence. Verify localized screenshots, Online heading and
   button alignment, full-width Email instructions, stable heading size and tab

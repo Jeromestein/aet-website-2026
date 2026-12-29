@@ -12,6 +12,7 @@ import { getPathname } from "@/i18n/navigation";
 import { contactPath } from "@/lib/contact";
 import Image from "next/image";
 import { FaqAccordion } from "@/components/faq-accordion";
+import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { TestimonialCarousel } from "@/components/testimonial-carousel";
 import { SiteFooter } from "@/components/site-footer";
 import { CardRail } from "@/components/card-rail";
@@ -21,6 +22,7 @@ import {
   GraduationCap,
   Languages,
   ArrowRight,
+  MessageCircleMore,
   SquarePen,
   Phone,
   CircleCheck,
@@ -203,11 +205,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </div>
         </section>
         <section className="faq-section wrap" id="questions" aria-labelledby="questions-title">
-          <div data-reveal>
+          <div data-reveal data-faq-glass="">
             <span className="eyebrow">{t("home.faq.eyebrow")}</span>
             <h2 id="questions-title">{t("home.faq.title")}</h2>
-            <a href={contactPath(locale)} className="text-link">{t("home.contact")}
-            </a>
+            <GlassButton asChild size="lg" material="tinted" className="faq-contact" pull={false}
+              icon={<MessageCircleMore aria-hidden="true" />} iconPosition="start">
+              <a href={contactPath(locale)}>{t("home.contact")}</a>
+            </GlassButton>
           </div>
           <div className="faq-list" data-reveal>
             <FaqAccordion items={faqs} />

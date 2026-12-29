@@ -15,7 +15,7 @@ Application and CRM rules belong in [business UI](business-ui.md).
 | 4 | AET at a glance / Why Choose Us | Five facts: experience, language coverage, ATA membership, BBB A+ and five-star Google reviews |
 | 5 | Process | Four numbered online steps, Online/Email methods and prominent orange application action |
 | 6 | Pre-evaluation | Graduation image, complete preliminary-assessment explanation and action |
-| 7 | Questions | [FAQ accordion](../../components/faq-accordion.tsx) with independently expandable glass tiles, native disclosure fallback and contact action |
+| 7 | Questions | [FAQ accordion](../../components/faq-accordion.tsx) with independently expandable glass tiles and native disclosure fallback. Use a blue Liquid Glass contact button without an underline below the heading. |
 | 8 | Client feedback | Manual carousel with five legacy reviews and seven Google excerpts, all with avatars |
 | 9 | Footer | Practical navigation and legal links; no extra closing application panel |
 

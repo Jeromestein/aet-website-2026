@@ -298,6 +298,8 @@ h2, .faq-section h2 { font-size: clamp(2.15rem, 4.3vw, 4.5rem); line-height: 1.1
 .review-person > div > span { font-size: .8rem; }
 .faq-section { padding-bottom: 104px; gap: 48px; }
 .faq-section .eyebrow { font-size: .75rem; }
+.faq-contact { background: var(--action-blue); color: var(--surface); text-decoration: none; }
+.faq-contact:hover { background: var(--ink); }
 .closing { padding: 96px 48px; }
 .closing h2 { font-size: clamp(2.8rem, 5.1vw, 5.35rem); line-height: 1.1; }
 .closing p { font-size: 1.125rem; }
