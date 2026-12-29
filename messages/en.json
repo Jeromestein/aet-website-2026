@@ -296,8 +296,6 @@
       "rating": "Rated 5.0 out of 5 on Google",
       "moreLabel": "Read more reviews on Google (opens in a new tab)",
       "more": "Read more reviews",
-      "previous": "Previous client testimonial",
-      "next": "Next client testimonial",
       "label": "Client testimonials",
       "stars": "5 out of 5 stars",
       "position": "{index} of {total}: {name}",

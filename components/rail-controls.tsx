@@ -5,13 +5,12 @@ type Variant = "cards" | "testimonials";
 type CardBounds = { left: number; right: number };
 type RailPosition = { counter: string; previous: number | null; next: number | null };
 type RailControlsProps = {
-  variant: Variant;
   rail: RefObject<HTMLDivElement | null>;
-  railId: string;
   className: string;
-  previousLabel: string;
-  nextLabel: string;
-};
+} & (
+  | { variant: "testimonials" }
+  | { variant: "cards"; railId: string; previousLabel: string; nextLabel: string }
+);
 
 // Allow for fractional card widths and rounded browser scroll limits.
 const tolerance = 2;
@@ -40,7 +39,7 @@ export function getRailPosition(
   const previous = start ? (loop ? max : null) : cards[current - 1]?.left ?? 0;
   const next = end ? (loop ? 0 : null) : cards[current + 1]?.left ?? max;
 
-  // During a swipe, keep the last announcement but update both arrow destinations.
+  // During a swipe, keep the last announcement but update both destinations.
   const first = visible[0] ?? current;
   const last = visible[visible.length - 1] ?? first;
   const counter = loop && !visible.length && prior
@@ -50,7 +49,16 @@ export function getRailPosition(
   return { counter, previous, next };
 }
 
-export function RailControls({ variant, rail, railId, className, previousLabel, nextLabel }: RailControlsProps) {
+function move(element: HTMLDivElement | null, left: number | null, wraps = false) {
+  if (!element || left === null) return;
+  element.scrollTo({
+    left,
+    behavior: wraps || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+  });
+}
+
+export function RailControls(props: RailControlsProps) {
+  const { variant, rail, className } = props;
   const [position, setPosition] = useState<RailPosition | null>(null);
   useEffect(() => {
     const element = rail.current;
@@ -76,30 +84,35 @@ export function RailControls({ variant, rail, railId, className, previousLabel, 
     };
   }, [rail, variant]);
 
-  if (!position) return null;
-  const testimonials = variant === "testimonials";
-  const size = testimonials ? 20 : 18;
-  const counterProps = testimonials
-    ? { "aria-live": "polite" as const, "aria-atomic": true }
-    : { "aria-hidden": true };
-  const move = (left: number | null) => {
+  useEffect(() => {
     const element = rail.current;
-    if (!element || left === null) return;
-    // Wrapping should not bring every intermediate glass card into view.
-    const wraps = testimonials && Math.abs(left - element.scrollLeft) >= element.scrollWidth - element.clientWidth - tolerance;
-    element.scrollTo({
-      left,
-      behavior: wraps || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-    });
-  };
+    if (variant !== "testimonials" || !element || !position) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.target !== element || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      const left = event.key === "ArrowLeft" ? position.previous : position.next;
+      // Jump directly between ends without rendering every intermediate glass card.
+      const wraps = left !== null && Math.abs(left - element.scrollLeft) >= element.scrollWidth - element.clientWidth - tolerance;
+      move(element, left, wraps);
+    };
+    element.addEventListener("keydown", onKeyDown);
+    return () => element.removeEventListener("keydown", onKeyDown);
+  }, [position, rail, variant]);
+
+  if (!position) return null;
+  if (props.variant === "testimonials") {
+    return <span className={className} aria-live="polite" aria-atomic="true">{position.counter}</span>;
+  }
+  const { railId, previousLabel, nextLabel } = props;
   return (
     <div className={className}>
-      <span {...counterProps}>{position.counter}</span>
-      <button type="button" aria-label={previousLabel} aria-controls={railId} disabled={position.previous === null} onClick={() => move(position.previous)}>
-        <ArrowLeft size={size} aria-hidden="true" />
+      <span aria-hidden="true">{position.counter}</span>
+      <button type="button" aria-label={previousLabel} aria-controls={railId} disabled={position.previous === null} onClick={() => move(rail.current, position.previous)}>
+        <ArrowLeft size={18} aria-hidden="true" />
       </button>
-      <button type="button" aria-label={nextLabel} aria-controls={railId} disabled={position.next === null} onClick={() => move(position.next)}>
-        <ArrowRight size={size} aria-hidden="true" />
+      <button type="button" aria-label={nextLabel} aria-controls={railId} disabled={position.next === null} onClick={() => move(rail.current, position.next)}>
+        <ArrowRight size={18} aria-hidden="true" />
       </button>
     </div>
   );

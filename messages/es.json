@@ -296,8 +296,6 @@
       "rating": "Calificación de 5,0 sobre 5 en Google",
       "moreLabel": "Leer más reseñas en Google (se abre en una pestaña nueva)",
       "more": "Leer más reseñas",
-      "previous": "Reseña anterior",
-      "next": "Reseña siguiente",
       "label": "Opiniones de clientes",
       "stars": "5 de 5 estrellas",
       "position": "{index} de {total}: {name}",

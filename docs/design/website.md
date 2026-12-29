@@ -225,11 +225,11 @@ Use about 110px anchor clearance; compact header at ≤1200px and mobile Hero at
   translated excerpts in Chinese and Spanish. Keep the Google reviews link
   in the rating header only. Use the shared GlassCard with zero tint and no
   background fill. Keep all cards as tall as the longest review at each viewport.
-  Scroll to adjacent cards and jump directly between ends to avoid rendering
-  every intermediate glass surface when wrapping. Place the
-  full-color Google wordmark to the left of the 5.0 rating and review link.
-  Keep the wrapping arrows above the cards and announce the range only to screen
-  readers. Omit autoplay and undated relative timestamps.
+  Place the full-color Google wordmark to the left of the 5.0 rating and review
+  link. Leave 24px between the heading group and cards, or 16px at ≤760px.
+  Omit the arrow row. Support native horizontal scrolling and let the left and
+  right keys move between cards and wrap directly at the ends when focused.
+  Announce the range only to screen readers. Omit autoplay and relative timestamps.
 
 - **Facts:** Above 850px, sticky panel below header with labeled selectors: 65vh per
   fact + one viewport (425vh total), equal intervals over actual sticky travel so the

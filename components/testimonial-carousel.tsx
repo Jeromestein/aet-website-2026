@@ -54,14 +54,7 @@ export function TestimonialCarousel({ id, variant = "home", title }: Props) {
           </div>
         </div>
       </div>
-      <RailControls
-        variant="testimonials"
-        rail={rail}
-        railId={railId}
-        className={styles.controls}
-        previousLabel={t("home.testimonials.previous")}
-        nextLabel={t("home.testimonials.next")}
-      />
+      <RailControls variant="testimonials" rail={rail} className={styles.range} />
       <div ref={rail} className={styles.rail} id={railId} role="region" aria-label={t("home.testimonials.label")} tabIndex={0}>
         {reviews.map((review, index) => (
           <article data-rail-card className={styles.slide} key={review.name} aria-label={t("home.testimonials.position", { index: index + 1, total: reviews.length, name: review.name })}>
