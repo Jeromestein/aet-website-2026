@@ -14,7 +14,7 @@ import { LanguageSwitcher, LanguageOptions } from "./language-switcher";
 import styles from "./navigation.module.css";
 import { GlassLayer } from "./liquid-glass/glass-layer";
 import { NavigationPanel } from "./navigation-panel";
-import { HomeAction } from "./ui/home-action";
+import { ApplyNowLink } from "./ui/home-action";
 
 export function NavigationClient({ applicationHref, allowLanguageSwitch = true }: {
   applicationHref: string;
@@ -24,7 +24,6 @@ export function NavigationClient({ applicationHref, allowLanguageSwitch = true }
   const locale = useLocale() as Locale;
   const pathname = usePathname();
   const isHome = pathname === "/";
-  const ApplyLink = isHome ? HomeAction : "a";
   const home = getPathname({ locale, href: "/" });
   const links = [
     { label: t("navigation.home"), href: home },
@@ -146,7 +145,7 @@ export function NavigationClient({ applicationHref, allowLanguageSwitch = true }
           </ul>
         </nav>
         {allowLanguageSwitch && <LanguageSwitcher glass={isHome} onOpen={() => closeMenu(false)} />}
-        <ApplyLink className={`${styles.application} ${styles.desktopApplication}`} href={applicationHref}>{t("navigation.apply")}</ApplyLink>
+        <ApplyNowLink glass={isHome} className={styles.desktopApplication} href={applicationHref} />
         <details className={styles.mobileMenu} name="desktop-navigation" ref={menu} onToggle={(event) => {
           setMenuOpen(event.currentTarget.open);
           if (!event.currentTarget.open) event.currentTarget.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((item) => { item.open = false; });
@@ -170,7 +169,7 @@ export function NavigationClient({ applicationHref, allowLanguageSwitch = true }
                 ))}
               </ul>
             </nav>
-            <ApplyLink className={styles.application} href={applicationHref} onClick={() => closeMenu()}>{t("navigation.apply")}</ApplyLink>
+            <ApplyNowLink glass={isHome} href={applicationHref} onClick={() => closeMenu()} />
             {allowLanguageSwitch && <div className={styles.mobileLanguages} aria-label={t("languageSwitcher.label")}>
               <span className={styles.languageLabel}><Globe2 size={17} aria-hidden="true" />{t("languageSwitcher.label")}</span>
               <LanguageOptions onSelect={() => closeMenu()} />

@@ -211,7 +211,11 @@
       "q2": "How long does a credential evaluation take?",
       "a2": "Standard document-by-document evaluation takes {days} business days. Other evaluation types have different timelines, and expedited options are available. Contact our team to confirm the timeline for your documents and service.",
       "q3": "Can I start my application online?",
-      "a3": "Yes. Use Apply Now to access our existing online application portal. You can also contact our team for guidance on the service and documents you need.",
+      "a3": "Yes. You can start your application online. If you need help choosing a service or preparing your documents, contact our team.",
+      "costQuestion": "How much does an evaluation cost?",
+      "costAnswer": "A standard document-by-document evaluation takes {days} business days and costs {price} per report. If you have two or more degrees to evaluate, each additional degree costs {additional}.",
+      "uscisQuestion": "Is your evaluation accepted by USCIS?",
+      "uscisAnswer": "You can submit our evaluation to USCIS as supporting evidence for H-1B petitions, green card applications, and other immigration matters. USCIS decides whether to accept the evaluation in each case.",
       "q4": "What languages do you work with?",
       "a4": "We offer over 100 language pairs, including English, Chinese, Spanish, French, German, Russian, Arabic, Italian, Portuguese, Japanese, and Korean. Contact us to confirm availability for your documents."
     },

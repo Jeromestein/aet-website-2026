@@ -2,8 +2,10 @@ import { createTranslator, NextIntlClientProvider } from 'next-intl';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, it, vi } from 'vitest';
 import { getOffice, phoneHref } from '@/lib/contact';
+import { formatMoney } from '@/lib/pricing-format';
 import Home from '@/app/[locale]/page';
 import { NavigationClient } from '@/components/navigation-client';
+import navigationStyles from '@/components/navigation.module.css';
 import en from '@/messages/en.json';
 import es from '@/messages/es.json';
 import zh from '@/messages/zh.json';
@@ -34,7 +36,7 @@ it.each(['en', 'zh', 'es'] as const)('links each evaluation row to its localized
   ]);
 });
 
-it.each(['en', 'zh', 'es'] as const)('keeps desktop, mobile and hero Apply links in sync with the form in %s', async locale => {
+it.each(['en', 'zh', 'es'] as const)('keeps navigation, hero and FAQ Apply links in sync with the form in %s', async locale => {
   const messages = { en, zh, es }[locale];
   translations.mockResolvedValue(createTranslator({ locale, messages }));
   const prefix = locale === 'en' ? '' : '/' + locale;
@@ -53,7 +55,25 @@ it.each(['en', 'zh', 'es'] as const)('keeps desktop, mobile and hero Apply links
     const destinations = (label: string) => anchors
       .filter(([, , body]) => body.replace(/<[^>]*>/g, '').trim() === renderToStaticMarkup(label))
       .map(([, href]) => href);
-    expect(destinations(messages.navigation.apply)).toEqual([formal, formal, formal, formal]);
+    const faq = html.split('id="questions"')[1].split('</section>')[0];
+    expect(faq.match(/<details\b/g)).toHaveLength(6);
+    const answer = (id: string) => faq.split(`id="${id}"`)[1].split('</details>')[0];
+    for (const id of ['online-application', 'evaluation-cost', 'uscis-acceptance']) {
+      const markup = answer(id);
+      const button = markup.match(/<a\b[^>]*>/g) ?? [];
+      expect(button).toHaveLength(1);
+      expect(button[0]).toContain(navigationStyles.application);
+      expect(button[0]).toContain('data-glass-host');
+      expect(button[0]).toContain(`href="${formal}"`);
+      expect(markup).toMatch(/<p>[^<]+<\/p><a\b/);
+      expect(markup.split(messages.navigation.apply)).toHaveLength(2);
+    }
+    expect(answer('evaluation-cost')).toContain(formatMoney(100, locale));
+    expect(answer('evaluation-cost')).toContain(formatMoney(40, locale));
+    expect(answer('evaluation-cost')).toContain('7');
+    expect(answer('uscis-acceptance')).toContain('H-1B');
+    expect(answer('uscis-acceptance')).not.toContain('100%');
+    expect(destinations(messages.navigation.apply)).toEqual(Array(7).fill(formal));
     expect(destinations(messages.home.hero.apply)).toEqual([formal]);
     const contact = prefix + '/contact';
     expect(destinations(messages.home.hero.contact)).toEqual([contact]);
@@ -61,7 +81,7 @@ it.each(['en', 'zh', 'es'] as const)('keeps desktop, mobile and hero Apply links
     const faqContact = glassLinks.find(([markup]) => markup.includes('faq-contact'));
     expect(faqContact?.[1]).toBe(contact);
     expect(glassLinks.map(([, href]) => href).sort()).toEqual(
-      [formal, formal, formal, formal, formal, pre, contact, contact, phoneHref(getOffice('la').phones[0])].sort(),
+      [...Array(8).fill(formal), pre, contact, contact, phoneHref(getOffice('la').phones[0])].sort(),
     );
     expect(destinations(messages.home.process.action)).toEqual([]);
     expect(destinations(messages.home.preEvaluation.action)).toEqual([pre]);

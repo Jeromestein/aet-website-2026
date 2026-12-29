@@ -211,7 +211,11 @@
       "q2": "¿Cuánto tarda una evaluación de credenciales?",
       "a2": "La evaluación estándar documento por documento tarda {days} días hábiles. Otros tipos de evaluación tienen plazos distintos y hay opciones urgentes. Contacte a nuestro equipo para confirmar el plazo de su servicio.",
       "q3": "¿Puedo iniciar mi solicitud en línea?",
-      "a3": "Sí. Utilice «Solicitar ahora» para acceder a nuestro portal de solicitudes en línea. También puede contactar con nuestro equipo para recibir orientación sobre el servicio y los documentos que necesita.",
+      "a3": "Sí. Puede iniciar su solicitud en línea. Si necesita ayuda para elegir un servicio o preparar sus documentos, comuníquese con nuestro equipo.",
+      "costQuestion": "¿Cuánto cuesta una evaluación?",
+      "costAnswer": "La evaluación estándar documento por documento tarda {days} días hábiles y cuesta {price} por informe. Si necesita evaluar dos o más títulos, cada título adicional cuesta {additional}.",
+      "uscisQuestion": "¿Acepta USCIS sus evaluaciones?",
+      "uscisAnswer": "Puede presentar nuestra evaluación ante USCIS como documento de respaldo para peticiones H-1B, solicitudes de residencia permanente y otros trámites migratorios. USCIS decide en cada caso si acepta la evaluación.",
       "q4": "¿Con qué idiomas trabajan?",
       "a4": "Ofrecemos más de 100 combinaciones de idiomas, entre ellos inglés, chino, español, francés, alemán, ruso, árabe, italiano, portugués, japonés y coreano. Contáctenos para confirmar la disponibilidad para sus documentos."
     },

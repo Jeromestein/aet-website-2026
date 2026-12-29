@@ -2,7 +2,7 @@ import { publicApplicationHref } from '@/lib/public-application';
 import { graph, organizationSchema } from '@/lib/structured-data';
 import { StructuredData } from '@/components/structured-data';
 import { pageMetadata } from '@/lib/seo';
-import { documentEvaluationStandard } from "@/lib/pricing";
+import { documentEvaluationStandard, evaluationAdditionalDegree } from "@/lib/pricing";
 import { formatMoney } from "@/lib/pricing-format";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -11,7 +11,7 @@ import { routing } from "@/i18n/routing";
 import { getPathname } from "@/i18n/navigation";
 import { contactPath } from "@/lib/contact";
 import Image from "next/image";
-import { HomeAction } from "@/components/ui/home-action";
+import { ApplyNowLink, HomeAction } from "@/components/ui/home-action";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { TestimonialCarousel } from "@/components/testimonial-carousel";
@@ -46,6 +46,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const t = await getTranslations();
   const evaluationEmphasis = { strong: (text: React.ReactNode) => <strong>{text}</strong> };
   const application = publicApplicationHref(locale, 'evaluation');
+  const withApplication = (answer: string) => (
+    <div className="faq-application">
+      <p>{answer}</p>
+      <ApplyNowLink href={application} />
+    </div>
+  );
   const evaluationPath = getPathname({ locale, href: "/evaluation" });
   const evaluations = [
     { title: t("home.services.document"), text: t("home.services.documentText"), href: evaluationPath + "#document-by-document" },
@@ -64,7 +70,21 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       question: t("home.faq.q2"),
       answer: t("home.faq.a2", { days: documentEvaluationStandard.businessDays }),
     },
-    { id: "online-application", question: t("home.faq.q3"), answer: t("home.faq.a3") },
+    { id: "online-application", question: t("home.faq.q3"), answer: withApplication(t("home.faq.a3")) },
+    {
+      id: "evaluation-cost",
+      question: t("home.faq.costQuestion"),
+      answer: withApplication(t("home.faq.costAnswer", {
+        days: documentEvaluationStandard.businessDays,
+        price: formatMoney(documentEvaluationStandard.price, locale),
+        additional: formatMoney(evaluationAdditionalDegree.document, locale),
+      })),
+    },
+    {
+      id: "uscis-acceptance",
+      question: t("home.faq.uscisQuestion"),
+      answer: withApplication(t("home.faq.uscisAnswer")),
+    },
     { id: "languages", question: t("home.faq.q4"), answer: t("home.faq.a4") },
   ];
 

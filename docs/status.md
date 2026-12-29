@@ -53,13 +53,16 @@ their original navigation. Local checks covered three languages, keyboard
 access, desktop scrolling, short windows, reduced motion and mobile navigation.
 
 The homepage, Certified Translation and English Google Ads landing page share the
-[FAQ accordion](../components/faq-accordion.tsx) locally. All four answers start
-expanded on the ads page and collapsed on the other two, including without JavaScript.
-The homepage FAQ uses the shared [GlassButton](../components/liquid-glass/glass-button.tsx)
-for the localized Contact Us link.
+[FAQ accordion](../components/faq-accordion.tsx) locally. The ads page starts
+expanded and the other two start collapsed, including without JavaScript.
+The homepage has six questions. The online application, pricing and USCIS
+answers use the same [Apply Now button](../components/ui/home-action.tsx) as
+the header and the online guide. The price and turnaround come from
+[shared rates](../lib/pricing.ts). The localized Contact Us
+link uses the shared [GlassButton](../components/liquid-glass/glass-button.tsx).
 
 The migration routes desktop and mobile Apply Now, the campaign
-header and 39 in-page actions across 16 pages through [one selector](../lib/public-application.ts).
+header and in-page application links through [one selector](../lib/public-application.ts).
 Local and Preview open the localized form with the requested service selected.
 Production public cutover requires `PUBLIC_EVALUATION_LINKS_ENABLED=true`
 after acceptance. The same setting moves historical formal CRM links and new

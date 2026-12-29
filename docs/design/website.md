@@ -149,6 +149,9 @@ between figures/labels and keep explanations 16px. Widen cards instead of shrink
   and with reduced motion. Keep Email stacked at all widths, with its three
   instructions spanning the full content width below the tabs. Keep the
   mobile Online introduction stacked.
+- In the homepage FAQ, reuse the header's Apply Now button below the online
+  application, pricing and USCIS answers. Align it with the left edge of the
+  answer and leave 16px between the text and the button.
 - Use [screenshots of the current form and Status uploader](../../ASSETS.md#online-application-screenshots--december-29-2026)
   in the page language. Keep controls fully visible at their original proportions
   on the form background. Distinguish purpose from evaluation type. Put Start Online Application

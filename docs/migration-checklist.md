@@ -273,6 +273,10 @@ preserves migration history and acceptance evidence.
   question anchors, sample links, turnaround, keyboard toggles, multiple open
   answers, reduced motion and the native fallback without JavaScript. Check the
   homepage contact button in all three languages and verify keyboard navigation.
+- [x] Verify the six homepage questions, including standard report pricing,
+  the additional degree charge and USCIS guidance. Verify that all three
+  Apply Now buttons match the header and open the localized evaluation form
+  in English, Chinese and Spanish on desktop and mobile.
 - [x] Match the homepage and Evaluation online guide to the unified form and
   Status upload sequence. Verify localized screenshots, Online heading and
   button alignment, full-width Email instructions, stable heading size and tab

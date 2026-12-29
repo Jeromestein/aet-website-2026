@@ -6,9 +6,8 @@ import { renderContactReferences } from "@/lib/contact-html";
 import { organizationFacts } from "@/lib/organization";
 import applicationMethods from "@/content/application-methods.json";
 import methodStyles from "./application-methods.module.css";
-import navigationStyles from "./navigation.module.css";
 import { GlassLens } from "./liquid-glass/glass-lens";
-import { HomeAction } from "./ui/home-action";
+import { ApplyNowLink } from "./ui/home-action";
 
 import Image from "next/image";
 import { CardRail } from "./card-rail";
@@ -135,11 +134,7 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
   const locale = useLocale() as Locale;
   const email = applicationMethods[locale];
   const isHome = variant === "home";
-  const homeApply = isHome ? (
-    <HomeAction className={`${navigationStyles.application} journey-apply-now`} href={applicationHref}>
-      {t("navigation.apply")}
-    </HomeAction>
-  ) : null;
+  const homeApply = isHome ? <ApplyNowLink className="journey-apply-now" href={applicationHref} /> : null;
   const [method, setMethod] = useState<"online" | "email">("online");
   const [ready, setReady] = useState(false);
   useEffect(() => { setReady(true); }, []);
