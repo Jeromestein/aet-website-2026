@@ -42,11 +42,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations();
+  const evaluationEmphasis = { strong: (text: React.ReactNode) => <strong>{text}</strong> };
   const application = publicApplicationHref(locale, 'evaluation');
   const services = [
-    { icon: Languages, number: "02", title: t("navigation.certified"), text: t("home.services.certifiedText"), href: "/certified-translation", tag: t("home.services.translationTag") },
-    { icon: MessageCircle, number: "03", title: t("navigation.interpretation"), text: t("home.services.interpretationText"), href: "/interpretation", tag: t("navigation.interpretation") },
-    { icon: FileCheck2, number: "04", title: t("navigation.technical"), text: t("home.services.technicalText"), href: "/technical-translation", tag: t("home.services.specializedTag") },
+    { icon: Languages, title: t("navigation.certified"), text: t("home.services.certifiedText"), href: "/certified-translation", tag: t("home.services.translationTag") },
+    { icon: MessageCircle, title: t("navigation.interpretation"), text: t("home.services.interpretationText"), href: "/interpretation", tag: t("navigation.interpretation") },
+    { icon: FileCheck2, title: t("navigation.technical"), text: t("home.services.technicalText"), href: "/technical-translation", tag: t("home.services.specializedTag") },
   ];
   const faqs = [
     { id: "report-type", question: t("home.faq.q1"), answer: t("home.faq.a1") },
@@ -69,6 +70,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <div className="hero-band">
         <section className="hero wrap">
           <div className="hero-copy">
+            <div className="hero-rating">
+              <Image src="/images/bbb-hero-transparent.png" alt={t("home.hero.bbb")} width={2172} height={724} sizes="146px" />
+            </div>
             <h1>
               {locale === "zh" ? <>
                 <span>{t("home.hero.line1")}</span>
@@ -85,6 +89,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 price: formatMoney(documentEvaluationStandard.price, locale),
                 days: documentEvaluationStandard.businessDays,
               })}</strong>
+              <span className="hero-reply">{t("home.hero.emailReply")}</span>
             </p>
             <div className="hero-buttons">
               <a className="button primary hero-apply" href={application}>
@@ -115,20 +120,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             </div>
             <p>{t("home.services.intro")} </p>
           </div>
-          <div className="fce-overview">
-            <div className="fce-introduction">
-              <h3>{t("home.services.whatTitle")}</h3>
-              <p>{t("home.services.whatText")} </p>
-            </div>
-            <div className="fce-benefits">
-              <h3>{t("home.services.why")}</h3>
-              <ul>
-                <li><CircleCheck size={22} aria-hidden="true" /><span><strong>{t("home.services.fast")}</strong> {t("home.services.fastText", { days: documentEvaluationStandard.businessDays })}</span></li>
-                <li><CircleCheck size={22} aria-hidden="true" /><span><strong>{t("home.services.pricing")}</strong> {t("home.services.pricingText", { amount: formatMoney(documentEvaluationStandard.price, locale) })}</span></li>
-                <li><CircleCheck size={22} aria-hidden="true" /><span><strong>{t("home.services.response")}</strong> {t("home.services.responseText")}</span></li>
-                <li><CircleCheck size={22} aria-hidden="true" /><span><a href={getPathname({ locale, href: "/payment" })}><strong>{t("home.services.payment")}</strong></a> {t("home.services.paymentText")}</span></li>
-              </ul>
-            </div>
+          <div className="fce-introduction">
+            <h3>{t("home.services.whatTitle")}</h3>
+            <p>{t("home.services.whatText")}</p>
           </div>
           <div className="services-grid">
             <a
@@ -137,13 +131,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               data-reveal
             >
               <div className="card-top">
-                <GraduationCap size={31} />
-                <span>01</span>
-              </div>
-              <div>
+                <GraduationCap size={26} aria-hidden="true" />
                 <span className="small-label">{t("home.services.expertise")}</span>
-                <h3>{t("home.services.types")} </h3>
               </div>
+              <h3>{t("home.services.types")}</h3>
               <dl className="evaluation-types">
                 <div><dt>{t("home.services.document")}</dt><dd>{t("home.services.documentText")}</dd></div>
                 <div><dt>{t("home.services.course")}</dt><dd>{t("home.services.courseText")}</dd></div>
@@ -159,7 +150,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 <a
                   href={getPathname({ locale, href: s.href })}
                   className="service-row"
-                  key={s.number}
+                  key={s.href}
                   data-rail-card
                   data-reveal
                 >
@@ -175,13 +166,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               ))}
             </CardRail></div>
           </div>
-          <div className="service-trust">
-            <div className="service-rating">
-              <Image src="/images/bbb-hero-transparent.png" alt={t("home.services.bbb")} width={2172} height={724} sizes="146px" />
-            </div>
-            <a href={contactPath(locale)} className="text-link">{t("home.contact")}
-            </a>
-          </div>
         </section>
         <ImpactStory />
         <ProcessStory applicationHref={application} />
@@ -192,9 +176,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 src="/images/graduates.jpg"
                 alt={t("home.preEvaluation.image")}
                 fill
-                sizes="(max-width: 760px) 100vw, 40vw"
+                unoptimized
               />
-              <span className="image-note">{t("home.preEvaluation.imageLabel")} </span>
             </div>
             <div className="preview-copy">
               <span className="eyebrow">{t("home.preEvaluation.eyebrow")}</span>
@@ -204,9 +187,21 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <div className="preview-provisions">
                 <h3>{t("home.preEvaluation.provide")}</h3>
                 <ul>
-                  <li><CircleCheck size={22} aria-hidden="true" /><span><strong>{t("home.preEvaluation.instant")}</strong> {t("home.preEvaluation.instantText")}</span></li>
-                  <li><CircleCheck size={22} aria-hidden="true" /><span><strong>{t("home.preEvaluation.affordable")}</strong> {t("home.preEvaluation.affordableText")}</span></li>
-                  <li><CircleCheck size={22} aria-hidden="true" /><span><strong>{t("home.preEvaluation.guidance")}</strong> {t("home.preEvaluation.guidanceText")}</span></li>
+                  <li><CircleCheck size={22} aria-hidden="true" /><span><strong>{t("home.preEvaluation.turnaround")}</strong> {t("home.preEvaluation.turnaroundText", { hours: 24 })}</span></li>
+                  <li>
+                    <CircleCheck size={22} aria-hidden="true" />
+                    <span>
+                      <strong>{t("home.preEvaluation.fee")}</strong>{" "}
+                      {t.rich("home.preEvaluation.feeText", evaluationEmphasis)}
+                    </span>
+                  </li>
+                  <li>
+                    <CircleCheck size={22} aria-hidden="true" />
+                    <span>
+                      <strong>{t("home.preEvaluation.guidance")}</strong>{" "}
+                      {t.rich("home.preEvaluation.guidanceText", evaluationEmphasis)}
+                    </span>
+                  </li>
                 </ul>
               </div>
               <p>{t("home.preEvaluation.closing")} </p>

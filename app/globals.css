@@ -533,13 +533,8 @@ h2 {
 }
 .card-top {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   margin-bottom: 42px;
-}
-.card-top > span {
-  font-size: 11px;
-  opacity: 0.45;
 }
 .small-label {
   display: block;
@@ -681,20 +676,6 @@ h2 {
 .preview-photo img {
   object-fit: cover;
   object-position: 47% center;
-}
-.preview-photo:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(transparent 60%, #10202b99);
-}
-.image-note {
-  position: absolute;
-  bottom: 28px;
-  left: 25px;
-  font-size: 8px;
-  letter-spacing: 1.5px;
-  z-index: 1;
 }
 .preview-copy {
   padding: 55px 48px;

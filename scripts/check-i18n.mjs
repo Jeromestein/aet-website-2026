@@ -21,6 +21,10 @@ for (const locale of ["en", "zh", "es"]) {
     assert.ok(value.trim(), `${locale}.${key}: empty translation`);
     assert.deepEqual(argumentsFor(value), argumentsFor(base[key]), `${locale}.${key}: interpolation arguments differ`);
     const values = Object.fromEntries(argumentsFor(value).map((name) => [name, name === "count" ? 2 : "test"]));
+    if (base[key].includes("<strong>")) {
+      assert.match(value, /<strong>[^<]+<\/strong>/, `${locale}.${key}: missing emphasis`);
+      values.strong = (text) => text;
+    }
     assert.ok(t(key, values).length, `${locale}.${key}: invalid message`);
   }
   console.log(`${locale}: ${Object.keys(flat).length} complete, valid messages`);

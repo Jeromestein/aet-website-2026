@@ -9,10 +9,17 @@ Evaluation form through Apply Now and Start Online Application. The old
 application, Status and staff login pages remain active. The legacy Stripe
 handler now filters new-site events and guards against duplicate settlement.
 
-The local homepage hero names both translation and credential evaluations
-and shows the standard evaluation starting price and turnaround above the buttons.
+The local homepage hero displays the BBB A+ rating, standard evaluation
+starting price, turnaround, rush availability and 30-minute email response time.
+On desktop the services section pairs the introduction to AET’s work since 2009 with the definition
+above the service cards. The separate benefits panel and rating row are gone.
 One scrolling row of 16 institution logos below the hero links to Evaluation in
-the active language.
+the active language. Homepage section labels and the featured evaluation card
+are unnumbered. The four application steps retain their numbers.
+
+The local homepage lists pre-evaluation results within 24 hours at less than
+20% of the cost of a Credential Evaluation. The Evaluation rate table still
+lists 24–48 hours.
 
 The local homepage and Evaluation page share a four-step guide with
 [localized screenshots](../ASSETS.md#online-application-screenshots--december-29-2026)

@@ -178,7 +178,7 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
   return <section ref={root} className={`journey-story ${enhanced && method === "online" ? "is-enhanced" : ""}`} id={id} data-variant={variant} aria-labelledby={titleId}>
     <div className="wrap">
       <div className="journey-heading">
-        <span className="eyebrow">{t("home.process.eyebrow")}</span>
+        <span className="eyebrow">{variant === "embedded" && "02 / "}{t("home.process.eyebrow")}</span>
         <h2 id={titleId}>{t("home.process.methodsTitle")}</h2>
         {ready && <div role="tablist" aria-label={t("home.process.methodsLabel")} className={methodStyles.tabs}>
           {(["online", "email"] as const).map((value, index) => <button

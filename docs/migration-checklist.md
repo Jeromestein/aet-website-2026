@@ -534,6 +534,16 @@ These checks do not activate hosted Production.
   Evaluation and Expert Opinion Letters keep their two rows.
 - [x] Verify the localized homepage heading, starting price and standard
   turnaround on desktop and mobile with the existing hero actions.
+- [x] Move rush availability, email response time and the BBB rating into the
+  homepage hero. Remove the evaluation benefits panel and trailing contact row.
+  Check the localized introduction about AET’s work since 2009, compact
+  desktop layout, mobile stacking and other contact links.
+- [x] Remove decorative numbers from the homepage service, process and review
+  labels and the featured evaluation card. Verify that steps 01–04 remain.
+- [x] Check the full-resolution graduation photo without a caption and the
+  localized turnaround, fee comparison and service name emphasis on desktop and mobile.
+- [ ] Reconcile the homepage's 24-hour pre-evaluation turnaround with the
+  24–48 hours in the Evaluation rate table.
 - [x] Move the homepage institution logos below the hero in one scrolling row
   without visible copy. Verify desktop and mobile layout, hover pause and
   the localized Evaluation link.

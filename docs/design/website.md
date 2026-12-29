@@ -11,7 +11,7 @@ Application and CRM rules belong in [business UI](business-ui.md).
 | --- | --- | --- |
 | 1 | Hero | Fixed copy, two service-specific actions, professional photo on pale blue |
 | 2 | Institutions | One scrolling row of logos linking to the localized Evaluation page |
-| 3 | Services | Foreign Credential Evaluation introduction, benefits, types and other services |
+| 3 | Services | Foreign Credential Evaluation introduction and definition, followed by evaluation types and other services |
 | 4 | AET at a glance / Why Choose Us | Five facts: experience, language coverage, ATA membership, BBB A+ and five-star Google reviews |
 | 5 | Process | Four numbered online steps, Online/Email methods and prominent orange application action |
 | 6 | Pre-evaluation | Graduation image, complete preliminary-assessment explanation and action |
@@ -19,13 +19,16 @@ Application and CRM rules belong in [business UI](business-ui.md).
 | 8 | Client feedback | Five original testimonials/avatars in a manual carousel |
 | 9 | Footer | Practical navigation and legal links; no extra closing application panel |
 
+Keep homepage section labels and the featured evaluation card free of decorative
+numbers. Retain the four application step numbers and carousel counters.
+
 Preserve the approved English wording; localized pages use corresponding translations:
 
 | Element | Approved copy |
 | --- | --- |
 | Hero heading | Professional Translation & Credential Evaluations |
 | Hero description | Professional translations and credential evaluations trusted by USCIS, colleges, and government agencies nationwide. |
-| Below the description | Evaluations from $100 in 7 business days. Use the standard document evaluation price and turnaround from the shared catalog. |
+| Below the description | Evaluations from $100 in 7 business days (rush available). We reply to emails within 30 minutes. Use the standard document evaluation price and turnaround from the shared catalog. |
 | Hero primary | Apply for Credential Evaluation — orange, opens the formal application directly |
 | Hero secondary | Contact for Translation & Other services — navy with white text, localized Contact link |
 | Institution carousel accessible name | Trusted by Leading Institutions |
@@ -35,13 +38,16 @@ labels supersede the earlier generic Apply Now / Contact Us pair. The header's
 separate Apply Now label remains. Preserve supporting headings such as Why Choose
 Us, Other Services and What Our Clients Say, and original testimonial attributions.
 
-End service cards with a compact trust row: transparent BBB A+ artwork left,
-Contact Us right and a fine divider. Wrap only when needed on mobile. Do not put
-BBB beneath Hero actions or restore a separate badge card/generic closing sentence.
+Place the transparent BBB A+ artwork above the Hero heading, aligned with the
+copy. Keep the service cards free of a trailing rating and contact row.
+At desktop widths of 1000px and above, place the introduction beside the
+definition and align the two service columns below. In short windows, tighten
+the spacing while preserving all service descriptions.
 
-The pre-evaluation homepage section retains its complete legacy introduction,
-Instant Assessment / Affordable Service / Professional Guidance items and closing
-explanation. Emphasize “Not sure what your foreign degree is equivalent to in the U.S.?”
+Use the full-resolution graduation photo without a caption or gradient in the
+homepage pre-evaluation panel. Its tall crop needs the original image height.
+List turnaround, relative cost and professional guidance. Bold “Credential Evaluation”
+in the cost and guidance lines. Emphasize “Not sure what your foreign degree is equivalent to in the U.S.?”
 in pale blue and “We provide:” in bold. Use an orange, text-only
 Start Your Pre-Evaluation action without an arrow.
 
@@ -100,8 +106,8 @@ between figures/labels and keep explanations 16px. Widen cards instead of shrink
   with the desktop paragraph around 510px to avoid the portrait. Grow the section
   instead of shrinking text.
 - Keep the photo behind Hero copy on every viewport, person toward the right and
-  pale-blue gradient strongest behind text/actions. On phones, allow 72px above
-  copy and 88px below actions; 20–28px before the paragraph and 28–36px before
+  pale-blue gradient strongest behind text/actions. On phones, allow 24px above
+  the rating and 52px below actions, 20–28px before the paragraph and 28–36px before
   buttons. No fixed mobile height or separate photo block beneath the copy.
 - Hero buttons: 8px radius, 54px desktop / 50px mobile height; allow long translated
   text to wrap. Standard promotional Apply Now uses orange/edit icon and Contact
