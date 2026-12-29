@@ -240,6 +240,8 @@
       "languages": "种语言组合",
       "languagesText": "英语、中文、西班牙语、法语、德语、俄语、阿拉伯语等。",
       "ata": "自该年起成为 ATA 会员",
+      "memberSince": "自 {year} 年起成为会员",
+      "bbbRating": "BBB 评级",
       "ataText": "美国翻译协会（ATA）会员。",
       "bbb": "美国商业改进局（BBB）",
       "bbbText": "BBB 最高评级。我们致力于提供可靠的服务、清晰的沟通和周到的客户支持。",

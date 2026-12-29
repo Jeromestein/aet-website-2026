@@ -27,7 +27,7 @@
     padding-block: 4px 10px;
   }
   .headerActions { margin-inline-start: 0; flex-wrap: wrap; gap: 6px clamp(16px, 6vw, 32px); }
-  .page { scroll-margin-top: 32px; }
+  .page, .trust, .reviews { scroll-margin-top: 32px; }
 }
 
 /* The campaign artwork has its own palette and compact page width. */
@@ -56,9 +56,9 @@
   letter-spacing: -.03em;
 }
 .page p { line-height: 1.6; }
-.page :is(ul, blockquote) { margin: 0; padding: 0; }
-.page ul { list-style: none; font-weight: 500; }
-.page ul li { display: flex; gap: 12px; align-items: flex-start; }
+.page blockquote { margin: 0; padding: 0; }
+:is(.intro, .purposes) ul { margin: 0; padding: 0; list-style: none; font-weight: 500; }
+:is(.intro, .purposes) li { display: flex; gap: 12px; align-items: flex-start; }
 .page a:focus-visible, .page summary:focus-visible { outline-offset: 3px; }
 .page a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .page .primary, .page .secondary {
@@ -101,7 +101,6 @@
   font-size: .875rem;
   font-weight: 600;
 }
-.eyebrow span:last-child { white-space: nowrap; }
 .intro h1 {
   font-size: clamp(2.6rem, 4.55vw, 3.5rem);
   line-height: 1.07;
@@ -169,6 +168,8 @@
 }
 .rush strong { display: block; font-size: 1.25rem; color: var(--navy); }
 
+.trust { display: grid; grid-template-columns: minmax(0, 1fr); padding-top: 40px; gap: 32px; }
+.trust + .purposes { margin-top: 48px; }
 .purposes, .pricing {
   display: grid;
   gap: 48px;
@@ -378,6 +379,8 @@
   .illustration::before { width: min(110vw, 440px); top: 55%; transform: translate(-40%, -50%); }
   .report { max-width: 416px; }
   .rush { left: -10px; }
+  .trust { padding-top: 30px; gap: 20px; }
+  .trust + .purposes { margin-top: 32px; }
   .purposes { gap: 24px; }
   .purposes ul { gap: 16px; }
   .types { padding-top: 0; gap: 32px; }
@@ -406,8 +409,6 @@
 }
 @media (max-width: 460px) {
   .heroGrid { padding-top: 32px; }
-  .eyebrow span:first-child { display: none; }
-  .eyebrow span:last-child { display: block; }
   .hero .actions a { min-height: 50px; }
   .intro li { text-wrap: pretty; }
 }

@@ -3,10 +3,13 @@ import Image from 'next/image';
 import { Check, Phone } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CardRail } from '@/components/card-rail';
+import { InstitutionCarousel } from '@/components/institution-carousel';
+import { TrustBar } from '@/components/trust-bar';
 import navigation from '@/components/navigation.module.css';
 import { SiteFooter } from '@/components/site-footer';
 import { publicApplicationHref } from '@/lib/public-application';
 import { getOffice, officeHours, phoneHref } from '@/lib/contact';
+import { organizationFacts } from '@/lib/organization';
 import { TOTAL_CENTS } from '@/lib/preeval/domain';
 import {
   courseEvaluation, documentEvaluation, documentEvaluationStandard,
@@ -104,7 +107,7 @@ function Hero({ rush, standard }: { rush: string; standard: string }) {
   return <section className={styles.hero}>
     <div className={`${styles.wrap} ${styles.heroGrid}`}>
       <div className={styles.intro}>
-        <p className={styles.eyebrow}>Foreign Credential Evaluation <span>·</span> <span>15+ Years of Experience</span></p>
+        <p className={styles.eyebrow}>Foreign Credential Evaluation</p>
         <h1>Credential Evaluation Services, From {startingPrice}</h1>
         <p className={styles.lead}>Apply online. Rush results in as little as {rush}.</p>
         <p className={styles.description}>Get your foreign degree, diploma, and transcripts evaluated for U.S. degree equivalency — for USCIS, employment, or college admission.</p>
@@ -162,11 +165,11 @@ function StepsAndReviews() {
       </CardRail>
       <a className={styles.primary} href={apply}>Start Online Application</a>
     </section>
-    <section className={styles.reviews}>
+    <section className={styles.reviews} id="reviews">
       <div className={styles.wrap}>
         <h2>What Our Clients Say</h2>
-        <a className={styles.rating} href="https://www.google.com/search?q=american+education+and+translation+services+%28aet%29+florida">
-          <span aria-hidden="true">★</span> 5.0 on Google · Read reviews
+        <a className={styles.rating} href={organizationFacts.googleReviews}>
+          <span aria-hidden="true">★</span> {organizationFacts.googleRating.toFixed(1)} on Google · Read reviews
         </a>
         <CardRail className={styles.cards} label="Client testimonials">
           {testimonials.map(([name, quote]) => <article key={name} data-rail-card>
@@ -234,6 +237,10 @@ export default async function CredentialEvaluationLanding() {
     <CampaignHeader />
     <main id="main-content" className={styles.page}>
       <Hero rush={rush} standard={turnaround(documentEvaluation[0])} />
+      <div id="trust" className={`${styles.wrap} ${styles.trust}`}>
+        <TrustBar reviewsHref="#reviews" />
+        <InstitutionCarousel variant="compact" />
+      </div>
       <section className={`${styles.wrap} ${styles.purposes}`}>
         <div>
           <h2>Evaluation of Educational Credentials for Every Purpose</h2>

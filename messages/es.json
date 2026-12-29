@@ -240,6 +240,8 @@
       "languages": "Combinaciones de idiomas",
       "languagesText": "Inglés, chino, español, francés, alemán, ruso, árabe y más.",
       "ata": "Miembro de ATA desde",
+      "memberSince": "Miembro desde {year}",
+      "bbbRating": "Calificación de BBB",
       "ataText": "Miembro de la Asociación Estadounidense de Traductores (ATA).",
       "bbb": "Better Business Bureau",
       "bbbText": "La máxima calificación de BBB. Nos comprometemos a ofrecer un servicio confiable, una comunicación clara y atención al cliente.",

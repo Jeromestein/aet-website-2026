@@ -57,3 +57,40 @@
   .embedded { padding: 28px 0; margin-bottom: 44px; }
   .embedded .heading, .embedded .footer { margin-inline: 16px; }
 }
+
+.compact { padding: 0; background: transparent; --logo-gap: 24px; }
+.compact .heading {
+  width: 100%;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.compact .heading::before, .compact .heading::after {
+  content: '';
+  height: 1px;
+  background: var(--line);
+  flex: 1;
+}
+.compact .heading h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  letter-spacing: -.015em;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.compact .card { width: 164px; height: 72px; }
+.compact .logo { width: 158px; height: 68px; }
+.compact .logo[data-format="emblem"] { width: 58px; height: 58px; }
+@media (prefers-reduced-motion: no-preference) {
+  .compact[data-ready="true"] .row:not(:focus) { min-width: 0; overflow: clip; }
+  .compact[data-ready="true"] .track { animation-duration: 108s; }
+}
+@media (max-width: 600px) {
+  .compact { --logo-gap: 18px; }
+  .compact .heading { gap: 10px; margin-bottom: 10px; }
+  .compact .heading h2 { font-size: 1rem; }
+  .compact .card { width: 138px; height: 60px; }
+  .compact .logo { width: 134px; height: 58px; }
+  .compact .logo[data-format="emblem"] { width: 50px; height: 50px; }
+}

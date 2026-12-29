@@ -514,6 +514,9 @@ These checks do not activate hosted Production.
   old URL redirects with campaign parameters. Check the unlinked logo, Irvine
   phone links, Apply Now, shared footer, in-page applications, both price tables,
   map, mobile card controls and FAQ toggles.
+- [x] Check the five trust facts, review anchor and compact 16-logo row on desktop
+  and mobile. Verify hover pause, keyboard scrolling and reduced motion. Confirm
+  the homepage, Evaluation and Expert Opinion Letters keep their two rows.
 
 ## AICE calendar — separate frontend preview
 

@@ -240,6 +240,8 @@
       "languages": "Language Pairs",
       "languagesText": "English, Chinese, Spanish, French, German, Russian, Arabic, and more.",
       "ata": "An ATA Member Since",
+      "memberSince": "Member Since {year}",
+      "bbbRating": "BBB Rating",
       "ataText": "Member of the American Translators Association.",
       "bbb": "Better Business Bureau",
       "bbbText": "BBB’s highest rating. We’re committed to dependable service, clear communication, and customer care.",

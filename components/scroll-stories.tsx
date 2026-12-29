@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/routing";
 import { renderContactReferences } from "@/lib/contact-html";
+import { organizationFacts } from "@/lib/organization";
 import applicationMethods from "@/content/application-methods.json";
 import methodStyles from "./application-methods.module.css";
 
@@ -15,12 +16,12 @@ import { FileCheck2, Globe2, GraduationCap, ShieldCheck, SquarePen, Star } from 
 function useFacts() {
   const t = useTranslations();
   return [
-  { value: "15+", title: t("home.facts.experience"), text: t("home.facts.experienceText"), Icon: GraduationCap },
-  { value: "100+", title: t("home.facts.languages"), text: t("home.facts.languagesText"), Icon: Globe2 },
-  { value: "2009", title: t("home.facts.ata"), text: t("home.facts.ataText"), Icon: FileCheck2, href: "https://www.atanet.org/member-directory/american-education-and-translation-services-llc/" },
-  { value: "A+", title: t("home.facts.bbb"), text: t("home.facts.bbbText"), Icon: ShieldCheck },
-  { value: "5", title: t("home.facts.reviews"), text: t("home.facts.reviewsText"), Icon: Star },
-];
+    { value: organizationFacts.yearsOfExperience, title: t("home.facts.experience"), text: t("home.facts.experienceText"), Icon: GraduationCap },
+    { value: organizationFacts.languagePairs, title: t("home.facts.languages"), text: t("home.facts.languagesText"), Icon: Globe2 },
+    { value: organizationFacts.ataMemberSince, title: t("home.facts.ata"), text: t("home.facts.ataText"), Icon: FileCheck2, href: organizationFacts.ataProfile },
+    { value: organizationFacts.bbbRating, title: t("home.facts.bbb"), text: t("home.facts.bbbText"), Icon: ShieldCheck },
+    { value: String(organizationFacts.googleRating), title: t("home.facts.reviews"), text: t("home.facts.reviewsText"), Icon: Star },
+  ];
 }
 
 function getImpactScrollRange(section: HTMLElement) {
@@ -106,9 +107,9 @@ export function ImpactStory() {
         {facts.map(({ value, title, text, Icon, href }, i) => <BenefitCard
           data-rail-card key={value} variant="story" value={value}
           title={href ? <a className="fact-link" href={href}>{title}</a> : title}
-          className={`impact-fact ${value === "2009" ? "wide-figure" : ""} ${i === active ? "is-active" : ""}`}
+          className={`impact-fact ${value === organizationFacts.ataMemberSince ? "wide-figure" : ""} ${i === active ? "is-active" : ""}`}
           aria-hidden={enhanced ? i !== active : undefined}
-          visual={value === "5" ? <div className="fact-review-stars" aria-hidden="true">{Array.from({ length: 5 }, (_, index) => <Star key={index} size={24} fill="currentColor" strokeWidth={1.2} />)}</div> : <Icon className="fact-icon" size={54} strokeWidth={1.1} aria-hidden="true" />}
+          visual={Icon === Star ? <div className="fact-review-stars" aria-hidden="true">{Array.from({ length: 5 }, (_, index) => <Star key={index} size={24} fill="currentColor" strokeWidth={1.2} />)}</div> : <Icon className="fact-icon" size={54} strokeWidth={1.1} aria-hidden="true" />}
         ><p>{text}</p></BenefitCard>)}
         <div className="story-dots" aria-label={t("home.facts.highlights")}>{facts.map((fact, i) => <button key={fact.value} type="button" aria-label={t("home.facts.show", { title: fact.title })} aria-pressed={active === i} onClick={() => select(i)}><span /></button>)}</div>
       </CardRail>

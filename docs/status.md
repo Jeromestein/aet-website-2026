@@ -243,7 +243,9 @@ The [English landing page](../content/evaluation/README.md#english-google-ads-pa
 at `/fce-google/` has a dedicated header with an unlinked AET logo,
 the Irvine phone number and Apply Now. It retains the shared footer, routes all
 calls to Irvine and opens the formal or preliminary service through the public link setting.
-It accepts campaign parameters without locale redirects
+The trust bar below the hero shares the five homepage facts and links the Google
+score to the page's reviews. A compact carousel shows the 16 homepage logos in one row.
+The page accepts campaign parameters without locale redirects
 and uses `noindex, follow`. [Local checks](migration-checklist.md#credential-evaluation-advertising)
 passed. Deployment and Google Ads activation remain separate.
 

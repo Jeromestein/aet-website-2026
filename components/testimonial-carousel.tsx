@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useRef } from "react";
+import { organizationFacts } from "@/lib/organization";
 import { RailControls } from "./rail-controls";
 import reviews from "./testimonials.json";
 import styles from "./testimonial-carousel.module.css";
@@ -21,10 +22,10 @@ export function TestimonialCarousel() {
         <div className={styles.googleRating}>
           <span className={styles.googleLabel}>{t("home.testimonials.google")}</span>
           <div className={styles.ratingScore} aria-label={t("home.testimonials.rating")}>
-            <strong aria-hidden="true">5.0</strong>
+            <strong aria-hidden="true">{organizationFacts.googleRating.toFixed(1)}</strong>
             <span className={styles.ratingStars} aria-hidden="true">★★★★★</span>
           </div>
-          <a href="https://www.google.com/search?q=american+education+and+translation+services+%28aet%29+florida" target="_blank" rel="noopener noreferrer" aria-label={t("home.testimonials.moreLabel")}>{t("home.testimonials.more")}
+          <a href={organizationFacts.googleReviews} target="_blank" rel="noopener noreferrer" aria-label={t("home.testimonials.moreLabel")}>{t("home.testimonials.more")}
           </a>
         </div>
       </div>

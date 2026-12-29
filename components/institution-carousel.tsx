@@ -11,25 +11,30 @@ import { useEffect, useState } from "react";
 import { homeInstitutions, type Institution } from "@/lib/institutions";
 import styles from "./institution-carousel.module.css";
 
-type Props = { id?: string; title?: string; institutions?: Institution[]; variant?: "home" | "embedded"; contactLabel?: string };
+type Props = { id?: string; title?: string; institutions?: Institution[]; variant?: "home" | "embedded" | "compact"; contactLabel?: string };
 
 export function InstitutionCarousel({ id = "institutions", title, institutions = homeInstitutions, variant = "home", contactLabel }: Props) {
   const midpoint = Math.ceil(institutions.length / 2);
-  const rows = [institutions.slice(0, midpoint), institutions.slice(midpoint)];
+  const compact = variant === "compact";
+  const rows = compact ? [institutions] : [institutions.slice(0, midpoint), institutions.slice(midpoint)];
   const embedded = variant === "embedded";
+  const layout = compact ? styles.compact : embedded ? styles.embedded : "";
+  const logoSizes = compact ? "(max-width: 600px) 134px, 158px" : "(max-width: 600px) 148px, 200px";
+  const emblemSizes = compact ? "(max-width: 600px) 50px, 58px" : "(max-width: 600px) 64px, 80px";
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const [ready, setReady] = useState(false);
   useEffect(() => { setReady(true); }, []);
 
   return (
-    <section id={id} className={`${styles.section} ${embedded ? styles.embedded : ""}`} aria-labelledby={`${id}-title`} data-ready={ready}>
+    <section id={id} className={`${styles.section} ${layout}`} aria-labelledby={`${id}-title`} data-ready={ready}>
       <div className={`wrap ${styles.heading}`}>
-        {!embedded && <span className="eyebrow">{t("home.institutions.eyebrow")}</span>}
+        {variant === "home" && <span className="eyebrow">{t("home.institutions.eyebrow")}</span>}
         <h2 id={`${id}-title`}>{title ?? t("home.institutions.title")}</h2>
-        {!embedded && <p>{t("home.institutions.text")}</p>}
+        {variant === "home" && <p>{t("home.institutions.text")}</p>}
       </div>
-      <div className={styles.carousel} role="group" aria-label={t("home.institutions.logos")} aria-roledescription={t("controls.carousel")}>
+      <div className={styles.carousel} role="group" aria-label={compact ? undefined : t("home.institutions.logos")}
+        aria-labelledby={compact ? `${id}-title` : undefined} aria-roledescription={t("controls.carousel")}>
         {rows.map((row, rowIndex) => (
           <div className={styles.row} key={rowIndex} tabIndex={0} role="group" aria-label={t("home.institutions.row", { number: rowIndex + 1 })}>
             <div className={styles.track}>
@@ -38,7 +43,7 @@ export function InstitutionCarousel({ id = "institutions", title, institutions =
                   {row.map((institution) => (
                     <li className={styles.card} key={institution.name} title={institution.name}>
                       <div className={styles.logo} data-format={institution.format}>
-                        <Image src={institution.src} alt={duplicate ? "" : institution.name} fill sizes={institution.format === "emblem" ? "(max-width: 600px) 64px, 80px" : "(max-width: 600px) 148px, 200px"} />
+                        <Image src={institution.src} alt={duplicate ? "" : institution.name} fill sizes={institution.format === "emblem" ? emblemSizes : logoSizes} />
                       </div>
                     </li>
                   ))}
@@ -48,11 +53,11 @@ export function InstitutionCarousel({ id = "institutions", title, institutions =
           </div>
         ))}
       </div>
-      <div className={`wrap ${styles.footer}`}>
+      {!compact && <div className={`wrap ${styles.footer}`}>
         {embedded ? <a className="text-link" href={contactPath(locale)}>{contactLabel} </a> : <p>{t("home.institutions.closing")}{" "}
           <a className="text-link" href={getPathname({ locale, href: '/institutions' })}>{t("home.institutions.explore")} </a>
         </p>}
-      </div>
+      </div>}
     </section>
   );
 }

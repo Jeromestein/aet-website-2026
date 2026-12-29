@@ -158,13 +158,19 @@ Use about 110px anchor clearance; compact header at ≤1200px and mobile Hero at
   Use vertical phone results, with complete catalog/links available without JavaScript.
   Inclusion does not guarantee acceptance.
 
-- **Institution carousel:** Shared 16-logo selection from `lib/institutions.ts`, two
-  rows of eight moving left-to-right, 72/80-second linear cycles. Evaluation uses its
-  own heading/compact layout. No white tiles, borders, shadows or visible pause button;
-  pause on hover/focus and hide duplicate groups from assistive tools. Reduced motion
-  uses native horizontal scrolling.
+- **Campaign trust bar** — Place the five homepage facts below the hero with open
+  space between items and no vertical dividers. On narrow screens, pair the first
+  four facts and give the Google rating its own row.
+  Use the on-page reviews as the rating link when available.
 
-- **Carousel dimensions:** Slots 232×112px desktop / 156×88px below 600px; square
+- **Institution carousel** — Use the shared 16 logos from `lib/institutions.ts`.
+  Home and embedded layouts use two rows of eight moving left to right on 72/80-second
+  cycles. The compact layout pairs a short heading with one 108-second row and omits
+  the introduction and footer. Keep all variants free of tiles, borders, shadows
+  and visible pause buttons. Pause on hover or focus and hide duplicate groups
+  from assistive tools. Reduced motion uses native horizontal scrolling.
+
+- **Home and embedded carousel dimensions:** Slots 232×112px desktop / 156×88px below 600px; square
   emblems max 80/64px. Contain without cropping. Section padding 72/40px; introduction
   gap 32/24px; row gap 12/8px. Mobile copy 16px/1.6; directory link on its own 44px-high
   line.
