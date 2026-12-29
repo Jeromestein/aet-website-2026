@@ -212,7 +212,8 @@ preserves migration history and acceptance evidence.
 - [x] Share the Blog article layout. Compare all 81 local pages for body, links,
   metadata and matching desktop/mobile contents. Check first-line numbering in
   both Boston articles, the report sample, CSLB AI and inquiry links, and pages
-  without contents.
+  without contents. Verify the education article’s lead image still opens
+  `/evaluation` and its separate caption links to Wallpapers.com on desktop and mobile.
 - [x] Verify [Vercel Web Analytics](development.md#analytics) locally on the
   localized homepage and English blog, including URL filtering and status exclusion.
 - [ ] After deployment, confirm one Vercel page view per public navigation
