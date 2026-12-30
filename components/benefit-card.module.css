@@ -1,4 +1,17 @@
 .card { background: linear-gradient(135deg, var(--surface), #e4eff9); border: 1px solid var(--line); box-shadow: 0 25px 70px #35597612; min-width: 0; }
+.liquid { position: relative; isolation: isolate; min-width: 0; overflow-wrap: anywhere; }
+.glass {
+  --glass-card-shadow: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+  border: 1px solid var(--line);
+  border-radius: inherit;
+  box-shadow: 0 4px 12px -6px rgb(27 48 68 / 16%);
+}
+.glass:not([data-glass-ready]) { backdrop-filter: blur(var(--glass-card-blur)); }
 .compact { border-radius: 28px; padding: 28px; overflow-wrap: anywhere; }
 .compact > svg { color: var(--accent); width: 32px; height: 32px; margin-bottom: 20px; }
 .compact > h3 { color: var(--ink); font-size: 20px; line-height: 1.4; margin: 0 0 16px; }

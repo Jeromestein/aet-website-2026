@@ -5,7 +5,12 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { RailControls } from "./rail-controls";
 
 /** Native scrolling remains available before hydration and without JavaScript. */
-export function CardRail({ children, className, label }: { children: ReactNode; className: string; label: string }) {
+export function CardRail({ children, className, label, showControls = true }: {
+  children: ReactNode;
+  className: string;
+  label: string;
+  showControls?: boolean;
+}) {
   const t = useTranslations();
   const id = useId();
   const rail = useRef<HTMLDivElement>(null);
@@ -20,13 +25,13 @@ export function CardRail({ children, className, label }: { children: ReactNode; 
 
   return <div className="rail-shell">
     <div ref={rail} id={id} className={`${className} card-rail`} role="region" aria-label={label} tabIndex={0}>{children}</div>
-    <RailControls
+    {showControls && <RailControls
       variant="cards"
       rail={rail}
       railId={id}
       className="rail-controls"
       previousLabel={t("controls.previous", { label })}
       nextLabel={t("controls.next", { label })}
-    />
+    />}
   </div>;
 }

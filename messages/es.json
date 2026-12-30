@@ -156,6 +156,27 @@
     "choose": "Elegir idioma",
     "label": "Idioma"
   },
+  "reportGuide": {
+    "title": "¿Qué informe necesita?",
+    "goal": "Su objetivo",
+    "report": "Informe que debe solicitar",
+    "price": "Precio",
+    "time": "Plazo estándar",
+    "from": "Desde {amount}",
+    "document": {
+      "goal": "Empleo o inmigración",
+      "report": "Evaluación documento por documento"
+    },
+    "course": {
+      "goal": "Ingreso a la universidad, licencia profesional o solicitud de evidencia de USCIS",
+      "report": "Evaluación curso por curso con GPA"
+    },
+    "expert": {
+      "goal": "Que se reconozca su experiencia laboral como parte de un título",
+      "report": "Evaluación de experiencia profesional"
+    },
+    "note": "Antes de hacer el pedido, consulte con la organización que recibirá su informe."
+  },
   "evaluationHero": {
     "title": "Evaluación de credenciales extranjeras para empleo, inmigración y estudios",
     "image": "Diplomas y expedientes académicos apilados sobre una carpeta azul marino",

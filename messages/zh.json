@@ -156,6 +156,27 @@
     "choose": "选择语言",
     "label": "语言"
   },
+  "reportGuide": {
+    "title": "您需要哪种评估报告？",
+    "goal": "评估用途",
+    "report": "建议申请的报告",
+    "price": "价格",
+    "time": "标准办理时间",
+    "from": "{amount} 起",
+    "document": {
+      "goal": "求职或移民",
+      "report": "逐份文件评估"
+    },
+    "course": {
+      "goal": "申请大学、考取执照或回应美国移民局（USCIS）的补件要求",
+      "report": "逐门课程评估（含 GPA）"
+    },
+    "expert": {
+      "goal": "将工作经验计入学位等效评估",
+      "report": "专业经验评估"
+    },
+    "note": "下单前，请先向接收报告的机构确认所需的报告类型。"
+  },
   "evaluationHero": {
     "title": "海外学历认证，助您求职、移民和升学",
     "image": "深蓝色文件夹上叠放的毕业证书和成绩单",

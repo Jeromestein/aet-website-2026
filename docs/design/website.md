@@ -144,6 +144,11 @@ between figures/labels and keep explanations 16px. Widen cards instead of shrink
   to the asymmetric card outline, keeping text and focus rings outside the
   optical layer. Put comparisons in localized tables and standalone promises
   in cards without duplicating source prose.
+- Use the liquid `BenefitCard` variant for Evaluation types and Why Choose AET.
+  Give each group four equal columns on desktop. Keep the short application
+  descriptions and follow the types with a goal-based report guide using the Pricing
+  table layout and standard rates. Keep the receiving-organization reminder
+  below the table.
 - Homepage/Evaluation share Online/Email tabs, Online selected. Online explains
   contact and service → report and processing time → purpose and submission →
   Status upload. Email keeps three legacy steps, form PDF and office links.
@@ -188,7 +193,8 @@ Use about 110px anchor clearance; compact header at ≤1200px and mobile Hero at
 - **Peer-card rails at ≤760px:** Services, facts, testimonials, Online steps, report
   types and benefits: 85–90% card width, 16px gap, next-card cue and enough end padding.
   Featured evaluation card stays full width. Native horizontal overflow, `x proximity`
-  snap, start alignment, DOM order, keyboard access and labeled controls. Never autoplay
+  snap, start alignment, DOM order and keyboard access. Omit arrows and counters
+  on Evaluation types and benefits. Keep other controls labeled. Never autoplay
   or capture vertical gestures. No truncation; focused actions scroll into view.
 
 - **Vertical reading:** Hero, forms, document requirements, FAQs, footer and Email

@@ -587,13 +587,25 @@ These checks do not activate hosted Production.
 - [x] Reuse the homepage Liquid Glass application link in the Evaluation
   hero. Verify the localized labels on narrow screens and confirm that
   the button opens the form with Credential Evaluation selected.
+- [x] Check all three Evaluation locales for unlinked definition terms,
+  the five AI links below the blog list and the California contractor
+  guide below the fees, before shipping options.
+- [x] Verify the shared Apply Now button below the Evaluation definition,
+  preserve the other two quote links, and check the combined report types
+  and selection link on desktop and mobile.
 - [x] Restore the four [evaluation guides](migration-blog-inventory.md#restored-evaluation-guides)
   and link the 2026 ten-agency article. Check all six links on Evaluation
   and Expert Opinion Letters in all three languages, the four introductory
   links, related articles, mobile contents and redirects from old URLs.
+- [x] Check the four compact evaluation cards and the three-row report
+  guide in all three languages. Compare prices and turnaround with Pricing.
+  Verify mobile navigation, the report anchors and the reminder below the table.
 - [x] Verify the six Evaluation fee summaries and 22 rate rows locally in
   English, Chinese and Spanish on desktop and mobile. Check independent
   keyboard toggles, rush cutoffs, pre-evaluation fees and phone clearance.
+- [x] Verify four equal-width Liquid Glass cards per row for Evaluation types
+  and Why Choose AET across locales. Check mobile scrolling without arrows
+  or counters and preserve the Chinese and Spanish comparisons.
 - [x] Use Liquid Glass from first paint across public headers, service menus
   and language menus. Check delayed scripts, native disclosures without
   JavaScript, reduced motion, short windows, localized links, Escape and

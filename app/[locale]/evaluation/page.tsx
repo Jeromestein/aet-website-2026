@@ -15,25 +15,28 @@ import { InstitutionCarousel } from '@/components/institution-carousel';
 import { TestimonialCarousel } from '@/components/testimonial-carousel';
 import { CardRail } from '@/components/card-rail';
 import { BenefitCard } from '@/components/benefit-card';
+import { ApplyNowLink } from '@/components/ui/home-action';
 import { ShippingOptions } from '@/components/pricing/shipping-options';
 import { EvaluationFees } from '@/components/pricing/evaluation-fees';
-import { evaluationContent } from '@/lib/evaluation';
-import { documentEvaluationStandard, evaluationExtraCopy } from '@/lib/pricing';
+import { evaluationContent, evaluationFeeGroups } from '@/lib/evaluation';
+import { evaluationGroups, documentEvaluationStandard, evaluationExtraCopy } from '@/lib/pricing';
 import { cslbBlogPath, cslbEntry } from '@/lib/cslb';
-import { formatMoney, formatPrice } from '@/lib/pricing-format';
+import { formatMoney, formatPrice, formatTurnaround } from '@/lib/pricing-format';
 import { TOTAL_CENTS } from '@/lib/preeval/domain';
 import styles from '@/components/service/service-page.module.css';
+import pricingStyles from '@/components/pricing/pricing.module.css';
 import cslbStyles from '@/components/service/cslb.module.css';
 
 type Props = { params: Promise<{ locale: string }> };
 
-const reportTypes = [
-  { Icon: GraduationCap, id: 'document-by-document' },
-  { Icon: ListOrdered, id: 'course-by-course' },
-  { Icon: BriefcaseBusiness },
-  { Icon: FileCheck2 },
-];
+const reportTypes = {
+  document: { Icon: GraduationCap, id: 'document-by-document' },
+  course: { Icon: ListOrdered, id: 'course-by-course' },
+  expert: { Icon: BriefcaseBusiness, id: undefined },
+  position: { Icon: FileCheck2, id: undefined },
+};
 const benefitIcons = [BriefcaseBusiness, CreditCard, Clock3, ShieldCheck];
+const guideRates = evaluationFeeGroups.filter(({ id }) => id !== 'position');
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -48,6 +51,7 @@ export default async function EvaluationPage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations();
   const pricing = await getTranslations('pricing');
+  const guide = await getTranslations('reportGuide');
   const c = evaluationContent[locale];
   const application = publicApplicationHref(locale, 'evaluation');
   const cslb = cslbEntry[locale];
@@ -82,28 +86,52 @@ export default async function EvaluationPage({ params }: Props) {
     <ServiceStructuredData service={'evaluation'} locale={locale} />
           <section id="define" aria-labelledby="define-title" className={styles.section}>
             <h2 id="define-title">{c.define.title}</h2><Copy html={c.define.html} />
-            <aside className={cslbStyles.entry} aria-labelledby="cslb-guide-title">
-              <h3 id="cslb-guide-title">{cslb.title}</h3><p>{cslb.body}</p>
-              <a href={cslbBlogPath}>{cslb.action}<ArrowRight size={18} aria-hidden="true" /></a>
-            </aside>
+            <ApplyNowLink href={application} />
           </section>
           <div className={styles.section}>
             <ProcessStory applicationHref={application} id="steps" variant="embedded" />
             <Copy html={applicationContentLinks(c.applicationNotesHtml, locale)} className={styles.applicationNotes} />
           </div>
-          <section id="service" aria-labelledby="service-title" className={styles.section}>
+          <section id="service" aria-labelledby="service-title" className={`${styles.section} ${styles.reportTypes}`}>
             <h2 id="service-title">{c.types.title}</h2>
-            <CardRail className={styles.cards} label={c.types.title}>{c.types.items.map((item, i) => {
-              const { Icon, id } = reportTypes[i];
-              return <article id={id} data-rail-card className={styles.card} key={item.title}><Icon size={30} aria-hidden="true" /><h3>{item.title}</h3><Copy html={item.html} /></article>;
+            <CardRail className={styles.compactCards} label={c.types.title} showControls={false}>{evaluationGroups.map(({ id: service }) => {
+              const { Icon, id } = reportTypes[service];
+              return <BenefitCard id={id} data-rail-card key={service} variant="liquid"
+                title={c.types.titles[service]} visual={<Icon aria-hidden="true" />}>
+                <p>{t(`evaluationApplication.serviceNotes.${service}`)}</p>
+              </BenefitCard>;
             })}</CardRail>
+          </section>
+          <section id="report-guide" aria-labelledby="report-guide-title" className={`${styles.section} ${styles.reportGuide}`}>
+            <h2 id="report-guide-title">{guide('title')}</h2>
+            <div className={pricingStyles.tableWrap}>
+              <table aria-labelledby="report-guide-title" className={pricingStyles.table}>
+                <thead><tr>
+                  <th scope="col">{guide('goal')}</th>
+                  <th scope="col">{guide('report')}</th>
+                  <th scope="col">{guide('price')}</th>
+                  <th scope="col">{guide('time')}</th>
+                </tr></thead>
+                <tbody>{guideRates.map(({ id, price, turnaround }) => (
+                  <tr key={id}>
+                    <th scope="row">{guide(`${id}.goal`)}</th>
+                    <td data-label={guide('report')}>{guide(`${id}.report`)}</td>
+                    <td data-label={guide('price')} className={pricingStyles.price}>
+                      {guide('from', { amount: formatPrice(price, locale, pricing) })}
+                    </td>
+                    <td data-label={guide('time')}>{formatTurnaround(turnaround, pricing)}</td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+            <p className={pricingStyles.note}>{guide('note')}</p>
           </section>
           <section id="aet" aria-labelledby="aet-title" className={styles.section}>
             <h2 id="aet-title">{c.why.title}</h2>
-            <CardRail className={styles.benefits} label={c.why.title}>
-              {c.why.rows.filter(row => c.why.columns.length === 1 || row.values.length === 1).map(row => {
-                const Icon = benefitIcons[c.why.rows.indexOf(row)];
-                return <BenefitCard data-rail-card key={row.label} title={row.label} visual={<Icon aria-hidden="true" />}>
+            <CardRail className={styles.compactCards} label={c.why.title} showControls={false}>
+              {c.why.rows.map((row, index) => {
+                const Icon = benefitIcons[index];
+                return <BenefitCard data-rail-card key={row.label} variant="liquid" title={row.label} visual={<Icon aria-hidden="true" />}>
                   <Copy html={copy(row.values[0])} />
                 </BenefitCard>;
               })}
@@ -120,6 +148,10 @@ export default async function EvaluationPage({ params }: Props) {
             <h2 id="price-title">{c.fees.title}</h2>
             <EvaluationFees />
             <a className="button" href={getPathname({ locale, href: '/pricing' })}>{pricing('title')}</a>
+            <aside className={cslbStyles.entry} aria-labelledby="cslb-guide-title">
+              <h3 id="cslb-guide-title">{cslb.title}</h3><p>{cslb.body}</p>
+              <a href={cslbBlogPath}>{cslb.action}<ArrowRight size={18} aria-hidden="true" /></a>
+            </aside>
           </section>
           <ShippingOptions><Copy html={c.shipping.noteHtml} /></ShippingOptions>
           <section id="blog-list" aria-labelledby="blog-title" className={styles.section}>

@@ -40,12 +40,24 @@ Its application button uses the same tinted Liquid Glass link as the
 homepage hero and retains the service-specific label.
 The $19.88 link below the actions opens the localized application with
 pre-evaluation selected.
+The definition keeps both terms in bold without Wikipedia links and ends
+with the header's Apply Now button. A single index entry covers the
+evaluation types and report guide. The California contractor guide follows
+the fee tables and pricing link.
 Evaluation and Expert Opinion Letters link to the same six English guides
 in all three languages. The Evaluation introduction also links to four of
-the guides.
+the guides. The five AI summary links follow the article list.
+
+Evaluation types and Why Choose AET each use four equal-width Liquid Glass
+cards on desktop. Both rows scroll horizontally on mobile without arrows
+or counters.
+The report guide compares three common goals using standard prices and
+turnaround times from the same catalog as Pricing.
 On Evaluation, the six [fee tables](../components/pricing/evaluation-fees.tsx)
 open independently. Each summary shows the starting or fixed fee and the
 corresponding turnaround or report format. Pricing keeps its tables open.
+Why Choose AET shows four benefit cards in every language, with the
+existing WES/ECE comparison below them in Chinese and Spanish.
 
 The local homepage lists pre-evaluation results within 24 hours at less than
 20% of the cost of a Credential Evaluation. The Evaluation rate table still

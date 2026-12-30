@@ -156,6 +156,27 @@
     "choose": "Choose language",
     "label": "Language"
   },
+  "reportGuide": {
+    "title": "Which report do you need?",
+    "goal": "Your goal",
+    "report": "Report to order",
+    "price": "Price",
+    "time": "Standard time",
+    "from": "From {amount}",
+    "document": {
+      "goal": "Job or immigration",
+      "report": "Document-by-document"
+    },
+    "course": {
+      "goal": "College, licensing or a USCIS request for evidence",
+      "report": "Course-by-course with GPA"
+    },
+    "expert": {
+      "goal": "Work experience counted toward a degree",
+      "report": "Professional experience evaluation"
+    },
+    "note": "Check with the organization receiving your report before you order."
+  },
   "evaluationHero": {
     "title": "Foreign Credential Evaluation for Jobs, Immigration and Schools",
     "image": "Diplomas and academic transcripts stacked on a navy folder",
