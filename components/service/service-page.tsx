@@ -26,11 +26,12 @@ export async function ServicePage({ path, locale, title, titleLang, label, eyebr
   nav: readonly PageIndexItem[]; actions: HeroAction[]; children: ReactNode;
 }) {
   const t = await getTranslations();
+  const guide = path === '/evaluation' || path === '/certified-translation';
   return <>
     <BreadcrumbStructuredData path={path} locale={locale} title={label} />
     <a className="skip-link" href="#main-content">{t('home.skip')}</a>
     <Navigation />
-    <main id="main-content" className={styles.page} data-service-path={path}>
+    <main id="main-content" className={styles.page} data-service-path={path} data-service-guide={guide || undefined}>
       <header className={styles.hero}>
         <div className={heroImage ? `wrap ${styles.heroGrid}` : 'wrap'}>
           <div className={styles.heroInner}>
@@ -56,7 +57,7 @@ export async function ServicePage({ path, locale, title, titleLang, label, eyebr
       <div className={`wrap ${styles.layout}`}>
         <nav className={styles.index} aria-label={t('pricing.onPage')}>
           <PageIndexHeading>{t('pricing.onPage')}</PageIndexHeading>
-          <PageIndexList items={nav} numbered mobileChips trackSection={path === '/evaluation'} />
+          <PageIndexList items={nav} numbered mobileChips trackSection={guide} />
         </nav>
         <div className={styles.content}>{children}</div>
       </div>

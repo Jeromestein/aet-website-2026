@@ -7,16 +7,27 @@ Imported September 29, 2026 from the local legacy website at
 - `zh.json`: `e-notarized-content-zh.html` and `e-notarized-zh.php` metadata.
 - `es.json`: `e-notarized-content-es.html` and `e-notarized-es.php` metadata.
 
+## Service guide
+
+The page index matches the “What Is Certified Translation?” heading. All
+locales keep the four original definition items and summarize PDF and signed
+hardcopy delivery in one sentence. The quote buttons lead to `#apply`, where
+the five U.S. office addresses come from [Contact](../../lib/contact.ts).
+Visitors email scans and agree on the price and delivery date before payment.
+
 The shared carousel uses twelve undated [translation reviews](../../components/testimonials.json)
 with the original Google profile images. The page retains its localized heading.
 
-Definitions, formats, uses, benefits, application instructions, coverage, languages,
-and all four FAQ answers retain each source's wording after whitespace and markup
-normalization. Source statements about acceptance, notarization, PDF/paper formats,
-ATA membership, experience and office coverage are retained historical claims,
-not newly verified business or legal guidance. Retained internal links use current local routes
-and the active interface locale. The source's commented online application is omitted;
-the page uses its active choose-office, email-documents, and payment instructions.
+The [BBB profile](https://www.bbb.org/us/ca/irvine/profile/translators/american-education-and-translation-services-corp-1126-1000124199)
+reported 17 years in business on December 30, 2026. Review that figure at the
+August anniversary. The [ATA certificate](../../public/images/certified-ata.jpg)
+records membership since 2009. The USCIS answer summarizes the
+[USCIS Policy Manual](https://www.uscis.gov/node/89011) and leaves acceptance
+to the receiving agency.
+
+The ten featured languages prioritize South Asia, the Philippines, South
+America and Africa. The regional disclosure lists the remaining examples.
+English is omitted. The order reflects the owner's service priorities.
 
 ## Shared catalog exceptions
 
@@ -35,7 +46,7 @@ comments. Link targets use localized internal routes, external references or loc
 links use noopener/noreferrer; images have dimensions, alternative text and lazy
 loading. This renderer must never accept user-submitted HTML.
 
-Three sample PDFs are unchanged copies in `public/down/`:
+The pricing section links to three unchanged sample PDFs in `public/down/`:
 `BachelorDegreeCertificate.pdf`, `MarriageCertificate.pdf`, `BirthCertificate.pdf`.
 `public/images/USAMAP.png` is copied unchanged; legacy `images/ata.jpg` is copied
 as `public/images/certified-ata.jpg` to preserve the existing homepage image.

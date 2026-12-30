@@ -1,3 +1,6 @@
+/* Avoid an in-flight smooth scroll to a stale, pre-font fragment position. */
+html:has(.list[data-initial]) { scroll-behavior: auto; }
+
 .heading {
   margin: 0 0 16px;
   font-size: 16px;

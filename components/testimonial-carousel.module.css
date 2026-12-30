@@ -39,8 +39,8 @@
 .embedded { margin-bottom: 48px; }
 .embedded .heading h2 { font-size: clamp(27px, 3vw, 38px); line-height: 1.25; letter-spacing: -.025em; }
 .embedded .card { padding: 28px; border-radius: 22px; }
-[data-service-path="/evaluation"] .googleSummary { border: 0; padding-top: 0; }
-[data-service-path="/evaluation"] .googleRating { border: 0; padding-left: 0; width: auto; }
+[data-service-guide] .googleSummary { border: 0; padding-top: 0; }
+[data-service-guide] .googleRating { border: 0; padding-left: 0; width: auto; }
 .embedded .person { margin-bottom: 20px; }
 @media (width > 760px) {
   .slide { container-type: inline-size; }
@@ -76,3 +76,5 @@
 }
 
 .reviewNote { margin-top: 16px; font-size: .75rem; color: var(--muted); line-height: 1.5; }
+[data-service-path="/certified-translation"] .card { display: flex; flex-direction: column; }
+[data-service-path="/certified-translation"] .reviewNote { margin-top: auto; padding-top: 16px; }

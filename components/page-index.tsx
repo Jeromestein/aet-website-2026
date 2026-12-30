@@ -44,7 +44,8 @@ export function PageIndexList({ items, numbered, mobileChips, lang, trackSection
 
   let section = 0;
   return (
-    <ol className={mobileChips ? `${styles.list} ${styles.mobileChips}` : styles.list} lang={lang} data-track={trackSection}>
+    <ol className={mobileChips ? `${styles.list} ${styles.mobileChips}` : styles.list} lang={lang}
+      data-track={trackSection} data-initial={(trackSection && !current) || undefined}>
       {items.map(({ id, label, child }) => {
         if (!child) section++;
         return (

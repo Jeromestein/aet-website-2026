@@ -1,7 +1,7 @@
 {
   "source": "e-notarized-content-zh.html",
   "title": "AET认证翻译服务",
-  "description": "快速、廉价、实惠的认证翻译服务。100多种语言，超过十年的经验，ATA会员。美国教育和翻译服务。",
+  "description": "查看学位证、成绩单、出生证明等文件的认证翻译价格、交付方式和译件样本，发送文件即可获取免费报价。",
   "nav": [
     {
       "id": "define",
@@ -13,7 +13,7 @@
     },
     {
       "id": "aet",
-      "label": "为什么选择AET？"
+      "label": "为什么选择 AET？"
     },
     {
       "id": "testimonials",
@@ -21,19 +21,19 @@
     },
     {
       "id": "price",
-      "label": "常见文件价格"
+      "label": "价格与样本"
     },
     {
       "id": "apply",
-      "label": "如何申请？"
+      "label": "获取报价"
     },
     {
       "id": "areas",
-      "label": "服务区域"
+      "label": "服务地区"
     },
     {
       "id": "langs",
-      "label": "语言服务"
+      "label": "翻译语种"
     },
     {
       "id": "faq",
@@ -42,35 +42,44 @@
   ],
   "define": {
     "title": "什么是认证翻译？",
-    "html": "<p> <strong>认证翻译</strong>由以下部分组成：<br/> 1) 源语言（原文）文本；<br/> 2) 目标语言（译文）文本；<br/> 3) 证明翻译者或翻译公司代表认为目标语言文本是源语言文本准确完整翻译的声明，由翻译者或翻译公司代表签署。有时此声明的标题为\"准确性证书\"或\"两份文件具有相同含义的声明\"。ATA认证翻译者可以在公证声明上附上他们的认证印章；<br/> 4) 公证员公证。 <br/><br/> <a href=\"/contact\"><b>联系我们</b></a>获取免费报价！ </p> <h3>认证翻译的形式</h3> <p> 1) 官方认证翻译必须是纸质原件，附带所有原件签名和印章。只有纸质原件保证被所有机构接受。客户可以通过邮件或亲自前往办公室领取纸质版本。<br/> 2) PDF版本。PDF版本同样带有所有签名和印章。然而，它仅被视为副本，而不是原件。大多数机构在提交时需要打印成纸张。AET通过邮件发送PDF版本。<br/> 3) 纸质副本。与PDF版本在法律效力方面相似。 </p>"
+    "html": "<p><strong>认证翻译</strong>由以下部分组成：</p><ol><li>源语言（原文）文本。</li><li>目标语言（译文）文本。</li><li>证明翻译者或翻译公司代表认为目标语言文本是源语言文本准确完整翻译的声明，由翻译者或翻译公司代表签署。有时此声明的标题为\"准确性证书\"或\"两份文件具有相同含义的声明\"。ATA认证翻译者可以在公证声明上附上他们的认证印章。</li><li>公证员公证。</li></ol>",
+    "formats": "您可选择通过邮件接收 PDF、通过邮寄接收签字纸质原件，或两者都要。"
   },
   "use": {
-    "title": "为什么需要认证翻译？",
-    "html": "<p> 您可能需要认证翻译用于以下目的或其他用途： <br/> <strong>移民服务：</strong> 美国公民及移民服务局（USCIS）要求为签证、移民和海关目的翻译外国文件，如出生证明、结婚许可证和离婚证书。<br/><br/><strong>学术机构：</strong>大多数大学、学院和学历评估机构要求将文凭或成绩单进行认证翻译，作为录取程序的一部分。<br/><br/><strong>其他美国联邦和州机构： </strong> 示例包括护照局、州执照部、机动车管理局和县书记员办公室。 <br/><br/><a href=\"/contact\"><b>联系我们</b></a>获取免费报价！ </p>"
-  },
-  "areas": {
-    "title": "认证翻译服务区域",
-    "html": "<p> 美国教育和翻译服务（AET）在美国迈阿密、波士顿、旧金山、洛杉矶和纽约设有本地办公室。通过互联网和邮件，AET还向所有美国领土（实际上是全世界）提供可靠便捷的认证翻译服务，例如芝加哥、华盛顿特区、费城、巴尔的摩、克利夫兰、匹兹堡、休斯顿、西雅图、达拉斯、底特律等等。 </p> <p> <a href=\"https://geology.com/world/the-united-states-of-america-satellite-image.shtml\"><img alt=\"美国地图\" height=\"713\" loading=\"lazy\" src=\"/images/USAMAP.png\" width=\"1104\"/></a> </p>"
-  },
-  "langs": {
-    "title": "我们服务的语言",
-    "html": "<p> <strong>欧洲语言：</strong><br/><br/> 英语、德语、法语、西班牙语、葡萄牙语、意大利语、瑞典语、挪威语、芬兰语、俄语、乌克兰语、保加利亚语、罗马尼亚语、荷兰语、丹麦语、希腊语、捷克语、克罗地亚语、波兰语、斯洛伐克语、塞尔维亚语、斯洛文尼亚语、亚美尼亚语...<br/><br/> <strong>亚洲语言：</strong><br/><br/> 中文、日语、韩语、泰语、越南语、高棉语、老挝语、尼泊尔语、他加禄语、马来语、印尼语、印地语、旁遮普语、古吉拉特语、孟加拉语、普什图语、孟加拉语、马拉地语、阿萨姆语、卡纳达语、奥里亚语、泰米尔语、达里语、泰卢固语...<br/><br/> <strong>非洲语言：</strong><br/><br/> 南非语、阿姆哈拉语、柏柏尔语、马达加斯加语、奥罗莫语、塞索托语、绍纳语、索马里语、斯瓦希里语、茨瓦纳语、科萨语、约鲁巴语...<br/><br/> <strong>中东语言：</strong><br/><br/> 阿拉伯语、波斯语、希伯来语、土耳其语、库尔德语、乌尔都语...<br/><br/> <strong>美洲语言：</strong><br/><br/> 海地克里奥尔语、巴西葡萄牙语...<br/><br/> 我们为全球超过100种语言提供翻译服务。以上仅是我们提供的一些语言的选集。 </p>"
-  },
-  "why": {
-    "title": "为什么选择AET？",
-    "html": "<p> <a href=\"https://www.atanet.org/member-directory/american-education-and-translation-services-llc/\"> <img alt=\"American Translators Association membership certificate\" height=\"382\" loading=\"lazy\" src=\"/images/certified-ata.jpg\" width=\"500\"/></a>自2009年成为美国翻译协会（ATA）成员以来，我们已经有近15年的认证翻译经验。每一年我们向USCIS、DMV/RMV、法院、保险公司、银行、学院、医院、美国和外国政府等机构提交数千份认证翻译，100%都被接受。 <br/><br/>右侧图片是 <a href=\"https://www.atanet.org/member-directory/american-education-and-translation-services-llc/\">ATA</a> 颁发的证书。 <br/><br/><a href=\"/contact\"><b>联系我们</b></a>获取免费报价！<br/><br/>我们脱颖而出的特点： </p>",
+    "title": "哪些情况需要认证翻译？",
     "cards": [
       {
-        "title": "经验丰富的员工",
-        "html": "准确翻译<br/>精心设计的文件"
+        "title": "移民申请",
+        "body": "向美国移民局（USCIS）提交申请时，可能需要出生证明、结婚证或离婚证明的英文认证译件。"
       },
       {
-        "title": "便捷流程",
-        "html": "在线申请和支付<br/>邮寄交付"
+        "title": "入学申请",
+        "body": "申请学校或办理学历评估时，学校和评估机构可能要求提供学位证、毕业证或成绩单的认证译件。"
       },
       {
-        "title": "快速服务",
-        "html": "大多数文件在3个工作日内完成<br/><a href=\"/#stories\">满意的客户</a>"
+        "title": "政府部门办事",
+        "body": "办理护照、职业执照或驾照时，受理部门可能要求提供身份证明或相关证照的认证译件。"
+      }
+    ]
+  },
+  "why": {
+    "title": "为什么选择 AET？",
+    "intro": "AET 拥有 17 年文件翻译经验，服务涵盖移民、升学和职业执照申请。自 {year} 年起，AET 一直是美国翻译协会（ATA）会员。",
+    "certificate": "AET 的美国翻译协会会员证书",
+    "profile": "查看 AET 的 ATA 会员资料",
+    "benefits": "我们的优势",
+    "cards": [
+      {
+        "title": "专业译员",
+        "body": "译员对照原件，逐项核对姓名、日期和专业术语。"
+      },
+      {
+        "title": "交付方式灵活",
+        "body": "邮件发送文件，在线付款。可选 PDF、签字纸质原件，或同时接收两种版本。"
+      },
+      {
+        "title": "交付时间明确",
+        "body": "常见文件通常需要 {time}。付款前，我们会与您确认交付日期。"
       }
     ]
   },
@@ -78,53 +87,126 @@
     "title": "客户如何评价我们的翻译服务"
   },
   "fees": {
-    "title": "常见文件估价",
-    "html": "<p>额外认证副本 （不含邮寄费）</p><p>请向我们的工作人员索取报价（价格取决于字数和语言）</p>如果您的文件只需要翻译，请查看 <a href=\"/general-translation\">翻译服务</a>。 <p> <strong>注意：</strong>以上列出的价格仅为估价，仅供参考。AET只能在看到实际文件后给出确切报价。请随时致电或发送邮件至我们的 <a href=\"/contact#miami\" rel=\"noopener noreferrer\" target=\"_blank\">迈阿密办公室</a>、 <a href=\"/contact#sf\" rel=\"noopener noreferrer\" target=\"_blank\">旧金山办公室</a>、 <a href=\"/contact#boston\" rel=\"noopener noreferrer\" target=\"_blank\">波士顿办公室</a>、 <a href=\"/contact#la\" rel=\"noopener noreferrer\" target=\"_blank\">洛杉矶办公室</a> 或 <a href=\"/contact#nyc\" rel=\"noopener noreferrer\" target=\"_blank\">纽约办公室</a>获取更多信息。 </p>"
+    "title": "认证翻译价格",
+    "hardcopy": "额外纸质副本",
+    "note": "费用取决于语种和字数。我们查看文件后会确认准确报价，邮费另计。",
+    "general": "无需认证？",
+    "link": "了解普通翻译服务",
+    "samples": "认证译件样本（PDF）",
+    "documents": [
+      "中文学位证",
+      "中文结婚证",
+      "旁遮普语出生证明"
+    ]
   },
   "apply": {
-    "title": "如何申请认证翻译？",
+    "title": "获取免费翻译报价",
     "cards": [
       {
-        "title": "1. 选择办公室",
-        "html": "<p> 根据您的位置和偏好，请选择 <a href=\"/contact#miami\" rel=\"noopener noreferrer\" target=\"_blank\">迈阿密办公室</a>、 <a href=\"/contact#sf\" rel=\"noopener noreferrer\" target=\"_blank\">旧金山办公室</a>、 <a href=\"/contact#boston\" rel=\"noopener noreferrer\" target=\"_blank\">波士顿办公室</a>、 <a href=\"/contact#la\" rel=\"noopener noreferrer\" target=\"_blank\">洛杉矶办公室</a> 或 <a href=\"/contact#nyc\" rel=\"noopener noreferrer\" target=\"_blank\">纽约办公室</a>。 </p>"
+        "title": "邮件发送文件",
+        "body": "选择下方任一办公室，将每页文件的清晰照片或扫描件发至对应邮箱，并附上联系方式及姓名拼写。"
       },
       {
-        "title": "2. 发送邮件至选择的办公室",
-        "html": "<p> 发送文件、您的联系信息、任何难以辨认的内容、是否需要额外纸质副本/PDF副本、是否需要加急服务、邮寄选项。 </p>"
+        "title": "确认价格和交期",
+        "body": "请注明截止日期和交付方式。我们会通过邮件回复准确报价、交付日期和付款方式。"
       },
       {
-        "title": "3. 提交付款",
-        "html": "<p> AET将回复价格、处理时间和付款选项。一旦您的付款到位，AET将立即开始翻译。 </p>"
+        "title": "接收认证译件",
+        "body": "付款后我们开始翻译，按您的选择发送 PDF、邮寄签字纸质原件，或同时提供两种版本。"
+      }
+    ],
+    "email": "选择办公室，发送邮件询价",
+    "subject": "认证翻译询价"
+  },
+  "shipping": {
+    "html": "<p>美国境内使用带追踪号的 USPS 寄送服务时，如邮件丢失，我们会免费补寄。国际邮件如需补寄，须重新支付邮费。</p>"
+  },
+  "areas": {
+    "title": "服务地区",
+    "body": "AET 在美国设有五个办公室，可通过电子邮件和邮寄为全美及海外客户提供服务，覆盖芝加哥、华盛顿特区、费城、巴尔的摩、克利夫兰、匹兹堡、休斯敦、西雅图、达拉斯、底特律等城市。",
+    "link": "查看办公室地址"
+  },
+  "langs": {
+    "title": "翻译语种",
+    "common": [
+      "印地语",
+      "旁遮普语",
+      "孟加拉语",
+      "乌尔都语",
+      "他加禄语",
+      "西班牙语",
+      "巴西葡萄牙语",
+      "斯瓦希里语",
+      "阿姆哈拉语",
+      "约鲁巴语"
+    ],
+    "more": "按地区查看更多语种",
+    "groups": [
+      {
+        "name": "南亚",
+        "languages": "泰米尔语、泰卢固语、古吉拉特语、马拉地语、尼泊尔语、卡纳达语、阿萨姆语、奥里亚语、普什图语、达里语"
+      },
+      {
+        "name": "非洲",
+        "languages": "南非语、柏柏尔语、马达加斯加语、奥罗莫语、塞索托语、绍纳语、索马里语、茨瓦纳语、科萨语"
+      },
+      {
+        "name": "美洲",
+        "languages": "海地克里奥尔语"
+      },
+      {
+        "name": "东亚及东南亚",
+        "languages": "中文、韩语、越南语、泰语、印尼语、马来语、高棉语、老挝语、日语"
+      },
+      {
+        "name": "中东",
+        "languages": "阿拉伯语、波斯语、希伯来语、土耳其语、库尔德语"
+      },
+      {
+        "name": "欧洲",
+        "languages": "葡萄牙语、法语、德语、意大利语、俄语、瑞典语、挪威语、芬兰语、乌克兰语、保加利亚语、罗马尼亚语、荷兰语、丹麦语、希腊语、捷克语、克罗地亚语、波兰语、斯洛伐克语、塞尔维亚语、斯洛文尼亚语、亚美尼亚语"
       }
     ]
   },
-  "shipping": {
-    "html": "<p> <strong>注意：</strong>对于国内邮寄，如果您选择的邮寄选项提供USPS跟踪号码，AET将在包裹丢失时免费发送翻译文件的第二份副本。对于国际邮寄，如果包裹丢失，AET将再次收取邮寄费用。感谢您的理解。 </p>"
-  },
   "faq": {
     "title": "常见问题",
+    "source": "查看 USCIS 翻译要求",
     "items": [
       {
+        "id": "faq-price",
+        "question": "认证翻译如何收费？",
+        "answer": "常见文件的认证翻译费用为 {price} 起。总价取决于语种、字数、副本数量和邮寄方式。请通过邮件发送文件，获取准确报价。"
+      },
+      {
+        "id": "faq-rush",
+        "question": "可以加急吗？",
+        "answer": "请在发送文件时注明截止日期。我们会在您付款前确认能否加急及相应费用。"
+      },
+      {
+        "id": "faq-uscis",
+        "question": "美国移民局（USCIS）会接受认证译件吗？",
+        "answer": "USCIS 要求外语文件附完整英文译文。译员须声明自己具备将该语种译为英文的能力，并确认译文完整、准确。询价时请注明用于 USCIS 申请，以便我们准备相应证明。最终是否接受由 USCIS 决定。"
+      },
+      {
         "id": "collapse1",
-        "question": "1. 每份认证翻译包含什么？我可以看样品吗？",
-        "html": "<p> 它包括：英文翻译和公证，其中包含翻译公司的信头纸、正式印章、公证员印章以及翻译者和公证员的签名。这些材料在收到后即可立即使用，通常没有指定的到期日期。在此查看样品。 <a href=\"/down/BachelorDegreeCertificate.pdf\" rel=\"noopener noreferrer\" target=\"_blank\">中文学位证书</a>，<a href=\"/down/MarriageCertificate.pdf\" rel=\"noopener noreferrer\" target=\"_blank\">中文结婚证书</a>，<a href=\"/down/BirthCertificate.pdf\" rel=\"noopener noreferrer\" target=\"_blank\">旁遮普文出生证明</a>。 </p>"
+        "question": "AET 的认证译件包含哪些内容？",
+        "answer": "您会收到译文及使用公司抬头纸的签字证明，附有公司印章、公证员签名和公证印章。可在价格区查看 PDF 样本。"
       },
       {
         "id": "collapse2",
-        "question": "2. 如果我文件上的钢印不够清晰怎么办？",
-        "html": "<p> 如果印章不够清晰，我们可以通过以下方式之一解决 - 1) 我们将其翻译为\"难以辨认\"，这不会影响相关机构或学校是否接受它，或2) 客户可以提供新的更清晰的副本或扫描件，我们可以完整翻译。 </p>"
+        "question": "文件上的钢印不清晰怎么办？",
+        "answer": "请尽量提供更清晰的扫描件。如果仍无法辨认，我们会在译文中标明该处字迹不清。提交前请与接收机构确认是否接受。"
       },
       {
         "id": "collapse3",
-        "question": "3. 我可以使用认证翻译的打印副本吗？",
-        "html": "<p> 您应该询问接收机构是否接受副本。许多机构接受副本。但如果您要申请USMLE或其他有严格标准的机构，我们建议使用原件。 </p>"
+        "question": "可以提交认证译件的打印副本吗？",
+        "answer": "请先咨询接收机构。如需原始签名，请选择签字纸质原件。申请美国医师执照考试（USMLE）时，我们建议使用原件。"
       },
       {
         "id": "collapse4",
-        "question": "4. 我可以使用认证翻译的PDF版本吗？",
-        "html": "<p> 一般来说，您必须打印并以纸张形式提交PDF文档，这相当于高质量副本（不是原件）。PDF不是扫描文档，而是直接从软件创建的，包含所有必需的印章和签名。接收学校或机构将决定副本是否可以接受。 </p>"
+        "question": "可以直接提交 PDF 译件吗？",
+        "answer": "PDF 译件包含签名和印章。请向接收机构确认能否提交电子版，或是否必须提交签字纸质原件。"
       }
-    ],
-    "closingHtml": "<a href=\"/contact\"><b>联系我们</b></a>获取免费报价！"
+    ]
   }
 }

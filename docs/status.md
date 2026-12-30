@@ -98,8 +98,8 @@ Email retains its full-width instructions below the tabs at all sizes.
 
 Public pages, including the Blog and campaign page, share a sticky
 [Liquid Glass header](../components/navigation-panel.tsx). The main action
-defaults to Apply Now. On Certified Translation, the header and illustrated
-hero link to the office and email instructions at `#apply`. The hero uses
+defaults to Apply Now. On Certified Translation, the header, illustrated hero
+and in-page quote buttons link to five office email options at `#apply`. The hero uses
 the shared document rates and the Irvine phone number. Below it, the compact
 [trust bar](../components/trust-bar.tsx) links to the ATA, BBB and Google
 [sources](../ASSETS.md#certified-translation-credentials--december-30-2026).
@@ -112,6 +112,12 @@ the current section. Office pages select Contact, articles select Blog and
 service menus check the current link. Local checks covered initial navigation
 markup on 42 URLs in three languages, desktop and mobile interactions,
 delayed scripts and the mobile Apply Now link above the hidden phone button.
+
+The [Certified Translation guide](../content/certified-translation/README.md)
+shares the Evaluation page's active index, glass cards and pricing controls.
+It uses the [shared carousel](../components/testimonial-carousel.tsx) with twelve undated
+translation reviews and places sample PDFs alongside the rates.
+Visitors can expand shipping options, language groups and seven questions.
 
 The homepage, Certified Translation and English Google Ads landing page share the
 [FAQ accordion](../components/faq-accordion.tsx) locally. The ads page starts

@@ -8,6 +8,8 @@
 .heroGrid .heroInner { container-type: inline-size; }
 .heroGrid :global(.hero-description) { text-wrap: balance; }
 [data-service-path="/certified-translation"] .heroGrid :global(.hero-description) { max-width: 590px; }
+/* An offscreen glass canvas can retain its previous width after rotation. */
+[data-service-path="/certified-translation"] .heroGrid .actions { overflow: clip; overflow-clip-margin: 10px; }
 .heroGrid h1 { font-size: clamp(36px, 4.1vw, 60px); text-wrap: balance; margin-bottom: 24px; }
 .heroGrid h1:lang(zh) { line-height: 1.22; }
 .heroImage img { display: block; width: 100%; height: auto; filter: drop-shadow(0 18px 18px #18334e1a); }
@@ -57,8 +59,8 @@
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .section.reportTypes { margin-bottom: 40px; }
 /* The root already reserves the sticky header's height for anchor links. */
-.page[data-service-path="/evaluation"] .content :is(.section, [id="steps"], [id="testimonials"]) { scroll-margin-top: 16px; }
-.compactCards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.page[data-service-guide] .content :is(.section, [id="steps"], [id="testimonials"]) { scroll-margin-top: 16px; }
+.compactCards { display: grid; grid-template-columns: repeat(var(--service-columns, 4), minmax(0, 1fr)); gap: 14px; }
 .compactCards > article { padding: clamp(14px, 1.3vw, 20px); border-radius: 18px; }
 .compactCards > article[id] { scroll-margin-top: 80px; }
 .compactCards > article:target { box-shadow: inset 0 0 0 2px var(--action-blue); }
@@ -99,9 +101,9 @@
 .disclosure { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 24px 0; scroll-margin-top: 110px; }
 .disclosure > summary { cursor: pointer; font-size: 23px; margin: 0; padding: 6px 0; min-height: 44px; }
 .disclosure[open] > summary { margin-bottom: 28px; }
-[data-service-path="/evaluation"] .evaluationFees { margin-bottom: 20px; }
-[data-service-path="/evaluation"] .disclosure { border: 0; padding: 0; }
-[data-service-path="/evaluation"] .disclosure > summary {
+[data-service-guide] .evaluationFees { margin-bottom: 20px; }
+.page[data-service-guide] .disclosure { border: 0; padding: 0; }
+.page[data-service-guide] .disclosure > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -110,15 +112,15 @@
   font-size: clamp(1rem, 1.25vw, 1.125rem);
   font-weight: 600;
 }
-[data-service-path="/evaluation"] .disclosure > summary::-webkit-details-marker { display: none; }
-[data-service-path="/evaluation"] .disclosure > summary svg { flex: none; color: var(--action-blue); }
-[data-service-path="/evaluation"] .disclosure[open] > summary svg { transform: rotate(180deg); }
+.page[data-service-guide] .disclosure > summary::-webkit-details-marker { display: none; }
+.page[data-service-guide] .disclosure > summary svg { flex: none; color: var(--action-blue); }
+.page[data-service-guide] .disclosure[open] > summary svg { transform: rotate(180deg); }
 .articles > p { margin: 26px 0 10px; }
 .articles > a { margin: 0 8px 8px 0; padding: 8px 14px; border-radius: 999px; background: #ffffff4d; box-shadow: inset 0 0 0 1px #28547c20; font-size: 14px; text-decoration: none; }
 .articles > a:hover { background: #ffffff85; color: var(--ink); }
 
-/* Share the illustrated hero links without changing other services' body copy. */
-.page[data-service-path="/evaluation"], .heroGrid {
+/* Share inline link cues on redesigned services and illustrated heroes. */
+.page[data-service-guide], .heroGrid {
   --link-blue: #075fa6;
   --link-tint: #1676c414;
 
@@ -137,6 +139,7 @@
   }
   & .content :where(.copy, p, li) a:not(.articles a, [data-glass-host]) {
     background: var(--link-tint);
+    text-decoration: none;
   }
   & .articles ul { list-style: none; padding: 0; }
   & .articles li { padding: 0; margin: 0; }
@@ -219,12 +222,4 @@
 
 @media (max-width: 760px) {
   .cards:global(.card-rail) { display: flex; gap: 16px; }
-}
-
-.certificateCopy { display: flow-root; margin-bottom: 28px; }
-.certificateCopy img { float: right; width: 32%; height: auto; margin: 0 0 20px 24px; border-radius: 12px; }
-.coverage img { display: block; width: 100%; max-width: 680px; height: auto; margin: 24px auto; }
-.faqClosing { margin-top: 20px; }
-@media (max-width: 600px) {
-  .certificateCopy img { width: 40%; margin-left: 16px; }
 }

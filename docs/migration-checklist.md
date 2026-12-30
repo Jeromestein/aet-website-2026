@@ -289,6 +289,13 @@ preserves migration history and acceptance evidence.
 - [x] Verify the three credentials below the Certified Translation hero,
   their source links and narrow-screen layout. Keep all five facts on the
   Google Ads page.
+- [x] Verify the localized Certified Translation guide on desktop and mobile.
+  Check the active index, four definition items, delivery formats, use cases,
+  benefits, client excerpts, price and sample links, shipping, language groups
+  and the FAQ. Verify that quote buttons reach five office email options.
+- [x] Prioritize South Asian, Philippine, South American and African languages
+  in the ten visible examples. Omit English and keep the remaining languages
+  available by region in all three locales.
 - [x] Verify twelve undated translation reviews on Certified, General and Technical
   Translation. Check Interpretation's five related entries before the seven
   translation cards and preserve its client list.
