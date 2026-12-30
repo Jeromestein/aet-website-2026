@@ -44,6 +44,7 @@ import { intakeCopy } from '@/lib/application/intake-copy';
 import { copy as preevaluationCopy } from '@/lib/preeval/copy';
 import { BASE_CENTS, FEE_CENTS, TOTAL_CENTS } from '@/lib/preeval/domain';
 import { submissionDestination, submissionKey, restoreSubmissionAttempt, type SubmissionAttempt, type SubmittedApplication, type ConnectedService } from '@/lib/application/submission';
+import { trackSubmission } from '@/lib/ga4-browser';
 
 const irvinePhone = getOffice('la').phones[0];
 
@@ -199,6 +200,7 @@ export function GeneralApplication({ locale, initialService, production = false 
       const receipt = { id: result.id, service };
       attempt.result = receipt;
       try { sessionStorage.setItem(submissionKey(service), JSON.stringify(attempt)); sessionStorage.removeItem(DRAFT_KEY); } catch { /* The server result is already saved. */ }
+      trackSubmission(service, attempt.requestId);
       return receipt;
     })();
 

@@ -21,6 +21,7 @@ import { zelleFields, currentZelleEnabled, instructions, zelleRequest, zelleConf
 import { paymentOffice } from '../customer-status/payment';
 import { canAccessOffice, type StaffSession } from '../staff/session';
 import { checkoutTotal, applicationLineItems } from '../application/checkout-pricing';
+import { checkoutAnalytics, schedulePurchase } from '../ga4-purchase';
 const intentId=(value:string|{id:string}|null)=>typeof value==='string'?value:value?.id;
 const formalTag = () => mode() === 'live' ? 'aet-formal-2026-production' : 'aet-formal-2026-local';
 
@@ -28,7 +29,7 @@ async function recordRefund(tx:TransactionSql,p:Row,intent:string,amount:number)
   const refunded=Math.max(p.refunded_cents,amount);
   const status=refunded>=p.amount_cents?'refunded':'partially_refunded';
   if(p.refunded_cents===refunded && p.payment_status===status && p.payment_intent_id===intent)return;
-  await tx`update ${coreTable(tx,'aet_payments')} set payment_status=${status},payment_intent_id=${intent},refunded_cents=${refunded},updated_at=now() where id=${p.id}`;
+  await tx`update ${coreTable(tx,'aet_payments')} set payment_status=${status},payer_snapshot=payer_snapshot-'ga4',payment_intent_id=${intent},refunded_cents=${refunded},updated_at=now() where id=${p.id}`;
   await tx`update ${coreTable(tx,'aet_service_detail')} set result=case when result is null then null else
     jsonb_set(jsonb_set(result,'{status}','"draft"'::jsonb),'{released_at}','null'::jsonb) end,updated_at=now()
     where application_id=${p.application_id} and service_type='evaluation'`;
@@ -77,7 +78,7 @@ async function closeSession(tx: TransactionSql, {p, session, stripe}: Outstandin
     if (requireOpenOrExpired(expired) !== 'expired')
       throw new AppError('payment_reconciliation_required', 409);
   }
-  await tx`update ${coreTable(tx,'aet_payments')} set payment_status='expired', updated_at=now() where id=${p.id}`;
+  await tx`update ${coreTable(tx,'aet_payments')} set payment_status='expired',payer_snapshot=payer_snapshot-'ga4',updated_at=now() where id=${p.id}`;
 }
 
 export async function checkoutFormalCore(id: string, expected?: {office:string; amount:number; total:number}) {
@@ -117,7 +118,9 @@ export async function checkoutFormalCore(id: string, expected?: {office:string; 
       expires_at: Math.floor(Date.now()/1000) + 1800,
     }, { idempotencyKey: 'formal-checkout-' + p.id });
     if (!paymentModeMatches(session) || !session.url || !session.id) throw new AppError('invalid_payment');
+    const attribution = await checkoutAnalytics(session.livemode);
     await tx`update ${coreTable(tx,'aet_payments')} set checkout_session_id=${session.id},
+      payer_snapshot=${attribution ? tx.json(attribution) : null},
       payment_status='open', updated_at=now() where id=${p.id}`;
     return session.url;
   });
@@ -130,7 +133,7 @@ export async function applyFormalCheckout(
   if(s.metadata?.pilot!==formalTag())return;
   if(!paymentModeMatches(s) || s.mode!=='payment')throw new AppError('invalid_payment');
   const id=s.metadata?.applicationId;if(!id)throw new AppError('invalid_payment');
-  await db().begin(async tx=>{
+  const purchase = await db().begin(async tx=>{
     const a=await readFormal(id,tx,true);
     const [p]=await tx`select * from ${coreTable(tx,'aet_payments')} where application_id=${id} and checkout_session_id=${s.id}
       and provider='stripe' and provider_account=${merchantAccount(merchant)} and provider_mode=${mode()} and source='formal-evaluation' for update`;
@@ -152,13 +155,16 @@ export async function applyFormalCheckout(
     // effective state change updates timestamps or writes business audit history.
     let changed: Row[]=[];
     if(s.payment_status==='paid' && !['refunded','partially_refunded'].includes(p.payment_status))
-      changed=await tx`update ${coreTable(tx,'aet_payments')} set payment_status='paid',payment_intent_id=${intent!},paid_at=coalesce(paid_at,now()),updated_at=now() where id=${p.id}
+      changed=await tx`update ${coreTable(tx,'aet_payments')} set payment_status='paid',payer_snapshot=payer_snapshot-'ga4',payment_intent_id=${intent!},paid_at=coalesce(paid_at,now()),updated_at=now() where id=${p.id}
         and (payment_status is distinct from 'paid' or payment_intent_id is distinct from ${intent!} or paid_at is null) returning id`;
     else if((s.status==='expired'||eventType==='checkout.session.async_payment_failed')&&!['paid','refunded','partially_refunded'].includes(p.payment_status))
-      changed=await tx`update ${coreTable(tx,'aet_payments')} set payment_status='expired',updated_at=now() where id=${p.id}
+      changed=await tx`update ${coreTable(tx,'aet_payments')} set payment_status='expired',payer_snapshot=payer_snapshot-'ga4',updated_at=now() where id=${p.id}
         and payment_status is distinct from 'expired' returning id`;
     if(changed.length){await touchFormal(tx,id);if(s.payment_status==='paid')await queueFormalNotification(tx,id,'payment','payment:'+p.id,{payment_id:p.id});}
+    if (changed.length && s.payment_status === 'paid' && p.payment_status !== 'paid' && !p.paid_at)
+      return { paymentId: p.id, cents: p.amount_cents, analytics: p.payer_snapshot?.ga4 };
   });
+  if (purchase) schedulePurchase('evaluation', purchase, s.livemode);
   return id;
 }
 export async function refundFormalCore(event:Stripe.Event, merchant: Merchant = 'main') {

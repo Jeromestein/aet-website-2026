@@ -6,13 +6,15 @@ import Script from 'next/script';
 import { Analytics } from '@vercel/analytics/next';
 import { isAdsMarketingPage } from '@/lib/openai-ads';
 import { filterWebAnalytics } from '@/lib/web-analytics';
+import { ga4Id as id } from '@/lib/ga4';
+import { listenForPhoneClicks } from '@/lib/ga4-browser';
 
-const id = 'G-7SF10M7GBE';
 export function SiteAnalytics() {
   const pathname = usePathname();
   const privatePage = /\/(?:status|documents|pay\/[^/]+)\/?$/.test(pathname) || /^\/(?:(?:en|zh|es)\/)?gpa-calculator\/?$/.test(pathname);
   useEffect(() => {
     Object.assign(window, { [`ga-disable-${id}`]: privatePage });
+    if (!privatePage) return listenForPhoneClicks(window);
   }, [privatePage]);
   if (privatePage) return null;
   return <>

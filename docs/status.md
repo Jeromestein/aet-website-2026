@@ -397,6 +397,11 @@ Production enables the gallery for staff. Preview keeps it closed. See
 
 ## Credential evaluation advertising
 
+Local code includes [GA4 measurement](development.md#analytics) for successful
+formal and preliminary applications, public phone clicks and verified live
+Stripe application payments. Payment reporting requires the server-side GA4
+secret and web stream cookies. Hosted delivery and Ads goal changes are pending.
+
 The [English landing page](../content/evaluation/README.md#english-google-ads-page)
 at `/fce-google/` has a dedicated header with an unlinked AET logo,
 the Irvine phone number and Apply Now. In-page phone links also dial Irvine.

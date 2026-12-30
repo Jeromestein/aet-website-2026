@@ -439,7 +439,30 @@ also send `contact_us` with article, locale, method and placement. Same-tab web
 links wait for the event callback or a separate two-second fallback; telephone
 and new-tab actions retain native behavior. Other Blog click objects remain in
 `dataLayer`. These events measure contact intent, not completed inquiries.
-GA4 receipt, key-event settings and Google Ads import still need account verification.
+
+The [GA4 browser events](../lib/ga4-browser.ts) use the same tag only on the
+production www and apex hosts. The form emits `evaluation_submitted` or
+`pre_evaluation_submitted` after a successful save, with a per-service session
+guard for retries. A restored receipt and visits to Status send neither event.
+`phone_click` measures a native phone link on marketing, application and
+`/fce-google/` pages. The office code describes the dial target, not a completed
+call. Blog contact intent remains separate. Do not add contact values, query
+strings or application identifiers to these events.
+
+For [application purchases](../lib/ga4-purchase.ts), configure `GA4_API_SECRET`
+only in the Production server environment. Use a Measurement Protocol secret for
+the existing GA4 web stream. Do not expose it via a public variable. New live
+Stripe Checkouts use existing `_ga` and `_ga_7SF10M7GBE` identifiers (GS1/GS2)
+when available. The temporary `aet_payments.payer_snapshot.ga4` entry is
+removed on settlement, expiry or refund. Only the first verified paid transition
+in either application workflow schedules `purchase` after commit. It uses the
+actual USD total including processing fees, a stable hashed payment reference
+and the service type. No Stripe IDs or applicant details go to GA4.
+
+Missing credentials, missing or unrecognized cookies, test payments, manual
+payments, legacy and standalone checkouts do not send purchases. Delivery is
+best effort, without a durable retry queue or refund events. Reconcile revenue
+against Stripe. Check event receipt separately from key-event and Ads settings.
 
 ChatGPT Ads uses the AET Website Pixel through `OpenAiAdsPixel` and
 `lib/openai-ads.ts`. It initializes once and sends `page_viewed` on public

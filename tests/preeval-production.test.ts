@@ -7,8 +7,14 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import postgres from 'postgres';
 import Stripe from 'stripe';
+import * as ga4 from '../lib/ga4-purchase';
 
 vi.mock('server-only', () => ({}));
+vi.mock('next/headers', () => ({
+  cookies: async () => ({ get: (key: string) => ({
+    value: key === '_ga' ? 'GA1.1.123.456' : 'GS2.1.s1700000000$o2',
+  }) }),
+}));
 const bos = vi.hoisted(() => ({
   create: vi.fn(), retrieve: vi.fn(), intent: vi.fn(), account: vi.fn(), list: vi.fn(), expire: vi.fn(),
 }));
@@ -83,7 +89,7 @@ beforeEach(() => {
   bos.account.mockResolvedValue({ id:env.APPLICATION_CORE_PROVIDER_ACCOUNT_BOS });
   m.account.mockReset().mockResolvedValue({ id: 'acct_synthetic_live' });
 });
-afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
 describe('explicit pre-evaluation release configuration (no providers contacted)', () => {
   it('selects the private six-table target and real stored recipient', () => {
@@ -426,6 +432,8 @@ describe.skipIf(!pg)('Production runtime rehearsal on an owned local PostgreSQL 
     expect(plan).toMatch(/"Index Cond":"[^"]*coalesce/i);
   });
   it('accepts a formal intake and confirms live payment for its saved applicant', async () => {
+    vi.stubEnv('GA4_API_SECRET', 'synthetic');
+    const purchase = vi.spyOn(ga4, 'schedulePurchase').mockImplementation(() => {});
     const { initialDraft } = await import('../lib/application/model');
     const { selectEvaluationService } = await import('../lib/application/evaluation');
     const { saveIntake } = await import('../lib/application/intake-server');
@@ -455,8 +463,12 @@ describe.skipIf(!pg)('Production runtime rehearsal on an owned local PostgreSQL 
     m.intent.mockResolvedValue({id:pi,livemode:true,status:'succeeded',currency:'usd',amount:11359,
       latest_charge:{livemode:true,payment_intent:pi,currency:'usd',amount:11359,amount_refunded:0}});
     expect((await webhook(paid,env.STRIPE_TEST_WEBHOOK_SECRET)).status).toBe(400);
+    expect(purchase).not.toHaveBeenCalled();
     expect((await webhook(paid)).status).toBe(200);
     expect((await webhook(paid)).status).toBe(200);
+    expect(purchase).toHaveBeenCalledExactlyOnceWith('evaluation', {
+      paymentId: expect.any(String), cents: 11359, analytics: { client: '123.456', session: '1700000000' },
+    }, true);
     expect(await runtime`select payment_status,provider_mode from aet.aet_payments where application_id=${id}`)
       .toMatchObject([{payment_status:'paid',provider_mode:'live'}]);
     const settled = await readCase();
@@ -477,6 +489,8 @@ describe.skipIf(!pg)('Production runtime rehearsal on an owned local PostgreSQL 
     }
   });
   it('delivers real-address confirmation and paid-result mail once using six tables', async () => {
+    vi.stubEnv('GA4_API_SECRET', 'synthetic');
+    const purchase = vi.spyOn(ga4, 'schedulePurchase').mockImplementation(() => {});
     const a=await ready(); const transport=vi.fn().mockResolvedValue('synthetic-mail-id');
     await applicationEmail(a,'confirmation');
     expect((await flushEmails(transport,a.id))?.sent).toBe(1);
@@ -486,8 +500,15 @@ describe.skipIf(!pg)('Production runtime rehearsal on an owned local PostgreSQL 
     expect((await runtime`select provider_mode from aet.aet_payments where application_id=${a.id}`)[0].provider_mode).toBe('live');
     expect((await readConverged(a.id))?.payment_status).toBe('pending');
     expect((await webhook(s,env.STRIPE_TEST_WEBHOOK_SECRET)).status).toBe(400);
+    expect(purchase).not.toHaveBeenCalled();
     expect((await webhook(s)).status).toBe(200);
     expect((await webhook(s)).status).toBe(200);
+    await applyCheckout(s,'reconcile:'+s.id,'checkout.reconciled');
+    expect(purchase).toHaveBeenCalledExactlyOnceWith('pre-evaluation', {
+      paymentId: expect.any(String), cents: TOTAL_CENTS, analytics: { client: '123.456', session: '1700000000' },
+    }, true);
+    expect(await runtime`select payer_snapshot->'ga4' as ga4 from aet.aet_payments where application_id=${a.id}`)
+      .toMatchObject([{ ga4: null }]);
     expect((await readConverged(a.id))?.status).toBe('completed');
     expect((await flushEmails(transport,a.id))?.sent).toBe(1);
     expect((await flushEmails(transport,a.id))?.sent).toBe(0);
