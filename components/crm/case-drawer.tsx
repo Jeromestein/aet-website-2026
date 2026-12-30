@@ -14,6 +14,8 @@ import {
 import { Badge, WorkspaceDialog, request, errorMessage, WorkspaceError } from './ui';
 import { FormalReviewForms, InternalNotesForm } from './review-forms';
 import { ConfirmQuoteForm } from './confirm-quote-form';
+import { caseQuote } from '@/lib/crm/payment-link';
+import { CasePaymentLink } from './payment-link';
 import { FormalPaymentSummary } from './formal-payment-summary';
 import { ZelleReview } from './zelle-review';
 import { SupportingDocuments } from './supporting-document-row';
@@ -471,6 +473,8 @@ export default function CaseDrawer({
                     payments={record.payments}
                     zelle={zelle}
                   >
+                    {record.can_checkout && <CasePaymentLink quote={caseQuote({id:record.id,kind:'preeval'},
+                      office,record.base_cents,record.checkout_cents)} />}
                     {zelle && (
                       <ZelleReview key={record.id+':'+record.version}
                         preEvaluation transfer={record.zelle} test={record.test_payment}

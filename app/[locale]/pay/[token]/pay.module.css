@@ -1,0 +1,49 @@
+.page {
+  min-height: 100dvh;
+  background: #f5f8fb;
+  display: grid;
+  place-items: center;
+  color: #213f5b;
+  font:
+    500 16px/1.6 Poppins,
+    Arial,
+    sans-serif;
+}
+.page section {
+  width: min(420px, 88vw);
+  padding: 42px 0;
+  overflow-wrap: anywhere;
+}
+.office {
+  font-size: 14px;
+  color: #57718a;
+}
+.page h1 {
+  font-size: clamp(26px, 6vw, 34px);
+  line-height: 1.25;
+  margin: 10px 0 24px;
+  letter-spacing: -1px;
+}
+.page dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  padding-top: 22px;
+  margin: 24px 0;
+  border-top: 1px solid #cfdde9;
+}
+.page dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.page :is(dd, dt):last-of-type {
+  font-weight: 600;
+  font-size: 20px;
+}
+.page button {
+  background: #214565;
+  color: white;
+  width: 100%;
+  border-radius: 32px;
+}

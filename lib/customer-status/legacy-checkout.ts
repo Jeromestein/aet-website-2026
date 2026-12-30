@@ -93,7 +93,7 @@ export async function legacyPaymentState(
   }
 }
 
-async function checkBalance(tx: TransactionSql, input: Start) {
+export async function checkBalance(tx: TransactionSql, input: Start) {
   const [row] = await tx`select * from aet_status_payment.lock_case(${input.applicationId})`;
   const balance =
     row &&

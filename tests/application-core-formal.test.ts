@@ -32,6 +32,9 @@ vi.mock('stripe',async(importOriginal)=>{
 });
 import {activateSixTablePreview} from '../lib/application-core/convergence-mode';
 import {canEditFormalAmount,formalRows,readFormal,formalApplication,formalLegacy,indexFormalDocument,commitFormalDocument} from '../lib/application-core/formal-store';
+import {issueLink,readLink,redeemLink,linkInput} from '../lib/crm/payment-link-server';
+import {handleStandaloneEvent} from '../lib/crm/standalone-checkout';
+import {caseQuote} from '../lib/crm/payment-link';
 import {saveApplication} from '../lib/evaluation-application/server';
 import {initialData,quote} from '../lib/evaluation-application/domain';
 import {formalZelle,recordFormalPayment,reviewFormalZelle} from '../lib/application-core/formal-payments';
@@ -103,6 +106,107 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
    for(const id of ids)expect((await formalApplication(id,true)).id).toBe(id);
   }
   expect((await admin`select tablename from pg_tables where schemaname like 'aet_preview_%'`).length).toBe(6);
+ });
+ describe('CRM payment links', () => {
+   beforeAll(async () => {
+     await admin.unsafe(
+       readFileSync(new URL('../scripts/database/crm-payment-links.sql', import.meta.url), 'utf8'),
+     );
+   });
+   it('issues a one-time office link and settles it only from the matching signed event', async () => {
+     const staff = {
+       id: randomUUID(),
+       role: 'admin' as const,
+       staffRole: 'staff' as const,
+       email: 'tech@meiyugroup.org',
+       offices: ['Miami'],
+       include_unassigned: false,
+     };
+     const quote = linkInput.parse({
+       office: 'Miami',
+       amount: 10000,
+       total: 10330,
+       description: 'Extra copies',
+       target: null,
+     });
+     await expect(issueLink(staff, { ...quote, office: 'Boston' })).rejects.toMatchObject({
+       code: 'access_denied',
+     });
+     await expect(issueLink(staff, { ...quote, total: 10000 })).rejects.toMatchObject({
+       code: 'payment_changed',
+     });
+     const result = await issueLink(staff, quote);
+     const token = result.url.split('/').pop()!;
+     const { row } = await readLink(token);
+     const other = await issueLink(staff, quote);
+     await admin`update aet_preview_links.requests set expires_at=now()-interval '1 second' where id<> ${row.id}`;
+     await expect(redeemLink(other.url.split('/').pop()!)).rejects.toMatchObject({ code: 'payment_changed' });
+     const session = {
+       id: 'cs_test_link',
+       mode: 'payment',
+       livemode: false,
+       amount_total: 10330,
+       currency: 'usd',
+       status: 'open',
+       payment_status: 'unpaid',
+       metadata: { source: 'aet-crm-standalone', request_id: row.id },
+       url: 'https://checkout.stripe.com/example',
+     };
+     m.create.mockResolvedValueOnce(session);
+     m.retrieve.mockResolvedValueOnce(session);
+     const calls = m.create.mock.calls.length;
+     expect(await Promise.all([redeemLink(token), redeemLink(token)])).toEqual([session.url, session.url]);
+     expect(m.create.mock.calls.length).toBe(calls + 1);
+     expect(m.create.mock.lastCall?.[0].metadata).toMatchObject(session.metadata);
+     const event = (total: number) =>
+       ({
+         type: 'checkout.session.completed',
+         created: Math.floor(Date.now() / 1000),
+         data: {
+           object: {
+             ...session,
+             amount_total: total,
+             status: 'complete',
+             payment_status: 'paid',
+             payment_intent: 'pi_link',
+           },
+         },
+       }) as unknown as Stripe.Event;
+     await expect(handleStandaloneEvent(event(9999), 'main')).rejects.toMatchObject({
+       code: 'invalid_payment',
+     });
+     for (let i = 0; i < 2; i++) await expect(handleStandaloneEvent(event(10330), 'main')).resolves.toBe(true);
+     expect((await readLink(token)).paid).toBe(true);
+     await expect(redeemLink(token)).rejects.toMatchObject({ code: 'payment_changed' });
+   });
+   it('rechecks the application balance before opening an existing linked quote', async () => {
+     const staff = {
+       id: randomUUID(),
+       role: 'admin' as const,
+       staffRole: 'staff' as const,
+       email: 'tech@meiyugroup.org',
+       offices: ['Miami'],
+       include_unassigned: false,
+     };
+     const { id } = await saveApplication(input());
+     const app = await formalApplication(id, true);
+     const q = caseQuote({ kind: 'formal', id }, 'Miami', app.total)!;
+     const result = await issueLink(staff, q);
+     const token = result.url.split('/').pop()!;
+     expect((await readLink(token)).quote).toEqual(q);
+     await expect(issueLink(staff, { ...q, description: 'Other fee' })).rejects.toMatchObject({
+       code: 'payment_changed',
+     });
+     const url = 'https://checkout.stripe.com/example';
+     m.create.mockResolvedValueOnce({ id: 'cs_test_linked', livemode: false, url });
+     expect(await redeemLink(token)).toBe(url);
+     expect(m.create.mock.lastCall?.[0]).toMatchObject({
+       client_reference_id: id,
+       metadata: { applicationId: id },
+     });
+     await admin`update aet_preview_shared.aet_service_detail set amount_cents=amount_cents+1 where application_id=${id}`;
+     await expect(redeemLink(token)).rejects.toMatchObject({ code: 'payment_changed' });
+   });
  });
  it('records one manual receipt with a private reference and locks further checkout', async () => {
    const { id } = await saveApplication(input());

@@ -46,8 +46,9 @@ export default async function proxy(request: NextRequest) {
   const response = /^\/(?:en\/)?(?:privacy|terms)\/?$/.test(request.nextUrl.pathname)
     ? englishLegalMiddleware(request)
     : localizedMiddleware(request);
-  if (/^\/(?:(?:en|zh|es)\/)?(?:status|documents)\/?$/.test(request.nextUrl.pathname)) {
-    response.headers.set('Referrer-Policy', 'no-referrer');
+  if (/^\/(?:(?:en|zh|es)\/)?(?:status|documents|pay\/[^/]+)\/?$/.test(request.nextUrl.pathname)) {
+    // A same-origin form POST must retain its Origin for the checkout guard.
+    response.headers.set('Referrer-Policy', pathname.includes('/pay/') ? 'same-origin' : 'no-referrer');
     response.headers.set('Cache-Control', 'private, no-store');
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   }

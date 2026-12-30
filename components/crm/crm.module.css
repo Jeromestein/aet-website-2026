@@ -770,7 +770,7 @@
 .sortSummary { padding-left: 10px; border-left: 1px solid var(--crm-border); }
 .optionsMenu, .toolsMenu { max-width: calc(100vw - 24px); border: 0; }
 .optionsMenu { width: 224px; }
-.toolsMenu { width: 196px; }
+.toolsMenu { width: 228px; }
 .optionsMenu [data-glass-list] { max-height: min(62dvh, 560px); overflow-y: auto; overscroll-behavior: contain; }
 .toolsMenu [role=menuitem] svg { width: 16px; height: 16px; }
 @media (max-width: 1000px) {

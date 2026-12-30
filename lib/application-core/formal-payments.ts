@@ -79,9 +79,12 @@ async function closeSession(tx: TransactionSql, {p, session, stripe}: Outstandin
   await tx`update ${coreTable(tx,'aet_payments')} set payment_status='expired', updated_at=now() where id=${p.id}`;
 }
 
-export async function checkoutFormalCore(id: string) {
+export async function checkoutFormalCore(id: string, expected?: {office:string; amount:number; total:number}) {
   return db().begin(async tx => {
     const a = await readFormal(id, tx, true);
+    if (expected && (a.status === 'completed' || a.office !== expected.office ||
+        a.amount_cents !== expected.amount || (a.checkout_cents ?? checkoutTotal(a.amount_cents)) !== expected.total))
+      throw new AppError('payment_changed',409);
     if (a.payment_status === 'waived') throw new AppError('payment_not_required', 409);
     if (a.status === 'cancelled') throw new AppError('application_cancelled', 409);
     if (['paid','partially_refunded','refunded'].includes(a.payment_status)) throw new AppError('already_paid', 409);
@@ -92,6 +95,7 @@ export async function checkoutFormalCore(id: string) {
     if (merchant === 'bos') bosWebhookSecret();
     const existing = await outstandingPayment(tx, id);
     if (existing && requireOpenOrExpired(existing.session) === 'open' && existing.merchant === merchant) {
+      if (expected && existing.p.amount_cents !== expected.total) throw new AppError('payment_changed',409);
       if (!existing.session.url) throw new AppError('invalid_payment');
       return existing.session.url;
     }

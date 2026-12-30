@@ -1,3 +1,4 @@
+import { handleStandaloneEvent } from '@/lib/crm/standalone-checkout';
 import { after, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { applicationUnavailableResponse } from '@/lib/application-release';
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
     }
     // Own-account events generally omit account. The signed endpoint binds the merchant.
     if (event.account && event.account !== account) throw new AppError('invalid_payment');
-    if (await handleLegacyPaymentEvent(event, 'bos')) return reply({ received: true }, 200);
+    if (await handleStandaloneEvent(event, 'bos') || await handleLegacyPaymentEvent(event, 'bos')) return reply({ received: true }, 200);
     const id = await handleStripeEvent(event, 'bos');
     if (id) after(() => flushFormalEmails(undefined, id));
     return reply({ received: true }, 200);

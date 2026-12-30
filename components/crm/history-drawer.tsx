@@ -16,6 +16,8 @@ import { SupportingDocumentRow } from './supporting-document-row';
 import { PreEvaluationAssessment, PreEvaluationPayment } from './pre-evaluation-details';
 import { CaseDetailHeader } from './case-detail-header';
 import CaseDrawerSkeleton from './case-drawer-skeleton';
+import { CasePaymentLink } from './payment-link';
+import { caseQuote } from '@/lib/crm/payment-link';
 import { FormalPaymentSummary } from './formal-payment-summary';
 import { UploadedFileRow } from '@/components/documents/upload-panel';
 import fileStyles from '@/components/documents/documents.module.css';
@@ -97,6 +99,9 @@ function PaymentDetails({ row, payment }: { row: WorkspaceRow; payment?: History
           {payment?.payment_id && <Field name="Payment ID / Notes" value={payment.payment_id} wide />}
         </dl>
       </section>
+      {row.localCurrent && row.kind === 'formal' && !['completed','cancelled'].includes(row.status) &&
+        ['pending','unpaid'].includes(row.payment_status) &&
+        <CasePaymentLink quote={caseQuote({id:row.id,kind:'formal'},row.office,row.amount)} />}
       {!payment &&
         row.payments.map((p) => (
           <div className={s.detailPayment} key={p.id}>

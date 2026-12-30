@@ -65,6 +65,7 @@ preserves migration history and acceptance evidence.
 - [x] Verify legacy Paid At editing and current Stripe read-only dates with synthetic records and disposable PostgreSQL. See [Paid At verification](archive/crm-parity-2026-12-21.md#paid-at-verification).
 - [ ] Verify a Paid At edit on a designated record under [T5](crm-parity-checklist.md#3-paid-at).
 - [x] Record [D1–D7](crm-parity-checklist.md#decisions). Verify Payment Status, separate receipt and refund history, original references, T4 and the Stripe read-only boundary. See [Payment Status verification](archive/crm-parity-2026-12-21.md#payment-status-verification).
+- [ ] Apply the [CRM payment link setup](../scripts/database/crm-payment-links.sql) as owner before rollout. Test standalone and application-linked checkout, expired links, duplicate opens and signed callbacks for both merchants in Preview. Verify historical checkout separately under its existing production controls.
 - [ ] Verify **Mark as paid** on designated current and historical formal orders after rollout. Refresh the [local Live reader](../scripts/database/crm-local-current.sql) to include manual receipts. Check staff-only notes, Payment ID, customer status and receipt delivery.
 - [ ] Check Payment Status [P5](crm-parity-checklist.md#4-payment-status) on designated records. Actual refunds stay with the payment provider.
 - [ ] Complete [shared hosted checks V2b and V3b](crm-parity-checklist.md#shared-acceptance-checks) for the four controls.

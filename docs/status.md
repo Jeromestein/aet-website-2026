@@ -171,6 +171,11 @@ Choosing a file does not upload or release it.
 The [Paid At editor](crm-parity-checklist.md#3-paid-at) supports setting,
 changing and clearing dates for Pending and Expired legacy formal payments.
 Current Stripe timestamps are read-only.
+The CRM menu and eligible Application → Payment panels share **Create payment link**.
+Standalone requests use a staff-selected office, amount and description.
+Linked requests recheck the saved balance and use the existing application checkout.
+The local Live reader is read-only. Hosted use requires the
+[private request tables](../scripts/database/crm-payment-links.sql) and Stripe verification.
 The [Payment Status editor](crm-parity-checklist.md#4-payment-status)
 offers **Mark as paid** on eligible current and legacy formal applications.
 Staff enter the payment method in Notification notes and an optional Payment ID.

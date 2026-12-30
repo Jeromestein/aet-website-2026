@@ -1,3 +1,4 @@
+import { handleStandaloneEvent } from '@/lib/crm/standalone-checkout';
 import { readRequestBody as read } from '@/lib/application-core/request-body';
 import { handleLegacyPaymentEvent } from '@/lib/customer-status/legacy-checkout';
 import { applicationUnavailableResponse } from '@/lib/application-release';
@@ -92,7 +93,7 @@ async function handler(
       }
       if (event.account && formalCore() && event.account !== required('APPLICATION_CORE_PROVIDER_ACCOUNT'))
         throw new AppError('invalid_payment');
-      if (await handleLegacyPaymentEvent(event, 'main')) return response({received:true});
+      if (await handleStandaloneEvent(event, 'main') || await handleLegacyPaymentEvent(event, 'main')) return response({received:true});
       await handleStripeEvent(event);
       // The signed endpoint dispatches events for both application services.
       if (formalCore() || (!configuration().production && !configuration().cloudPreview)) {

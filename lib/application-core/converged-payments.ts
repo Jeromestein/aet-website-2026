@@ -33,7 +33,7 @@ function validateCharge(c:Stripe.Charge,intent:string,p:Row) {
   if(!paymentModeMatches(c) || intentId(c.payment_intent)!==intent || c.currency!=='usd' || c.amount!==p.amount_cents ||
     !Number.isSafeInteger(c.amount_refunded) || c.amount_refunded<0 || c.amount_refunded>p.amount_cents)throw new AppError('invalid_payment');
 }
-export async function checkoutConverged(id:string, locale?: Language) {
+export async function checkoutConverged(id:string, locale?: Language, expected?: {office:string; amount:number; total:number}) {
   return db().begin(async tx=>{
     const a=await readConverged(id,tx,true);if(!a)throw new AppError('not_found',404);
     if(a.payment_status==='waived')throw new AppError('payment_not_required',409);
@@ -43,6 +43,8 @@ export async function checkoutConverged(id:string, locale?: Language) {
     if(!canCheckout(a))throw new AppError('assessment_not_ready',409);
     const base = a.base_cents ?? PREVIOUS_BASE_CENTS;
     const total = a.checkout_cents ?? checkoutTotal(base);
+    if (expected && (a.office !== expected.office || base !== expected.amount || total !== expected.total))
+      throw new AppError('payment_changed',409);
     if (base <= 0 || total < base) throw new AppError('quote_required',409);
     const attempts=await tx`select * from ${coreTable(tx,'aet_payments')} where application_id=${id}
       and payment_status in ('creating','open','pending') and provider='stripe'
@@ -50,6 +52,7 @@ export async function checkoutConverged(id:string, locale?: Language) {
     let [p]=attempts;
     if(attempts.length>1 || (p && p.payment_status!=='creating' && !p.checkout_session_id))
       throw new AppError('payment_reconciliation_required',409);
+    if (expected && p && p.amount_cents !== expected.total) throw new AppError('payment_changed',409);
     if(p?.checkout_session_id){
       const old=await (await client()).checkout.sessions.retrieve(p.checkout_session_id);
       if(!paymentModeMatches(old) || old.metadata?.applicationId!==id || old.metadata?.pilot!==preEvaluationPaymentTag() || old.amount_total!==p.amount_cents)throw new AppError('invalid_payment');

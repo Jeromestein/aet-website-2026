@@ -1,11 +1,12 @@
 'use client';
 
 import { useWorkspaceResults } from './use-workspace-results';
+import { LinkPreview, PaymentLinkDialog } from './payment-link';
 import { PaymentContext } from './formal-payment-summary';
 import { ApplicationStatusProvider } from './application-status';
 import { ApplicationRecords } from './application-records';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowRight, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, Clock3, CreditCard, Ellipsis, FileCheck2, FileText, FolderOpen, LayoutDashboard, LayoutGrid, Plus, Search, SlidersHorizontal, Upload, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, Clock3, CreditCard, Ellipsis, FileCheck2, FileText, FolderOpen, LayoutDashboard, LayoutGrid, Link2, Plus, Search, SlidersHorizontal, Upload, X } from 'lucide-react';
 import { WORKSPACE_PAGE_SIZE, label, money, type CaseReference, type WorkspaceFilter, type WorkspaceRow, type WorkspaceView } from '@/lib/crm/contracts';
 import { Badge, WorkspaceDialog, WorkspaceError, errorMessage } from './ui';
 import IntakeDrawer from './intake-drawer';
@@ -115,7 +116,7 @@ export default function CRMWorkspace({ legacyStatusLinks=false, emailPreviewEnab
       </GlassButton>
       {view === 'payments' ? (
         <GlassButton material="tinted" size="lg" className={s.glassPrimary} icon={<Plus />}
-          iconPosition="start" onClick={() => openModal('payment')}>New payment request</GlassButton>
+          iconPosition="start" onClick={() => openModal('payment')}>Create payment link</GlassButton>
       ) : (
         <GlassButton asChild material="tinted" size="lg" className={s.glassPrimary} icon={<Plus />} iconPosition="start">
           <a href="/application" aria-label="New application" title="New application"><span className={s.actionLabel}>New application</span></a>
@@ -124,7 +125,7 @@ export default function CRMWorkspace({ legacyStatusLinks=false, emailPreviewEnab
     </div>
   );
   const access = snapshot && 'nextCursor' in snapshot ? snapshot.statusAccess : undefined;
-  return <PaymentContext.Provider value={{access,patch:patchPayment}}>
+  return <LinkPreview.Provider value={!!snapshot?.liveData || access?.current === false}><PaymentContext.Provider value={{access,patch:patchPayment}}>
     <ApplicationStatusProvider live={!!snapshot?.liveData} preview={preview}
     access={access}
     documents={row => open(row, 'documents')}
@@ -177,6 +178,7 @@ export default function CRMWorkspace({ legacyStatusLinks=false, emailPreviewEnab
                 <GlassMenuContent align="end" className={s.toolsMenu}>
                   <GlassMenuItem onSelect={() => openModal('import')}><Upload aria-hidden="true" />Import orders</GlassMenuItem>
                   <GlassMenuItem onSelect={() => location.assign('/application')}><Plus aria-hidden="true" />New application</GlassMenuItem>
+                  <GlassMenuItem disabled={!snapshot?.staff.offices.length} onSelect={() => openModal('payment')}><Link2 aria-hidden="true" />Create payment link</GlassMenuItem>
                   <GlassMenuItem disabled={loading || exporting || !total} onSelect={exportRows}><ArrowDownToLine aria-hidden="true" />Export</GlassMenuItem>
                 </GlassMenuContent>
               </GlassMenu>
@@ -265,10 +267,10 @@ export default function CRMWorkspace({ legacyStatusLinks=false, emailPreviewEnab
           onClose={() => setSelected(null)} onSaved={refresh} />
       )
     )}
-    <WorkspaceDialog open={!!modal} onClose={() => setModal(null)} title={modal === 'payment' ? 'Payment request' : 'Import orders'}>
+    {modal === 'payment' && <PaymentLinkDialog offices={snapshot?.staff.offices ?? []} initialOffice={office} onClose={() => setModal(null)} />}
+    <WorkspaceDialog open={modal === 'import'} onClose={() => setModal(null)} title="Import orders">
       {modal === 'import' && <><h2>Import Orders</h2><p className={s.modalIntro}>Bulk import is not connected here. Continue importing orders in the previous workspace.</p><a className={s.primaryButton} href="/application">New application<ArrowRight size={16} /></a></>}
-      {modal === 'payment' && <><h2>Payment Request</h2><p className={s.modalIntro}>Open an application’s Payment section to review its recorded amount and payment history. Create new payment links in the previous workspace.</p><button className={s.primaryButton} onClick={() => { setModal(null); changeView('payments'); }}>Choose an application<ArrowRight size={16} /></button></>}
     </WorkspaceDialog>
     {toast && <div className={s.toast} role="status">{toast}<button className={s.iconButton} aria-label="Dismiss notification" onClick={() => setToast('')}><X size={15} /></button></div>}
-  </div></ApplicationStatusProvider></PaymentContext.Provider>;
+  </div></ApplicationStatusProvider></PaymentContext.Provider></LinkPreview.Provider>;
 }

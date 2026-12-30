@@ -10,7 +10,7 @@ import { filterWebAnalytics } from '@/lib/web-analytics';
 const id = 'G-7SF10M7GBE';
 export function SiteAnalytics() {
   const pathname = usePathname();
-  const privatePage = /\/(?:status|documents)\/?$/.test(pathname) || /^\/(?:(?:en|zh|es)\/)?gpa-calculator\/?$/.test(pathname);
+  const privatePage = /\/(?:status|documents|pay\/[^/]+)\/?$/.test(pathname) || /^\/(?:(?:en|zh|es)\/)?gpa-calculator\/?$/.test(pathname);
   useEffect(() => {
     Object.assign(window, { [`ga-disable-${id}`]: privatePage });
   }, [privatePage]);
@@ -24,6 +24,7 @@ export function SiteAnalytics() {
       var analyticsPage = new URL(window.location.href);
       analyticsPage.searchParams.delete('applicationId');
       var analyticsReferrer = document.referrer ? new URL(document.referrer) : null;
+      if (analyticsReferrer?.pathname.includes('/pay/')) analyticsReferrer = null;
       if (analyticsReferrer) analyticsReferrer.searchParams.delete('applicationId');
       gtag('config', '${id}', {
         page_location: analyticsPage.href,

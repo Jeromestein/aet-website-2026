@@ -11,6 +11,8 @@ import {
 } from '@/lib/crm/due-amount';
 import type { StatusAccess } from '@/lib/crm/application-status';
 import { settlementTime, type PaidAtResult } from '@/lib/crm/paid-at';
+import { caseQuote } from '@/lib/crm/payment-link';
+import { CasePaymentLink } from './payment-link';
 import { PaymentHistory, PaymentStatus } from './payment-status';
 import type { PaymentResult } from '@/lib/crm/payment-status';
 import { PaidAt } from './paid-at';
@@ -183,6 +185,12 @@ export function FormalPaymentSummary(props: Props) {
           </GlassButton>
         )}
       </div>
+      {!editing && !editingTime && !blocked && !['completed','cancelled'].includes(record.status) &&
+        (legacy ? context?.access?.legacyPayment !== 'off' && ['submitted','processing'].includes(legacy.status) && ['pending','failed'].includes(legacy.payment_status) :
+          ['unpaid','pending'].includes(record.payment_status) && current?.zelle?.state !== 'reported') && (
+          <CasePaymentLink quote={caseQuote({id:record.id,kind:legacy ? 'legacy':'formal'},
+            legacy ? legacy.office : current!.data.client.office,amount,current?.checkoutTotal)} />
+        )}
       {(!editable || blocked) && (
         <p className={s.hint}>
           <LockKeyhole size={15} aria-hidden />
