@@ -159,10 +159,11 @@ between figures/labels and keep explanations 16px. Widen cards instead of shrink
   Use a blue glass link for full pricing and clear glass links for sample PDFs.
   Keep Evaluation text links free of underlines. Use a light blue tint for
   inline links and right arrows for the pre-evaluation prompt and article rows.
-- The embedded guide uses a glass surface behind the step instructions and keeps the original screenshots.
-  Round all four corners of each Evaluation screenshot. Below the pinned
-  screenshot, center the numbered caption and four dots. Highlight only the
-  current step.
+- Use [ProcessStory](../../components/scroll-stories.tsx) for both the homepage
+  and Evaluation. Both guides use a glass surface behind the numbered
+  instructions. Round all four corners of each screenshot.
+  Below the pinned screenshot, center the
+  numbered caption and four dots. Highlight only the current step.
 - Homepage/Evaluation share Online/Email tabs, Online selected. Online explains
   contact and service → report and processing time → purpose and submission →
   Status upload. Email keeps three legacy steps, form PDF and office links.

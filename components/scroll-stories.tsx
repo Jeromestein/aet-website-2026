@@ -220,19 +220,16 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
               <StepVisual {...step} /><div className="journey-caption"><span>0{i + 1}</span>{step.caption}</div>
             </div>)}
             <div className="journey-progress" aria-hidden="true">
-              {steps.map((step, i) => {
-                const highlighted = variant === "embedded" ? i === active : i <= active;
-                return <span key={step.image} className={highlighted ? "is-active" : ""} />;
-              })}
+              {steps.map((step, i) => <span key={step.image} className={i === active ? "is-active" : ""} />)}
             </div>
           </div>
           <CardRail className="journey-stages" label={t("home.process.title")}>{steps.map((step, i) => <article data-rail-card key={step.image} className={`journey-stage ${i === active ? "is-active" : ""}`}>
             <div className="journey-mobile-image"><StepVisual {...step} /></div>
             <div className="journey-card">
-              {variant === "embedded" && <span className={methodStyles.stepGlass} data-glass-host="" aria-hidden="true">
+              <span className={methodStyles.stepGlass} data-glass-host="" aria-hidden="true">
                 <GlassLayer surface="liquid" tint={0.88} blur={12} swell={false} pull={false}
                   optics={{ tintColor: "#f1f8ff", frame: true, light: 0.4, refraction: 0.3 }} />
-              </span>}
+              </span>
               <span className="journey-number">0{i + 1}</span><div>
               <span className="eyebrow">{step.label}</span><h3>{step.title}</h3><p>{step.text}</p>
               {i === steps.length - 1 && (homeApply ?? <a className="text-link" href={applicationHref}>{t("home.process.action")}</a>)}

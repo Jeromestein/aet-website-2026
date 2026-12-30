@@ -80,8 +80,9 @@ and the pre-evaluation link share
 [HomeAction](../components/ui/home-action.tsx). These tinted glass links retain
 their localized destinations and solid colors without WebGL.
 The homepage uses GlassLens to slide the selection between Online and Email.
-The Evaluation guide shows four dots below its pinned screenshot and
-lights only the current step. The embedded Evaluation guide keeps its original tabs. Both retain keyboard
+Both pages share numbered glass cards and four dots below the rounded
+screenshot. Only the current step lights up.
+The embedded Evaluation guide keeps its original tabs. Both retain keyboard
 navigation and show both sets of instructions without JavaScript. Switching
 methods keeps the heading and tabs in place. Email retains its full-width
 instructions below the tabs at all sizes.
