@@ -60,9 +60,10 @@ private application link. The memo alone never proves receipt.
    A single pending receipt blocks repeat checkout. Status shows the memo,
    the pending confirmation and a refresh control. No report is released.
 3. Authorized staff open **CRM → Payment**, check the deposit at the assigned
-   office and match its amount and memo. **Mark paid via Zelle** requires a
-   second confirmation. Staff can also record a verified transfer if the
-   applicant forgot to report it and there is no active checkout.
+   office and match its amount and memo. Select **Payment Status → Mark as paid**.
+   Reported transfers prefill **Zelle** in the staff notes. Staff can also record
+   a verified transfer if the applicant forgot to report it and there is no
+   active checkout. Enter the method and optional transaction ID for staff use.
 4. Current orders store the reviewer on the receipt and queue the existing
    payment email. Historical orders update the legacy case and audit entry in
    one transaction, preserving any preset payment time. For a reported transfer

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { memoSchema } from '@/lib/customer-status/zelle';
+import { manualReceipt } from '@/lib/crm/manual-payment';
 import { workspaceTiming } from '@/lib/crm/workspace-timing';
 import { legacyPaymentActions, paymentActions, type PaymentResult } from '@/lib/crm/payment-status';
 import { editLegacyPayment, legacyTransfer, paymentHistory } from '@/lib/crm/payment-store';
@@ -22,7 +23,8 @@ const change = z.strictObject({
   paid_at: instant.nullable(),
   amount: z.number().int().min(0).max(999999).nullable(),
   action: z.enum(paymentActions),
-});
+  receipt: manualReceipt.optional(),
+}).refine(({ action, receipt }) => action === 'manual' ? !!receipt : !receipt || action === 'zelle');
 
 async function authorizedStaff() {
   const staff = await requireStaff();
@@ -70,6 +72,7 @@ export async function POST(request: Request) {
     const saved = await editLegacyPayment(staff, input, {
       action: 'payment_status',
       method: input.action,
+      receipt: input.receipt,
       amount: input.amount,
       paidAt: input.paid_at,
     });

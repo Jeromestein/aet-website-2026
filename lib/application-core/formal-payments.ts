@@ -1,6 +1,8 @@
 import { formalStatusPath, type ApplicationRecord } from '../evaluation-application/workflow';
 import { coreTable } from './connection';
 import 'server-only';
+import { z } from 'zod';
+import { manualReceipt } from '../crm/manual-payment';
 import type Stripe from 'stripe';
 import type { TransactionSql } from 'postgres';
 import { db,type Row } from '../preeval/db';
@@ -13,8 +15,8 @@ import {
 import { paymentModeMatches, preEvaluationPaymentMode as mode } from '../preeval/payment-mode';
 import { applicationRecipient } from '../preeval/recipients';
 import { formalPaymentScope } from './converged-payment-state';
-import { readFormal, touchFormal, queueFormalNotification, formalCore } from './formal-store';
-import { currentZelleEnabled, instructions, zelleRequest, zelleConfirmation } from '../customer-status/zelle';
+import { canRecordPayment, readFormal, touchFormal, queueFormalNotification, formalCore } from './formal-store';
+import { zelleFields, currentZelleEnabled, instructions, zelleRequest, zelleConfirmation } from '../customer-status/zelle';
 import { paymentOffice } from '../customer-status/payment';
 import { canAccessOffice, type StaffSession } from '../staff/session';
 import { checkoutTotal, applicationLineItems } from '../application/checkout-pricing';
@@ -40,7 +42,7 @@ function validateCharge(c:Stripe.Charge,intent:string,p:Row) {
 // Checkout cannot remain payable in parallel with a new Boston session.
 async function outstandingPayment(tx: TransactionSql, id: string) {
   const [manual] = await tx`select id from ${coreTable(tx,'aet_payments')}
-    where application_id=${id} and provider='zelle' and provider_mode=${mode()}
+    where application_id=${id} and provider in ('zelle','manual') and provider_mode=${mode()}
       and source='formal-evaluation' and payment_status in ('pending','paid')`;
   if (manual) throw new AppError('payment_locked',409);
   const rows = await tx`select * from ${coreTable(tx,'aet_payments')}
@@ -275,9 +277,40 @@ export async function formalZelle(id: string, raw: unknown) {
   return result.details ?? { reported: true };
 }
 
+const paymentConfirmation = z.strictObject({
+  ...zelleFields,
+  version: z.number().int(),
+  receipt: manualReceipt,
+});
+
+export async function recordFormalPayment(id: string, raw: unknown, staff: StaffSession) {
+  if (!formalCore()) throw new AppError('access_denied', 403);
+  const input = paymentConfirmation.parse(raw);
+  return db().begin(async tx => {
+    const a = await readFormal(id, tx, true);
+    if (!canAccessOffice(staff, a.office)) throw new AppError('access_denied', 403);
+    if (a.version !== input.version) throw new AppError('stale_version', 409);
+    if (!canRecordPayment(a) || a.office !== input.expectedOffice || a.amount_cents !== input.expectedAmount)
+      throw new AppError('payment_changed', 409);
+    // Check every merchant, including accounts no longer configured for reads.
+    const [existing] = await tx`select id from ${coreTable(tx,'aet_payments')}
+      where application_id=${id} and source='formal-evaluation' and provider_mode=${mode()}
+        and payment_status not in ('failed','expired') limit 1`;
+    if (existing) throw new AppError('payment_locked', 409);
+    const [payment] = await tx`insert into ${coreTable(tx,'aet_payments')}
+      (application_id, amount_cents, payment_status, provider, provider_mode, source, paid_at, payer_snapshot)
+      values (${id}, ${a.amount_cents}, 'paid', 'manual', ${mode()}, 'formal-evaluation', now(),
+        ${tx.json({ office: a.office, reviewedBy: staff.email, decision: 'confirm', manualReceipt: input.receipt })})
+      returning id`;
+    await touchFormal(tx, id);
+    await queueFormalNotification(tx, id, 'payment', 'payment:' + payment.id, { payment_id: payment.id });
+    return { ok: true };
+  });
+}
+
 export async function reviewFormalZelle(id: string, raw: unknown, staff: StaffSession) {
   if (!formalCore()) throw new AppError('access_denied', 403);
-  const input = zelleConfirmation.parse(raw);
+  const input = zelleConfirmation.extend({ receipt: manualReceipt.optional() }).parse(raw);
   return db().begin(async (tx) => {
     const a = await readFormal(id, tx, true);
     if (!canAccessOffice(staff, a.office)) throw new AppError('access_denied', 403);
@@ -301,7 +334,7 @@ export async function reviewFormalZelle(id: string, raw: unknown, staff: StaffSe
     const received = input.action === 'confirm';
     await tx`update ${coreTable(tx, 'aet_payments')} set payment_status=${received ? 'paid' : 'failed'},
       paid_at=case when ${received} then now() else null end,updated_at=now(),
-      payer_snapshot=payer_snapshot||${tx.json({ reviewedBy: staff.email, decision: input.action })}::jsonb
+      payer_snapshot=payer_snapshot||${tx.json({ reviewedBy: staff.email, decision: input.action, ...(received && input.receipt && { manualReceipt: input.receipt }) })}::jsonb
       where id=${p.id}`;
     await touchFormal(tx, id);
     if (received) await queueFormalNotification(tx, id, 'payment', 'payment:' + p.id, { payment_id: p.id });

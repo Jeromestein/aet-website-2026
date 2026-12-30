@@ -9,6 +9,7 @@ import { db } from '../preeval/db';
 import { AppError } from '../preeval/domain';
 import { canEditLegacyAmount } from './due-amount';
 import { canEditLegacyPaidAt } from './paid-at';
+import type { ManualReceipt } from './manual-payment';
 import { legacyPaymentActions, type PaymentAction, type PaymentEvent } from './payment-status';
 
 type Snapshot = {
@@ -30,7 +31,7 @@ type LockedPayment = Snapshot & {
 type Edit =
   | { action: 'due_amount'; previous: number | null; amount: number | null }
   | { action: 'paid_at'; previous: string | null; paidAt: string | null }
-  | { action: 'payment_status'; method: PaymentAction; amount: number | null; paidAt: string | null };
+  | { action: 'payment_status'; method: PaymentAction; receipt?: ManualReceipt; amount: number | null; paidAt: string | null };
 
 function paymentFailure(error: unknown, action?: Edit['action']): never {
   if (error instanceof AppError) throw error;
@@ -236,6 +237,7 @@ function auditChanges(row: LockedPayment, edit: Edit, saved: Saved) {
         from: row.payment_status,
         to: saved.payment_status,
         method: refund ? null : edit.method,
+        ...(edit.receipt && { receipt: edit.receipt }),
         from_cents: edit.amount,
         to_cents: saved.amount,
         previous_paid_at: row.paid_at,
@@ -290,7 +292,7 @@ export async function finishFeeNotice(staff: StaffSession, id: string, eventId: 
 
 type ManualEvent = {
   at: string;
-  changes: { to: PaymentEvent['payment_status']; method: PaymentEvent['method']; from_cents: number | null };
+  changes: { to: PaymentEvent['payment_status']; method: PaymentEvent['method']; receipt?: ManualReceipt; from_cents: number | null };
 };
 
 export async function paymentHistory(staff: StaffSession, id: string): Promise<PaymentEvent[]> {
@@ -305,6 +307,7 @@ export async function paymentHistory(staff: StaffSession, id: string): Promise<P
         at,
         payment_status: changes.to,
         method: changes.method,
+        receipt: changes.receipt,
         amount: changes.from_cents,
       }));
     })

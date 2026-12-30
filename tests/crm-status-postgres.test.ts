@@ -201,6 +201,7 @@ describe.skipIf(!bin)('CRM application editing on disposable PostgreSQL', () => 
       await admin`insert into aet.aet_payments values('receipt','legacy-formal-status',null,
           jsonb_build_object('legacyId',${id}::text),'open')`;
       await admin`update public.fce_applications set payment_status='pending'`;
+      expect((await payment('manual', { receipt: { notes: 'Stripe', paymentId: 'test' } })).status).toBe(409);
       expect((await payment('zelle')).status).toBe(409);
       await admin`update public.fce_applications set payment_status='paid'`;
       await admin`update aet.aet_payments set payment_status='paid'`;
@@ -383,6 +384,16 @@ describe.skipIf(!bin)('CRM application editing on disposable PostgreSQL', () => 
 
   describe('Payment Status', () => {
     const original = '2026-12-18T22:35:17.123456Z';
+    it('records manual details only in staff history and preserves the old payment reference', async () => {
+      await admin`update public.fce_applications set payment_status='pending', payment_id='ref-original'`;
+      const receipt = { notes: 'PayPal', paymentId: 'PP-test' };
+      const results = await Promise.all([payment('manual', { receipt }), payment('manual', { receipt })]);
+      expect(results.map(r => r.status).sort()).toEqual([200, 409]);
+      expect((await admin`select payment_id,payment_status from public.fce_applications`)[0])
+        .toMatchObject({ payment_id: 'ref-original', payment_status: 'paid' });
+      expect(await (await history()).json()).toMatchObject([{ method: 'manual', receipt }]);
+      expect(test.send).not.toHaveBeenCalled();
+    });
     it.each(['zelle', 'paypal'])('P1 records a Pending receipt via %s at confirmation exactly once', async (method) => {
       await admin`update public.fce_applications set payment_status='pending', payment_id='ref-test'`;
       const results = await Promise.all([payment(method), payment(method)]);

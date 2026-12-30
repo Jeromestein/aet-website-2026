@@ -56,7 +56,7 @@ describe('Payment Status eligibility and authorization', () => {
   it('uses the legacy receipt and refund rules, including the different application gates', () => {
     for (const status of ['submitted', 'processing', 'completed', 'cancelled']) {
       for (const payment_status of ['pending', 'expired'])
-        expect(legacyPaymentActions({ ...row, status, payment_status })).toEqual(['zelle', 'paypal']);
+        expect(legacyPaymentActions({ ...row, status, payment_status })).toEqual(['manual', 'zelle', 'paypal']);
       expect(legacyPaymentActions({ ...row, status, payment_status: 'paid' })).toEqual(
         ['completed', 'cancelled'].includes(status) ? [] : ['refund'],
       );
@@ -84,6 +84,16 @@ describe('Payment Status eligibility and authorization', () => {
     }
     expect(mock.edit).not.toHaveBeenCalled();
     expect(mock.history).not.toHaveBeenCalled();
+  });
+  it('requires a payment note, accepts an optional reference and rejects extra fields', async () => {
+    for (const receipt of [undefined, { notes: ' ', paymentId: '' }, { notes: 'Cash', paymentId: '1'.repeat(129) },
+      { notes: 'PayPal', paymentId: '', amount: 5 }]) {
+      expect((await change({ action: 'manual', receipt })).status).toBe(400);
+    }
+    expect(mock.edit).not.toHaveBeenCalled();
+    mock.edit.mockResolvedValue({ ...row, paid_at: row.updated_at });
+    expect((await change({ action: 'manual', receipt: { notes: ' Cash ', paymentId: '' } })).status).toBe(200);
+    expect(mock.edit.mock.calls[0][2].receipt).toEqual({ notes: 'Cash', paymentId: '' });
   });
   it('keeps the projected deadline and filters private fields out of the response', async () => {
     mock.edit.mockResolvedValue({

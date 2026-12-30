@@ -1,5 +1,5 @@
 import { applicationUnavailableResponse } from '@/lib/application-release';
-import { formalZelle, reviewFormalZelle } from '@/lib/application-core/formal-payments';
+import { formalZelle, recordFormalPayment, reviewFormalZelle } from '@/lib/application-core/formal-payments';
 import { requireStaffApplication } from '@/lib/staff/session';
 import {formalCore,formalRows,formalFiles} from '@/lib/application-core/formal-store';
 import {downloadIndexedBytes} from '@/lib/application-core/documents';
@@ -87,9 +87,11 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
         return await staffPreviewResponse(request, file, core);
       }
       if (path[2] === 'admin' && path.length === 3 && !post) return response(await application(id, true));
-      if (path[2] === 'admin' && path[3] === 'zelle' && path.length === 4 && post) {
+      if (path[2] === 'admin' && ['zelle', 'manual-payment'].includes(path[3]) && path.length === 4 && post) {
         const staff=await requireStaffApplication('formal',id);
-        const result=await reviewFormalZelle(id,body,staff);
+        const result = path[3] === 'manual-payment'
+          ? await recordFormalPayment(id, body, staff)
+          : await reviewFormalZelle(id, body, staff);
         after(()=>flushFormalEmails(undefined,id));
         return response(result);
       }

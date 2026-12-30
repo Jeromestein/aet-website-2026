@@ -34,7 +34,7 @@ import {activateSixTablePreview} from '../lib/application-core/convergence-mode'
 import {canEditFormalAmount,formalRows,readFormal,formalApplication,formalLegacy,indexFormalDocument,commitFormalDocument} from '../lib/application-core/formal-store';
 import {saveApplication} from '../lib/evaluation-application/server';
 import {initialData,quote} from '../lib/evaluation-application/domain';
-import {formalZelle,reviewFormalZelle} from '../lib/application-core/formal-payments';
+import {formalZelle,recordFormalPayment,reviewFormalZelle} from '../lib/application-core/formal-payments';
 import {staffAction,application,addFile} from '../lib/evaluation-application/service';
 import {checkout,applyCheckout,handleStripeEvent,cancel} from '../lib/evaluation-application/payments';
 import {flushFormalEmails} from '../lib/evaluation-application/email';
@@ -104,6 +104,35 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
   }
   expect((await admin`select tablename from pg_tables where schemaname like 'aet_preview_%'`).length).toBe(6);
  });
+ it('records one manual receipt with a private reference and locks further checkout', async () => {
+   const { id } = await saveApplication(input());
+   const staff = { id: randomUUID(), role: 'admin' as const, staffRole: 'staff' as const,
+     email: 'staff@example.invalid', offices: ['Miami'], include_unassigned: false };
+   const app = await formalApplication(id, true);
+   expect(app.canRecordPayment).toBe(true);
+   const receipt = { notes: 'PayPal in office', paymentId: 'private-test-reference' };
+   const body = { expectedAmount: app.total, expectedOffice: 'Miami', version: app.version, receipt };
+   await expect(recordFormalPayment(id, body, { ...staff, offices: ['Boston'] })).rejects.toMatchObject({code:'access_denied'});
+   await expect(recordFormalPayment(id, { ...body, expectedAmount: 1 }, staff)).rejects.toMatchObject({code:'payment_changed'});
+   await admin`insert into aet_preview_shared.aet_payments
+     (application_id,amount_cents,payment_status,provider,provider_account,provider_mode,source)
+     values (${id},${app.total},'open','stripe','acct_before_cutover','test','formal-evaluation')`;
+   await expect(recordFormalPayment(id, body, staff)).rejects.toMatchObject({code:'payment_locked'});
+   await admin`update aet_preview_shared.aet_payments set payment_status='expired' where application_id=${id}`;
+   const attempts = await Promise.allSettled([recordFormalPayment(id, body, staff), recordFormalPayment(id, body, staff)]);
+   expect(attempts.filter(result => result.status === 'fulfilled')).toHaveLength(1);
+   expect(await formalApplication(id, true)).toMatchObject({ status: app.status, payment_status: 'paid', canRecordPayment: false,
+     payments: [{ provider: 'manual', receipt, amount_cents: app.total, status: 'paid' }] });
+   const customer = await formalApplication(id, false);
+   expect(customer.payment_status).toBe('paid');
+   expect(JSON.stringify(customer)).not.toContain(receipt.paymentId);
+   await expect(checkout(id)).rejects.toMatchObject({ code: 'already_paid' });
+   const send = vi.fn().mockResolvedValue('synthetic');
+   await flushFormalEmails(send, id);
+   expect(send).toHaveBeenCalledTimes(1);
+   expect(JSON.stringify(send.mock.calls)).not.toContain(receipt.notes);
+   expect(JSON.stringify(send.mock.calls)).not.toContain(receipt.paymentId);
+ });
  it('keeps a reported transfer unpaid until a matching office verifies it, without a card fee', async () => {
    const { id } = await saveApplication(input());
    const staff = {
@@ -145,6 +174,8 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
    });
    await expect(checkout(id)).rejects.toMatchObject({ code: 'payment_locked' });
    await expect(cancel(id, 'customer')).rejects.toMatchObject({ code: 'payment_locked' });
+   await expect(recordFormalPayment(id, { ...order, version: pending.version,
+     receipt: { notes: 'PayPal', paymentId: 'test' } }, staff)).rejects.toMatchObject({code:'payment_changed'});
    const confirm = { ...report, action: 'confirm', version: pending.version };
    await expect(reviewFormalZelle(id, confirm, { ...staff, offices: ['Boston'] })).rejects.toMatchObject({
      code: 'access_denied',

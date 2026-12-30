@@ -130,8 +130,12 @@ export function PaymentActivity({
             <div>
               <strong>
                 {payment.provider === 'zelle' && 'Zelle · '}
+                {payment.provider === 'manual' && 'Manual · '}
                 {label(payment.status)}
               </strong>
+              {payment.receipt && <small style={{ overflowWrap: 'anywhere' }}>
+                {payment.receipt.notes}{payment.receipt.paymentId && ' · ID ' + payment.receipt.paymentId}
+              </small>}
               <small>Created {date(payment.created_at)}</small>
             </div>
             <strong>{money(payment.amount_cents)}</strong>

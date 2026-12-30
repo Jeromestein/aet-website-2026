@@ -18,7 +18,6 @@ type Props = {
   disabled: boolean;
   onReview: (decision: Decision) => Promise<void>;
   legacy?: boolean;
-  onConfirmLegacy?: () => void;
   test?: boolean;
   preEvaluation?: boolean;
 };
@@ -33,7 +32,6 @@ export function ZelleReview({
   legacy,
   test,
   preEvaluation,
-  onConfirmLegacy,
 }: Props) {
   const [intent, setIntent] = useState<{ decision: Decision; trigger: HTMLElement } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -87,15 +85,13 @@ export function ZelleReview({
             <p>Verify the deposit in the {office} account before marking this application paid.</p>
           )}
           <div className={s.actions}>
-            {(!legacy || (reported && onConfirmLegacy)) && (
+            {preEvaluation && (
               <GlassButton
                 className={s.primary}
                 material="tinted"
                 pull={false}
                 disabled={disabled}
-                onClick={(e) =>
-                  legacy ? onConfirmLegacy?.() : setIntent({ decision: 'confirm', trigger: e.currentTarget })
-                }
+                onClick={(e) => setIntent({ decision: 'confirm', trigger: e.currentTarget })}
               >
                 Mark paid via Zelle
               </GlassButton>
@@ -134,9 +130,7 @@ export function ZelleReview({
           <p className={dialog.note}>
             {dismiss
               ? 'Only dismiss an incorrect report. This allows another payment if the application is still eligible. No funds will be returned.'
-              : preEvaluation
-                ? 'Confirm the deposit amount and memo in the office bank account. This records payment and releases the pre-evaluation result once the assessment is ready.'
-                : 'Confirm that the bank received this exact amount for this application. This records the payment and queues a receipt. It does not charge the applicant.'}
+              : 'Confirm the deposit amount and memo in the office bank account. This records payment and releases the pre-evaluation result once the assessment is ready.'}
           </p>
         </ConfirmationDialog>
       )}

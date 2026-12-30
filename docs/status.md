@@ -167,7 +167,10 @@ The [Paid At editor](crm-parity-checklist.md#3-paid-at) supports setting,
 changing and clearing dates for Pending and Expired legacy formal payments.
 Current Stripe timestamps are read-only.
 The [Payment Status editor](crm-parity-checklist.md#4-payment-status)
-records Zelle, PayPal and refunds for eligible legacy formal applications.
+offers **Mark as paid** on eligible current and legacy formal applications.
+Staff enter the payment method in Notification notes and an optional Payment ID.
+Both stay in staff payment history. Current orders queue the standard receipt.
+Legacy orders preserve their original reference and support recording refunds.
 Payment and application status use the same GlassMenu animation. Desktop
 and mobile checks with sample records confirmed the yellow Pending and
 Expired controls and the green Paid control. Eligible legacy records show

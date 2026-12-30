@@ -89,7 +89,10 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $function$
       jsonb_agg(jsonb_build_object('id',t.id,'session_id',null,'amount_cents',t.amount_cents,
         'status',t.payment_status,'created_at',t.created_at)) OVER () AS attempts
     FROM aet.aet_payments t WHERE t.application_id=a.id AND t.provider_mode='live'
-      AND (t.provider='stripe' OR ((a.primary_service='evaluation' OR
+      AND (t.provider='stripe' OR (a.primary_service='evaluation' AND t.provider='manual'
+        AND t.currency='USD' AND t.payment_status='paid' AND t.amount_cents>0 AND t.paid_at IS NOT NULL
+        AND t.payer_snapshot->>'decision'='confirm' AND nullif(t.payer_snapshot->>'reviewedBy','') IS NOT NULL)
+        OR ((a.primary_service='evaluation' OR
         (a.primary_service='pre-evaluation' AND t.source='pre-evaluation' AND t.amount_cents>0
          AND (t.payment_status='pending' OR (t.paid_at IS NOT NULL AND t.payer_snapshot->>'decision'='confirm'
            AND nullif(t.payer_snapshot->>'reviewedBy','') IS NOT NULL)))) AND t.provider='zelle'

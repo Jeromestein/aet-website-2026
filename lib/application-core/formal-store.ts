@@ -86,6 +86,12 @@ export async function hasFormalPaymentAttempt(sql: FormalDB, id: string) {
     where application_id=${id} and source='formal-evaluation' limit 1`;
   return Boolean(attempt);
 }
+export function canRecordPayment(row: Row) {
+  return !!row.office && Number.isSafeInteger(row.amount_cents) && row.amount_cents > 0 &&
+    row.amount_cents === payableTotal({ quote: row.quote, confirmed_quote: row.confirmed_quote }) &&
+    row.payment_status === 'unpaid' && !['cancelled', 'completed'].includes(row.status);
+}
+
 export async function formalApplication(id:string,admin:boolean) {
   const row=await readFormal(id);
   const files=await db()`select id,kind,name,bytes,input_version,created_at from (${formalFiles(db())}) f where application_id=${id} and state='ready' order by created_at`;
@@ -95,7 +101,10 @@ export async function formalApplication(id:string,admin:boolean) {
     where application_id=${id} and provider='zelle' order by paid_at desc nulls last limit 1`;
   row.zelle=currentZelleSummary(row,transfer);
   row.checkoutTotal=row.checkout_cents ?? (row.total === null ? null : checkoutTotal(row.total));
-  if(admin){row.payments=await db()`select id,session_id,amount_cents,status,created_at,paid_at,provider
+  if(admin){
+    row.canRecordPayment=canRecordPayment(row);
+    row.payments=await db()`select id,session_id,amount_cents,status,created_at,paid_at,provider,
+        payer_snapshot->'manualReceipt' as receipt
       from (${formalPayments(db())}) p where application_id=${id} order by created_at desc`;
     row.canEditAmount=canEditFormalAmount(row.status,row.payment_status,row.payments.length>0 || await hasFormalPaymentAttempt(db(),id));
     row.audit=[];

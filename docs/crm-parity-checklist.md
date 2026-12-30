@@ -120,16 +120,18 @@ Current Stripe payment times are read-only, including pending checkouts.
 
 ### 4. Payment Status
 
-Open **Payment → Payment Status** for a legacy formal application. Use the
-status menu and confirm the applicant, office, method, amount and the Paid At
-effect. Record the change in the CRM only. Staff handle any actual movement
-of funds separately. Send no email, create no payment link and never call a
-payment provider. Current Stripe status and payment time remain read-only.
+Open **Payment → Payment Status → Mark as paid** on a formal application.
+Verify the deposit, office and amount. Enter the method in **Notification notes**
+and the **Payment ID** if available. These fields stay in staff payment history.
+The action records money already received and leaves application status unchanged.
+An open current order needs an unpaid confirmed fee or a matching reported Zelle
+transfer. Current orders queue the standard payment receipt. Legacy records use
+the rules below and send no email. Stripe settlements remain read-only.
 See **D4** and **D7** below for the differences from the old handler.
 
 | Current payment | Application condition | Action and effect |
 | --- | --- | --- |
-| Pending or Expired | No additional application-status check in the old handler | Mark as Paid via Zelle or PayPal. Record the method, preserve an existing Paid At, otherwise use the confirmation time. |
+| Pending or Expired | No additional application-status check in the old handler | Mark as paid. Record the notes and optional ID, preserve an existing Paid At, otherwise use the confirmation time. |
 | Paid | Application is neither Completed nor Cancelled | Mark as Refunded. Clear Due Amount and retain the existing Paid At, including a missing value. |
 | Paid | Completed or Cancelled | No manual payment-state change. |
 | Failed, Refunded or other values | Any | No manual payment-state change. |
@@ -148,10 +150,10 @@ The scenario checkboxes above track implementation and verification separately.
 - [x] **D1 · Status scope (S1–S5).** Use the source, kind and ID for every change. A current formal application takes precedence over legacy formal history with the same ID. Imported orders have their own target. Keep pre-evaluation fulfillment separate.
 - [x] **D2 · Amount eligibility (A4).** The owner chose to lock amounts after payment, even for Submitted applications. Keep existing current-formal checkout protections.
 - [x] **D3 · Fee notifications (A1–A2, A5).** The owner chose no email for zero and Clear. Omit the legacy helper's payment-link attempt in both cases.
-- [x] **D4 · Payment references and refunds (P1–P4, T4).** The old refund path passes an empty method and writes a misleading PayPal note. Leave `payment_id` untouched, including null. Record Zelle or PayPal in a separate audit event and each refund as its own event without a method. A CRM refund clears Due Amount and preserves Paid At, including null. Show the retained time with its zone or explain that confirmation sets the time.
+- [x] **D4 · Payment references and refunds (P1–P4, T4).** The old refund path passes an empty method and writes a misleading PayPal note. Leave `payment_id` untouched, including null. Record manual payment details in a separate audit event and each refund as its own event without a method. A CRM refund clears Due Amount and preserves Paid At, including null. Show the retained time with its zone or explain that confirmation sets the time.
 - [x] **D5 · Interaction and scope.** Use the delivery order above. Keep Office unchanged. Only Status changes directly in the list. Use the shared Liquid Glass controls in Payment for the other three edits on desktop and mobile.
 - [x] **D6 · Payment date ownership (T1–T5).** The owner approved legacy manual dates only. Report the recorded Stripe settlement time on current orders. Never override it or substitute an attempt's creation time.
-- [x] **D7 · Payment status ownership (P1–P5).** Authorized staff can confirm verified Zelle receipts on [current and historical formal applications](legacy-status-payment.md). Current pre-evaluations require a matching customer transfer report before staff can confirm receipt. Manual PayPal and refund recording remain historical only. An active Stripe checkout blocks manual confirmation. Stripe owns card settlement. Reject direct overrides, imports and standalone payments.
+- [x] **D7 · Payment status ownership (P1–P5).** Authorized staff can confirm verified Zelle receipts on [current and historical formal applications](legacy-status-payment.md). Current pre-evaluations require a matching customer transfer report before staff can confirm receipt. Use the same manual receipt form for other verified payments on formal applications. Manual refund recording remains historical only. An active Stripe checkout blocks manual confirmation. Stripe owns card settlement. Reject direct overrides, imports and standalone payments.
 - [x] **D8 · Deadline eligibility (R5, T1–T4, P1–P3).** Show a CRM countdown only for a Paid formal application that is neither Completed nor Cancelled and has both a valid payment time and a supported turnaround. Preserve presets on Pending and Expired and original times on refunds. Hide the countdown for all three, including partial refunds. Use the same rule on save and reload.
 
 - [x] **D9 · Formal evaluation documents (R1a).** Reuse the existing Documents interface and Dropbox preview for historical formal cases. Keep the current indexed workflow. Historical uploads, deletion and report delivery are outside this read-only change.

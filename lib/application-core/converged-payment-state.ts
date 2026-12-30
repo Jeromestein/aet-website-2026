@@ -42,6 +42,9 @@ export function formalPaymentScope(sql: DB) {
     Boolean(account && /^acct_[a-zA-Z0-9_]+$/.test(account)));
   return sql`p.source='formal-evaluation' and p.provider_mode=${productionMode() ? 'live' : 'test'}
     and ((p.provider='stripe' and p.provider_account=any(${accounts}::text[]))
+      or (p.provider='manual' and p.currency='USD' and p.payment_status='paid' and p.amount_cents>0
+        and p.paid_at is not null and p.payer_snapshot->>'decision'='confirm'
+        and nullif(p.payer_snapshot->>'reviewedBy','') is not null)
       or (p.provider='zelle' and p.currency='USD' and p.payment_id is not null and p.payment_status in ('pending','paid')))`;
 }
 // Completed charges take priority over an abandoned attempt for the same order.

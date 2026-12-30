@@ -125,3 +125,44 @@
   text-decoration: underline;
   min-height: 44px;
 }
+.fields,
+.fields label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: #395673;
+  font-size: 13px;
+  font-weight: 500;
+}
+.fields {
+  gap: 12px;
+}
+.fields .field {
+  width: 100%;
+  min-width: 0;
+  border-radius: 24px;
+  background: #f3f7fb;
+  box-shadow: inset 0 0 0 1px #d4e1ed;
+}
+.fields .field:focus-within {
+  outline: 2px solid #70a8dc;
+  outline-offset: 1px;
+}
+.fields .field input,
+.fields .field input:focus {
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  outline: none;
+  color: #173752;
+  font-size: 16px;
+}
+.history small {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+@media (max-height: 670px) {
+  :global([role='alertdialog']):has(.fields) {
+    overflow-y: auto;
+  }
+}

@@ -11,7 +11,6 @@ import {
 } from '@/lib/crm/due-amount';
 import type { StatusAccess } from '@/lib/crm/application-status';
 import { settlementTime, type PaidAtResult } from '@/lib/crm/paid-at';
-import { ZelleReview } from './zelle-review';
 import { PaymentHistory, PaymentStatus } from './payment-status';
 import type { PaymentResult } from '@/lib/crm/payment-status';
 import { PaidAt } from './paid-at';
@@ -42,7 +41,8 @@ export function FormalPaymentSummary(props: Props) {
   const legacy = 'legacy' in props ? props.legacy : undefined;
   const current = 'record' in props ? props.record : undefined;
   const record = legacy ?? current!;
-  const method = current?.zelle && ['paid','reported'].includes(current.zelle.state) ? 'Zelle'
+  const method = current?.payments?.some(p => p.provider === 'manual' && p.status === 'paid') ? 'Manual'
+    : current?.zelle && ['paid','reported'].includes(current.zelle.state) ? 'Zelle'
     : current?.payment_status==='unpaid' ? 'Read only' : 'Stripe';
   const amount = legacy ? legacy.amount : current!.total;
   const name = legacy ? legacy.name : evalueeName(current!.data.evaluee);
@@ -149,29 +149,17 @@ export function FormalPaymentSummary(props: Props) {
     <div className={s.summary} data-crm-glass-ui="">
       <PaymentStatus
         legacy={legacy}
+        current={current}
+        onTransferSaved={'record' in props ? props.onTransferSaved : undefined}
         method={method}
         status={record.payment_status}
         access={context?.access?.legacyPayment ?? 'off'}
-        editing={editing || editingTime}
+        editing={editing || editingTime || busy || blocked}
         onSaved={result => {
           setNotice('');
           if (legacy) context?.patch(legacy, result);
         }}
       />
-      {'record' in props && props.record.zelle && <ZelleReview
-        key={props.record.id+':'+props.record.version}
-        transfer={props.record.zelle} test={props.record.informationEmail==='test'}
-        office={props.record.data.client.office} name={name} amount={amount}
-        disabled={editing||busy||blocked||!amount||['completed','cancelled'].includes(props.record.status)}
-        onReview={async action=>{
-          await request('/api/evaluation/applications/'+props.record.id+'/admin/zelle',{
-            action,version:props.record.version,expectedAmount:amount,expectedOffice:props.record.data.client.office,
-            memo:props.record.zelle?.memo,
-          });
-          try {await props.onTransferSaved();}
-          catch {setBlocked(true);setError('Payment review saved. Refresh the application for the latest details.');}
-        }}
-      />}
       <div className={s.row}>
         <div>
           <h3>Due Amount</h3>
