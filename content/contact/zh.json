@@ -1,21 +1,21 @@
 {
   "source": "e-contact-content-zh.html",
   "title": "联系美国教育与翻译服务公司（AET）",
-  "eyebrow": "服务申请",
   "description": "请选择一个 AET 办公室，咨询翻译、学历评估、口译或公证服务。",
-  "findOffice": "选择办公室",
+  "emailInstructions": "将文件照片或扫描件发至所选办公室的邮箱，即可获取准确报价和交付日期。",
   "map": {
     "title": "美国办公室服务区域",
     "note": "图中分区仅供参考，您可自由选择最方便的办公室。",
-    "contactDetails": "完整联系方式",
+    "copyId": "复制微信号",
+    "copied": "已复制",
+    "copyFailed": "请选中微信号手动复制。",
     "cities": { "sf": "旧金山", "la": "尔湾", "boston": "波士顿", "nyc": "纽约", "miami": "迈阿密" },
     "irvineLabel": "尔湾 · 洛杉矶"
   },
-  "sections": {
-    "how": "如何联系",
-    "offices": "我们的办公室",
-    "other": "其他联系方式"
-  },
+  "sections": { "offices": "我们的办公室" },
+  "officeHeading": "选择办公室",
+  "officeHint": "为避免延误，请只联系一家办公室。",
+  "evaluationPrompt": "准备好申请学历评估了吗？",
   "introHeading": "为避免延误，请仅联系一个办公室。您可以选择以下四种联系方式：",
   "options": [
     {
@@ -88,9 +88,9 @@
     }
   },
   "other": {
-    "title": "其他联系方式（不提供认证翻译/学历评估）",
-    "nyc": "纽约联系方式",
+    "heading": "其他办公室",
     "taiyuan": "太原联系方式",
+    "notice": "太原不提供认证翻译或学历评估服务。",
     "mobile": "手机"
   }
 }

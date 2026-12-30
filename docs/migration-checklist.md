@@ -238,9 +238,16 @@ preserves migration history and acceptance evidence.
 - [x] Check localized contact, quote and phone buttons on desktop and mobile.
   Verify long labels, native destinations, article click tracking, keyboard
   navigation and unchanged inline links.
-- [x] Check the Contact map in all three languages on desktop and mobile.
-  Verify five service areas, free office choice, keyboard and touch selection,
-  primary phone links, Beijing access and office anchors without JavaScript.
+- [x] Verify the short Contact email instructions without a promotional headline,
+  quote button or messaging about originals. Keep the Spanish phone line,
+  Taiyuan service restrictions and header and closing application links.
+- [x] Check the Contact map and Liquid Glass city tabs in all three languages on
+  desktop and mobile. Verify heading hierarchy, marker and tab selection,
+  keyboard access and browser history. Check that each U.S. office updates
+  one full-width map without a separate directions button. Keep U.S. contacts
+  visible. Verify that Other Offices starts collapsed, opens both contacts
+  together and expands for direct links to Beijing or Taiyuan. Check the
+  [server-rendered contacts and anchors](../tests/office-map.test.tsx) for all six offices.
 - [x] Verify the floating phone link locally in all three languages.
   Check the dial target without placing a call, keyboard focus, mobile menus,
   application summary, simulated Status guide, page controls and footer links.

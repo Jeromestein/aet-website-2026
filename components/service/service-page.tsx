@@ -26,7 +26,7 @@ export async function ServicePage({ path, locale, title, titleLang, label, eyebr
   nav: readonly PageIndexItem[]; actions: HeroAction[]; children: ReactNode;
 }) {
   const t = await getTranslations();
-  const guide = path === '/evaluation' || path === '/certified-translation';
+  const guide = path === '/evaluation' || path === '/certified-translation' || path === '/contact';
   return <>
     <BreadcrumbStructuredData path={path} locale={locale} title={label} />
     <a className="skip-link" href="#main-content">{t('home.skip')}</a>
@@ -37,9 +37,9 @@ export async function ServicePage({ path, locale, title, titleLang, label, eyebr
           <div className={styles.heroInner}>
             <Breadcrumb locale={locale} title={label} className={styles.breadcrumb} />
             {eyebrow && <span className="eyebrow">{eyebrow}</span>}
-            <h1 lang={titleLang}>{title}</h1>
+            <h1 lang={titleLang} className={path === '/contact' ? styles.srOnly : undefined}>{title}</h1>
             {heroDescription && <p className="hero-description">{heroDescription}</p>}
-            <div className={styles.actions}>
+            {actions.length > 0 && <div className={styles.actions}>
               {actions.map(action => {
                 if (action.contact) {
                   return <ContactUsLink key={action.href ?? 'contact'} href={action.href}>{action.label}</ContactUsLink>;
@@ -47,7 +47,7 @@ export async function ServicePage({ path, locale, title, titleLang, label, eyebr
                 const Link = action.glass ? HomeAction : 'a';
                 return <Link key={action.href} className="button" href={action.href}>{action.label}</Link>;
               })}
-            </div>
+            </div>}
             {afterActions && <p className={styles.afterActions}>{afterActions}</p>}
           </div>
           {heroImage && <div className={styles.heroImage}>{heroImage}</div>}
@@ -55,10 +55,10 @@ export async function ServicePage({ path, locale, title, titleLang, label, eyebr
       </header>
       {afterHero && <div className={`wrap ${styles.afterHero}`}>{afterHero}</div>}
       <div className={`wrap ${styles.layout}`}>
-        <nav className={styles.index} aria-label={t('pricing.onPage')}>
+        {nav.length > 0 && <nav className={styles.index} aria-label={t('pricing.onPage')}>
           <PageIndexHeading>{t('pricing.onPage')}</PageIndexHeading>
           <PageIndexList items={nav} numbered mobileChips trackSection={guide} />
-        </nav>
+        </nav>}
         <div className={styles.content}>{children}</div>
       </div>
     </main>

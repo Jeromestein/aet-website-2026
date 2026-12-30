@@ -1,21 +1,21 @@
 {
   "source": "e-contact-content.html",
   "title": "Contact American Education and Translation Services (AET)",
-  "eyebrow": "Request Services",
   "description": "Choose one AET office to request translation, credential evaluation, interpretation, or notary services.",
-  "findOffice": "Find an Office",
+  "emailInstructions": "Email a photo or scan for an exact price and delivery date.",
   "map": {
     "title": "U.S. Office Service Areas",
     "note": "These service areas are approximate. You can choose whichever office is most convenient for you.",
-    "contactDetails": "Full contact details",
+    "copyId": "Copy WeChat ID",
+    "copied": "Copied",
+    "copyFailed": "Select the ID to copy it manually.",
     "cities": { "sf": "San Francisco", "la": "Irvine", "boston": "Boston", "nyc": "New York", "miami": "Miami" },
     "irvineLabel": "Irvine · Los Angeles"
   },
-  "sections": {
-    "how": "How to Contact Us",
-    "offices": "Our Offices",
-    "other": "Other Contact"
-  },
+  "sections": { "offices": "Our Offices" },
+  "officeHeading": "Choose an Office",
+  "officeHint": "Please contact only one office to avoid delays.",
+  "evaluationPrompt": "Ready to apply for a credential evaluation?",
   "introHeading": "Please contact only one office to avoid delays. Choose from the following four options:",
   "options": [
     {
@@ -88,9 +88,9 @@
     }
   },
   "other": {
-    "title": "Other Contact (No Certified Translation/Credential Evaluation)",
-    "nyc": "NYC Contact",
+    "heading": "Other Offices",
     "taiyuan": "Taiyuan Contact",
-    "mobile": "Cell"
+    "notice": "This location does not offer certified translation or credential evaluation.",
+    "mobile": "Mobile"
   }
 }

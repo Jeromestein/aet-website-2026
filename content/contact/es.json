@@ -1,21 +1,22 @@
 {
   "source": "e-contact-content-es.html",
   "title": "Contacte a American Education and Translation Services (AET)",
-  "eyebrow": "Solicitar Servicios",
   "description": "Elija una oficina de AET para consultar sobre traducción, evaluación de credenciales, interpretación o notarización.",
-  "findOffice": "Elegir una Oficina",
+  "emailInstructions": "Envíe una foto o un escaneo de sus documentos por email para conocer el precio exacto y la fecha de entrega.",
   "map": {
     "title": "Zonas de Servicio de las Oficinas en EE. UU.",
     "note": "Las zonas de servicio son aproximadas. Puede elegir la oficina que más le convenga.",
-    "contactDetails": "Datos de contacto completos",
+    "copyId": "Copiar ID de WeChat",
+    "copied": "Copiado",
+    "copyFailed": "Seleccione el ID para copiarlo manualmente.",
     "cities": { "sf": "San Francisco", "la": "Irvine", "boston": "Boston", "nyc": "Nueva York", "miami": "Miami" },
     "irvineLabel": "Irvine · Los Ángeles"
   },
-  "sections": {
-    "how": "Cómo Contactarnos",
-    "offices": "Nuestras Oficinas",
-    "other": "Otros Contactos"
-  },
+  "sections": { "offices": "Nuestras Oficinas" },
+  "officeHeading": "Elija una oficina",
+  "officeHint": "Para evitar demoras, contacte a una sola oficina.",
+  "priority": "Atención en español",
+  "evaluationPrompt": "¿Quiere solicitar una evaluación de credenciales?",
   "introHeading": "Para evitar demoras, contacte solo una oficina. Puede elegir entre estas cuatro opciones:",
   "options": [
     {
@@ -39,7 +40,6 @@
       "body": "Visite nuestra oficina con su documento. Se requiere cita previa para la oficina de San Francisco; las demás oficinas no requieren cita."
     }
   ],
-  "priority": "PRIORIDAD PARA HABLA HISPANA",
   "labels": {
     "phone": "Teléfono",
     "email": "Email",
@@ -89,9 +89,9 @@
     }
   },
   "other": {
-    "title": "Otros Contactos (Sin traducción certificada/evaluación de credenciales)",
-    "nyc": "Contacto NYC",
-    "taiyuan": "Contacto Taiyuan",
+    "heading": "Otras oficinas",
+    "taiyuan": "Contacto en Taiyuan",
+    "notice": "Aquí no se ofrecen servicios de traducción certificada ni de evaluación de credenciales.",
     "mobile": "Celular"
   }
 }

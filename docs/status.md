@@ -35,10 +35,13 @@ layout checks covered all 134 sitemap URLs and 33 additional customer URLs.
 Local routing tests used simulated request headers. Staff pages retain their
 own layout.
 
-The three local Contact pages show a [U.S. office map](../components/offices/office-map.tsx)
-above the six office cards. Visitors can preview and select one of five
-approximate service areas to see the office's hours, address and primary
-phone number. The city links reach the full cards without JavaScript.
+The three local Contact pages show email instructions directly above
+the [office map](../components/offices/office-map.tsx). The map and glass
+tabs select one of five U.S. offices, starting with Irvine. Local hours and
+all contact channels appear beside the selector on desktop and below it on
+phones. A full-width Google map follows the selection. Other Offices
+expands to show Beijing and the limited services in Taiyuan together.
+Existing office links still work. Spanish retains its dedicated phone line.
 
 The local Evaluation hero shows the standard starting price, turnaround and
 same-day option alongside a [diploma illustration](../ASSETS.md#evaluation-hero).

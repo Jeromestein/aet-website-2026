@@ -223,3 +223,16 @@
 @media (max-width: 760px) {
   .cards:global(.card-rail) { display: flex; gap: 16px; }
 }
+
+/* Contact leads straight into the office selector, without a sidebar. */
+.page[data-service-path="/contact"] {
+  & .hero { background: transparent; border: none; padding: 24px 0; }
+  & .heroInner, & .layout { max-width: 1080px; margin-inline: auto; }
+  & .breadcrumb { margin-bottom: 14px; }
+  & :global(.hero-description) { margin: 0; max-width: none; font-size: 16px; line-height: 1.65; text-wrap: pretty; }
+  & .layout { display: block; padding-block: 0 60px; }
+  @media (max-width: 760px) {
+    & .hero { padding: 20px 0; }
+    & .layout { padding-bottom: 44px; }
+  }
+}

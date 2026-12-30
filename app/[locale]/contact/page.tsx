@@ -5,18 +5,17 @@ import type { Metadata } from 'next';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { Mail, MapPin, MessageCircle, Phone, type LucideIcon } from 'lucide-react';
+import { ChevronDown, Globe2, Mail, Phone, Smartphone } from 'lucide-react';
 import { routing } from '@/i18n/routing';
 import { ServicePage } from '@/components/service/service-page';
-import { CardRail } from '@/components/card-rail';
-import { offices, otherContacts, phoneHref } from '@/lib/contact';
+import { ApplyNowLink } from '@/components/ui/home-action';
+import { publicApplicationHref } from '@/lib/public-application';
+import { getOffice, otherContacts, phoneHref } from '@/lib/contact';
 import { contactContent } from '@/lib/contact-content';
 import { OfficeCard } from '@/components/offices/office-card';
 import { OfficeMap } from '@/components/offices/office-map';
-import { officeMapData } from '@/components/offices/office-map-data';
+import officeStyles from '@/components/offices/office-card.module.css';
 import styles from './contact.module.css';
-
-const methodIcons: Record<string, LucideIcon> = { phone: Phone, email: Mail, wechat: MessageCircle, visit: MapPin };
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -33,36 +32,53 @@ export default async function ContactPage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations();
   const c = contactContent[locale];
-  const nav = [
-    { id: 'how', label: c.sections.how },
-    { id: 'offices', label: c.sections.offices },
-    ...offices.map(office => ({ id: office.id, label: c.offices[office.id].name, child: true })),
-    { id: 'other', label: c.sections.other },
-  ];
-  return <ServicePage path={'/contact'} locale={locale} title={c.title} label={t('navigation.contact')} eyebrow={c.eyebrow} nav={nav}
-    actions={[{ label: c.findOffice, href: '#offices' }]}>
+  const { spanish, taiyuan } = otherContacts;
+  return <ServicePage path="/contact" locale={locale} title={c.title} label={t('navigation.contact')} nav={[]} actions={[]}
+    heroDescription={<>
+      <span id="how">{c.emailInstructions}</span>
+      {c.priority && <a className={styles.priority} href={phoneHref(spanish.phone)}>
+        <Phone size={16} aria-hidden="true" />{c.priority} <span>{spanish.phone}</span>
+      </a>}
+    </>}>
     <StructuredData data={officeGraph(locale)} />
-    <section id="how" className={styles.section} aria-labelledby="contact-how-title">
-      <h2 id="contact-how-title">{c.sections.how}</h2><p className={styles.intro}>{c.introHeading}</p>
-      <CardRail className={styles.methods} label={c.sections.how}>{c.options.map(option => {
-        const Icon = methodIcons[option.id];
-        return <article data-rail-card className={styles.method} key={option.id}>
-          <Icon size={26} aria-hidden="true" />
-          <h3>{option.title}</h3><p>{option.body}</p>
-        </article>;
-      })}</CardRail>
-      {c.priority && <p className={styles.priority}><Phone size={19} aria-hidden="true" />{c.priority}: <a href={phoneHref(otherContacts.spanish.phone)}>{otherContacts.spanish.phone}</a></p>}
+    <section id="offices" className={styles.offices} aria-labelledby="contact-offices-title">
+      <OfficeMap content={c} locale={locale} />
     </section>
-    <section id="offices" className={styles.section} aria-labelledby="contact-offices-title">
-      <h2 id="contact-offices-title">{c.sections.offices}</h2>
-      <OfficeMap regions={officeMapData(locale)} copy={c.map} offices={c.offices} />
-      <CardRail className={styles.offices} label={c.sections.offices}>{offices.map(office => <OfficeCard key={office.id} office={office} content={c} locale={locale} />)}</CardRail>
-    </section>
-    <section id="other" className={styles.section} aria-labelledby="contact-other-title">
-      <h2 id="contact-other-title">{c.other.title}</h2>
-      <div id="other-contact" className={styles.otherGrid}>
-        <article><h3>{c.other.taiyuan}</h3><p><a href={phoneHref(otherContacts.taiyuan.phone)}>{otherContacts.taiyuan.phone}</a><br />{c.other.mobile}: <a href={phoneHref(otherContacts.taiyuan.mobile)}>{otherContacts.taiyuan.mobile}</a><br /><a href={`mailto:${otherContacts.taiyuan.email}`}>{otherContacts.taiyuan.email}</a></p></article>
+    {/* A direct link to an office can expand the disclosure before hydration. */}
+    <details className={styles.other} suppressHydrationWarning>
+      <summary data-call-clearance="">
+        <h2 id="other-office-title">
+          <Globe2 size={23} aria-hidden="true" />{c.other.heading}
+          <ChevronDown className={styles.chevron} size={21} aria-hidden="true" />
+        </h2>
+      </summary>
+      <div id="other" className={styles.international}>
+        <div id="bj">
+          <OfficeCard office={getOffice('bj')} content={c} locale={locale} />
+        </div>
+        <article id="other-contact" className={officeStyles.selected} aria-labelledby="taiyuan-title" data-call-clearance="">
+          <div className={officeStyles.summary}><h3 id="taiyuan-title">{c.other.taiyuan}</h3></div>
+          <dl className={officeStyles.contacts}>
+            <div>
+              <dt><Phone size={18} aria-hidden="true" />{c.labels.phone}</dt>
+              <dd><a href={phoneHref(taiyuan.phone)}>{taiyuan.phone}</a></dd>
+            </div>
+            <div>
+              <dt><Smartphone size={18} aria-hidden="true" />{c.other.mobile}</dt>
+              <dd><a href={phoneHref(taiyuan.mobile)}>{taiyuan.mobile}</a></dd>
+            </div>
+            <div>
+              <dt><Mail size={18} aria-hidden="true" />{c.labels.email}</dt>
+              <dd><a href={`mailto:${taiyuan.email}`}>{taiyuan.email}</a></dd>
+            </div>
+          </dl>
+          <p>{c.other.notice}</p>
+        </article>
       </div>
-    </section>
+    </details>
+    <div className={styles.apply} data-call-clearance="">
+      <p>{c.evaluationPrompt}</p>
+      <ApplyNowLink href={publicApplicationHref(locale, 'evaluation')} />
+    </div>
   </ServicePage>;
 }

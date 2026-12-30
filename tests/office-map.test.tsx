@@ -1,12 +1,68 @@
+import { createTranslator, NextIntlClientProvider } from 'next-intl';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
+import ContactPage from '@/app/[locale]/contact/page';
+import { OfficeCard } from '@/components/offices/office-card';
 import { OfficeMap } from '@/components/offices/office-map';
-import { officeMapData, regions } from '@/components/offices/office-map-data';
+import { regions } from '@/components/offices/office-map-data';
 import paths from '@/components/offices/us-state-paths.json';
-import { getOffice, officeAddress, officeHours, offices, phoneHref } from '@/lib/contact';
+import { featuredOffices, getOffice, officeAddress, officeDirections, officeHours, officeMapEmbed, offices, otherContacts, phoneHref } from '@/lib/contact';
 import { contactContent } from '@/lib/contact-content';
+import { publicApplicationHref } from '@/lib/public-application';
+import en from '@/messages/en.json';
+import es from '@/messages/es.json';
+import zh from '@/messages/zh.json';
 
-vi.mock('@/i18n/navigation', () => ({ getPathname: () => '/contact' }));
+vi.mock('server-only', () => ({}));
+const translations = vi.hoisted(() => vi.fn());
+vi.mock('next-intl/server', () => ({ getTranslations: translations, setRequestLocale: vi.fn() }));
+vi.mock('@/i18n/navigation', () => ({
+  getPathname: ({ locale, href }: { locale: string; href: string }) => locale === 'en' ? href : '/' + locale + href,
+}));
+
+it.each(['en', 'zh', 'es'] as const)('shows only email guidance and the optional phone line before the office map in %s', async locale => {
+  const messages = { en, zh, es }[locale];
+  const copy = contactContent[locale];
+  translations.mockResolvedValue(createTranslator({ locale, messages }));
+  const { props } = await ContactPage({ params: Promise.resolve({ locale }) });
+  expect(props.title).toBe(copy.title);
+  expect(props.actions).toEqual([]);
+  expect(props.nav).toEqual([]);
+  const html = renderToStaticMarkup(
+    <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
+      {props.heroDescription}{props.children}
+    </NextIntlClientProvider>,
+  );
+  expect(html).not.toContain('data-rail-card');
+  expect(html.match(/<details\b/g)).toHaveLength(1);
+  expect(html).not.toMatch(/<details[^>]*\bopen\b/);
+  expect(html).not.toContain(copy.labels.directions);
+  expect(html).not.toContain('google.com/maps/search');
+  expect(html.indexOf('id="office-details"')).toBeLessThan(html.indexOf('id="other"'));
+  expect(html).toContain(copy.emailInstructions);
+  expect(html).not.toMatch(/无需寄送原件|No originals needed|No necesita enviar los originales/i);
+  for (const id of ['how', 'offices', 'other', 'bj', 'other-contact']) expect(html).toContain(`id="${id}"`);
+  const [summary, international] = html.split('<details')[1].split('</details>')[0].split('</summary>');
+  expect(summary).toContain(copy.other.heading);
+  expect(international).toContain('id="other"');
+  expect(international).toContain('id="bj"');
+  expect(international).toContain('id="other-contact"');
+  expect(international).not.toContain(copy.evaluationPrompt);
+  expect(international).toContain(copy.offices.bj.name);
+  expect(international).toContain(officeAddress(getOffice('bj'), locale));
+  expect(international).toContain(getOffice('bj').qq);
+  expect(international).toContain(copy.other.taiyuan);
+  expect(international).not.toContain('<iframe');
+  const { spanish, taiyuan } = otherContacts;
+  expect(html.includes(phoneHref(spanish.phone))).toBe(locale === 'es');
+  const closing = html.split('id="other-contact"')[1];
+  expect(closing).toContain(copy.other.notice);
+  expect(closing).toContain(phoneHref(taiyuan.phone));
+  expect(closing).toContain(phoneHref(taiyuan.mobile));
+  expect(closing).toContain(`mailto:${taiyuan.email}`);
+  expect(closing).toContain(copy.evaluationPrompt);
+  expect(closing).toContain(`href="${publicApplicationHref(locale, 'evaluation')}"`);
+});
 
 it('assigns each state and DC once, with separate northern and southern California areas', () => {
   const covered = regions.flatMap(region => region.states);
@@ -21,23 +77,60 @@ it('assigns each state and DC once, with separate northern and southern Californ
 
 it.each(['en', 'zh', 'es'] as const)('keeps %s office contacts and anchors available before hydration', locale => {
   const c = contactContent[locale];
-  const data = officeMapData(locale);
-  const html = renderToStaticMarkup(<OfficeMap regions={data} copy={c.map} offices={c.offices} />);
-  expect(data.map(({ id }) => id).sort()).toEqual(
+  const html = renderToStaticMarkup(<OfficeMap content={c} locale={locale} />);
+  expect(regions.map(({ id }) => id).sort()).toEqual(
     offices.filter(office => office.postalAddress.addressCountry === 'US').map(({ id }) => id).sort(),
   );
   expect(html).toContain(c.map.title);
   expect(html).toContain(c.map.note);
-  expect(html).toContain('href="#bj"');
   expect(html).not.toContain('data-office="bj"');
-  for (const entry of data) {
-    const office = getOffice(entry.id);
-    expect(entry.address).toBe(officeAddress(office, locale));
-    expect(entry.hours).toBe(officeHours(office, locale));
-    expect(entry.dial).toBe(phoneHref(office.phones[0]));
-    expect(html).toContain(`href="#${entry.id}"`);
-    expect(html).toContain(c.map.cities[entry.id]);
+  expect(html).not.toContain(c.offices.bj.name);
+  expect(html).not.toContain('<iframe');
+  expect(html).toContain('id="la" data-default="true"');
+  expect(html).toContain('aria-controls="office-details"');
+  for (const { id } of regions) {
+    const office = getOffice(id);
+    expect(html).toContain(`href="#${id}"`);
+    expect(html.match(new RegExp(` id="${id}"`, 'g'))).toHaveLength(1);
+    expect(html).toContain(c.map.cities[id]);
+    const card = html.split(`id="${id}"`)[1].split('</article>')[0];
+    expect(card).toContain(officeAddress(office, locale));
+    for (const phone of office.phones) expect(card).toContain(`href="${phoneHref(phone)}"`);
+    for (const email of office.emails) expect(card).toContain(`href="mailto:${email}"`);
+    for (const channel of [office.wechat, office.whatsapp, office.tollFreeChina, office.fax]) {
+      if (channel) expect(card).toContain(channel);
+    }
+    if (office.whatsapp) expect(card).toContain('href="https://wa.me/');
+    if (office.hours) expect(card).toContain(officeHours(office, locale));
+    if (id === 'sf') expect(card).toContain(c.offices.sf.visitNote);
+    if (id === 'miami') expect(card).toContain(c.offices.miami.title);
   }
-  expect(html).toContain(`href="${phoneHref(getOffice('la').phones[0])}"`);
-  expect(html).toContain(officeAddress(getOffice('la'), locale));
+});
+
+it.each(['en', 'zh', 'es'] as const)('uses the U.S. office address and %s locale in the Google map URL', locale => {
+  for (const { id } of regions) {
+    const office = getOffice(id);
+    const map = new URL(officeMapEmbed(office, locale));
+    expect(map.origin + map.pathname).toBe('https://www.google.com/maps');
+    expect(map.searchParams.get('output')).toBe('embed');
+    expect(map.searchParams.get('q')).toBe(office.address);
+    expect(map.searchParams.get('hl')).toBe(locale === 'zh' ? 'zh-CN' : locale);
+  }
+});
+
+it.each(['en', 'zh', 'es'] as const)('keeps the full contact list on %s office pages', locale => {
+  const content = contactContent[locale];
+  for (const office of featuredOffices) {
+    const html = renderToStaticMarkup(<OfficeCard office={office} content={content} locale={locale} expanded />);
+    expect(html).toContain(content.offices[office.id].title);
+    expect(html).toContain(officeAddress(office, locale));
+    expect(html).toContain(officeDirections(office).replace('&', '&amp;'));
+    for (const phone of office.phones) expect(html).toContain(phoneHref(phone));
+    for (const email of office.emails) expect(html).toContain(`mailto:${email}`);
+    if (office.hours) expect(html).toContain(officeHours(office, locale));
+    if (office.wechat || office.qq) {
+      expect(html).toMatch(/<details[^>]* open=""/);
+      expect(html).toContain(office.wechat ?? office.qq);
+    }
+  }
 });

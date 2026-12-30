@@ -98,6 +98,10 @@ export function phoneHref(phone: string) {
 export function officeDirections(office: Office) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(office.address)}`;
 }
+export function officeMapEmbed(office: Office, locale: Locale) {
+  const language = locale === 'zh' ? 'zh-CN' : locale;
+  return `https://www.google.com/maps?q=${encodeURIComponent(office.address)}&hl=${language}&z=16&output=embed`;
+}
 export function officeHours(office: Office, locale: Locale) {
   if (!office.hours) return '';
   const days = { en: ['Mon. – Fri.', 'Sat.'], zh: ['周一至周五', '周六'], es: ['Lun. – Vie.', 'Sáb.'] }[locale];

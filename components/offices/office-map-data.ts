@@ -1,5 +1,4 @@
-import { getOffice, officeAddress, officeHours, phoneHref, type OfficeId } from '@/lib/contact';
-import type { Locale } from '@/i18n/routing';
+import type { OfficeId } from '@/lib/contact';
 import type paths from './us-state-paths.json';
 
 export type USOfficeId = Exclude<OfficeId, 'bj'>;
@@ -36,18 +35,3 @@ export const regions: Region[] = [
     pin: [8204, 5762], bend: [7320, 4380], labelX: 6670,
   },
 ];
-
-export function officeMapData(locale: Locale) {
-  return regions.map(region => {
-    const office = getOffice(region.id);
-    const { addressLocality, addressRegion } = office.postalAddress;
-    return {
-      ...region,
-      locality: `${addressLocality}, ${addressRegion}`,
-      address: officeAddress(office, locale),
-      hours: officeHours(office, locale),
-      phone: office.phones[0],
-      dial: phoneHref(office.phones[0]),
-    };
-  });
-}

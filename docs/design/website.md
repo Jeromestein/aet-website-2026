@@ -105,11 +105,19 @@ Start Your Pre-Evaluation action without an arrow.
 
 ## Contact office map
 
-Place the [U.S. service areas](../../components/offices/office-map.tsx) directly
-under Our Offices. Link each colored area to a city marker and a text label.
-Preview on hover or focus and retain the selection on click, tap or Enter.
-Keep the free-choice note between the map and contact summary. Preserve the
-full directory, Beijing link and individual office anchors.
+Place the [U.S. service areas](../../components/offices/office-map.tsx) and
+selected office directly on the page background. On desktop, pair the map
+and five-city Liquid Glass tab bar with the selected office on the right.
+Use an H2 for office selection and an H3 for the selected city (28px and
+21px on desktop, 24px and 19px when stacked on phones). Keep city labels
+readable without enclosing them in pills.
+Hover and focus on the map preview a region. Selecting a region, marker or
+tab updates the address, hours, visit requirements and all available contact
+channels together. Show one full-width Google map below both columns and
+use its built-in directions control. Group Beijing and Taiyuan in one
+initially collapsed Other Offices disclosure below the map. When expanded,
+show both side by side on desktop and stacked on phones. Keep the office
+anchors inside the disclosure so direct links reveal the contacts.
 
 ## Display typography
 
