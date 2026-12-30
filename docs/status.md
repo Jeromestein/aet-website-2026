@@ -179,8 +179,12 @@ Current Stripe timestamps are read-only.
 The CRM menu and eligible Application → Payment panels share **Create payment link**.
 Standalone requests use a staff-selected office, amount and description.
 Linked requests recheck the saved balance and use the existing application checkout.
-The local Live reader is read-only. Hosted use requires the
-[private request tables](../scripts/database/crm-payment-links.sql) and Stripe verification.
+In local tests, reopening an unexpired linked request with a matching paid receipt
+shows **Payment received** and no checkout action.
+The local Live reader is read-only. [Preview verification](archive/crm-payment-links-preview-2026-12-30.md)
+confirmed a Boston standalone payment and a Miami application payment with signed
+Stripe test callbacks. Production still needs the [private request table](../scripts/database/crm-payment-links.sql)
+and separate verification.
 The [Payment Status editor](crm-parity-checklist.md#4-payment-status)
 offers **Mark as paid** on eligible current and legacy formal applications.
 Staff enter the payment method in Notification notes and an optional Payment ID.

@@ -9,7 +9,7 @@ import { readConverged } from '../application-core/converged-store';
 import { checkoutFormalCore } from '../application-core/formal-payments';
 import { checkoutConverged } from '../application-core/converged-payments';
 import { bosWebhookSecret, formalMerchant, merchantAccount } from '../application-core/stripe-accounts';
-import { checkBalance, legacyPaymentState, runLegacyAction } from '../customer-status/legacy-checkout';
+import { checkBalance, legacyLinkPaid, legacyPaymentState, runLegacyAction } from '../customer-status/legacy-checkout';
 import { checkoutLifetime } from '../customer-status/payment';
 import { payableTotal } from '../evaluation-application/workflow';
 import { configuration } from '../preeval/config';
@@ -41,7 +41,7 @@ function destination(q: LinkQuote) {
   return merchantAccount(merchant);
 }
 
-async function validateQuote(q: LinkQuote) {
+async function quoteState(q: LinkQuote): Promise<number | 'paid'> {
   const { target, office, amount, total } = q;
   const deadline = Date.now() + 86400000;
   if (!target) {
@@ -50,7 +50,9 @@ async function validateQuote(q: LinkQuote) {
   }
   if (caseQuote(target, office, amount, total)?.description !== q.description) throw changed();
   if (target.kind === 'legacy') {
+    if (total !== checkoutTotal(amount)) throw changed();
     const state = await legacyPaymentState(target.id);
+    if (state === 'settled' && await legacyLinkPaid(target.id, office, amount)) return 'paid';
     if (state !== 'active' && state !== 'ready') throw changed();
     const balance = await db().begin((tx) =>
       checkBalance(tx, {
@@ -61,22 +63,20 @@ async function validateQuote(q: LinkQuote) {
         expectedAmount: amount,
       }),
     );
-    if (balance.deadline <= Date.now() + checkoutLifetime * 1000 || total !== checkoutTotal(amount))
-      throw changed();
+    if (balance.deadline <= Date.now() + checkoutLifetime * 1000) throw changed();
     return Math.min(deadline, balance.deadline - checkoutLifetime * 1000);
   }
   const pre = target.kind === 'preeval';
   const a = pre ? await readConverged(target.id) : await readFormal(target.id);
   if (!a || a.office !== office || total !== (a.checkout_cents ?? checkoutTotal(amount))) throw changed();
+  if (amount !== (pre ? a.base_cents ?? PREVIOUS_BASE_CENTS : a.amount_cents)) throw changed();
+  if (!pre && amount !== payableTotal({ quote: a.quote, confirmed_quote: a.confirmed_quote })) throw changed();
+  // Linked receipts live on the application. Settlement ends checkout eligibility.
+  if (a.payment_status === 'paid') return 'paid';
   if (pre) {
-    if (!canCheckout(a) || amount !== (a.base_cents ?? PREVIOUS_BASE_CENTS)) throw changed();
+    if (!canCheckout(a)) throw changed();
   } else {
-    if (
-      ['cancelled', 'completed'].includes(a.status) ||
-      !['pending', 'unpaid'].includes(a.payment_status) ||
-      amount !== a.amount_cents ||
-      amount !== payableTotal({ quote: a.quote, confirmed_quote: a.confirmed_quote })
-    )
+    if (['cancelled', 'completed'].includes(a.status) || !['pending', 'unpaid'].includes(a.payment_status))
       throw changed();
     if (a.payment_status === 'pending') {
       const [transfer] =
@@ -94,7 +94,9 @@ export async function issueLink(staff: StaffSession, q: LinkQuote) {
   if (!formalCore()) throw new AppError('links_unavailable', 503);
   if (q.target?.kind === 'legacy') await requirePaymentAccess('legacyPayment', staff.email);
   const account = destination(q);
-  const expires = new Date(await validateQuote(q));
+  const state = await quoteState(q);
+  if (state === 'paid') throw changed();
+  const expires = new Date(state);
   const token = randomBytes(24).toString('hex');
   const sql = db();
   await sql`insert into ${linkTable()} (token_hash, created_by, quote, account, expires_at)
@@ -110,8 +112,7 @@ export async function readLink(token: string) {
   const quote = linkInput.parse(row.quote);
   if (row.paid_at) return { paid: true, quote, row };
   if (row.expires_at <= new Date() || destination(quote) !== row.account) throw changed();
-  await validateQuote(quote);
-  return { paid: false, quote, row };
+  return { paid: (await quoteState(quote)) === 'paid', quote, row };
 }
 
 export async function redeemLink(token: string) {

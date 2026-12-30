@@ -9,6 +9,7 @@ import { checkoutTotal } from '@/lib/application/checkout-pricing';
 import {
   handleLegacyPaymentEvent,
   legacyAction,
+  legacyLinkPaid,
   legacyPaymentState,
   runLegacyAction,
 } from '@/lib/customer-status/legacy-checkout';
@@ -394,6 +395,8 @@ describe.skipIf(!bin)('Historical Status settlement with disposable PostgreSQL a
     });
     expect((await post(signature)).status).toBe(200);
     expect(await getCase()).toEqual(first);
+    expect(await legacyLinkPaid(id, 'Boston', input.expectedAmount)).toBe(true);
+    expect(await legacyLinkPaid(id, 'Boston', input.expectedAmount + 1)).toBe(false);
     expect((await request(input)).status).toBe(409);
   });
   it('blocks wrong-account and wrong-amount events and settles on a verified return', async () => {
@@ -459,6 +462,7 @@ describe.skipIf(!bin)('Historical Status settlement with disposable PostgreSQL a
     await handleLegacyPaymentEvent(event(), 'bos');
     expect((await getCase()).payment_status).toBe('refunded');
     expect((await payment()).payment_status).toBe('refunded');
+    expect(await legacyLinkPaid(id, 'Boston', input.expectedAmount)).toBe(false);
   });
   it('expires just the checkout, keeping the original payment window', async () => {
     await runLegacyAction(input);

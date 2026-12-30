@@ -93,6 +93,16 @@ export async function legacyPaymentState(
   }
 }
 
+// The legacy "settled" state also covers refunds. Only show a matching Stripe receipt.
+export async function legacyLinkPaid(id: string, office: string, amount: number) {
+  if (!liveRuntime()) return false;
+  const receipt = await findReceipt(id);
+  if (!receipt || receipt.payment_status !== 'paid' || receipt.notes || receipt.provider !== 'stripe')
+    return false;
+  checkReceipt(receipt, formalMerchant(office));
+  return receipt.payer_snapshot.office === office && receipt.payer_snapshot.base === amount;
+}
+
 export async function checkBalance(tx: TransactionSql, input: Start) {
   const [row] = await tx`select * from aet_status_payment.lock_case(${input.applicationId})`;
   const balance =

@@ -35,6 +35,7 @@ import {canEditFormalAmount,formalRows,readFormal,formalApplication,formalLegacy
 import {issueLink,readLink,redeemLink,linkInput} from '../lib/crm/payment-link-server';
 import {handleStandaloneEvent} from '../lib/crm/standalone-checkout';
 import {caseQuote} from '../lib/crm/payment-link';
+import {saveResult,setStatus,submitConverged} from '../lib/application-core/converged-store';
 import {saveApplication} from '../lib/evaluation-application/server';
 import {initialData,quote} from '../lib/evaluation-application/domain';
 import {formalZelle,recordFormalPayment,reviewFormalZelle} from '../lib/application-core/formal-payments';
@@ -108,20 +109,20 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
   expect((await admin`select tablename from pg_tables where schemaname like 'aet_preview_%'`).length).toBe(6);
  });
  describe('CRM payment links', () => {
+   const staff = {
+     id: randomUUID(),
+     role: 'admin' as const,
+     staffRole: 'staff' as const,
+     email: 'tech@meiyugroup.org',
+     offices: ['Miami'],
+     include_unassigned: false,
+   };
    beforeAll(async () => {
      await admin.unsafe(
        readFileSync(new URL('../scripts/database/crm-payment-links.sql', import.meta.url), 'utf8'),
      );
    });
    it('issues a one-time office link and settles it only from the matching signed event', async () => {
-     const staff = {
-       id: randomUUID(),
-       role: 'admin' as const,
-       staffRole: 'staff' as const,
-       email: 'tech@meiyugroup.org',
-       offices: ['Miami'],
-       include_unassigned: false,
-     };
      const quote = linkInput.parse({
        office: 'Miami',
        amount: 10000,
@@ -179,15 +180,7 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
      expect((await readLink(token)).paid).toBe(true);
      await expect(redeemLink(token)).rejects.toMatchObject({ code: 'payment_changed' });
    });
-   it('rechecks the application balance before opening an existing linked quote', async () => {
-     const staff = {
-       id: randomUUID(),
-       role: 'admin' as const,
-       staffRole: 'staff' as const,
-       email: 'tech@meiyugroup.org',
-       offices: ['Miami'],
-       include_unassigned: false,
-     };
+   it('shows the paid linked quote without allowing another checkout or a new link', async () => {
      const { id } = await saveApplication(input());
      const app = await formalApplication(id, true);
      const q = caseQuote({ kind: 'formal', id }, 'Miami', app.total)!;
@@ -204,7 +197,50 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
        client_reference_id: id,
        metadata: { applicationId: id },
      });
+     expect((await readLink(token)).paid).toBe(false);
      await admin`update aet_preview_shared.aet_service_detail set amount_cents=amount_cents+1 where application_id=${id}`;
+     await expect(redeemLink(token)).rejects.toMatchObject({ code: 'payment_changed' });
+     await admin`update aet_preview_shared.aet_service_detail set amount_cents=${q.amount} where application_id=${id}`;
+     const intent = 'pi_linked';
+     m.intent.mockResolvedValueOnce({
+       id: intent, livemode: false, status: 'succeeded', currency: 'usd', amount: q.total,
+       latest_charge: { livemode: false, currency: 'usd', amount: q.total, amount_refunded: 0, payment_intent: intent },
+     });
+     await applyCheckout({
+       id: 'cs_test_linked', livemode: false, mode: 'payment', client_reference_id: id,
+       metadata: m.create.mock.lastCall?.[0].metadata, currency: 'usd', amount_total: q.total,
+       status: 'complete', payment_status: 'paid', payment_intent: intent,
+     } as Stripe.Checkout.Session, 'evt_linked', 'checkout.session.completed');
+     expect(await readLink(token)).toMatchObject({ paid: true, quote: q, row: { paid_at: null } });
+     const { default: PaymentRequest } = await import('../app/[locale]/pay/[token]/page');
+     const { renderToStaticMarkup } = await import('react-dom/server');
+     const receipt = renderToStaticMarkup(await PaymentRequest({
+       params: Promise.resolve({ token }), searchParams: Promise.resolve({}),
+     }));
+     expect(receipt).toContain('Payment received');
+     expect(receipt).not.toContain('<form');
+     await expect(redeemLink(token)).rejects.toMatchObject({ code: 'payment_changed' });
+     await expect(issueLink(staff, q)).rejects.toMatchObject({ code: 'payment_changed' });
+     await admin`update aet_preview_shared.aet_payments set payment_status='refunded', refunded_cents=amount_cents where application_id=${id}`;
+     await expect(readLink(token)).rejects.toMatchObject({ code: 'payment_changed' });
+   });
+   it('recognizes a paid pre-evaluation after the assessment is completed', async () => {
+     const app = await submitConverged({
+       requestId: randomUUID(), locale: 'en', email: 'synthetic@example.invalid', firstName: 'Synthetic',
+       middleName: '', lastName: 'Applicant', country: 'US', schoolName: 'Test University',
+       countryOfStudy: 'US', degreeObtained: 'Bachelor', startDate: '2018-09', endDate: '2022-06',
+       unified: { office: 'miami', notes: '' },
+     });
+     await setStatus(sql(), app.id, 'processing');
+     await saveResult(sql(), app, { result: 'Bachelor', reasoning: 'Synthetic assessment' }, 'test');
+     await admin`update aet_preview_shared.aet_ai_runs set state='completed' where application_id=${app.id}`;
+     const q = caseQuote({ kind: 'preeval', id: app.id }, app.office, app.base_cents)!;
+     const token = (await issueLink(staff, q)).url.split('/').pop()!;
+     await admin`insert into aet_preview_shared.aet_payments
+       (application_id, amount_cents, payment_status, provider, provider_account, provider_mode, source, paid_at)
+       values (${app.id}, ${q.total}, 'paid', 'stripe', ${process.env.APPLICATION_CORE_PROVIDER_ACCOUNT!}, 'test', 'pre-evaluation', now())`;
+     await setStatus(sql(), app.id, 'completed');
+     expect(await readLink(token)).toMatchObject({ paid: true, quote: q });
      await expect(redeemLink(token)).rejects.toMatchObject({ code: 'payment_changed' });
    });
  });
