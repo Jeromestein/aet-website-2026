@@ -24,7 +24,7 @@ export type PaymentContent = {
     addressGroup: string; office: string; amount: string; amountHelp: string; terms: string; termsLink: string;
     privacyLink: string; submit: string; newTab: string;
     provider: string; paypalDescription: string; stripe: string; stripeDescription: string;
-    stripeNotice: string; stripeOfficeUnavailable: string; stripeAmountHelp: string; stripeSubmit: string; stripeNewTab: string; stripeTerms: string;
+    stripeNotice: string; stripeOfficeUnavailable: string; stripeBase: string; stripeAmountHelp: string; stripeSubmit: string; stripeNewTab: string; stripeTerms: string;
   };
   stripeLive: Pick<PaymentContent['form'], 'stripe' | 'stripeDescription' | 'stripeNotice' | 'stripeAmountHelp' | 'stripeSubmit' | 'stripeNewTab' | 'stripeTerms'>;
   services: Record<PaymentService, string>;

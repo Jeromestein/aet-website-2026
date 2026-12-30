@@ -38,27 +38,55 @@ function load(relative, dependencies = {}) {
   );
   return module.exports;
 }
-const stripe = load('lib/stripe.ts');
+const pricing = load('lib/application/checkout-pricing.ts');
+const paymentPricing = load('lib/payment-pricing.ts', { '@/lib/application/checkout-pricing': pricing });
+const stripe = load('lib/stripe.ts', {
+  '@/lib/application/checkout-pricing': pricing,
+  '@/lib/payment-pricing': paymentPricing,
+});
 const { POST } = load('app/api/payment/prepare/route.ts', {
   '@/lib/payment': { paymentOffices: ['miami', 'boston', 'california', 'nyc'] },
+  '@/lib/payment-pricing': paymentPricing,
   '@/lib/stripe': stripe,
 });
 function post(overrides = {}) {
+  const quote = paymentPricing.standaloneStripeQuote(overrides.amount ?? '0.50');
   return POST(new Request('http://localhost:3021/api/payment/prepare', {
     method: 'POST', body: new URLSearchParams({
       provider: 'stripe', amount: '0.50', email: 'test@example.test', custname: 'Test Customer',
       office: 'california', service: '翻译公证', terms: '1', locale: 'zh',
-      payment_mode: 'test', checkout_token: '8329bd0f-bcf5-4e56-94ec-b2ff420ca0e8', ...overrides,
+      payment_mode: 'test', checkout_token: '8329bd0f-bcf5-4e56-94ec-b2ff420ca0e8',
+      ...(quote && overrides.provider !== 'paypal' ? { expected_total_cents: String(quote.totalCents) } : {}),
+      ...overrides,
     }),
   }));
 }
 
-async function main() {
-  for (const [amount, expected] of [['0.50', 50], ['1.01', 101], ['19.99', 1999], ['999999.99', 99999999]]) {
-    assert.equal(stripe.stripeAmount(amount), expected);
+function assertQuote(body, base, fee) {
+  for (const [index, amount] of [base, fee].entries()) {
+    const item = `line_items[${index}]`;
+    assert.equal(body.get(item + '[price_data][unit_amount]'), String(amount));
+    assert.equal(body.get(item + '[price_data][currency]'), 'usd');
+    assert.equal(body.get(item + '[quantity]'), '1');
   }
-  for (const amount of ['0', '0.49', '-1', '1.001', 'NaN', '1e3', '1000000', '1,000', '']) {
-    assert.equal(stripe.stripeAmount(amount), null);
+  assert.equal(body.get('line_items[1][price_data][product_data][name]'), 'Payment processing fee');
+  assert.equal(body.has('line_items[2][quantity]'), false);
+  for (const prefix of ['metadata', 'payment_intent_data[metadata]']) {
+    assert.equal(body.get(prefix + '[base_cents]'), String(base));
+    assert.equal(body.get(prefix + '[processing_fee_cents]'), String(fee));
+    assert.equal(body.get(prefix + '[total_cents]'), String(base + fee));
+  }
+}
+
+async function main() {
+  for (const [amount, baseCents, totalCents] of [
+    ['0.50', 50, 82], ['1.01', 101, 135], ['19.99', 1999, 2090], ['110', 11000, 11359],
+    ['125.5', 12550, 12956], ['230.00', 23000, 23718], ['970999.69', 97099969, 99999999],
+  ]) {
+    assert.deepEqual(paymentPricing.standaloneStripeQuote(amount), { baseCents, totalCents });
+  }
+  for (const amount of ['0', '0.49', '-1', '1.001', 'NaN', '1e3', '970999.70', '999999.99', '1000000', '1,000', '']) {
+    assert.equal(paymentPricing.standaloneStripeQuote(amount), null);
   }
   for (const overrides of [{ provider: 'unknown' }, { office: 'unknown' }, { service: 'unknown' }, { terms: '' }, { email: 'invalid' }, { custname: '' }]) {
     assert.equal((await post(overrides)).status, 400);
@@ -70,7 +98,12 @@ async function main() {
     method: 'POST', headers: { 'Content-Type': 'multipart/form-data' }, body: 'malformed',
   }))).status, 400);
   assert.match((await post({ amount: '0.49' })).headers.get('location'), /invalid-amount$/);
+  assert.match((await post({ amount: '970999.70' })).headers.get('location'), /invalid-amount$/);
   assert.match((await post({ amount: '1000000' })).headers.get('location'), /invalid-amount$/);
+  for (const expected_total_cents of ['', '11000', '11358', '11360']) {
+    const result = await post({amount:'110', expected_total_cents});
+    assert.match(result.headers.get('location'), /review-total$/);
+  }
   assert.equal(calls.length, 0);
 
   for (const key of ['', 'sk_live_fixture']) {
@@ -88,8 +121,7 @@ async function main() {
     const { url, options } = calls.at(-1);
     assert.equal(url, 'https://api.stripe.com/v1/checkout/sessions');
     assert.equal(options.cache, 'no-store');
-    assert.equal(options.body.get('line_items[0][price_data][unit_amount]'), '1999');
-    assert.equal(options.body.get('line_items[0][price_data][currency]'), 'usd');
+    assertQuote(options.body, 1999, 91);
     assert.equal(options.body.get('metadata[office]'), 'california');
     assert.equal(options.body.get('allowed_payment_method_types[0]'), 'card');
     assert.equal(options.body.has('payment_method_types[0]'), false, 'Do not send the removed static-method parameter');
@@ -102,8 +134,9 @@ async function main() {
   for (const office of ['miami', 'california', 'boston', 'nyc']) {
     const isBoston = office === 'boston' || office === 'nyc';
     assert.equal(stripe.stripeAvailable(office), true);
-    await post({ office, mode: 'live', account: 'original', api_key: 'sk_live_injected' });
+    await post({ office, mode: 'live', account: 'original', api_key: 'sk_live_injected', processing_fee_cents: '0' });
     const { options } = calls.at(-1);
+    assertQuote(options.body, 50, 32);
     assert.equal(options.headers.Authorization, `Bearer ${isBoston ? env.STRIPE_TEST_SECRET_KEY_BOS : env.STRIPE_TEST_SECRET_KEY}`);
     assert.equal(options.body.get('metadata[office]'), office);
     assert.equal(new URL(options.body.get('success_url')).searchParams.get('office'), office);
@@ -197,11 +230,12 @@ async function main() {
   assert.equal(calls.length, beforeStale);
   for (const office of ['miami', 'california', 'boston', 'nyc']) {
     assert.equal(stripe.stripeAvailable(office), true);
-    const result = await post({ payment_mode: 'live', office, service2: 'Quote fixture' });
+    const result = await post({ payment_mode: 'live', office, service2: 'Quote fixture', amount: '110' });
     assert.equal(result.headers.get('location'), liveSession.url);
     const { options } = calls.at(-1);
     assert.equal(options.headers.Authorization, `Bearer ${['boston', 'nyc'].includes(office) ? env.STRIPE_LIVE_SECRET_KEY_BOS : env.STRIPE_LIVE_SECRET_KEY}`);
     assert.equal(options.body.get('line_items[0][price_data][product_data][name]'), 'AET services');
+    assertQuote(options.body, 11000, 359);
     assert.equal(options.body.get('metadata[service_details]'), 'Quote fixture');
     assert.equal(options.body.get('payment_intent_data[metadata][customer_name]'), 'Test Customer');
     assert.match(options.body.get('success_url'), /^https:\/\/aet\.example\//);
@@ -248,11 +282,12 @@ async function main() {
 
   const beforePayPal = calls.length;
   for (const office of ['miami', 'boston', 'california', 'nyc']) {
-    const result = await post({ provider: 'paypal', office });
+    const result = await post({ provider: 'paypal', office, amount: '110' });
     assert.equal(result.status, 200);
     const html = await result.text();
     assert.ok(html.includes(`name="business" value="${office}@example.test"`));
     assert.ok(html.includes('name="item_name" value=""'));
+    assert.ok(html.includes('name="amount" value="110.00"'));
     assert.ok(html.includes('https://www.paypal.com/cgi-bin/webscr'));
     assert.ok(html.includes('https://aet.example/zh/payment/result?state=returned'));
   }

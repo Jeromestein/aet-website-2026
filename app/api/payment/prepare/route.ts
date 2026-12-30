@@ -1,5 +1,6 @@
 import { paymentOffices } from '@/lib/payment';
-import { createStripeCheckout, stripeAmount, stripePaymentMode } from '@/lib/stripe';
+import { standaloneStripeQuote } from '@/lib/payment-pricing';
+import { createStripeCheckout, stripePaymentMode } from '@/lib/stripe';
 
 export const runtime = 'nodejs';
 
@@ -58,9 +59,12 @@ export async function POST(request: Request) {
       headers: { Location: location, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' },
     });
     if (value('payment_mode') !== stripePaymentMode() || value('service2').length > 500) return redirect(`${result}&state=unavailable`);
-    if (stripeAmount(amount) === null) return redirect(`${result}&state=invalid-amount`);
+    const quote = standaloneStripeQuote(amount);
+    if (!quote) return redirect(`${result}&state=invalid-amount`);
+    // A stale form must show the current fee before it can open Checkout.
+    if (value('expected_total_cents') !== String(quote.totalCents)) return redirect(`${result}&state=review-total`);
     try {
-      const url = await createStripeCheckout({ amount, email, name, serviceDetails: value('service2'), office, service, locale, requestUrl: request.url, token: value('checkout_token') });
+      const url = await createStripeCheckout({ ...quote, email, name, serviceDetails: value('service2'), office, service, locale, requestUrl: request.url, token: value('checkout_token') });
       return redirect(url);
     } catch {
       return redirect(`${result}&state=unavailable`);

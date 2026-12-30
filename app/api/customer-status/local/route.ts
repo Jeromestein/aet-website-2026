@@ -74,7 +74,8 @@ export async function POST(request: Request) {
     if (parsed.data.service === 'pre-evaluation' && String(total) !== form.get('total'))
       throw new AppError('unavailable', 409);
     const url = await createStripeCheckout({
-      amount: (total / 100).toFixed(2),
+      baseCents: record.amount,
+      totalCents: total,
       office,
       locale: language.data,
       name: 'AET Test',

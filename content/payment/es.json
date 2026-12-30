@@ -34,7 +34,8 @@
     "stripe": "Stripe · Pago de prueba",
     "stripeDescription": "Pruebe el pago con tarjeta sin un cargo real.",
     "stripeNotice": "Solo para pruebas: no se cobrará dinero ni se creará un pedido de servicio. Use una tarjeta de prueba de Stripe, no una tarjeta real.",
-    "stripeAmountHelp": "Importe de prueba en USD, mínimo $0.50. Sin cargo real.",
+    "stripeBase": "Importe cotizado (USD)",
+    "stripeAmountHelp": "Ingrese al menos $0.50. El total de prueba incluye el cargo de procesamiento. No se hará ningún cobro.",
     "stripeSubmit": "Continuar a Stripe de prueba",
     "stripeNewTab": "El pago de prueba de Stripe se abre en una pestaña nueva",
     "stripeTerms": "Entiendo que es una prueba sin cargos reales ni pedidos de servicio.",
@@ -178,11 +179,11 @@
   },
   "stripeLive": {
     "stripe": "Stripe · Pago con tarjeta",
-    "stripeDescription": "Pague su servicio de forma segura con Stripe.",
+    "stripeDescription": "Pague con tarjeta a través de Stripe. Se aplica un cargo de procesamiento.",
     "stripeNotice": "Pague el importe acordado con su oficina de AET. La oficina verificará el pago y lo asociará a su solicitud de servicio.",
-    "stripeAmountHelp": "Ingrese el importe exacto en USD de su cotización o factura. Mínimo $0.50.",
+    "stripeAmountHelp": "Ingrese el importe cotizado antes de cargos, mínimo $0.50. El cargo de procesamiento se suma automáticamente.",
     "stripeSubmit": "Continuar a Stripe",
     "stripeNewTab": "Stripe se abre en una pestaña nueva",
-    "stripeTerms": "He leído y acepto los Términos del servicio y el Aviso de privacidad."
+    "stripeTerms": "Confirmo el total con el cargo de procesamiento incluido y acepto los Términos del servicio y el Aviso de privacidad."
   }
 }

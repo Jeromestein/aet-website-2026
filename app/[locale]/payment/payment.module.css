@@ -11,6 +11,8 @@
 .fieldsThree, .fieldsTwo { display: grid; column-gap: 18px; }
 .fieldsThree { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .fieldsTwo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.stripeTotals dl { margin: 0 0 22px; padding: 16px 20px; background: var(--blue); border-radius: 12px; }
+.stripeTotals dl > div:last-child { padding-top: 10px; border-top: 1px solid var(--line); font-weight: 600; font-size: 16px; }
 .addressDetails { border-block: 1px solid var(--line); margin: 4px 0 24px; }
 .addressDetails summary { cursor: pointer; font-size: 15px; font-weight: 600; padding-block: 15px; }
 .legal { display: flex; gap: 12px; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 4px; }

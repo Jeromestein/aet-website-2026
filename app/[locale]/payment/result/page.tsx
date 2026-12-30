@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { contactPath } from '@/lib/contact';
 import { stripeResult, stripePaymentMode } from '@/lib/stripe';
+import { STRIPE_MAX_BASE_CENTS } from '@/lib/payment-pricing';
 import styles from './result.module.css';
 import { Navigation } from '@/components/navigation';
 import { SiteFooter } from '@/components/site-footer';
@@ -14,6 +15,7 @@ type Props = {
   searchParams: Promise<{ state?: string; provider?: string; session_id?: string; office?: string }>;
 };
 
+const maxQuote = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(STRIPE_MAX_BASE_CENTS / 100);
 const copy = {
   en: {
     returned: 'You have returned from PayPal',
@@ -32,7 +34,8 @@ const copy = {
     stripeUnavailable: 'Stripe test checkout is unavailable',
     stripeUnavailableNote: 'The test checkout could not be opened. Return to the form and try again later.',
     stripeAmount: 'Check the test amount',
-    stripeAmountNote: 'Enter a USD test amount between $0.50 and $999,999.99, with no more than two decimal places.',
+    stripeAmountNote: `Enter a USD test amount between $0.50 and ${maxQuote}, with no more than two decimal places.`,
+    reviewTotal: 'Refresh the payment form and confirm the total including the processing fee. No payment was started.',
   },
   zh: {
     returned: '您已从 PayPal 返回',
@@ -51,7 +54,8 @@ const copy = {
     stripeUnavailable: 'Stripe 测试付款暂不可用',
     stripeUnavailableNote: '暂时无法打开测试付款页面。请返回表单，稍后重试。',
     stripeAmount: '请检查测试金额',
-    stripeAmountNote: '请输入 $0.50 至 $999,999.99 之间的美元测试金额，最多保留两位小数。',
+    stripeAmountNote: `请输入 $0.50 至 ${maxQuote} 之间的美元测试金额，最多保留两位小数。`,
+    reviewTotal: '请刷新付款页面，重新确认含手续费的总额。本次未发起付款。',
   },
   es: {
     returned: 'Ha regresado de PayPal',
@@ -70,7 +74,8 @@ const copy = {
     stripeUnavailable: 'El pago de prueba de Stripe no está disponible',
     stripeUnavailableNote: 'No se pudo abrir la página de pago de prueba. Regrese al formulario e inténtelo más tarde.',
     stripeAmount: 'Revise el importe de prueba',
-    stripeAmountNote: 'Ingrese un importe de prueba en USD entre $0.50 y $999,999.99, con un máximo de dos decimales.',
+    stripeAmountNote: `Ingrese un importe de prueba en USD entre $0.50 y ${maxQuote}, con un máximo de dos decimales.`,
+    reviewTotal: 'Actualice el formulario de pago y confirme el total con el cargo de procesamiento incluido. No se inició el pago.',
   },
 };
 
@@ -88,7 +93,7 @@ const liveCopy = {
     stripeUnavailable: 'Stripe checkout is unavailable',
     stripeUnavailableNote: 'We could not open Stripe checkout. Return to the payment form and try again, or contact your AET office.',
     stripeAmount: 'Check the payment amount',
-    stripeAmountNote: 'Enter the quoted USD amount between $0.50 and $999,999.99, with no more than two decimal places.',
+    stripeAmountNote: `Enter the quoted USD amount between $0.50 and ${maxQuote}, with no more than two decimal places.`,
   },
   zh: {
     stripeLabel: 'Stripe · 银行卡付款',
@@ -103,7 +108,7 @@ const liveCopy = {
     stripeUnavailable: 'Stripe 付款暂不可用',
     stripeUnavailableNote: '暂时无法打开 Stripe 付款页面。请返回付款表单重试，或联系 AET 办公室。',
     stripeAmount: '请检查付款金额',
-    stripeAmountNote: '请填写报价中的美元金额，范围为 $0.50 至 $999,999.99，最多保留两位小数。',
+    stripeAmountNote: `请填写报价中的美元金额，范围为 $0.50 至 ${maxQuote}，最多保留两位小数。`,
   },
   es: {
     stripeLabel: 'Stripe · Pago con tarjeta',
@@ -118,7 +123,7 @@ const liveCopy = {
     stripeUnavailable: 'El pago con Stripe no está disponible',
     stripeUnavailableNote: 'No se pudo abrir Stripe. Regrese al formulario e inténtelo de nuevo o contacte a su oficina de AET.',
     stripeAmount: 'Revise el importe',
-    stripeAmountNote: 'Ingrese el importe cotizado en USD entre $0.50 y $999,999.99, con un máximo de dos decimales.',
+    stripeAmountNote: `Ingrese el importe cotizado en USD entre $0.50 y ${maxQuote}, con un máximo de dos decimales.`,
   },
 };
 
@@ -137,9 +142,9 @@ export default async function PaymentResult({ params, searchParams }: Props) {
     } else if (state === 'unavailable') {
       title = content.stripeUnavailable;
       note = content.stripeUnavailableNote;
-    } else if (state === 'invalid-amount') {
+    } else if (state === 'invalid-amount' || state === 'review-total') {
       title = content.stripeAmount;
-      note = content.stripeAmountNote;
+      note = state === 'review-total' ? content.reviewTotal : content.stripeAmountNote;
     } else {
       const result = await stripeResult(
         typeof session_id === 'string' ? session_id : undefined,

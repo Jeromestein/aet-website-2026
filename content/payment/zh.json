@@ -34,7 +34,8 @@
     "stripe": "Stripe · 测试支付",
     "stripeDescription": "体验银行卡付款流程，不会实际扣款。",
     "stripeNotice": "仅供测试：不会实际扣款，也不会创建服务订单。请使用 Stripe 测试卡，不要使用真实银行卡。",
-    "stripeAmountHelp": "测试金额以美元计，最低 $0.50，不会实际扣款。",
+    "stripeBase": "报价金额（美元）",
+    "stripeAmountHelp": "测试金额最低 $0.50，系统会自动加上支付手续费，不会实际扣款。",
     "stripeSubmit": "前往 Stripe 测试付款",
     "stripeNewTab": "Stripe 测试付款页面将在新标签页中打开",
     "stripeTerms": "我了解这仅是测试，不会实际扣款或创建服务订单。",
@@ -178,11 +179,11 @@
   },
   "stripeLive": {
     "stripe": "Stripe · 银行卡付款",
-    "stripeDescription": "通过 Stripe 安全支付服务费用。",
+    "stripeDescription": "通过 Stripe 使用银行卡付款，另收支付手续费。",
     "stripeNotice": "请按 AET 办公室确认的报价付款。办公室核对到账后，会将款项关联到您的服务申请。",
-    "stripeAmountHelp": "请填写报价单或账单上的准确美元金额，最低 $0.50。",
+    "stripeAmountHelp": "请填写未含支付手续费的报价金额，最低 $0.50。系统会自动加上手续费。",
     "stripeSubmit": "前往 Stripe 付款",
     "stripeNewTab": "Stripe 付款页面将在新标签页中打开",
-    "stripeTerms": "我已阅读并同意服务条款及隐私声明。"
+    "stripeTerms": "我已确认含手续费的付款总额，并同意服务条款及隐私声明。"
   }
 }

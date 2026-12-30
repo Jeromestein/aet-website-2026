@@ -56,9 +56,11 @@
 
 ## Stripe Checkout (October 15, 2026)
 
-The standalone Payment page supports hosted Checkout in test or live mode. It
-collects the customer's quoted USD amount; this is not an application checkout or
-an automatic service-order system. Offices must reconcile paid transactions in
+The standalone Payment page supports hosted Checkout in test or live mode.
+Customers enter a USD quote before processing fees. The Stripe form shows
+the quote, processing fee and total using the same integer-cent calculation
+as application checkout. PayPal continues to use the amount entered.
+This form creates no application or order. Offices reconcile paid transactions in
 the correct Stripe Dashboard and match them to their service requests.
 
 ### Mode and account configuration
@@ -90,11 +92,16 @@ the correct Stripe Dashboard and match them to their service requests.
 ### Checkout and verification
 
 - Select an office, then PayPal or Stripe. PayPal remains the default. Changing
-  the office or provider resets the agreement. Stripe's live form uses the
-  service terms; its test form requires a test acknowledgment.
-- The server validates the amount as integer USD cents ($0.50–$999,999.99), office,
-  service, name, email and agreement. An old test form cannot submit a live
-  payment after a configuration change: its mode must match the server's mode.
+  the office, provider or Stripe total resets the agreement.
+- The server validates the quoted amount ($0.50–$970,999.69), office, service,
+  name, email, mode and agreement. It recomputes the Stripe total using
+  `checkoutTotal` and compares it with the preview in `expected_total_cents`.
+  A missing or different total returns the customer to review the fee before
+  creating a session. The final charge must fit the $999,999.99 limit.
+- Checkout lists services and processing as separate items. Session and
+  PaymentIntent metadata include `base_cents`, `processing_fee_cents` and
+  `total_cents`. Local Status tests pass the saved total through unchanged.
+  Review surcharge rules for each location and card type before release.
 - API requests pin `Stripe-Version: 2026-09-30.endive` and use
   `allowed_payment_method_types[0]=card`. Cards must be enabled and eligible in
   each account. Stripe may offer card-backed wallets alongside the card form.

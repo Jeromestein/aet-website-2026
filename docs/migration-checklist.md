@@ -509,6 +509,12 @@ These checks do not activate hosted Production.
   Verify office selection, localized Zelle instructions, transfer reporting,
   CRM confirmation and dismissal, Stripe switching, retries, refund ordering
   and duplicate-payment guards with synthetic data and disposable PostgreSQL.
+- [x] Verify the standalone Stripe fee preview and changed totals in desktop
+  and mobile browsers. Check stale forms, both account routes, PayPal amounts
+  and mocked Checkout line items with `node scripts/check-payment.cjs`.
+- [ ] Review card type, surcharge limits and office eligibility before
+  releasing the standalone Stripe fee. The current form calculates the fee
+  before the customer selects a card in hosted Checkout.
 - [x] Verify local Status payment links on desktop and mobile. Check the
   lookup form, current and historical applications, paid orders, reported
   transfers and keyboard focus. Use synthetic orders and intercept checkout

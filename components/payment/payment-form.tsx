@@ -3,10 +3,12 @@
 import { useState, type ComponentProps } from 'react';
 import { CreditCard } from 'lucide-react';
 import { ApplicationInput, ApplicationSelect, Field } from '@/components/application/form-fields';
+import { PaymentTotals } from '@/components/application/payment-totals';
 import { Checkbox } from '@/components/ui/form-choice';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import type { Locale } from '@/i18n/routing';
 import { applicationCopy } from '@/lib/application/copy';
+import { standaloneStripeQuote, STRIPE_MAX_BASE_CENTS } from '@/lib/payment-pricing';
 import { paymentOffices, paymentServices, type PaymentContent, type PaymentOffice, type PaymentService } from '@/lib/payment';
 import { usePaymentOffice } from './office-selection';
 import { PaymentMethods } from './payment-methods';
@@ -45,12 +47,14 @@ export function PaymentForm({ c, locale, stripeMode, stripeOffices, checkoutToke
 }) {
   const [preferredProvider, setProvider] = useState('paypal');
   const [service, setService] = useState('');
+  const [amount, setAmount] = useState('');
   const { office, setOffice } = usePaymentOffice();
   const stripeAvailable = stripeMode !== 'disabled' && (office
     ? stripeOffices.some(entry => entry === office)
     : stripeOffices.length > 0);
   const provider = stripeAvailable ? preferredProvider : 'paypal';
   const stripe = provider === 'stripe';
+  const quote = stripe ? standaloneStripeQuote(amount) : null;
   const f = stripeMode === 'live' ? { ...c.form, ...c.stripeLive } : c.form;
   const common = applicationCopy[locale];
 
@@ -92,14 +96,19 @@ export function PaymentForm({ c, locale, stripeMode, stripeOffices, checkoutToke
           placeholder={common.select} options={paymentServices.map(key => ({ value: serviceValues[key], label: c.services[key] }))} />
       </Field>
       <PaymentInput id="pay-service-other" name="service2" label={f.serviceOther} />
-      <Field id="pay-amount" label={f.amount} requiredMark>
+      <Field id="pay-amount" label={stripe ? f.stripeBase : f.amount} requiredMark>
         <ApplicationInput id="pay-amount" name="amount" aria-describedby="pay-amount-help" type="number"
-          start={<span aria-hidden="true">$</span>} min={stripe ? '0.50' : '0.01'} max={stripe ? '999999.99' : undefined}
+          value={amount} onValueChange={setAmount}
+          start={<span aria-hidden="true">$</span>} min={stripe ? '0.50' : '0.01'} max={stripe ? STRIPE_MAX_BASE_CENTS / 100 : undefined}
           step="0.01" inputMode="decimal" required />
         <p className={fields.hint} id="pay-amount-help">{stripe ? f.stripeAmountHelp : f.amountHelp}</p>
       </Field>
+      {stripe && <div className={styles.stripeTotals} role="status" aria-atomic="true">
+        {quote && <PaymentTotals locale={locale} base={quote.baseCents} total={quote.totalCents} label={f.stripeBase} />}
+      </div>}
     </div>
-    <PaymentTerms key={`${provider}-${office}-${stripeMode}`} text={stripe ? f.stripeTerms : f.terms}
+    {quote && <input type="hidden" name="expected_total_cents" value={quote.totalCents} />}
+    <PaymentTerms key={`${provider}-${office}-${stripeMode}-${quote?.totalCents}`} text={stripe ? f.stripeTerms : f.terms}
       termsLink={f.termsLink} privacyLink={f.privacyLink} />
     <input type="hidden" name="payment_mode" value={stripeMode} />
     <input type="hidden" name="checkout_token" value={checkoutToken} />

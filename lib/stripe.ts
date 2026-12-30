@@ -1,5 +1,7 @@
 import 'server-only';
 import { createHash } from 'node:crypto';
+import { applicationLineItems } from '@/lib/application/checkout-pricing';
+import { STRIPE_MAX_TOTAL_CENTS } from '@/lib/payment-pricing';
 
 const apiBase = 'https://api.stripe.com/v1';
 // Keep both accounts on the same tested API contract, regardless of their defaults.
@@ -47,13 +49,6 @@ export function stripeAvailable(office?: string): boolean {
   return new RegExp(`^(?:sk|rk)_${stripePaymentMode()}_[A-Za-z0-9]+$`).test(stripeKey(office));
 }
 
-export function stripeAmount(amount: string) {
-  if (!/^\d{1,6}(?:\.\d{1,2})?$/.test(amount)) return null;
-  const [dollars, cents = ''] = amount.split('.');
-  const total = Number(dollars) * 100 + Number(cents.padEnd(2, '0'));
-  return total >= 50 && total <= 99_999_999 ? total : null;
-}
-
 function returnBase(requestUrl: string) {
   const request = new URL(requestUrl);
   const local = process.env.NODE_ENV !== 'production' && request.hostname === 'localhost';
@@ -89,39 +84,41 @@ async function stripeRequest(office: string, path: string, body?: URLSearchParam
 }
 
 export async function createStripeCheckout(input: {
-  amount: string; email: string; name: string; serviceDetails: string;
+  baseCents: number; totalCents: number; email: string; name: string; serviceDetails: string;
   office: string; service: string; locale: string; requestUrl: string; token: string;
 }) {
   const mode = stripePaymentMode();
   const live = mode === 'live';
   if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(input.token)) throw new Error('Invalid checkout token.');
-  const cents = stripeAmount(input.amount);
-  if (cents === null) throw new Error('Invalid Stripe amount.');
+  const { baseCents, totalCents } = input;
+  if (totalCents < 50 || totalCents > STRIPE_MAX_TOTAL_CENTS) throw new Error('Invalid Stripe amount.');
+  const items = applicationLineItems(live ? 'AET services' : 'AET services — test payment', baseCents, totalCents);
   const base = returnBase(input.requestUrl);
   const prefix = input.locale === 'en' ? '' : `/${input.locale}`;
   const result = `${base}${prefix}/payment/result?provider=stripe&office=${encodeURIComponent(input.office)}`;
   const fields = new URLSearchParams({
     mode: 'payment',
     'allowed_payment_method_types[0]': 'card',
-    'line_items[0][price_data][currency]': 'usd',
-    'line_items[0][price_data][unit_amount]': String(cents),
-    'line_items[0][price_data][product_data][name]': live ? 'AET services' : 'AET services — test payment',
-    'line_items[0][quantity]': '1',
     customer_email: input.email,
     locale: input.locale,
     success_url: `${result}&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${result}&state=cancelled`,
-    'metadata[source]': source,
-    'metadata[customer_name]': input.name,
-    'metadata[service_details]': input.serviceDetails,
-    'metadata[office]': input.office,
-    'metadata[service]': input.service,
-    'payment_intent_data[metadata][source]': source,
-    'payment_intent_data[metadata][customer_name]': input.name,
-    'payment_intent_data[metadata][service_details]': input.serviceDetails,
-    'payment_intent_data[metadata][office]': input.office,
-    'payment_intent_data[metadata][service]': input.service,
   });
+  items.forEach(({ price_data, quantity }, index) => {
+    const line = `line_items[${index}]`;
+    fields.set(`${line}[price_data][currency]`, price_data.currency);
+    fields.set(`${line}[price_data][unit_amount]`, String(price_data.unit_amount));
+    fields.set(`${line}[price_data][product_data][name]`, price_data.product_data.name);
+    fields.set(`${line}[quantity]`, String(quantity));
+  });
+  const metadata = {
+    source, customer_name: input.name, service_details: input.serviceDetails, office: input.office, service: input.service,
+    base_cents: String(baseCents), processing_fee_cents: String(totalCents - baseCents), total_cents: String(totalCents),
+  };
+  for (const [key, value] of Object.entries(metadata)) {
+    fields.set(`metadata[${key}]`, value);
+    fields.set(`payment_intent_data[metadata][${key}]`, value);
+  }
   // Identical retries from this form reuse a session; changed details get a new key.
   const digest = createHash('sha256').update(fields.toString()).digest('hex');
   const session = await stripeRequest(input.office, '/checkout/sessions', fields, `aet-${mode}-${input.office}-${input.token}-${digest}`);

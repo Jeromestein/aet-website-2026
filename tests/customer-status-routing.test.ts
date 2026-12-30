@@ -176,7 +176,10 @@ describe('historical formal Status', () => {
           mocks.fetch.mockResolvedValueOnce(Response.json({url,id:'cs_test_sample',livemode:false}));
           expect(await (await action('stripe',undefined,order)).json()).toEqual({url});
           const fields = mocks.fetch.mock.calls[0][1].body as URLSearchParams;
-          expect(fields.get('line_items[0][price_data][unit_amount]')).toBe('1988');
+          expect(fields.get('line_items[0][price_data][unit_amount]')).toBe('1900');
+          expect(fields.get('line_items[1][price_data][unit_amount]')).toBe('88');
+          expect(fields.get('line_items[2][quantity]')).toBeNull();
+          expect(fields.get('metadata[total_cents]')).toBe('1988');
           expect(fields.get('metadata[service]')).toBe('pre-evaluation');
           expect(fields.get('customer_email')).toBe('test@example.invalid');
           expect(fields.toString()).not.toContain(id);
@@ -248,7 +251,10 @@ describe('historical formal Status', () => {
         mocks.fetch.mockResolvedValueOnce(Response.json({url,id:'cs_test_demo',livemode:false}));
         expect(await (await action('stripe')).json()).toEqual({url});
         const fields = mocks.fetch.mock.calls[0][1].body as URLSearchParams;
-        expect(fields.get('line_items[0][price_data][unit_amount]')).toEqual('12956');
+        expect(fields.get('line_items[0][price_data][unit_amount]')).toBe('12550');
+        expect(fields.get('line_items[1][price_data][unit_amount]')).toBe('406');
+        expect(fields.get('line_items[2][quantity]')).toBeNull();
+        expect(fields.get('metadata[total_cents]')).toBe('12956');
         expect(fields.get('metadata[service_details]')).toContain(payment.recipient.memo);
         for (const value of [id,row.name,row.email]) expect(decodeURIComponent(fields.toString().replaceAll('+',' '))).not.toContain(value);
         vi.stubEnv('STRIPE_PAYMENT_MODE','live');
