@@ -26,7 +26,7 @@ export function ContactUsLink({ href, children }: { href?: string; children?: st
   const locale = useLocale() as Locale;
   const t = useTranslations('home');
   return (
-    <ContactButton>
+    <ContactButton kind={href?.startsWith('tel:') ? 'phone' : 'message'}>
       <a href={href ?? contactPath(locale)}>{children ?? t('contact')}</a>
     </ContactButton>
   );

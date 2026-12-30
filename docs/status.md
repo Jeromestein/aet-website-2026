@@ -92,7 +92,10 @@ without JavaScript. Switching methods keeps the heading and tabs in place.
 Email retains its full-width instructions below the tabs at all sizes.
 
 Public pages, including the Blog and campaign page, share a sticky
-[Liquid Glass header](../components/navigation-panel.tsx) and Apply Now link.
+[Liquid Glass header](../components/navigation-panel.tsx). The main action
+defaults to Apply Now. On Certified Translation, the header and illustrated
+hero link to the office and email instructions at `#apply`. The hero uses
+the shared document rates and the Irvine phone number.
 Service and language menus use one glass panel each. The first paint uses
 matching CSS glass until WebGL draws, or throughout the visit without WebGL.
 The glass extends above the viewport so scrolling content stays behind it

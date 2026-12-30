@@ -281,6 +281,9 @@ preserves migration history and acceptance evidence.
 - [x] Share the shipping disclosure across the three service pages and Payment.
   Verify both groups, six rates, localized labels, native keyboard controls and
   existing fragment links locally on desktop and mobile in English, Chinese and Spanish.
+- [x] Verify the Certified Translation hero and header across all three locales
+  on desktop and mobile. Check the document illustration, catalog pricing and
+  turnaround, phone link and quote links to the existing email instructions.
 - [x] Check [shared glass controls](archive/liquid-glass-2026-12-29.md) locally on
   desktop and mobile, including form validation, date wheels, popup selection,
   mock submission recovery and rendering fallbacks.

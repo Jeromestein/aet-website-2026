@@ -25,6 +25,10 @@ export function NavigationClient({ applicationHref, allowLanguageSwitch = true, 
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const pathname = usePathname();
+  const isCertifiedTranslation = pathname === "/certified-translation";
+  const primaryAction = isCertifiedTranslation
+    ? { href: "#apply", label: t("certifiedTranslationHero.headerQuote") }
+    : { href: applicationHref };
   const currentHref = getPathname({ locale, href: pathname });
   const home = getPathname({ locale, href: "/" });
   const contact = contactPath(locale);
@@ -170,7 +174,7 @@ export function NavigationClient({ applicationHref, allowLanguageSwitch = true, 
   }, [menuOpen]);
 
   return (
-    <NavigationHeader ref={header}>
+    <NavigationHeader ref={header} shellClassName={isCertifiedTranslation ? styles.quoteHeader : undefined}>
       <a href={home} className={styles.brand} aria-label={t("navigation.homeLabel")} onClick={() => closeMenu(false)}>
         <Image src="/brand/aet-logo-header.svg" width={520} height={120}
           alt="American Education and Translation Services,CORP (AET)" loading="eager" />
@@ -179,7 +183,7 @@ export function NavigationClient({ applicationHref, allowLanguageSwitch = true, 
         <ul className={styles.desktopList}>{navigationItems(false)}</ul>
       </nav>
       {allowLanguageSwitch && <LanguageSwitcher onOpen={() => closeMenu(false)} />}
-      <ApplyNowLink className={styles.desktopApplication} href={applicationHref} />
+      <ApplyNowLink className={styles.desktopApplication} {...primaryAction} />
       <details className={styles.mobileMenu} name="desktop-navigation" ref={menu} onToggle={(event) => {
         setMenuOpen(event.currentTarget.open);
         if (!event.currentTarget.open) event.currentTarget.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((item) => { item.open = false; });
@@ -192,7 +196,7 @@ export function NavigationClient({ applicationHref, allowLanguageSwitch = true, 
           <nav aria-label={t("navigation.mobileLabel")}>
             <ul className={styles.mobileList}>{navigationItems(true)}</ul>
           </nav>
-          <ApplyNowLink href={applicationHref} onClick={() => closeMenu()} />
+          <ApplyNowLink {...primaryAction} onClick={() => closeMenu()} />
           {allowLanguageSwitch && <div className={styles.mobileLanguages} aria-label={t("languageSwitcher.label")}>
             <span className={styles.languageLabel}><Globe2 size={17} aria-hidden="true" />{t("languageSwitcher.label")}</span>
             <LanguageOptions onSelect={() => closeMenu()} />

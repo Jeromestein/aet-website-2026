@@ -19,10 +19,11 @@ export function HomeAction({ className, ...link }: HomeActionProps) {
 
 type ApplyNowLinkProps = Pick<HomeActionProps, 'href' | 'onClick'> & {
   className?: string;
+  label?: string;
 };
 
-export function ApplyNowLink({ className, ...link }: ApplyNowLinkProps) {
+export function ApplyNowLink({ className, label, ...link }: ApplyNowLinkProps) {
   const t = useTranslations('navigation');
   const classes = className ? `${navigationStyles.application} ${className}` : navigationStyles.application;
-  return <HomeAction className={classes} {...link}>{t('apply')}</HomeAction>;
+  return <HomeAction className={classes} {...link}>{label ?? t('apply')}</HomeAction>;
 }

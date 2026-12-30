@@ -21,6 +21,7 @@ it.each(['en', 'zh', 'es'] as const)('localizes only the contact button and pres
       <ContactUsLink />
       <ContactUsLink href="#contact">{messages.pricing.quote}</ContactUsLink>
       <ContactUsLink href={email}>{messages.pricing.quote}</ContactUsLink>
+      <ContactUsLink href={phoneHref(getOffice('la').phones[0])}>{messages.certifiedTranslationHero.call}</ContactUsLink>
       <p><a href={contact}>{messages.home.contact}</a></p>
     </NextIntlClientProvider>,
   );
@@ -31,6 +32,9 @@ it.each(['en', 'zh', 'es'] as const)('localizes only the contact button and pres
   expect(buttons![1]).toContain('href="#contact"');
   expect(buttons![2]).toContain(`href="${email}"`);
   expect(buttons![2]).toContain(messages.pricing.quote);
+  const call = html.match(/<a [^>]*data-contact-action="phone".*?<\/a>/s)?.[0];
+  expect(call).toContain(`href="${phoneHref(getOffice('la').phones[0])}"`);
+  expect(call).toContain(messages.certifiedTranslationHero.call);
   expect(html).toContain(`<p><a href="${contact}">${messages.home.contact}</a></p>`);
 });
 

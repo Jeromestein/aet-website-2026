@@ -177,6 +177,16 @@
     },
     "note": "Antes de hacer el pedido, consulte con la organización que recibirá su informe."
   },
+  "certifiedTranslationHero": {
+    "title": "Servicios de traducción certificada",
+    "image": "Ejemplo de un acta de nacimiento en español junto a su traducción certificada al inglés",
+    "intro": "Traducimos diplomas, expedientes académicos y actas de nacimiento y matrimonio en {pairs} combinaciones de idiomas.",
+    "price": "Desde {price} · {time} para documentos comunes",
+    "reply": "Envíenos sus documentos por correo electrónico para confirmar el precio y la fecha de entrega.",
+    "quote": "Pedir cotización gratis",
+    "headerQuote": "Cotización gratis",
+    "call": "Llámenos"
+  },
   "evaluationHero": {
     "title": "Evaluación de credenciales extranjeras para empleo, inmigración y estudios",
     "image": "Diplomas y expedientes académicos apilados sobre una carpeta azul marino",

@@ -177,6 +177,16 @@
     },
     "note": "Check with the organization receiving your report before you order."
   },
+  "certifiedTranslationHero": {
+    "title": "Certified Translation Services",
+    "image": "A sample Spanish birth certificate beside its certified English translation",
+    "intro": "We translate diplomas, transcripts, birth certificates and marriage records in {pairs} language pairs.",
+    "price": "From {price} · {time} for common documents",
+    "reply": "Email your documents for an exact price and delivery date.",
+    "quote": "Get My Free Quote",
+    "headerQuote": "Get a Free Quote",
+    "call": "Call Us"
+  },
   "evaluationHero": {
     "title": "Foreign Credential Evaluation for Jobs, Immigration and Schools",
     "image": "Diplomas and academic transcripts stacked on a navy folder",

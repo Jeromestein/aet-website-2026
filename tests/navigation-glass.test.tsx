@@ -35,6 +35,14 @@ function renderHeader(path: string, locale: 'en' | 'zh' | 'es', languages = true
   return { header, href, menus };
 }
 
+it.each(['en', 'zh', 'es'] as const)('routes both Certified Translation header actions to the quote steps (%s)', locale => {
+  const { header, href } = renderHeader('/certified-translation', locale);
+  const { headerQuote } = { en, zh, es }[locale].certifiedTranslationHero;
+  expect(header.match(/href="#apply"/g)).toHaveLength(2);
+  expect(header.split(headerQuote)).toHaveLength(3);
+  expect(header).not.toContain(href);
+});
+
 it.each(['en', 'zh', 'es'] as const)('keeps Payment links on the current application only on Status (%s)', async locale => {
   pathname.mockReturnValue('/status');
   const status = await StatusRoute({params: Promise.resolve({locale}), searchParams: Promise.resolve({})});

@@ -1,6 +1,7 @@
 import { ServiceStructuredData } from '@/components/service/service-structured-data';
 import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -13,12 +14,23 @@ import { FaqAccordion } from '@/components/faq-accordion';
 import { ShippingOptions } from '@/components/pricing/shipping-options';
 import { PricingTable } from '@/components/pricing/pricing-table';
 import { certifiedTranslationContent } from '@/lib/certified-translation';
+import { getOffice, phoneHref } from '@/lib/contact';
+import { organizationFacts } from '@/lib/organization';
 import { certifiedTranslation } from '@/lib/pricing';
+import { formatMoney, formatTurnaround } from '@/lib/pricing-format';
 import styles from '@/components/service/service-page.module.css';
 
 type Props = { params: Promise<{ locale: string }> };
 const benefitIcons = [Users, Globe2, Clock3];
 const applicationIcons = [MapPin, Mail, CreditCard];
+// Exclude extra copies and quote-only services from the standard document rates.
+const documentRates = certifiedTranslation.flatMap(({ price, turnaround }) =>
+  price.kind === 'from' && turnaround?.kind === 'businessDays'
+    ? [{ amount: price.amount, days: turnaround.value }]
+    : [],
+);
+const startingPrice = Math.min(...documentRates.map(rate => rate.amount));
+const standardDays = documentRates.map(rate => rate.days);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -32,9 +44,29 @@ export default async function CertifiedTranslationPage({ params }: Props) {
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations();
+  const hero = await getTranslations('certifiedTranslationHero');
+  const pricing = await getTranslations('pricing');
   const c = certifiedTranslationContent[locale];
-  return <ServicePage path={'/certified-translation'} locale={locale} title={c.title} label={t('navigation.certified')} nav={c.nav}
-    actions={[{ contact: true }, { label: c.nav.find(item => item.id === 'apply')!.label, href: '#apply' }]}>
+  return <ServicePage path="/certified-translation" locale={locale} title={hero('title')} label={t('navigation.certified')} nav={c.nav}
+    heroImage={<Image
+      src="/images/certified-translation-documents.webp" alt={hero('image')}
+      width={1402} height={1122} sizes="(max-width: 760px) 70vw, (max-width: 1392px) 40vw, 530px"
+      loading="eager"
+    />}
+    heroDescription={<>
+      {hero('intro', { pairs: organizationFacts.languagePairs })}
+      <strong className="hero-price">{hero('price', {
+        price: formatMoney(startingPrice, locale),
+        time: formatTurnaround({
+          kind: 'businessDayRange', min: Math.min(...standardDays), max: Math.max(...standardDays),
+        }, pricing),
+      })}</strong>
+      <span className="hero-reply">{hero('reply')}</span>
+    </>}
+    actions={[
+      { label: hero('quote'), href: '#apply', glass: true },
+      { contact: true, label: hero('call'), href: phoneHref(getOffice('la').phones[0]) },
+    ]}>
     <ServiceStructuredData service={'certified-translation'} locale={locale} />
     {(['define', 'use'] as const).map(id => <section key={id} id={id} className={styles.section} aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>{c[id].title}</h2><Copy html={c[id].html} />

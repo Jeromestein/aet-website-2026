@@ -61,7 +61,9 @@ Start Your Pre-Evaluation action without an arrow.
 - Use the full logo, translucent cool-white/blue sticky header, centered desktop
   navigation, separate language selector and orange Apply Now at the far right.
   Both desktop and mobile Apply Now use the same [formal application destination](../development.md#application-domains-and-staff-urls)
-  as the homepage Hero. Keep `#process` available for links to the instructions.
+  as the homepage Hero. On Certified Translation, replace Apply Now with
+  Get a Free Quote in both menus and link to the same quote steps as the hero.
+  Keep `#process` available for links to the homepage instructions.
 - Use [Liquid Glass](../../components/ui/README.md) from first paint on every
   public header, including the campaign layout. Give each menu one glass surface.
   Match its tint, blur and edges before the first WebGL frame and when WebGL

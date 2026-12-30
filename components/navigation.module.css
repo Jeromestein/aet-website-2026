@@ -42,6 +42,7 @@
 }
 
 .brand { display: flex; flex: 0 0 300px; align-items: center; }
+.quoteHeader .brand { flex-shrink: 1; min-width: 0; }
 .brand img { display: block; width: 100%; height: auto; }
 .desktop { display: flex; flex: 1; justify-content: center; height: 100%; }
 .desktopList { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; isolation: isolate; }

@@ -7,6 +7,25 @@ illustration generated with imagegen for the Evaluation page and encoded
 as WebP at quality 89. The diplomas and transcripts are fictional and
 contain no customer records.
 
+## Certified Translation hero
+
+`public/images/certified-translation-documents.webp` is a 1402 × 1122
+transparent illustration generated for AET with the built-in ImageGen tool.
+The Spanish birth certificate and English translation are fictional samples.
+No customer material or third-party reference image was used. The original
+PNG was encoded with `cwebp -q 89 -alpha_q 100 -m 6`.
+
+<details>
+<summary>Generation prompt</summary>
+
+> Use case: product-mockup. Asset type: one standalone photorealistic, high-end editorial cutout for the right column of an education and certified translation company's website hero. Transparent background with real alpha. Landscape canvas aspect ratio 5:4.
+>
+> A pair of clearly fictional illustrative SAMPLE documents showing a Spanish-language birth certificate and its matching certified English translation. View from above, subtle three-quarter perspective and tactile real paper edges, attractively fanned on a slim dark navy presentation folder. Left sheet is ivory security-patterned stationery rotated slightly counterclockwise with a restrained ornamental muted teal border. Its clear, correctly spelled large serif title reads “Acta de Nacimiento”. Right sheet of crisp white paper overlaps only the inside edge of the left, rotated a little clockwise, with dark navy heading “CERTIFIED TRANSLATION” and subheading “Birth Certificate”. Both headings are prominent, fully visible, and distinct. Both sheets have a pale diagonal SAMPLE watermark and abstract fine linework suggesting corresponding fields and small typeset paragraphs, no personal data. One subtle embossed generic gold medallion of a simple abstract sunburst with a small blue ribbon near the bottom of the English translation as a focal point. Premium subtle paper texture, navy, powder blue, teal and warm white. Realistic directional window light from upper left, soft contact shadows between the papers, crisp silhouette. Scale the arrangement to fill the frame with a narrow even safety margin so all edges are visible.
+>
+> Only this single grouped object. No surrounding scene, hands, table, pens, flags, UI, captions, extra words outside the documents or marketing graphics. No real official seals, recognizable emblems, government names, serials, barcodes, signatures or identities. No external backdrop or checkerboard, no strong cast shadow outside the object.
+
+</details>
+
 ## Zelle recipient QR code
 
 `public/payment/zelle-info.png` is an unchanged copy of
