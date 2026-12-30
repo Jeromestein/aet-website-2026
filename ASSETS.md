@@ -69,7 +69,7 @@ not new endorsements. Text provenance is in
 | public/images/ata.jpg       | images/ata2.jpg                |
 | public/images/bbb.jpg       | images/BBB2.jpg                |
 
-Service descriptions and FAQs are adapted from the existing homepage and its linked service descriptions. The first five client testimonials come from `home-content.html`; at the owner’s request, xiao h uses only the second original paragraph as an excerpt, while the other four reviews remain complete. Undated relative timestamps are omitted. Experience, language coverage, ATA membership and BBB imagery originate from the existing site; they have not been independently recertified. No new institutional endorsements or review counts are introduced.
+Service descriptions and FAQs are adapted from the existing homepage and its linked service descriptions. The five legacy client testimonials come from `home-content.html`; at the owner’s request, xiao h uses only the second original paragraph as an excerpt, while the other four reviews remain complete. Undated relative timestamps are omitted. Experience, language coverage, ATA membership and BBB imagery originate from the existing site; they have not been independently recertified. No new institutional endorsements or review counts are introduced.
 
 The hero photograph is used illustratively; no identity or employment relationship is asserted. All photos remain local. Interface icons use lucide-react (ISC license).
 
@@ -175,7 +175,7 @@ The five original avatars in `public/images/testimonials/` are unchanged copies 
 legacy `images/testimonials/` files: `xiao_h.png`,
 `North-American-Economic-Herald.png`, `Andrew-Ryan.png`, `Nicole Truong.png`
 (renamed `Nicole-Truong.png`), and `Niva-E.png`. Names, five-star ratings, and
-review text for the first five entries in `components/testimonials.json` come from the same
+review text for these five entries in `components/testimonials.json` come from the same
 legacy homepage. These are existing reviews, not a newly fetched review feed.
 
 Google rating checked September 28, 2026 in the owner-provided Google search:
@@ -187,7 +187,7 @@ not an automatically updating feed.
 
 ## Google review excerpts and avatars — December 29, 2026
 
-Cards 6–12 use public five-star reviews from the [AET Florida listing](https://www.google.com/search?q=american+education+and+translation+services+%28aet%29+florida)
+The seven cards with a `reviewUrl` use public five-star reviews from the [AET Florida listing](https://www.google.com/search?q=american+education+and+translation+services+%28aet%29+florida)
 at 15321 S Dixie Hwy #302, Palmetto Bay. Each entry in
 [`components/testimonials.json`](components/testimonials.json) pairs the reviewer's
 display name and verbatim English excerpt with the individual Google share link
@@ -195,7 +195,7 @@ display name and verbatim English excerpt with the individual Google share link
 The files are served locally from `public/images/testimonials/`. These are profile
 images and may include illustrations or group photos. Chinese and Spanish
 versions translate the excerpts. Individual source URLs remain in the
-blockquote `cite` attributes. Only the rating header has a visible link. The first
+blockquote `cite` attributes. Only the rating header has a visible link. The
 five legacy cards were outside this Google verification.
 
 The rating header uses an unchanged copy of the [Google wordmark](https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png)

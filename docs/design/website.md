@@ -244,7 +244,8 @@ Use about 110px anchor clearance; compact header at ≤1200px and mobile Hero at
 - **Client feedback:** Show two complete desktop cards and half the next card.
   At ≤760px, keep one 88%-width card and a glimpse of the next. Crop white
   image margins inside the 48px circular avatars.
-  Lead with North American Economic Herald, then Andrew Ryan in every locale.
+  In every locale, start with North American Economic Herald, Andrew Ryan and
+  zaldy magpayo in that order. Place xiao h third from the end.
   Preserve the five legacy reviews and avatars, including only the second paragraph
   for xiao h. Pair each Google excerpt with its original avatar and identify
   translated excerpts in Chinese and Spanish. Keep the Google reviews link

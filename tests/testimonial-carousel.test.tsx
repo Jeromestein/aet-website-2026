@@ -54,7 +54,8 @@ it.each(['en', 'zh', 'es'] as const)('shares localized reviews while keeping dis
   expect(cards).toHaveLength(reviews.length);
   expect(cards[0]).toContain('North American Economic Herald');
   expect(cards[1]).toContain('Andrew Ryan');
-  expect(cards[2]).toContain('xiao h');
+  expect(cards[2]).toContain('zaldy magpayo');
+  expect(cards.at(-3)).toContain('xiao h');
   reviews.forEach((review, index) => {
     expect(cards[index]).toContain('data-rail-card');
     expect(cards[index]).toContain('data-glass-host');
