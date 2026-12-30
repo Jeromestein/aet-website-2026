@@ -5,19 +5,21 @@
   padding-bottom: 1px;
 }
 
-/* Only the backdrop clips the canvas. Menus remain outside its bounds. */
+/* Keep the antialiased rim above the viewport. A border would clip the
+   canvas at the padding edge and expose the page underneath. */
 .headerGlass {
   --glass-card-shadow: none;
   position: absolute;
-  inset: 0;
+  inset: -2px 0 0;
   z-index: -1;
+  border: 0;
+  border-radius: 0;
   overflow: clip;
   pointer-events: none;
 }
 
 .headerGlass, .glassPanel {
   --glass-tint: #f0f8ff;
-  border: 1px solid transparent;
 }
 
 /* Match GlassCard's tint, blur and rim from first paint until its first frame. */
@@ -25,8 +27,9 @@
   background: color-mix(in srgb, var(--glass-tint) var(--glass-card-tint), transparent);
   -webkit-backdrop-filter: blur(var(--glass-card-blur)) saturate(150%);
   backdrop-filter: blur(var(--glass-card-blur)) saturate(150%);
-  border-color: #ffffffb8;
 }
+.headerGlass:not([data-glass-ready]) { box-shadow: inset 0 0 0 1px #ffffffb8; }
+.submenu:not([data-glass-ready]) { border-color: #ffffffb8; }
 
 .shell {
   display: flex;
@@ -41,20 +44,32 @@
 .brand { display: flex; flex: 0 0 300px; align-items: center; }
 .brand img { display: block; width: 100%; height: auto; }
 .desktop { display: flex; flex: 1; justify-content: center; height: 100%; }
-.desktopList { display: flex; align-items: center; gap: clamp(18px, 1.8vw, 28px); margin: 0; padding: 0; list-style: none; }
+.desktopList { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; isolation: isolate; }
 .desktopList > li { display: flex; align-items: center; height: 100%; }
 .navLink { display: flex; align-items: center; gap: 7px; min-height: 44px; font-size: .94rem; font-weight: 600; white-space: nowrap; }
-.navLink, .language > summary { position: relative; isolation: isolate; }
-.navLink:is(:hover, :focus-visible, [aria-current="page"])::before,
-.language > summary:is(:hover, :focus-visible)::before,
-.dropdown[open] > summary::before {
-  content: "";
+.desktopList .navLink { padding-inline: 15px; border-radius: 999px; }
+.navLink, .mobileLink { position: relative; }
+.mobileLink { isolation: isolate; }
+.navLink:is([aria-current], :hover, :focus-visible),
+.language > summary:is(:hover, :focus-visible),
+.dropdown[open] > summary { color: #06559b; }
+.currentGlass {
   position: absolute;
   z-index: -1;
-  inset: 3px var(--nav-highlight-inset, -9px);
-  border-radius: 999px;
-  background: #d8e9f9ab;
-  box-shadow: inset 0 1px 2px #ffffffc9, inset 0 -1px 2px #507fa626;
+  inset: 6px 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.navLink .currentGlass { --glass-tint: #c9ddef; }
+.navLink .currentGlass:not([data-glass-ready]) {
+  background: color-mix(in srgb, var(--glass-tint) 82%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px #ffffff8c, inset 0 2px 5px #18334e16, 0 1px 3px #18334e0d;
+}
+.currentCheck { margin-left: auto; }
+@media (forced-colors: active) {
+  .navLink[aria-current], .mobileLink[aria-current] { text-decoration: underline; }
 }
 .dropdown { position: relative; }
 .dropdown summary, .mobileMenu summary { list-style: none; }
@@ -89,7 +104,7 @@
 @media (1200px < width <= 1392px) {
   .shell { gap: 14px; padding-inline: 24px; }
   .brand { flex-basis: 260px; }
-  .desktopList { gap: 14px; }
+  .desktopList .navLink:not(:lang(zh)) { padding-inline: clamp(10px, 5vw - 50px, 15px); }
   .navLink { font-size: .875rem; }
   .language { padding-left: 16px; }
 }
@@ -126,6 +141,13 @@
   .mobileMenu[open] .mobilePanel { animation: menu-enter 220ms ease both; }
   .mobileList { margin: 0; padding: 0; list-style: none; }
   .mobileLink { display: flex; align-items: center; gap: 18px; min-height: 64px; padding-block: 12px; border-bottom: 1px solid #ffffff26; font-size: clamp(1.2rem, 4.8vw, 1.8rem); line-height: 1.3; }
+  .mobileLink[aria-current] { border-bottom-color: transparent; }
+  .mobileLink .currentGlass {
+    inset: 6px -12px;
+    border-radius: 999px;
+    background: #355878;
+    box-shadow: inset 0 0 0 1px #d8ecff40, inset 0 2px 5px #102f4f33;
+  }
   .number { color: #b8d5ea; font-size: .65rem; font-weight: 600; }
   .mobileLink > svg { margin-left: auto; }
   .mobileLink:hover, .mobileLink:focus-visible { color: #c8e4f7; }
@@ -140,17 +162,13 @@
   .mobileSubmenu .panelLinks { padding: 6px; }
   .mobileSubmenu .panelLinks a { color: white; font-size: .9rem; line-height: 1.5; }
   .mobileSubmenu .panelLinks svg { color: #c2e2ff; }
-  .mobileSubmenu .panelLinks a:is(:hover, :focus-visible) { background: #ffffff1a; }
+  .mobileSubmenu .panelLinks a:is(:hover, :focus-visible, [aria-current]) { background: #ffffff1a; }
   .mobilePanel :focus-visible { outline-color: #b8d5ea; outline-offset: 2px; }
   .mobileLanguages { margin-top: auto; padding-top: 12px; }
   .languageLabel { display: flex; align-items: center; gap: 9px; color: #b8d5ea; font-size: .75rem; }
   .mobileLanguages > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   .mobileLanguages a { display: flex; gap: 8px; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border: 1px solid #ffffff33; border-radius: 999px; font-size: .875rem; }
   .mobileLanguages a[aria-current="page"], .mobileLanguages a:hover { background: var(--blue); border-color: var(--blue); color: var(--ink); }
-}
-
-@media (max-width: 1392px) {
-  .shell { --nav-highlight-inset: -5px; }
 }
 
 @media (max-width: 600px) {
@@ -172,6 +190,7 @@
 
 .glassPanel {
   --glass-card-shadow: 0 14px 34px #102f4f24, 0 2px 6px #102f4f0d;
+  border: 1px solid transparent;
   border-radius: 24px;
   color: var(--ink);
 }
@@ -189,9 +208,9 @@
   padding: 8px;
   border-radius: inherit;
 }
-.panelLinks a { display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-height: 46px; border-radius: 16px; }
+.panelLinks a { display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-height: 46px; border-radius: 8px; }
 .panelLinks svg { flex: none; color: var(--action-blue); }
-.panelLinks a:is(:hover, :focus-visible, [aria-current="page"]) { background: #cce2f68c; }
+.panelLinks a:is(:hover, :focus-visible, [aria-current]) { background: #cce2f68c; }
 @media (prefers-reduced-motion: no-preference) {
   details[open] > .glassPanel { animation: panel-enter 280ms cubic-bezier(.2,.8,.2,1); }
 }

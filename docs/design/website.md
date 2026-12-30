@@ -70,6 +70,11 @@ Start Your Pre-Evaluation action without an arrow.
   Blog. Translation contains Certified Translation, Technical Translation,
   Interpretation, General Translation. Other Services contains Expert Opinion
   Letters, Notarization, Visa Services, Pricing. Mirror groups on mobile.
+- Mark the current section with a glass capsule matching the rounded ends
+  of GlassTabs. Keep the desktop capsule 32px tall inside a 44px target.
+  Check the exact service in its menu. Use desktop TabBar motion for hover and
+  keyboard focus. Keep the current label blue and return the highlight on exit.
+  Keep the highlight stationary on mobile and with reduced motion.
 - Languages are English, 简体中文 and Español; display EN/中文/ES with a globe and
   selected-language state. Home/logo links stay on the active localized homepage.
   Use maintained destinations; see [routing](../development.md#application-domains-and-staff-urls)

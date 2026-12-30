@@ -610,6 +610,11 @@ These checks do not activate hosted Production.
   and language menus. Check delayed scripts, native disclosures without
   JavaScript, reduced motion, short windows, localized links, Escape and
   focus return. Verify the mobile menu lock and button edges over page controls.
+  Check the top pixel row as text and photos scroll behind the header on
+  desktop and mobile.
+- [x] Mark the current header section and service from first paint. Verify
+  desktop TabBar motion, keyboard and pointer return, reduced motion and
+  the stationary mobile selection.
 - [x] Share tinted glass links across public headers, the homepage hero, Online
   introduction, step 4 and pre-evaluation. Verify localized destinations,
   desktop and mobile layouts and first-paint styling without WebGL.

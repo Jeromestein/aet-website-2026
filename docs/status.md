@@ -86,7 +86,12 @@ Public pages, including the Blog and campaign page, share a sticky
 [Liquid Glass header](../components/navigation-panel.tsx) and Apply Now link.
 Service and language menus use one glass panel each. The first paint uses
 matching CSS glass until WebGL draws, or throughout the visit without WebGL.
-Local checks covered 19 URLs, three languages, desktop and mobile menus,
+The glass extends above the viewport so scrolling content stays behind it
+all the way to the top edge.
+The [navigation highlight](../components/navigation-highlight.tsx) follows
+the current section. Office pages select Contact, articles select Blog and
+service menus check the current link. Local checks covered initial navigation
+markup on 42 URLs in three languages, desktop and mobile interactions,
 delayed scripts and the mobile Apply Now link above the hidden phone button.
 
 The homepage, Certified Translation and English Google Ads landing page share the

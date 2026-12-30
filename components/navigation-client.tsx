@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
-  BadgeCheck, BookOpenText, ChevronDown, FileCog, Globe2, Languages,
+  BadgeCheck, BookOpenText, Check, ChevronDown, FileCog, Globe2, Languages,
   MessagesSquare, ScrollText, Stamp, Tags, type LucideIcon,
 } from "lucide-react";
 import { getPathname, usePathname } from "@/i18n/navigation";
@@ -13,6 +13,7 @@ import { contactPath } from '@/lib/contact';
 import { LanguageSwitcher, LanguageOptions } from "./language-switcher";
 import styles from "./navigation.module.css";
 import { GlassLayer } from "./liquid-glass/glass-layer";
+import { NavigationHighlight } from "./navigation-highlight";
 import { NavigationHeader, NavigationPanel } from "./navigation-panel";
 import { ApplyNowLink } from "./ui/home-action";
 
@@ -23,8 +24,9 @@ export function NavigationClient({ applicationHref, allowLanguageSwitch = true }
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const pathname = usePathname();
-  const isHome = pathname === "/";
+  const currentHref = getPathname({ locale, href: pathname });
   const home = getPathname({ locale, href: "/" });
+  const contact = contactPath(locale);
   const links = [
     { label: t("navigation.home"), href: home },
     { label: t("navigation.evaluation"), href: getPathname({ locale, href: "/evaluation" }) },
@@ -40,10 +42,16 @@ export function NavigationClient({ applicationHref, allowLanguageSwitch = true }
       { icon: BookOpenText, label: t("navigation.visa"), href: getPathname({ locale, href: "/visa-service" }) },
       { icon: Tags, label: t("pricing.title"), href: getPathname({ locale, href: "/pricing" }) },
     ] },
-    { label: t("navigation.contact"), href: contactPath(locale) },
+    { label: t("navigation.contact"), href: contact },
     { label: t("navigation.payment"), href: getPathname({ locale, href: "/payment" }) },
     { label: t("navigation.blog"), href: "/blog" },
   ];
+
+  function currentFor(href: string) {
+    if (currentHref === href) return "page";
+    if (href !== home && currentHref.startsWith(`${href}/`)) return "location";
+    if (href === contact && pathname.startsWith("/offices/")) return "location";
+  }
 
   const header = useRef<HTMLElement>(null);
   const menu = useRef<HTMLDetailsElement>(null);
@@ -55,15 +63,50 @@ export function NavigationClient({ applicationHref, allowLanguageSwitch = true }
     if (restoreFocus) menu.current.querySelector("summary")?.focus({ preventScroll: true });
   };
 
-  const serviceLinks = (children: { label: string; href: string; icon: LucideIcon }[], mobile = false) => (
+  const serviceLinks = (children: { label: string; href: string; icon: LucideIcon }[], mobile: boolean) => (
     <NavigationPanel mobile={mobile} className={mobile ? styles.mobileSubmenu : styles.submenu}>
-      {children.map(({ label, href, icon: Icon }) => (
-        <a key={href} href={href} onClick={mobile ? () => closeMenu() : undefined}>
-          <Icon size={18} strokeWidth={1.75} aria-hidden="true" />{label}
-        </a>
-      ))}
+      {children.map(({ label, href, icon: Icon }) => {
+        const current = currentFor(href);
+        return (
+          <a key={href} href={href} aria-current={current} onClick={mobile ? () => closeMenu() : undefined}>
+            <Icon size={18} strokeWidth={1.75} aria-hidden="true" />{label}
+            {current && <Check className={styles.currentCheck} size={16} aria-hidden="true" />}
+          </a>
+        );
+      })}
     </NavigationPanel>
   );
+
+  const navigationItems = (mobile: boolean) => links.map((link, index) => {
+    const current = link.children
+      ? (link.children.some(child => currentFor(child.href)) ? "location" : undefined)
+      : currentFor(link.href);
+    const className = mobile ? styles.mobileLink : styles.navLink;
+    const label = (
+      <>
+        {current && <NavigationHighlight mobile={mobile} />}
+        {mobile && <span className={styles.number} aria-hidden="true">0{index + 1}</span>}
+        {link.label}
+      </>
+    );
+    return (
+      <li key={link.label}>
+        {link.children ? (
+          <details className={mobile ? styles.mobileServices : styles.dropdown}
+            name={mobile ? undefined : "desktop-navigation"} data-desktop={mobile ? undefined : true}>
+            <summary className={className} aria-current={current}>
+              {label}<ChevronDown size={mobile ? 20 : 14} aria-hidden="true" />
+            </summary>
+            {serviceLinks(link.children, mobile)}
+          </details>
+        ) : (
+          <a className={className} href={link.href} aria-current={current} onClick={mobile ? () => closeMenu() : undefined}>
+            {label}
+          </a>
+        )}
+      </li>
+    );
+  });
 
   useEffect(() => {
     const closeDesktop = () => {
@@ -130,18 +173,7 @@ export function NavigationClient({ applicationHref, allowLanguageSwitch = true }
           alt="American Education and Translation Services,CORP (AET)" loading="eager" />
       </a>
       <nav aria-label={t("navigation.mainLabel")} className={styles.desktop}>
-        <ul className={styles.desktopList}>
-          {links.map((link) => (
-            <li key={link.label}>
-              {link.children ? (
-                <details className={styles.dropdown} name="desktop-navigation" data-desktop>
-                  <summary className={styles.navLink}>{link.label}<ChevronDown size={14} aria-hidden="true" /></summary>
-                  {serviceLinks(link.children)}
-                </details>
-              ) : <a className={styles.navLink} href={link.href} aria-current={link.href === home && isHome ? "page" : undefined}>{link.label}</a>}
-            </li>
-          ))}
-        </ul>
+        <ul className={styles.desktopList}>{navigationItems(false)}</ul>
       </nav>
       {allowLanguageSwitch && <LanguageSwitcher onOpen={() => closeMenu(false)} />}
       <ApplyNowLink className={styles.desktopApplication} href={applicationHref} />
@@ -155,18 +187,7 @@ export function NavigationClient({ applicationHref, allowLanguageSwitch = true }
         </summary>
         <div className={styles.mobilePanel} id="mobile-navigation">
           <nav aria-label={t("navigation.mobileLabel")}>
-            <ul className={styles.mobileList}>
-              {links.map((link, index) => (
-                <li key={link.label}>
-                  {link.children ? (
-                    <details className={styles.mobileServices}>
-                      <summary className={styles.mobileLink}><span className={styles.number} aria-hidden="true">0{index + 1}</span>{link.label}<ChevronDown size={20} aria-hidden="true" /></summary>
-                      {serviceLinks(link.children, true)}
-                    </details>
-                  ) : <a className={styles.mobileLink} href={link.href} aria-current={link.href === home && isHome ? "page" : undefined} onClick={() => closeMenu()}><span className={styles.number} aria-hidden="true">0{index + 1}</span>{link.label}</a>}
-                </li>
-              ))}
-            </ul>
+            <ul className={styles.mobileList}>{navigationItems(true)}</ul>
           </nav>
           <ApplyNowLink href={applicationHref} onClick={() => closeMenu()} />
           {allowLanguageSwitch && <div className={styles.mobileLanguages} aria-label={t("languageSwitcher.label")}>
