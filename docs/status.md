@@ -56,9 +56,10 @@ cards on desktop. Both rows scroll horizontally on mobile without arrows
 or counters.
 The report guide compares three common goals using standard prices and
 turnaround times from the same catalog as Pricing.
-On Evaluation, the six [fee tables](../components/pricing/evaluation-fees.tsx)
-open independently. Each summary shows the starting or fixed fee and the
-corresponding turnaround or report format. Pricing keeps its tables open.
+On Evaluation, six [fee tables](../components/pricing/evaluation-fees.tsx)
+open independently in a flat list. Closed rows show the starting or fixed fee
+and the corresponding turnaround or report format. Expanded rates appear
+side by side on desktop and one per row on mobile. Pricing keeps its tables open.
 Why Choose AET shows four benefit cards in every language, with the
 existing WES/ECE comparison below them in Chinese and Spanish.
 

@@ -1,7 +1,9 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { FaqAccordion } from '@/components/faq-accordion';
 import { ServiceCopy } from '@/components/service/service-page';
+import { getPathname } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
+import { evaluationCopy } from '@/lib/application/evaluation-copy';
 import { evaluationContent, evaluationFeeGroups } from '@/lib/evaluation';
 import { FEE_CENTS, TOTAL_CENTS } from '@/lib/preeval/domain';
 import { evaluationAddOns, hasEvaluationCutoff, preEvaluation, pricingPolicy } from '@/lib/pricing';
@@ -29,18 +31,21 @@ export function EvaluationFees() {
   const t = useTranslations('pricing');
   const application = useTranslations('evaluationApplication');
   const { fees } = evaluationContent[locale];
+  const expertNote = fees.groups.find(group => group.id === 'expert')?.html;
   const cutoff = fees.noteHtml.replace('{{cutoff}}', pricingPolicy.sameDayCutoff);
   const reports = evaluationFeeGroups.map(({ id, rates, price, turnaround }) => {
     const title = id === 'position' ? t('services.position') : t(`evaluationFees.${id}`);
-    const description = fees.groups.find(group => group.id === id)?.html;
     return {
       id: `fee-${id}`,
       question: <FeeSummary title={title} amount={application('from', { amount: formatPrice(price, locale, t) })}
         detail={formatTurnaround(turnaround, t)} />,
       answer: <>
-        {description && id !== 'position' && <ServiceCopy html={description} className={styles.description} />}
-        <PricingTable rates={rates} caption={t(`services.${id}`)} showService={false} />
+        <PricingTable layout="tiers" rates={rates} caption={t(`services.${id}`)} showService={false} />
         {rates.some(hasEvaluationCutoff) && <ServiceCopy html={cutoff} className={styles.note} />}
+        {id === 'course' && <p className={styles.note}>
+          <a href={getPathname({ locale, href: '/evaluation' }) + '#service'}>{evaluationCopy[locale].compareServices}</a>
+        </p>}
+        {id === 'expert' && expertNote && <ServiceCopy html={expertNote} className={styles.note} />}
       </>,
     };
   });
@@ -49,14 +54,14 @@ export function EvaluationFees() {
   const addOnsTitle = t('evaluationFees.addOns');
 
   return <div className={styles.fees} data-call-clearance="">
-    <FaqAccordion items={[
+    <FaqAccordion variant="flat" items={[
       ...reports,
       {
         id: 'fee-pre-evaluation',
         question: <FeeSummary title={preTitle} amount={formatPrice(pre.price, locale, t)}
           detail={formatTurnaround(pre.turnaround!, t)} />,
         answer: <>
-          <PricingTable rates={preEvaluation} caption={preTitle} showService={false} />
+          <PricingTable layout="tiers" rates={preEvaluation} caption={preTitle} showService={false} />
           <p className={styles.note}>{t('notes.preEvaluationFee', {
             fee: formatMoney(FEE_CENTS / 100, locale), total: formatMoney(TOTAL_CENTS / 100, locale),
           })}</p>
@@ -66,7 +71,7 @@ export function EvaluationFees() {
         id: 'fee-add-ons',
         question: <FeeSummary title={addOnsTitle} amount={application('from', { amount: formatMoney(startingAddOn.amount, locale) })}
           detail={t(`services.${startingAddOn.label}`)} />,
-        answer: <PricingTable rates={evaluationAddOns} caption={addOnsTitle} showTime={false} />,
+        answer: <PricingTable layout="list" rates={evaluationAddOns} caption={addOnsTitle} showTime={false} />,
       },
     ]} />
   </div>;

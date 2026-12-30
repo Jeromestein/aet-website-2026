@@ -2,14 +2,18 @@ import { createTranslator, NextIntlClientProvider } from 'next-intl';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import { EvaluationFees } from '@/components/pricing/evaluation-fees';
+import pricingStyles from '@/components/pricing/pricing.module.css';
+import { evaluationCopy } from '@/lib/application/evaluation-copy';
 import { FEE_CENTS, TOTAL_CENTS } from '@/lib/preeval/domain';
 import { evaluationAddOns, evaluationGroups, preEvaluation, pricingPolicy } from '@/lib/pricing';
 import { formatMoney, formatPrice, formatTurnaround } from '@/lib/pricing-format';
 
 vi.mock('server-only', () => ({}));
-vi.mock('@/i18n/navigation', () => ({}));
+vi.mock('@/i18n/navigation', () => ({
+  getPathname: ({ locale, href }: { locale: string; href: string }) => locale === 'en' ? href : '/' + locale + href,
+}));
 
-it.each(['en', 'zh', 'es'])('keeps each Evaluation fee and its terms in a separate disclosure in %s', async locale => {
+it.each(['en', 'zh', 'es'] as const)('keeps each Evaluation fee and its terms in a separate disclosure in %s', async locale => {
   const { default: messages } = await import(`../messages/${locale}.json`);
   const t = createTranslator({ locale, messages, namespace: 'pricing' });
   const application = createTranslator({ locale, messages, namespace: 'evaluationApplication' });
@@ -20,10 +24,13 @@ it.each(['en', 'zh', 'es'])('keeps each Evaluation fee and its terms in a separa
   );
   const panels = [...html.matchAll(/<details id="fee-([^"]+)"[^>]*><summary[^>]*>(.*?)<\/summary>(.*?)<\/details>/gs)];
   expect(panels).toHaveLength(6);
+  expect(html).not.toContain(pricingStyles.tableWrap);
   expect(html).not.toMatch(/<details[^>]*\bopen\b/);
   for (const [, id, summary, content] of panels) {
     expect(summary).not.toMatch(/<a\b|<button\b/);
     expect(content.match(/<table\b/g)).toHaveLength(1);
+    expect(content).toContain(`<thead class="${pricingStyles.srOnly}">`);
+    expect(content).toContain(`<th scope="col">${t('columns.price')}</th>`);
     if (id === 'add-ons') {
       const pdf = evaluationAddOns.find(rate => rate.id === 'pdf')!;
       expect(summary).toContain(application('from', { amount: formatPrice(pdf.price, locale, t) }));
@@ -42,6 +49,7 @@ it.each(['en', 'zh', 'es'])('keeps each Evaluation fee and its terms in a separa
       expect(summary).toContain(formatTurnaround(standard.turnaround!, t));
       for (const rate of rates) expect(content).toContain(formatPrice(rate.price, locale, t));
       if (id === 'document' || id === 'course') expect(content).toContain(pricingPolicy.sameDayCutoff);
+      if (id === 'course') expect(content).toContain(evaluationCopy[locale].compareServices);
     }
   }
   const prefix = locale === 'en' ? '' : `/${locale}`;

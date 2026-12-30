@@ -6,20 +6,25 @@ import './ui/glass-utilities.css';
 import styles from './faq-accordion.module.css';
 
 export type FaqItem = { id: string; question: ReactNode; answer: ReactNode };
-type FaqAccordionProps = { items: readonly FaqItem[]; defaultOpen?: boolean };
+type FaqAccordionProps = { items: readonly FaqItem[]; defaultOpen?: boolean; variant?: 'glass' | 'flat' };
 type GlassState = { components: typeof import('./liquid-glass/glass-accordion'); openIds: string[] };
 
-export function FaqAccordion({ items, defaultOpen = false }: FaqAccordionProps) {
+export function FaqAccordion({ items, defaultOpen = false, variant = 'glass' }: FaqAccordionProps) {
   const container = useRef<HTMLDivElement>(null);
   const [glass, setGlass] = useState<GlassState | null>(null);
 
-  // Keep the native questions working until the reader approaches this section.
+  // Re-align section links after preceding sections switch to their interactive layout.
+  useEffect(() => {
+    const target = container.current?.closest('section:target');
+    if (!target) return;
+    const frame = requestAnimationFrame(() => target.scrollIntoView({ behavior: 'instant' }));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  // Only glass accordions need to upgrade the native disclosures.
   useEffect(() => {
     const root = container.current;
-    if (!root || !('IntersectionObserver' in window)) return;
-    // Re-align direct FAQ links after preceding sections switch to their interactive layout.
-    const target = root.closest('section:target');
-    const frame = target && requestAnimationFrame(() => target.scrollIntoView({ behavior: 'instant' }));
+    if (variant === 'flat' || !root || !('IntersectionObserver' in window)) return;
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
@@ -31,14 +36,11 @@ export function FaqAccordion({ items, defaultOpen = false }: FaqAccordionProps) 
       }).catch(() => { /* Native disclosures remain usable if the chunk fails. */ });
     }, { rootMargin: '600px' });
     observer.observe(root);
-    return () => {
-      if (frame != null) cancelAnimationFrame(frame);
-      observer.disconnect();
-    };
-  }, []);
+    return () => observer.disconnect();
+  }, [variant]);
 
-  if (!glass) return (
-    <div ref={container} className={styles.list}>
+  if (variant === 'flat' || !glass) return (
+    <div ref={container} className={variant === 'flat' ? styles.flat : styles.list}>
       {items.map(({ id, question, answer }) => (
         <details key={id} id={id} open={defaultOpen} className={styles.item}>
           <summary className={styles.question}>{question}<ChevronDown aria-hidden="true" /></summary>

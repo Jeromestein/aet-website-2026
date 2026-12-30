@@ -615,9 +615,10 @@ These checks do not activate hosted Production.
 - [x] Check the four compact evaluation cards and the three-row report
   guide in all three languages. Compare prices and turnaround with Pricing.
   Verify mobile navigation, the report anchors and the reminder below the table.
-- [x] Verify the six Evaluation fee summaries and 22 rate rows locally in
-  English, Chinese and Spanish on desktop and mobile. Check independent
-  keyboard toggles, rush cutoffs, pre-evaluation fees and phone clearance.
+- [x] Verify the six Evaluation fee summaries and 22 rates locally in English,
+  Chinese and Spanish. Check side-by-side rates on desktop, one rate per row
+  on mobile, independent keyboard toggles, rush cutoffs, pre-evaluation fees
+  and phone clearance.
 - [x] Verify four equal-width Liquid Glass cards per row for Evaluation types
   and Why Choose AET across locales. Check mobile scrolling without arrows
   or counters and preserve the Chinese and Spanish comparisons.

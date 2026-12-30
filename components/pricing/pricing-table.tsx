@@ -4,18 +4,19 @@ import { hasEvaluationCutoff, pricingPolicy, type Rate } from '@/lib/pricing';
 import styles from './pricing.module.css';
 
 /** Reusable on Pricing and service pages; accepts shared catalog records. */
-export function PricingTable({ rates, caption, labels, showService = true, showTime = true, showNotes = false, showTracking = false }: {
+export function PricingTable({ rates, caption, labels, layout = 'table', showService = true, showTime = true, showNotes = false, showTracking = false }: {
   rates: readonly Rate[]; caption: string; showService?: boolean; showTime?: boolean; showNotes?: boolean; showTracking?: boolean;
+  layout?: 'table' | 'tiers' | 'list';
   labels?: { service: string; price: string; services?: Readonly<Record<string, string>> };
 }) {
   const t = useTranslations('pricing');
   const locale = useLocale();
   const price = labels?.price ?? t('columns.price');
   const time = t(showTracking ? 'columns.shippingTime' : 'columns.time');
-  return <div className={styles.tableWrap}>
-    <table className={styles.table}>
+  const table = (
+    <table className={styles[layout]}>
       <caption className={styles.srOnly}>{caption}</caption>
-      <thead><tr>
+      <thead className={layout === 'table' ? undefined : styles.srOnly}><tr>
         {showService && <th scope="col">{labels?.service ?? t('columns.service')}</th>}
         <th scope="col">{price}</th>
         {showTime && <th scope="col">{time}</th>}
@@ -34,5 +35,6 @@ export function PricingTable({ rates, caption, labels, showService = true, showT
         {showTracking && <td data-label={t('columns.tracking')}>{t(rate.tracking ? 'format.yes' : 'format.no')}</td>}
       </tr>)}</tbody>
     </table>
-  </div>;
+  );
+  return layout === 'table' ? <div className={styles.tableWrap}>{table}</div> : table;
 }

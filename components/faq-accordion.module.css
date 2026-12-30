@@ -11,7 +11,7 @@
   border: 1px solid var(--line);
 }
 .list h3 { margin: 0; text-wrap: wrap; }
-.list .question {
+:is(.list, .flat) .question {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -36,14 +36,14 @@
   color: var(--action-blue);
   opacity: 1;
 }
-.list .question:hover { text-decoration: none; color: var(--action-blue); }
+:is(.list, .flat) .question:hover { text-decoration: none; color: var(--action-blue); }
 .list .question:hover > svg,
 .list .question[aria-expanded="true"] > svg,
 .list [open] > summary > svg {
   background: var(--action-blue);
   color: var(--surface);
 }
-.list .question:focus-visible {
+:is(.list, .flat) .question:focus-visible {
   outline: 3px solid var(--focus-border);
   outline-offset: -5px;
 }
@@ -62,9 +62,23 @@
 .list details:last-child, .list details:has(+ details[open]) { border-end-start-radius: 18px; border-end-end-radius: 18px; }
 .list details:not([open]) + details:not([open]) { margin-top: -1px; }
 .list details[open] { margin-block: 10px; border-radius: 18px; }
-.list summary::-webkit-details-marker { display: none; }
+:is(.list, .flat) summary::-webkit-details-marker { display: none; }
 .list [open] > summary > svg { transform: rotate(180deg); }
 
+.flat {
+  --inset: 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.flat .item { border-bottom: 1px solid var(--line); }
 [data-service-path="/evaluation"] .flat { border-top: 0; }
 [data-service-path="/evaluation"] .flat .item { border-bottom-color: #28547c20; }
 [data-service-path="/evaluation"] .flat .item:last-child { border-bottom: 0; }
+.flat .question { min-height: 64px; padding-block: 16px; }
+.flat .question:focus-visible { outline-width: 2px; outline-offset: 1px; }
+.flat .question > svg { flex: none; width: 20px; height: 20px; color: var(--action-blue); }
+.flat [open] > summary > svg { transform: scaleY(-1); }
+.flat .answer { padding-block: 4px 20px; }
+@media (prefers-reduced-motion: no-preference) {
+  .flat .question > svg { transition: transform 160ms ease; }
+}
