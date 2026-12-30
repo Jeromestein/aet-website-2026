@@ -448,6 +448,11 @@ standalone Payment page. Locally, Miami and California show a QR
 code only for the verified recipient. Boston, New York and simulated orders
 keep manual instructions. Status groups the saved Zelle amount and copyable
 memo together and locks the office to the application.
+In the local Status page, Payment links in the header, mobile menu and footer
+lead to the current application's payment section. Before lookup they lead
+to the application ID form. The summary links to payment details when
+available. Pre-evaluations without a payment section show the payment state
+in the summary. Card checkout still opens on Stripe.
 Switching between online payment and Zelle bank transfer keeps
 the action button aligned as the fee breakdown changes.
 Current Stripe settlement stays in place. Historical Stripe and

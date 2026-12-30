@@ -150,6 +150,8 @@ it('uses the same order payment controls and blocks both methods during office r
     },
   ]) {
     const ready = render(app);
+    expect(ready.match(/id="status-payment"/g)).toHaveLength(1);
+    expect(ready).not.toMatch(/href="[^"]*\/payment"/);
     expect(ready).toContain('value="stripe"');
     expect(ready).toContain('value="zelle"');
     expect(ready).toContain('Zelle bank transfer');
@@ -158,6 +160,7 @@ it('uses the same order payment controls and blocks both methods during office r
     expect(chinese).toContain('Zelle 银行转账');
     expect(render(app, 'es')).toContain('Transferencia bancaria con Zelle');
     const reported = render({ ...app, payment: 'pending', zelle: { state: 'reported', memo } });
+    expect(reported.match(/id="status-payment"/g)).toHaveLength(1);
     expect(reported).toContain('Awaiting office confirmation');
     expect(reported).toContain(memo);
     expect(reported).not.toContain('name="payment-method"');

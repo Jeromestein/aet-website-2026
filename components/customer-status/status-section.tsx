@@ -1,5 +1,5 @@
-import type { ComponentPropsWithoutRef, ReactNode } from 'react';
-import { Upload } from 'lucide-react';
+import { useEffect, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { ArrowDown, Upload } from 'lucide-react';
 import type { Locale } from '@/i18n/routing';
 import { statusCopy } from '@/lib/customer-status/copy';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
@@ -9,6 +9,12 @@ import s from './status.module.css';
 export function StatusLayout({ locale, steps, children }: {
   locale: Locale; steps?: GuideSteps; children: ReactNode;
 }) {
+  useEffect(() => {
+    // A saved payment link may load before the application lookup completes.
+    if (location.hash === '#status-payment') {
+      document.getElementById('status-payment')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  }, []);
   return <main className={`${s.main} ${s.resultPage}`} id="main-content">
     <div className={s.layout}>
       <div className={s.content}>{children}</div>
@@ -34,11 +40,19 @@ export function StatusSummary({ title, status, label, notice, children }: {
   </StatusSection>;
 }
 
-export function StatusFacts({ locale, payment, paid, children }: {
-  locale: Locale; payment: string; paid: boolean; children: ReactNode;
+export function StatusFacts({ locale, payment, paid, hasPaymentSection = true, children }: {
+  locale: Locale; payment: string; paid: boolean; hasPaymentSection?: boolean; children: ReactNode;
 }) {
   return <dl className={s.facts}>
-    <div><dt>{statusCopy[locale].payment}</dt><dd className={paid ? s.paid : s.pending}>{payment}</dd></div>
+    <div id={hasPaymentSection ? undefined : 'status-payment'} tabIndex={hasPaymentSection ? undefined : -1}>
+      <dt>{statusCopy[locale].payment}</dt>
+      <dd className={s.paymentFact}>
+        <span className={paid ? s.paid : s.pending}>{payment}</span>
+        {hasPaymentSection && <a href="#status-payment">
+          {statusCopy[locale].paymentDetails}<ArrowDown size={15} aria-hidden="true" />
+        </a>}
+      </dd>
+    </div>
     {children}
   </dl>;
 }

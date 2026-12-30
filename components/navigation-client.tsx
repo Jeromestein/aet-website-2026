@@ -17,9 +17,10 @@ import { NavigationHighlight } from "./navigation-highlight";
 import { NavigationHeader, NavigationPanel } from "./navigation-panel";
 import { ApplyNowLink } from "./ui/home-action";
 
-export function NavigationClient({ applicationHref, allowLanguageSwitch = true }: {
+export function NavigationClient({ applicationHref, allowLanguageSwitch = true, paymentAnchor }: {
   applicationHref: string;
   allowLanguageSwitch?: boolean;
+  paymentAnchor?: `#${string}`;
 }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
@@ -43,7 +44,7 @@ export function NavigationClient({ applicationHref, allowLanguageSwitch = true }
       { icon: Tags, label: t("pricing.title"), href: getPathname({ locale, href: "/pricing" }) },
     ] },
     { label: t("navigation.contact"), href: contact },
-    { label: t("navigation.payment"), href: getPathname({ locale, href: "/payment" }) },
+    { label: t("navigation.payment"), href: paymentAnchor ?? getPathname({ locale, href: "/payment" }) },
     { label: t("navigation.blog"), href: "/blog" },
   ];
 
@@ -59,6 +60,8 @@ export function NavigationClient({ applicationHref, allowLanguageSwitch = true }
   const closeMenu = (restoreFocus = true) => {
     if (!menu.current?.open) return;
     menu.current.open = false;
+    // Release the inert page before the browser focuses an in-page link target.
+    setMenuOpen(false);
     menu.current.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((item) => { item.open = false; });
     if (restoreFocus) menu.current.querySelector("summary")?.focus({ preventScroll: true });
   };

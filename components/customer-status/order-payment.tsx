@@ -288,7 +288,7 @@ export function OrderPayment({ record, locale, expired, now = Date.now(), onRefr
   }
 
   return (
-    <StatusSection id="status-payment" aria-labelledby="payment-heading">
+    <StatusSection id="status-payment" tabIndex={-1} aria-labelledby="payment-heading">
       <div className={s.sectionHeading}>
         <CreditCard size={24} />
         <h2 id="payment-heading" data-order={record.id} tabIndex={-1}>

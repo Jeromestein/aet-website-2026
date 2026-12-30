@@ -15,13 +15,13 @@ export default async function Page({params,searchParams}: Props) {
   const [{locale},query] = await Promise.all([params,searchParams]);
   if (!applicationsEnabled()) return <ApplicationUnavailable locale={locale} />;
   return <>
-    <Navigation />
+    <Navigation paymentAnchor="#status-payment" />
     <StatusPage
       locale={locale}
       initialId={typeof query.applicationId === 'string' ? query.applicationId : ''}
       preview={query.source === 'preview'}
       showPreEvaluationCancel={process.env.VERCEL_ENV !== 'production'}
     />
-    <SiteFooter />
+    <SiteFooter paymentAnchor="#status-payment" />
   </>;
 }

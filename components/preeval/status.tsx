@@ -196,7 +196,7 @@ export function PreEvaluationStatus({
         : readOnly && <ReadOnlyNotice locale={locale} />}>
       {requested && <OfficeRequest title={t.requestHeading} message={app.customer_message || t.requestHint}
         uploadLabel={t.upload} href={canUpload ? '#documents' : undefined} />}
-      <StatusFacts locale={locale} paid={paid} payment={payment}>
+      <StatusFacts locale={locale} paid={paid} payment={payment} hasPaymentSection={checkout || reported}>
         {app.created_at && <div><dt>{status.submitted}</dt><dd>{statusDate(app.created_at, locale)}</dd></div>}
         <div className={styles.identifier}><dt>{t.id}</dt><dd dir="ltr">{app.id}</dd></div>
       </StatusFacts>

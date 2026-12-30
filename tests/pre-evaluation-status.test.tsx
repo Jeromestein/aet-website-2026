@@ -45,6 +45,16 @@ describe('English result headings', () => {
 });
 
 describe('Pre-evaluation in the shared Status layout', () => {
+  it('uses one payment destination even when no checkout is available', () => {
+    const payable = render({});
+    expect(payable.match(/id="status-payment"/g)).toHaveLength(1);
+    expect(payable).toContain('href="#status-payment"');
+    const paid = render({payment_status: 'paid', can_checkout: false});
+    expect(paid.match(/id="status-payment"/g)).toHaveLength(1);
+    expect(paid).not.toContain('href="#status-payment"');
+    expect(paid).not.toContain('id="payment-heading"');
+  });
+
   it('offers temporary uploads and shared Stripe and Zelle controls for a local application', () => {
     const file = {id:'file',name:'Degree.pdf',size:100,uploadedAt:'2026-11-20T23:00:00Z'};
     const snapshot = {...sample, office:'Miami', can_checkout:false, files:[file]};

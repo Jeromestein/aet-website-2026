@@ -3,12 +3,16 @@ import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import { NavigationClient } from '@/components/navigation-client';
+import { SiteFooter } from '@/components/site-footer';
+import StatusRoute from '@/app/[locale]/status/page';
 import styles from '@/components/navigation.module.css';
 import en from '@/messages/en.json';
 import es from '@/messages/es.json';
 import zh from '@/messages/zh.json';
 
 const pathname = vi.hoisted(() => vi.fn());
+vi.mock('server-only', () => ({}));
+vi.mock('@/lib/application-release', () => ({ applicationsEnabled: () => true }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({}) }));
 vi.mock('@/i18n/navigation', () => ({
   usePathname: pathname,
@@ -30,6 +34,25 @@ function renderHeader(path: string, locale: 'en' | 'zh' | 'es', languages = true
   expect(menus).toHaveLength(2);
   return { header, href, menus };
 }
+
+it.each(['en', 'zh', 'es'] as const)('keeps Payment links on the current application only on Status (%s)', async locale => {
+  pathname.mockReturnValue('/status');
+  const status = await StatusRoute({params: Promise.resolve({locale}), searchParams: Promise.resolve({})});
+  const render = (content: ReactNode) => renderToStaticMarkup(
+    <NextIntlClientProvider locale={locale} messages={{en, zh, es}[locale]} timeZone="UTC">
+      {content}
+    </NextIntlClientProvider>,
+  );
+  const html = render(status);
+  expect(html.match(/href="#status-payment"/g)).toHaveLength(3);
+  expect(html.match(/id="status-payment"/g)).toHaveLength(1);
+  expect(html).not.toMatch(/href="[^"]*\/payment"/);
+
+  pathname.mockReturnValue('/evaluation');
+  const publicPage = render(<><NavigationClient applicationHref="/application" /><SiteFooter /></>);
+  const payment = (locale === 'en' ? '' : '/' + locale) + '/payment';
+  expect(publicPage.match(new RegExp(`href="${payment}"`, 'g'))).toHaveLength(3);
+});
 
 it.each([
   ['/', 'en', true],

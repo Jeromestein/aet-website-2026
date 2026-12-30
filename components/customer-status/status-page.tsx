@@ -163,7 +163,7 @@ export function StatusPage({locale, initialId, preview=false, showPreEvaluationC
   }}
   readOnlyApplication={preEvaluation.readOnlyApplication} showCancel={showPreEvaluationCancel}/>;
  if (!record) return <main className={`${s.main} ${s.lookupPage}`} id="main-content">
-  <header className={s.intro}><h1>{t.title}</h1><p>{t.intro}</p></header>
+  <header id="status-payment" tabIndex={-1} className={s.intro}><h1>{t.title}</h1><p>{t.intro}</p></header>
   <div className={s.lookupOnly}>
    <div className={s.content}>
     {lookup !== 'initial' && <form onSubmit={submit} data-status-glass="">

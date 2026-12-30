@@ -5,10 +5,14 @@ import { NavigationClient } from "./navigation-client";
 
 export { RevealObserver } from "./navigation-client";
 
-export function Navigation({ allowLanguageSwitch }: { allowLanguageSwitch?: boolean }) {
+export function Navigation({ allowLanguageSwitch, paymentAnchor }: {
+  allowLanguageSwitch?: boolean;
+  paymentAnchor?: `#${string}`;
+}) {
   const locale = useLocale() as Locale;
   return <NavigationClient
     applicationHref={publicApplicationHref(locale, "evaluation")}
     allowLanguageSwitch={allowLanguageSwitch}
+    paymentAnchor={paymentAnchor}
   />;
 }

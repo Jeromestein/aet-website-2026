@@ -66,7 +66,7 @@ export function StatusSections({record,locale,serviceLabel,expired,now=Date.now(
        </button>}</>}
 
   </StatusSection>
-  {returnCheck && returnCheck !== 'idle' ? <StatusSection id="status-payment">
+  {returnCheck && returnCheck !== 'idle' ? <StatusSection id="status-payment" tabIndex={-1}>
    <h2>{t.payment}</h2>
    {returnCheck === 'checking'
     ? <p role="status">{{en:'Checking payment…',zh:'正在核对付款…',es:'Verificando el pago…'}[locale]}</p>

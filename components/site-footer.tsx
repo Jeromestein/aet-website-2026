@@ -12,7 +12,7 @@ const legacy = "https://www.americantranslationservice.com";
 const irvinePhone = getOffice("la").phones[0];
 const bostonPhone = getOffice("boston").phones[0];
 
-export function SiteFooter() {
+export function SiteFooter({ paymentAnchor }: { paymentAnchor?: `#${string}` }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const services = [
@@ -27,6 +27,13 @@ export function SiteFooter() {
     [t("footer.about"), "/about"],
     [t("footer.career"), "/career"],
   ];
+
+  function popularHref(path: string) {
+    if (path === "/payment" && paymentAnchor) return paymentAnchor;
+    if (path === "/contact") return contactPath(locale);
+    if (path.startsWith("/e-")) return legacy + path;
+    return getPathname({ locale, href: path });
+  }
 
   return (
     <footer className={styles.footer} id="site-footer">
@@ -53,7 +60,7 @@ export function SiteFooter() {
             </div>
             <div>
               <h2>{t("footer.popular")}</h2>
-              <ul>{popular.map(([label, path]) => <li key={path}><a href={path === "/contact" ? contactPath(locale) : path.startsWith('/e-') ? legacy + path : getPathname({ locale, href: path })}>{label}</a></li>)}</ul>
+              <ul>{popular.map(([label, path]) => <li key={path}><a href={popularHref(path)}>{label}</a></li>)}</ul>
             </div>
             <div>
               <h2>{t("footer.office")}</h2>
