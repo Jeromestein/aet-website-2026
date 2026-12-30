@@ -3,7 +3,6 @@
   min-height: 60svh;
   place-items: center;
   padding: 4rem 1.25rem;
-  background: var(--paper);
 }
 
 .card {

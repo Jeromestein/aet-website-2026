@@ -6,6 +6,7 @@ import { renderContactReferences } from "@/lib/contact-html";
 import { organizationFacts } from "@/lib/organization";
 import applicationMethods from "@/content/application-methods.json";
 import methodStyles from "./application-methods.module.css";
+import { GlassLayer } from "./liquid-glass/glass-layer";
 import { GlassLens } from "./liquid-glass/glass-lens";
 import { ApplyNowLink } from "./ui/home-action";
 
@@ -36,6 +37,11 @@ function getImpactScrollRange(section: HTMLElement) {
   };
 }
 
+const factOptics = {
+  bendMode: "radial", refraction: 0.6, bendDepth: 0.45, bendCurve: 5,
+  light: 0.65, saturation: 1.18, shadow: 0,
+} as const;
+
 export function ImpactStory() {
   const t = useTranslations();
   const facts = useFacts();
@@ -45,47 +51,30 @@ export function ImpactStory() {
   useEffect(() => {
     const section = root.current;
     if (!section) return;
-    const rail = section.querySelector<HTMLElement>(".impact-orbit");
     const media = window.matchMedia("(min-width: 851px) and (min-height: 720px) and (prefers-reduced-motion: no-preference)");
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     const sync = () => {
       frame = 0;
-      const rect = section.getBoundingClientRect();
-      let motionProgress = 0;
-      if (media.matches) {
-        const { start, distance } = getImpactScrollRange(section);
-        const progress = Math.max(0, Math.min(1, (window.scrollY - start) / distance));
-        // Give every fact a full interval, including the last one before unpinning.
-        setActive(Math.min(facts.length - 1, Math.floor(progress * facts.length)));
-        motionProgress = progress;
-      } else {
-        const passing = Math.max(0, Math.min(1, (window.innerHeight - rect.top) / (window.innerHeight + rect.height)));
-        const railProgress = rail && rail.scrollWidth > rail.clientWidth
-          ? rail.scrollLeft / (rail.scrollWidth - rail.clientWidth) : 0;
-        motionProgress = (passing + railProgress) / 2;
-      }
-      section.style.setProperty("--impact-progress", String(reducedMotion.matches ? 0 : motionProgress));
+      if (!media.matches) return;
+      const { start, distance } = getImpactScrollRange(section);
+      const progress = Math.max(0, Math.min(1, (window.scrollY - start) / distance));
+      // Give every fact a full interval, including the last one before unpinning.
+      setActive(Math.min(facts.length - 1, Math.floor(progress * facts.length)));
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(sync); };
     const configure = () => {
       setEnhanced(media.matches);
-      section.dataset.motion = String(!reducedMotion.matches);
       schedule();
     };
     configure();
     media.addEventListener("change", configure);
-    reducedMotion.addEventListener("change", configure);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
-    rail?.addEventListener("scroll", schedule, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
       media.removeEventListener("change", configure);
-      reducedMotion.removeEventListener("change", configure);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
-      rail?.removeEventListener("scroll", schedule);
     };
   }, []);
   const select = (index: number) => {
@@ -97,9 +86,6 @@ export function ImpactStory() {
   };
   return <section ref={root} className={`impact-story ${enhanced ? "is-enhanced" : ""}`} id="at-a-glance" aria-labelledby="impact-title" style={{ "--fact-count": facts.length } as CSSProperties}>
     <div className="impact-scene wrap">
-      <div className="impact-bubbles" aria-hidden="true">
-        {Array.from({ length: 8 }, (_, i) => <span key={i} className={`impact-bubble bubble-${i + 1}`}><i /></span>)}
-      </div>
       <div className="impact-intro">
         <span className="eyebrow">{t("home.facts.eyebrow")}</span>
         <h2 id="impact-title">{t("home.facts.title")}</h2>
@@ -111,7 +97,14 @@ export function ImpactStory() {
           title={href ? <a className="fact-link" href={href}>{title}</a> : title}
           className={`impact-fact ${value === organizationFacts.ataMemberSince ? "wide-figure" : ""} ${i === active ? "is-active" : ""}`}
           aria-hidden={enhanced ? i !== active : undefined}
-          visual={Icon === Star ? <div className="fact-review-stars" aria-hidden="true">{Array.from({ length: 5 }, (_, index) => <Star key={index} size={24} fill="currentColor" strokeWidth={1.2} />)}</div> : <Icon className="fact-icon" size={54} strokeWidth={1.1} aria-hidden="true" />}
+          visual={<>
+            <span className="impact-glass" aria-hidden="true" data-glass-host="">
+              <GlassLayer surface="liquid" tint={0.16} blur={6} optics={factOptics}
+                except=".impact-orbit" trigger=".impact-fact"
+                swell={false} pull={false} disabled={enhanced && i !== active} />
+            </span>
+            {Icon === Star ? <div className="fact-review-stars" aria-hidden="true">{Array.from({ length: 5 }, (_, index) => <Star key={index} size={24} fill="currentColor" strokeWidth={1.2} />)}</div> : <Icon className="fact-icon" size={54} strokeWidth={1.1} aria-hidden="true" />}
+          </>}
         ><p>{text}</p></BenefitCard>)}
         <div className="story-dots" aria-label={t("home.facts.highlights")}>{facts.map((fact, i) => <button key={fact.value} type="button" aria-label={t("home.facts.show", { title: fact.title })} aria-pressed={active === i} onClick={() => select(i)}><span /></button>)}</div>
       </CardRail>

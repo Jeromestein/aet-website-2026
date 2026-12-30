@@ -38,6 +38,7 @@ export function SiteDocument({ children, locale }: { children: React.ReactNode; 
     <html lang={locale === "zh" ? "zh-Hans" : locale}>
       <head><ClarityTag /></head>
       <body>
+        <div className="site-aurora" aria-hidden="true"><span /><span /></div>
         <NextIntlClientProvider>
           <GlassSurfaceProvider surface="liquid">{children}</GlassSurfaceProvider>
         </NextIntlClientProvider>

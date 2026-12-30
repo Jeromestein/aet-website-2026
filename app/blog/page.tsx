@@ -20,7 +20,7 @@ export default async function BlogPage() {
     <BreadcrumbStructuredData path="/blog" locale={locale} title={t('navigation.blog')} />
     <a className="skip-link" href="#main-content">{t('home.skip')}</a>
     <Navigation allowLanguageSwitch={false} />
-    <main id="main-content" className={styles.page}>
+    <main id="main-content">
       <header className={styles.hero}><div className="wrap">
         <Breadcrumb locale={locale} title={t('navigation.blog')} className={styles.breadcrumb} />
         <div className={styles.heroGrid}><div>

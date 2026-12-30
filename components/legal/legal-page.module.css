@@ -1,5 +1,5 @@
-.page { background: var(--paper); color: var(--ink); }
-.hero { background: var(--blue); border-bottom: 1px solid var(--line); padding: 40px 0 48px; }
+.page { color: var(--ink); }
+.hero { background: var(--section-tint); border-bottom: 1px solid var(--line); padding: 40px 0 48px; }
 .breadcrumb { flex-wrap: wrap; margin-bottom: 24px; font-size: 14px; }
 .hero h1 { margin: 0; font-size: clamp(36px, 4vw, 56px); line-height: 1.2; letter-spacing: -.035em; }
 .layout { display: grid; grid-template-columns: 250px minmax(0, 740px); gap: 64px; align-items: start; padding-top: 48px; padding-bottom: 80px; }

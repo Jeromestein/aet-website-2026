@@ -1,5 +1,4 @@
-.page { background: var(--paper); }
-.hero { background: var(--blue); padding: 36px 0 64px; border-bottom: 1px solid var(--line); }
+.hero { background: var(--section-tint); padding: 36px 0 64px; border-bottom: 1px solid var(--line); }
 .breadcrumb { align-items: center; font-size: .875rem; margin-bottom: 40px; }
 .breadcrumb a { text-decoration: none; text-underline-offset: auto; }
 .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }

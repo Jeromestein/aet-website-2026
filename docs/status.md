@@ -48,6 +48,11 @@ The local homepage lists pre-evaluation results within 24 hours at less than
 20% of the cost of a Credential Evaluation. The Evaluation rate table still
 lists 24–48 hours.
 
+Locally, all layouts share one fixed background with two subtle, static
+CSS gradient layers.
+The homepage fact cards use Liquid Glass with a translucent CSS fallback
+when WebGL is unavailable.
+
 The local homepage and Evaluation page share a four-step guide with
 [localized screenshots](../ASSETS.md#online-application-screenshots--december-29-2026)
 of the current form and Status uploader. Above 760px the homepage places the

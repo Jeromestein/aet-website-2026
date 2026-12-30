@@ -36,7 +36,7 @@ export async function ArticleLayout({ entry, title, intro, toc, children }: Prop
   return <>
     <a className="skip-link" href="#main-content">{t('home.skip')}</a>
     <Navigation allowLanguageSwitch={false} />
-    <main id="main-content" className={styles.page}>
+    <main id="main-content">
       <header className={styles.hero}>
         <div className="wrap">
           <a className={styles.back} href="/blog"><ArrowLeft size={17} aria-hidden="true" />Back to the blog</a>

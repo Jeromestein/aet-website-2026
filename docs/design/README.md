@@ -61,6 +61,10 @@ when a screen contains many records and controls.
   to shared edges. Group related content with spacing and type weight. Add a
   thin divider where people need to follow a row or find the next record.
   Keep loading placeholders on the same background as the finished content.
+  Use the single pale, static gradient backdrop in `SiteDocument` across layouts.
+  Keep page wrappers transparent and use `--section-tint` for subtle bands.
+  Preserve solid surfaces for controls, tables and dark sections. Hide the gradient
+  backdrop for printing and forced colors.
 - **Give each boundary a purpose.** Try removing the fill, outline, radius and
   shadow together. If the grouping is still clear, leave the frame out.
   Keep distinct surfaces for independent tasks such as a sign-in dialog or

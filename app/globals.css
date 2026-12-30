@@ -3,6 +3,7 @@
   --muted: #5b6d7e;
   --paper: #f8fbfe;
   --blue: #eaf4fc;
+  --section-tint: #eaf4fc52;
   --surface: #ffffff;
   --line: #d9e5ef;
   --action-blue: #284f75;
@@ -29,6 +30,34 @@ body {
   color: var(--ink);
   font-family: "Poppins", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+/* One viewport-sized backdrop for every layout, including long pages.
+   Real elements let Liquid Glass sample the same gradients behind controls. */
+.site-aurora {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  z-index: -1;
+  background: #f4f9fd;
+}
+.site-aurora > span {
+  position: absolute;
+  inset: -6% -8%;
+  opacity: .78;
+}
+.site-aurora > :first-child {
+  background:
+    radial-gradient(ellipse 36% 52% at 19% 18%, #cae6ff99, transparent),
+    radial-gradient(ellipse 32% 55% at 75% 85%, #dcd6ff80, transparent);
+}
+.site-aurora > :last-child {
+  background:
+    radial-gradient(ellipse 31% 55% at 83% 23%, #c6efe780, transparent),
+    radial-gradient(ellipse 24% 46% at 43% 75%, #ffeadb6b, transparent);
+}
+@media print, (forced-colors: active) {
+  .site-aurora { display: none; }
 }
 a {
   color: inherit;
