@@ -9,6 +9,13 @@ export type ContactContent = {
   eyebrow: string;
   description: string;
   findOffice: string;
+  map: {
+    title: string;
+    note: string;
+    contactDetails: string;
+    cities: Record<Exclude<OfficeId, 'bj'>, string>;
+    irvineLabel: string;
+  };
   sections: { how: string; offices: string; other: string };
   introHeading: string;
   options: { id: string; title: string; body: string }[];

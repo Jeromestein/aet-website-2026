@@ -103,6 +103,14 @@ Start Your Pre-Evaluation action without an arrow.
   the office and phone number. Default to Irvine and switch to Boston for
   visitors identified in Boston or one of New York City's five boroughs.
 
+## Contact office map
+
+Place the [U.S. service areas](../../components/offices/office-map.tsx) directly
+under Our Offices. Link each colored area to a city marker and a text label.
+Preview on hover or focus and retain the selection on click, tap or Enter.
+Keep the free-choice note between the map and contact summary. Preserve the
+full directory, Beijing link and individual office anchors.
+
 ## Display typography
 
 These extend the shared Poppins body/navigation/heading scale. Use local fonts,

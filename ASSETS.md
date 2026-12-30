@@ -318,6 +318,14 @@ The campaign header and shared footer use the standard AET logos. The sample rep
 uses HTML, CSS and the local Poppins fonts.
 The source PDF and its placeholder reviews are not served.
 
+## Contact office map
+
+[`us-state-paths.json`](components/offices/us-state-paths.json) reuses the
+projected state outlines from the owner's [campaign map](public/ads/evaluation-us-map.svg)
+in its original 9750 × 6100 coordinate system. The two California paths show
+an approximate north/south split. The [office map data](components/offices/office-map-data.ts)
+defines the groupings and approximate city markers separately from the outlines.
+
 ## Square advertising images — November 11, 2026
 
 `public/ads/` contains four separate 1254 x 1254 static PNG images for an

@@ -4,6 +4,13 @@
   "eyebrow": "Solicitar Servicios",
   "description": "Elija una oficina de AET para consultar sobre traducción, evaluación de credenciales, interpretación o notarización.",
   "findOffice": "Elegir una Oficina",
+  "map": {
+    "title": "Zonas de Servicio de las Oficinas en EE. UU.",
+    "note": "Las zonas de servicio son aproximadas. Puede elegir la oficina que más le convenga.",
+    "contactDetails": "Datos de contacto completos",
+    "cities": { "sf": "San Francisco", "la": "Irvine", "boston": "Boston", "nyc": "Nueva York", "miami": "Miami" },
+    "irvineLabel": "Irvine · Los Ángeles"
+  },
   "sections": {
     "how": "Cómo Contactarnos",
     "offices": "Nuestras Oficinas",

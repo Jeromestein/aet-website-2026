@@ -4,6 +4,13 @@
   "eyebrow": "Request Services",
   "description": "Choose one AET office to request translation, credential evaluation, interpretation, or notary services.",
   "findOffice": "Find an Office",
+  "map": {
+    "title": "U.S. Office Service Areas",
+    "note": "These service areas are approximate. You can choose whichever office is most convenient for you.",
+    "contactDetails": "Full contact details",
+    "cities": { "sf": "San Francisco", "la": "Irvine", "boston": "Boston", "nyc": "New York", "miami": "Miami" },
+    "irvineLabel": "Irvine · Los Angeles"
+  },
   "sections": {
     "how": "How to Contact Us",
     "offices": "Our Offices",

@@ -12,6 +12,8 @@ import { CardRail } from '@/components/card-rail';
 import { offices, otherContacts, phoneHref } from '@/lib/contact';
 import { contactContent } from '@/lib/contact-content';
 import { OfficeCard } from '@/components/offices/office-card';
+import { OfficeMap } from '@/components/offices/office-map';
+import { officeMapData } from '@/components/offices/office-map-data';
 import styles from './contact.module.css';
 
 const methodIcons: Record<string, LucideIcon> = { phone: Phone, email: Mail, wechat: MessageCircle, visit: MapPin };
@@ -53,9 +55,7 @@ export default async function ContactPage({ params }: Props) {
     </section>
     <section id="offices" className={styles.section} aria-labelledby="contact-offices-title">
       <h2 id="contact-offices-title">{c.sections.offices}</h2>
-      <nav className={styles.officeLinks} aria-label={c.sections.offices}>
-        {offices.map(office => <a key={office.id} href={`#${office.id}`}>{c.offices[office.id].name}</a>)}
-      </nav>
+      <OfficeMap regions={officeMapData(locale)} copy={c.map} offices={c.offices} />
       <CardRail className={styles.offices} label={c.sections.offices}>{offices.map(office => <OfficeCard key={office.id} office={office} content={c} locale={locale} />)}</CardRail>
     </section>
     <section id="other" className={styles.section} aria-labelledby="contact-other-title">

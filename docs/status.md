@@ -35,6 +35,11 @@ layout checks covered all 134 sitemap URLs and 33 additional customer URLs.
 Local routing tests used simulated request headers. Staff pages retain their
 own layout.
 
+The three local Contact pages show a [U.S. office map](../components/offices/office-map.tsx)
+above the six office cards. Visitors can preview and select one of five
+approximate service areas to see the office's hours, address and primary
+phone number. The city links reach the full cards without JavaScript.
+
 The local Evaluation hero shows the standard starting price, turnaround and
 same-day option alongside a [diploma illustration](../ASSETS.md#evaluation-hero).
 Its application button uses the same tinted Liquid Glass link as the

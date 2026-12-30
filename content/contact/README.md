@@ -17,6 +17,15 @@
 - Office availability, hours, walk-in policy, and other legacy business facts
   have not been independently confirmed. Review them before production launch.
 
+## U.S. office map
+
+- The owner approved the [five service areas](../../components/offices/office-map-data.ts)
+  as a visual guide. Visitors may contact any convenient office. The areas
+  do not determine phone routing, application eligibility or payment handling.
+- Map labels identify the office and show its actual postal locality. Irvine
+  uses the Los Angeles record. The map shows each office's primary number,
+  with the full directory and Beijing office still available below.
+
 ## Office page migration — September 30, 2026
 
 - Four office pages use the shared catalog and `OfficeCard`; hours now live as

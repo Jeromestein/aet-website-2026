@@ -4,6 +4,13 @@
   "eyebrow": "服务申请",
   "description": "请选择一个 AET 办公室，咨询翻译、学历评估、口译或公证服务。",
   "findOffice": "选择办公室",
+  "map": {
+    "title": "美国办公室服务区域",
+    "note": "图中分区仅供参考，您可自由选择最方便的办公室。",
+    "contactDetails": "完整联系方式",
+    "cities": { "sf": "旧金山", "la": "尔湾", "boston": "波士顿", "nyc": "纽约", "miami": "迈阿密" },
+    "irvineLabel": "尔湾 · 洛杉矶"
+  },
   "sections": {
     "how": "如何联系",
     "offices": "我们的办公室",
