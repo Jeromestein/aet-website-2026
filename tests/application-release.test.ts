@@ -71,9 +71,20 @@ it('configures staff auth independently of application activation', () => {
   expect(staffConfiguration().origin).toBe('https://www.americantranslationservice.com');
   vi.stubEnv('APP_ORIGIN','https://unapproved.invalid'); expect(staffConfiguration).toThrow();
 });
+it.each([undefined, 'false'])('keeps the public office lookup available with APPLICATIONS_ENABLED=%s', async flag => {
+  vi.stubEnv('APPLICATIONS_ENABLED', flag);
+  expect(applicationsEnabled()).toBe(false);
+  const { GET } = await import('../app/api/call-office/route');
+  const response = await GET(new Request('https://www.americantranslationservice.com/api/call-office', {
+    headers: { 'x-vercel-ip-country': 'US', 'x-vercel-ip-country-region': 'MA', 'x-vercel-ip-city': 'Boston' },
+  }));
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ office: 'boston' });
+  expect(response.headers.get('cache-control')).toBe('private, no-store');
+});
 function files(dir: string): string[] { return readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(join(dir,e.name)):[join(dir,e.name)]); }
 // Email bookmarks have a separate development-only boundary, covered by email-preview.test.tsx.
-const excluded = /^app\/api\/(?:payment\/|staff-|internal\/customer-status\/|email-template-preview\/)/;
+const excluded = /^app\/api\/(?:payment\/|staff-|internal\/customer-status\/|email-template-preview\/|call-office\/route\.ts$)/;
 const routes = files('app/api').filter(p=>p.endsWith('/route.ts')&&!excluded.test(p));
 describe('closed application HTTP boundary, including callbacks and internal workers', () => {
   it.each(routes)('%s rejects direct calls before any provider request or awaiting params', async file => {

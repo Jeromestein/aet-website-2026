@@ -240,7 +240,8 @@ preserves migration history and acceptance evidence.
   application summary, simulated Status guide, page controls and footer links.
   Simulate Boston and all five NYC boroughs and confirm the Boston number.
   Verify the Irvine default elsewhere, without location data or JavaScript,
-  and when the lookup fails.
+  and when the lookup fails. [Check the public office lookup](../tests/application-release.test.ts)
+  with the Production application switch unset and explicitly disabled.
 - [x] Verify shared section links, keyboard focus and numbering on local service,
   Pricing and legal pages. Check unnumbered office links, wrapped Spanish labels
   and the mobile disclosure on Terms and Privacy.

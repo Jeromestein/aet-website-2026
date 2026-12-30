@@ -29,7 +29,8 @@ in the lower right. Its circular button shares the tinted glass style of
 keeps its native dial target and moves clear of nearby controls with or without
 WebGL. It defaults to Irvine. The [office lookup](../app/api/call-office/route.ts)
 uses Vercel's IP-based city, state and country to switch the link to Boston
-for Boston and the five boroughs of New York City. Local desktop and mobile
+for Boston and the five boroughs of New York City. The lookup stays available
+when online applications are closed. Local desktop and mobile
 layout checks covered all 134 sitemap URLs and 33 additional customer URLs.
 Local routing tests used simulated request headers. Staff pages retain their
 own layout.
