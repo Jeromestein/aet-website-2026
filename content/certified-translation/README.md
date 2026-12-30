@@ -11,8 +11,10 @@ Imported September 29, 2026 from the local legacy website at
 
 The page index matches the “What Is Certified Translation?” heading. All
 locales keep the four original definition items and summarize PDF and signed
-hardcopy delivery in one sentence. The quote buttons lead to `#apply`, where
-the five U.S. office addresses come from [Contact](../../lib/contact.ts).
+hardcopy delivery in one sentence. The header and introductory quote buttons
+lead to the three steps at `#apply`. In `#areas`, the shared office map shows
+hours, phone and email for the selected [U.S. office](../../lib/contact.ts).
+Its quote button opens a message to that office with a localized subject.
 Visitors email scans and agree on the price and delivery date before payment.
 
 The shared carousel uses twelve undated [translation reviews](../../components/testimonials.json)
@@ -48,6 +50,7 @@ loading. This renderer must never accept user-submitted HTML.
 
 The pricing section links to three unchanged sample PDFs in `public/down/`:
 `BachelorDegreeCertificate.pdf`, `MarriageCertificate.pdf`, `BirthCertificate.pdf`.
-`public/images/USAMAP.png` is copied unchanged; legacy `images/ata.jpg` is copied
-as `public/images/certified-ata.jpg` to preserve the existing homepage image.
-All five local served files were checked against the originals byte-for-byte.
+The interactive map replaces the static `public/images/USAMAP.png` on this page.
+The original asset is retained alongside the legacy `images/ata.jpg` copy at
+`public/images/certified-ata.jpg` used on the homepage. All five files were
+checked against the originals byte-for-byte.

@@ -5,7 +5,7 @@ import { expect, it, vi } from 'vitest';
 import CertifiedTranslationPage from '@/app/[locale]/certified-translation/page';
 import { certifiedTranslationContent } from '@/lib/certified-translation';
 import { getTestimonials } from '@/lib/testimonials';
-import { getOffice } from '@/lib/contact';
+import { getOffice, officeHourLines, phoneHref } from '@/lib/contact';
 import { certifiedTranslation } from '@/lib/pricing';
 import { formatMoney } from '@/lib/pricing-format';
 import en from '@/messages/en.json';
@@ -34,8 +34,23 @@ it.each(['en', 'zh', 'es'] as const)('keeps the translation guide and email quot
   expect([...html.matchAll(/<section\b[^>]*\sid="([^"]+)"/g)].map(match => match[1])).toEqual(c.nav.map(item => item.id));
   expect(c.nav[0].label).toBe(c.define.title);
   expect(html.match(/href="#apply"/g)).toHaveLength(4);
-  for (const office of ['miami', 'boston', 'la', 'sf', 'nyc'] as const) {
-    expect(html).toContain('href="mailto:' + getOffice(office).emails[0] + '?subject=');
+  const areas = html.split('id="areas"')[1].split('</section>')[0];
+  expect(areas).toContain('data-variant="compact"');
+  expect(areas).toContain('id="areas-la" data-default="true"');
+  expect(areas).not.toContain('<iframe');
+  expect(areas).not.toContain('id="areas-bj"');
+  expect(html).not.toContain('USAMAP.png');
+  expect(html.split('id="apply"')[1].split('</section>')[0]).not.toContain('mailto:');
+  for (const id of ['miami', 'boston', 'la', 'sf', 'nyc'] as const) {
+    const office = getOffice(id);
+    const panel = areas.split(`id="areas-${id}"`)[1].split('</article>')[0];
+    const email = `mailto:${office.emails[0]}?subject=${encodeURIComponent(c.apply.subject)}`;
+    expect(areas).toContain(`href="#areas-${id}"`);
+    expect(panel).toContain(`href="${prefix}/contact#${id}"`);
+    expect(panel).toContain(`href="${phoneHref(office.phones[0])}"`);
+    expect(panel.split(`href="${email}"`)).toHaveLength(3);
+    expect(panel).toContain(messages.certifiedTranslationHero.quote);
+    for (const line of officeHourLines(office, locale)) expect(panel).toContain(line);
   }
   const prices = html.split('id="price"')[1].split('</section>')[0];
   expect(prices).toContain(c.fees.hardcopy);

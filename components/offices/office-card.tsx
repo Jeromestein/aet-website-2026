@@ -1,8 +1,9 @@
 import { ArrowRight, Clock3, Mail, MapPin, MessageCircle, MessageSquare, Phone, PhoneCall, Printer } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { Locale } from '@/i18n/routing';
-import { officeAddress, officeDirections, officeHours, officePath, phoneHref, type Office } from '@/lib/contact';
+import { contactPath, officeAddress, officeDirections, officeHourLines, officeHours, officePath, phoneHref, type Office } from '@/lib/contact';
 import type { ContactContent } from '@/lib/contact-content';
+import { ApplyNowLink } from '@/components/ui/home-action';
 import styles from './office-card.module.css';
 
 type Props = {
@@ -12,6 +13,37 @@ type Props = {
   expanded?: boolean;
   wechatAction?: ReactNode;
 };
+
+export type QuoteAction = { label: string; subject: string };
+
+function officeName(id: Office['id'], content: ContactContent) {
+  const copy = content.offices[id];
+  return id === 'miami' ? copy.title : id === 'la' ? `${copy.name} · ${content.map.cities.la}` : copy.name;
+}
+
+export function OfficeQuote({ office, content, locale, action, titleId }: Pick<Props, 'office' | 'content' | 'locale'> & {
+  action: QuoteAction;
+  titleId: string;
+}) {
+  const { id, phones: [phone], emails: [email] } = office;
+  const href = `mailto:${email}?subject=${encodeURIComponent(action.subject)}`;
+  return <article className={styles.quote} aria-labelledby={titleId}>
+    <h3 id={titleId}>
+      <a href={contactPath(locale, id)} title={content.labels.officeDetails}>
+        {officeName(id, content)}<ArrowRight size={18} aria-hidden="true" />
+      </a>
+    </h3>
+    <div className={styles.lines}>
+      {office.hours && <div>
+        <Clock3 size={18} aria-hidden="true" />
+        <span>{officeHourLines(office, locale).map(line => <span key={line}>{line}</span>)}</span>
+      </div>}
+      <a href={phoneHref(phone)}><Phone size={18} aria-hidden="true" />{phone}</a>
+      <a href={href}><Mail size={18} aria-hidden="true" />{email}</a>
+    </div>
+    <ApplyNowLink className={styles.quoteAction} href={href} label={action.label} />
+  </article>;
+}
 
 export function OfficeCard({ office, content, locale, expanded = false, wechatAction }: Props) {
   const { id, phones, emails, wechat, whatsapp, tollFreeChina, fax, qq } = office;
@@ -67,7 +99,7 @@ export function OfficeCard({ office, content, locale, expanded = false, wechatAc
     </article>;
   }
 
-  const name = id === 'miami' ? copy.title : id === 'la' ? `${copy.name} · ${content.map.cities.la}` : copy.name;
+  const name = officeName(id, content);
   return <article className={styles.selected} aria-labelledby={`${id}-title`}>
     <div className={styles.summary} data-call-clearance="">
       <h3 id={`${id}-title`}>

@@ -7,7 +7,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import {
   ArrowRight, ChevronDown, Clock3, FileText, Globe2, GraduationCap,
-  Landmark, Mail, Users,
+  Landmark, Users,
 } from 'lucide-react';
 import { getPathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
@@ -15,6 +15,7 @@ import { ServicePage, ServiceCopy as Copy } from '@/components/service/service-p
 import { CardRail } from '@/components/card-rail';
 import { BenefitCard } from '@/components/benefit-card';
 import { TrustBar } from '@/components/trust-bar';
+import { OfficeMap } from '@/components/offices/office-map';
 import { TestimonialCarousel } from '@/components/testimonial-carousel';
 import { ApplyNowLink } from '@/components/ui/home-action';
 import { ContactUsLink } from '@/components/ui/contact-us-link';
@@ -25,7 +26,7 @@ import { ShippingOptions } from '@/components/pricing/shipping-options';
 import { PricingTable } from '@/components/pricing/pricing-table';
 import { certifiedTranslationContent } from '@/lib/certified-translation';
 import { getTestimonials } from '@/lib/testimonials';
-import { contactPath, getOffice, phoneHref } from '@/lib/contact';
+import { getOffice, phoneHref } from '@/lib/contact';
 import { contactContent } from '@/lib/contact-content';
 import { organizationFacts } from '@/lib/organization';
 import { certifiedTranslation, pricingAnchors } from '@/lib/pricing';
@@ -36,7 +37,6 @@ import local from './translation.module.css';
 type Props = { params: Promise<{ locale: string }> };
 const benefitIcons = [Users, Globe2, Clock3];
 const useIcons = [Globe2, GraduationCap, Landmark];
-const quoteOffices = (['miami', 'boston', 'la', 'sf', 'nyc'] as const).map(getOffice);
 const sampleFiles = ['BachelorDegreeCertificate.pdf', 'MarriageCertificate.pdf', 'BirthCertificate.pdf'];
 const cardGrid = `${styles.compactCards} ${local.cards}`;
 // Exclude extra copies and quote-only services from the standard document rates.
@@ -149,7 +149,7 @@ export default async function CertifiedTranslationPage({ params }: Props) {
       </div>
     </section>
     <ShippingOptions chevron><Copy html={c.shipping.html} /></ShippingOptions>
-    <section id="apply" className={styles.section} aria-labelledby="apply-title">
+    <section id="apply" className={`${styles.section} ${local.steps}`} aria-labelledby="apply-title">
       <h2 id="apply-title">{c.apply.title}</h2>
       <div className={cardGrid}>
         {c.apply.cards.map((card, i) =>
@@ -159,23 +159,12 @@ export default async function CertifiedTranslationPage({ params }: Props) {
           </BenefitCard>
         )}
       </div>
-      <h3 className={local.subheading}>{c.apply.email}</h3>
-      <div className={local.quoteOffices}>
-        {quoteOffices.map(({ id, emails }) =>
-          <a key={id} href={`mailto:${emails[0]}?subject=${encodeURIComponent(c.apply.subject)}`}>
-            <span><Mail size={16} aria-hidden="true" />{contactContent[locale].offices[id].name}</span>
-            {emails[0]}
-          </a>
-        )}
-      </div>
     </section>
-    <section id="areas" className={`${styles.section} ${local.intro}`} aria-labelledby="areas-title">
-      <div>
-        <h2 id="areas-title">{c.areas.title}</h2>
-        <p>{c.areas.body}</p>
-        <p><a href={contactPath(locale, 'offices')}>{c.areas.link} <ArrowRight size={16} aria-hidden="true" /></a></p>
-      </div>
-      <Image src="/images/USAMAP.png" alt="" width={1104} height={713} sizes="(max-width: 600px) 80vw, 330px" />
+    <section id="areas" className={`${styles.section} ${local.areas}`} aria-labelledby="areas-title">
+      <h2 id="areas-title">{c.areas.title}</h2>
+      <p data-call-clearance="">{c.areas.body}</p>
+      <OfficeMap variant="compact" idPrefix="areas" content={contactContent[locale]} locale={locale}
+        quote={{ label: quote.label, subject: c.apply.subject }} />
     </section>
     <section id="langs" className={styles.section} aria-labelledby="langs-title">
       <h2 id="langs-title">{c.langs.title}</h2>

@@ -8,28 +8,86 @@ import { useCompactLayout } from '@/components/ui/use-compact-layout';
 import type { Locale } from '@/i18n/routing';
 import { getOffice, officeMapEmbed } from '@/lib/contact';
 import type { ContactContent } from '@/lib/contact-content';
-import { OfficeCard } from './office-card';
+import { OfficeCard, OfficeQuote, type QuoteAction } from './office-card';
 import { regions, type USOfficeId } from './office-map-data';
 import paths from './us-state-paths.json';
 import styles from './office-map.module.css';
 
 const width = 9750;
 const height = 6100;
-const defaultOffice = 'la';
 
-export function OfficeMap({ content, locale }: { content: ContactContent; locale: Locale }) {
+type SharedProps = { content: ContactContent; locale: Locale };
+type SelectorProps = SharedProps & { defaultOffice?: USOfficeId } & (
+  | { variant?: 'full' }
+  | { variant: 'compact'; idPrefix: string; quote: QuoteAction }
+);
+type MapProps = SelectorProps | (SharedProps & { variant: 'single'; office: USOfficeId });
+
+export function OfficeMap(props: MapProps) {
+  if (props.variant === 'single') {
+    const { office, content, locale } = props;
+    return <div className={styles.map}>
+      <OfficeDetails id={office} content={content} locale={locale} />
+      <StreetMap id={office} content={content} locale={locale} />
+    </div>;
+  }
+  return <OfficeSelector {...props} />;
+}
+
+function StreetMap({ id, content, locale }: SharedProps & { id: USOfficeId | null }) {
+  return <div className={styles.streetMap}>
+    {id && <iframe
+      key={id}
+      title={`Google Maps · ${content.offices[id].name}`}
+      src={officeMapEmbed(getOffice(id), locale)}
+      loading="lazy"
+      allowFullScreen
+      referrerPolicy="strict-origin-when-cross-origin"
+    />}
+  </div>;
+}
+
+function OfficeDetails({ id, content, locale }: SharedProps & { id: USOfficeId }) {
+  const office = getOffice(id);
+  const [message, setMessage] = useState('');
+  const { copyId, copied, copyFailed } = content.map;
+  const { wechat } = office;
+
+  async function copy(value: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setMessage(copied);
+    } catch {
+      setMessage(copyFailed);
+    }
+  }
+
+  return <OfficeCard office={office} content={content} locale={locale}
+    wechatAction={wechat && <>
+      <button className={styles.copy} type="button" aria-label={copyId} title={copyId}
+        onClick={() => copy(wechat)}>
+        {message === copied ? <Check size={16} /> : <Copy size={16} />}
+      </button>
+      <small role="status">{message}</small>
+    </>}
+  />;
+}
+
+function OfficeSelector(props: SelectorProps) {
+  const { content, locale, defaultOffice = 'la' } = props;
+  const embedded = props.variant === 'compact';
+  const prefix = embedded ? props.idPrefix + '-' : '';
   const copy = content.map;
-  const compact = useCompactLayout();
+  const narrow = useCompactLayout();
   const [selected, setSelected] = useState<USOfficeId | null>(null);
   const [preview, setPreview] = useState<USOfficeId | null>(null);
-  const [copyResult, setCopyResult] = useState<{ id: USOfficeId; message: string } | null>(null);
 
   useEffect(() => {
     function syncHash() {
-      const match = regions.find(region => '#' + region.id === window.location.hash);
-      setSelected(match?.id ?? defaultOffice);
+      const match = regions.find(region => '#' + prefix + region.id === window.location.hash);
+      // Section links on the host page should keep the visitor's choice.
+      setSelected(current => match?.id ?? (embedded && current ? current : defaultOffice));
       setPreview(null);
-      setCopyResult(null);
     }
     syncHash();
     window.addEventListener('hashchange', syncHash);
@@ -38,14 +96,13 @@ export function OfficeMap({ content, locale }: { content: ContactContent; locale
       window.removeEventListener('hashchange', syncHash);
       window.removeEventListener('popstate', syncHash);
     };
-  }, []);
+  }, [defaultOffice, embedded, prefix]);
 
   function selectOffice(id: USOfficeId) {
-    // Shareable office links without scrolling away from the map.
-    if (window.location.hash !== '#' + id) window.history.pushState(null, '', '#' + id);
+    // Only the directory owns the browser history.
+    if (!embedded && window.location.hash !== '#' + id) window.history.pushState(null, '', '#' + id);
     setSelected(id);
     setPreview(null);
-    setCopyResult(null);
   }
 
   function choice(id: USOfficeId) {
@@ -53,7 +110,7 @@ export function OfficeMap({ content, locale }: { content: ContactContent; locale
       'data-office': id,
       'data-active': selected === id || undefined,
       'data-preview': preview === id || undefined,
-      href: '#' + id,
+      href: '#' + prefix + id,
       onPointerEnter: (event: PointerEvent) => {
         if (event.pointerType !== 'touch') setPreview(id);
       },
@@ -71,38 +128,20 @@ export function OfficeMap({ content, locale }: { content: ContactContent; locale
       ...choice(id),
       'aria-label': id === 'la' ? copy.irvineLabel : content.offices[id].name,
       'aria-current': selected === id,
-      'aria-controls': 'office-details',
+      'aria-controls': prefix + 'office-details',
       onFocus: () => setPreview(id),
       onBlur: () => setPreview(null),
     };
   }
 
-  async function copyId(id: USOfficeId, value: string) {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopyResult({ id, message: copy.copied });
-    } catch {
-      setCopyResult({ id, message: copy.copyFailed });
-    }
-  }
-
   const details = (
-    <div id="office-details" className={styles.details} data-call-clearance="" data-ready={selected !== null || undefined}>
+    <div id={prefix + 'office-details'} className={styles.details} data-call-clearance="" data-ready={selected !== null || undefined}>
       {regions.map(({ id }) => {
-        const office = getOffice(id);
-        const { wechat } = office;
-        const message = copyResult?.id === id ? copyResult.message : '';
-        const card = <OfficeCard office={office} content={content} locale={locale}
-          wechatAction={selected && wechat && <>
-            <button className={styles.copy} type="button" aria-label={copy.copyId} title={copy.copyId}
-              onClick={() => copyId(id, wechat)}>
-              {message === copy.copied ? <Check size={16} /> : <Copy size={16} />}
-            </button>
-            <small role="status">{message}</small>
-          </>}
-        />;
+        const card = embedded
+          ? <OfficeQuote office={getOffice(id)} content={content} locale={locale} action={props.quote} titleId={prefix + id + '-title'} />
+          : <OfficeDetails id={id} content={content} locale={locale} />;
         // Stable hash targets also let the browser find an office before hydration.
-        return <div key={id} id={id} data-default={id === defaultOffice || undefined}>
+        return <div key={id} id={prefix + id} data-default={id === defaultOffice || undefined}>
           {selected ? <GlassTabBarPanel value={id}>{selected === id && card}</GlassTabBarPanel> : card}
         </div>;
       })}
@@ -110,13 +149,12 @@ export function OfficeMap({ content, locale }: { content: ContactContent; locale
   );
 
   return (
-    <div className={styles.map} role="group" aria-labelledby="office-map-title" aria-describedby="office-map-note">
-      <span id="office-map-title" className={styles.srOnly}>{copy.title}</span>
-      <div className={styles.layout} data-office-glass="">
-        <div className={styles.heading} data-call-clearance="">
+    <div className={styles.map} role="group" aria-label={copy.title} aria-describedby={prefix + 'office-map-note'}>
+      <div className={styles.layout} data-variant={props.variant} data-office-glass="">
+        {!embedded && <div className={styles.heading} data-call-clearance="">
           <h2 id="contact-offices-title">{content.officeHeading}</h2>
           <p>{content.officeHint}</p>
-        </div>
+        </div>}
         <div className={styles.plot} data-call-clearance="">
           <svg className={styles.geography} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
             {regions.map(({ id, states }) =>
@@ -151,7 +189,7 @@ export function OfficeMap({ content, locale }: { content: ContactContent; locale
           aria-label={content.officeHeading} value={selected} onValueChange={selectOffice}
           items={regions.map(({ id }) => ({
             value: id,
-            label: compact && locale !== 'zh' && (id === 'sf' || id === 'nyc') ? id.toUpperCase() : copy.cities[id],
+            label: narrow && locale !== 'zh' && (id === 'sf' || id === 'nyc') ? id.toUpperCase() : copy.cities[id],
             icon: <MapPin className={styles.marker} data-office={id} aria-hidden="true" />,
           }))}
         >
@@ -162,18 +200,9 @@ export function OfficeMap({ content, locale }: { content: ContactContent; locale
           </div>
           {details}
         </>}
-        <p className={styles.note} id="office-map-note">{copy.note}</p>
+        <p className={styles.note} id={prefix + 'office-map-note'} data-call-clearance="">{copy.note}</p>
       </div>
-      <div className={styles.streetMap}>
-        {selected && <iframe
-          key={selected}
-          title={`Google Maps · ${content.offices[selected].name}`}
-          src={officeMapEmbed(getOffice(selected), locale)}
-          loading="lazy"
-          allowFullScreen
-          referrerPolicy="strict-origin-when-cross-origin"
-        />}
-      </div>
+      {!embedded && <StreetMap id={selected} content={content} locale={locale} />}
       <span className={styles.srOnly} role="status">{selected && content.offices[selected].name}</span>
     </div>
   );

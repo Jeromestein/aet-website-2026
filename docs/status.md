@@ -102,7 +102,10 @@ Email retains its full-width instructions below the tabs at all sizes.
 Public pages, including the Blog and campaign page, share a sticky
 [Liquid Glass header](../components/navigation-panel.tsx). The main action
 defaults to Apply Now. On Certified Translation, the header, illustrated hero
-and in-page quote buttons link to five office email options at `#apply`. The hero uses
+and introductory quote buttons link to the three steps at `#apply`. The
+compact [office map](../components/offices/office-map.tsx) at `#areas`
+shows one of five U.S. offices at a time. The quote button opens an email
+to the selected office with a localized subject. The hero uses
 the shared document rates and the Irvine phone number. Below it, the compact
 [trust bar](../components/trust-bar.tsx) links to the ATA, BBB and Google
 [sources](../ASSETS.md#certified-translation-credentials--december-30-2026).

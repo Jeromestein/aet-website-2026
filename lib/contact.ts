@@ -102,12 +102,17 @@ export function officeMapEmbed(office: Office, locale: Locale) {
   const language = locale === 'zh' ? 'zh-CN' : locale;
   return `https://www.google.com/maps?q=${encodeURIComponent(office.address)}&hl=${language}&z=16&output=embed`;
 }
-export function officeHours(office: Office, locale: Locale) {
-  if (!office.hours) return '';
+export function officeHourLines(office: Office, locale: Locale): string[] {
+  if (!office.hours) return [];
   const days = { en: ['Mon. – Fri.', 'Sat.'], zh: ['周一至周五', '周六'], es: ['Lun. – Vie.', 'Sáb.'] }[locale];
   const time = (value: string) => new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(new Date(`2000-01-01T${value}:00Z`));
   const range = (values: [string, string]) => values.map(time).join(' – ');
-  return `${days[0]} ${range(office.hours.weekdays)} ${office.hours.zone}` + (office.hours.saturday ? `; ${days[1]} ${range(office.hours.saturday)} ${office.hours.zone}` : '');
+  const lines = [`${days[0]} ${range(office.hours.weekdays)} ${office.hours.zone}`];
+  if (office.hours.saturday) lines.push(`${days[1]} ${range(office.hours.saturday)} ${office.hours.zone}`);
+  return lines;
+}
+export function officeHours(office: Office, locale: Locale) {
+  return officeHourLines(office, locale).join('; ');
 }
 export const otherContacts = {
   spanish: { phone: '+1 786-610-6133' },

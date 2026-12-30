@@ -123,7 +123,7 @@
 .streetMap { margin-top: 16px; height: clamp(240px, 31cqw, 336px); }
 .streetMap iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 15px; }
 @media (scripting: none) {
-  .streetMap { display: none; }
+  .streetMap, .copy { display: none; }
 }
 
 /* Show the linked office or Irvine until the interactive selection takes over. */
@@ -149,6 +149,26 @@
   .details { margin-top: 14px; padding-top: 0; --office-title-size: 19px; }
   .streetMap { margin-top: 22px; }
   .note { font-size: 12px; }
+}
+.layout[data-variant="compact"] {
+  grid-template-columns: 48% minmax(0, 1fr);
+  grid-template-areas: "plot details" "dock details" "note details";
+  grid-template-rows: auto auto auto;
+  gap: 14px 7%;
+}
+.layout[data-variant="compact"] .plot { width: min(100%, 390px); }
+.layout[data-variant="compact"] .details { align-self: center; margin: 0; padding: 0; }
+.layout[data-variant="compact"] .dock, .layout[data-variant="compact"] .fallback { max-width: 460px; }
+@container (min-width: 641px) and (max-width: 760px) {
+  .layout[data-variant="compact"] .dock [role=tab] { font-size: 11px; }
+}
+@container (max-width: 640px) {
+  .layout[data-variant="compact"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "plot" "dock" "note" "details";
+    gap: 12px;
+  }
+  .layout[data-variant="compact"] .details { margin-top: 10px; }
 }
 @container (max-width: 450px) {
   .map:not(:lang(zh)) .longName { display: none; }

@@ -115,16 +115,14 @@
         "body": "Empezamos a traducir tras recibir el pago. Le entregaremos el PDF, el original firmado por correo postal o ambos."
       }
     ],
-    "email": "Escriba a una oficina para pedir su cotización",
     "subject": "Solicitud de cotización de traducción certificada"
   },
   "shipping": {
     "html": "<p>Si se pierde un envío nacional de USPS con seguimiento, enviamos otra copia sin costo. Si se pierde un envío internacional, deberá volver a pagar los gastos de envío.</p>"
   },
   "areas": {
-    "title": "Zonas de servicio",
-    "body": "Nuestras cinco oficinas en Estados Unidos atienden a clientes de todo el país y del extranjero por correo electrónico y postal. Atendemos a clientes en Chicago, Washington D. C., Filadelfia, Baltimore, Cleveland, Pittsburgh, Houston, Seattle, Dallas, Detroit y otras ciudades.",
-    "link": "Encontrar una oficina"
+    "title": "Oficinas y zonas de servicio",
+    "body": "Nuestras cinco oficinas en Estados Unidos atienden a clientes de todo el país y del extranjero por correo electrónico y postal. Atendemos a clientes en Chicago, Washington D. C., Filadelfia, Baltimore, Cleveland, Pittsburgh, Houston, Seattle, Dallas, Detroit y otras ciudades."
   },
   "langs": {
     "title": "Idiomas que traducimos",

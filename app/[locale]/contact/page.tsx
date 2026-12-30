@@ -42,7 +42,7 @@ export default async function ContactPage({ params }: Props) {
     </>}>
     <StructuredData data={officeGraph(locale)} />
     <section id="offices" className={styles.offices} aria-labelledby="contact-offices-title">
-      <OfficeMap content={c} locale={locale} />
+      <OfficeMap variant="full" content={c} locale={locale} />
     </section>
     {/* A direct link to an office can expand the disclosure before hydration. */}
     <details className={styles.other} suppressHydrationWarning>

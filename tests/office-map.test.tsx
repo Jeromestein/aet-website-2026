@@ -118,6 +118,17 @@ it.each(['en', 'zh', 'es'] as const)('uses the U.S. office address and %s locale
   }
 });
 
+it.each(['en', 'zh', 'es'] as const)('renders a single office and its map without the city selector in %s', locale => {
+  const content = contactContent[locale];
+  const office = getOffice('boston');
+  const html = renderToStaticMarkup(<OfficeMap variant="single" office="boston" content={content} locale={locale} />);
+  expect(html).toContain(content.offices.boston.name);
+  expect(html).toContain(officeHours(office, locale));
+  expect(html).toContain(officeMapEmbed(office, locale).replaceAll('&', '&amp;'));
+  expect(html).not.toContain('data-office-glass');
+  expect(html).not.toContain(content.offices.la.name);
+});
+
 it.each(['en', 'zh', 'es'] as const)('keeps the full contact list on %s office pages', locale => {
   const content = contactContent[locale];
   for (const office of featuredOffices) {

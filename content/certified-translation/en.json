@@ -115,16 +115,14 @@
         "body": "We start after payment and deliver your certified translation by email, by mail or both."
       }
     ],
-    "email": "Email an office for a quote",
     "subject": "Certified translation quote request"
   },
   "shipping": {
     "html": "<p>If a domestic shipment with USPS tracking is lost, we send a replacement at no charge. For lost international shipments, shipping fees apply again.</p>"
   },
   "areas": {
-    "title": "Where We Work",
-    "body": "Our five U.S. offices serve clients nationwide and abroad by email and mail. You can order from Chicago, Washington, D.C., Philadelphia, Baltimore, Cleveland, Pittsburgh, Houston, Seattle, Dallas, Detroit and beyond.",
-    "link": "Find an office"
+    "title": "Our Offices & Service Areas",
+    "body": "Our five U.S. offices serve clients nationwide and abroad by email and mail. You can order from Chicago, Washington, D.C., Philadelphia, Baltimore, Cleveland, Pittsburgh, Houston, Seattle, Dallas, Detroit and beyond."
   },
   "langs": {
     "title": "Languages We Translate",

@@ -119,6 +119,13 @@ initially collapsed Other Offices disclosure below the map. When expanded,
 show both side by side on desktop and stacked on phones. Keep the office
 anchors inside the disclosure so direct links reveal the contacts.
 
+Reuse `OfficeMap` in compact mode on service pages. Keep the same map and
+tabs, with Irvine selected by default. Pair the office name with its hours,
+primary phone, email and a quote button addressed to that office. Link the
+name to its Contact section. Scope office IDs to the host section and keep
+its URL intact when switching cities. Reserve the Google map for the full
+directory and single-office views.
+
 ## Display typography
 
 These extend the shared Poppins body/navigation/heading scale. Use local fonts,

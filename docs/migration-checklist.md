@@ -300,7 +300,10 @@ preserves migration history and acceptance evidence.
 - [x] Verify the localized Certified Translation guide on desktop and mobile.
   Check the active index, four definition items, delivery formats, use cases,
   benefits, client excerpts, price and sample links, shipping, language groups
-  and the FAQ. Verify that quote buttons reach five office email options.
+  and the FAQ. Verify that quote links reach the three steps at `#apply`.
+- [x] Reuse the Contact map at `#areas` on Certified Translation. Check all
+  five offices, their phone and email links, localized quote subjects and
+  links to the full directory. Keep the section anchor when changing offices.
 - [x] Prioritize South Asian, Philippine, South American and African languages
   in the ten visible examples. Omit English and keep the remaining languages
   available by region in all three locales.

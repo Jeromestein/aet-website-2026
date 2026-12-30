@@ -64,6 +64,25 @@
 .wechat { display: flex; flex-wrap: wrap; align-items: center; font-weight: 600; }
 .wechat > span { user-select: all; }
 .contacts:has(> :nth-child(6)) { gap: 9px; margin-top: 14px; }
+
+.quote { min-width: 0; overflow-wrap: anywhere; }
+.quote h3 { font-size: clamp(21px, 2.7cqw, 26px); line-height: 1.35; margin: 0 0 10px; }
+.quote h3 a { display: inline-block; min-height: 44px; padding-block: 6px; text-wrap: balance; }
+.quote h3 svg { vertical-align: middle; margin-left: 8px; }
+.lines > * { display: flex; align-items: center; width: fit-content; min-height: 44px; gap: 12px; }
+.quote svg { color: var(--accent); flex: none; }
+.lines { font-size: 15px; line-height: 1.6; color: var(--muted); }
+.lines span > span { display: block; text-wrap: balance; }
+.lines a { font-size: 17px; font-weight: 600; color: #075fa6; }
+.quote :is(h3, .lines) a:is(:hover, :focus-visible) { color: var(--orange-hover); }
+.quote .quoteAction { margin-top: 20px; max-width: 100%; padding-inline: 24px; white-space: normal; text-align: center; }
+@container (max-width: 640px) {
+  .quote { display: grid; justify-items: center; }
+  .quote h3 { margin: 0; text-align: center; }
+  .lines { font-size: 14px; display: grid; justify-items: center; }
+  .lines a { font-size: 16px; }
+  .quote .quoteAction { margin-top: 12px; }
+}
 @container (max-width: 445px) {
   .hours, .summary strong { font-size: 13px; }
   .contacts { margin-top: 14px; gap: 10px; }
