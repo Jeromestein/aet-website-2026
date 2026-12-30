@@ -13,23 +13,37 @@
 }
 .stepGlass:not([data-glass-ready]) { background: #edf7fff0; }
 
-.tabs { display: inline-grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 100%; gap: 6px; border: 1px solid #b9d1e45c; border-radius: 12px; padding: 6px; margin-top: 24px; background: #ffffff0d; }
-.tabs button { font: inherit; font-size: 16px; font-weight: 600; min-height: 48px; padding: 12px 28px; border: 0; border-radius: 7px; background: transparent; color: #e2edf5; cursor: pointer; }
-.tabs button[aria-selected="true"] { color: var(--ink); }
-.tabs:not([data-glass-host]) button[aria-selected="true"] { background: var(--surface); }
-.tabs button[aria-selected="false"]:hover { background: #ffffff24; }
-.tabs:not([data-glass-host]) button[aria-selected="true"]:hover { background: var(--blue); }
-.tabs button:focus-visible { outline: 3px solid #f5b39d; outline-offset: 3px; }
-/* The homepage lens replaces the static highlight only while moving. */
-.tabs[data-glass-host] {
+.tabs {
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 100%;
+  gap: 6px;
+  padding: 6px;
+  margin-top: 24px;
+  border: 1px solid #d7edff40;
   border-radius: 999px;
-  border-color: #d7edff40;
   background: #c6e2ff1a;
   box-shadow: inset 0 1px 1px #ffffff26, inset 0 -1px 4px #081c332b;
 }
-.tabs[data-glass-host] button { position: relative; border-radius: inherit; }
-.tabs[data-glass-host] button span { position: relative; }
-.tabs[data-glass-host] [data-glass-highlight] {
+.tabs button {
+  position: relative;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  min-height: 48px;
+  padding: 12px 28px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: #e2edf5;
+  cursor: pointer;
+}
+.tabs button[aria-selected="true"] { color: var(--ink); }
+.tabs button[aria-selected="false"]:hover { background: #ffffff24; }
+.tabs button:focus-visible { outline: 3px solid #f5b39d; outline-offset: 3px; }
+.tabs button span { position: relative; }
+/* The lens replaces the static highlight only while moving. */
+.tabs [data-glass-highlight] {
   position: absolute;
   inset: 0;
   border-radius: inherit;
@@ -38,6 +52,9 @@
 }
 .tabs[data-glass-moving] [data-glass-highlight] { opacity: 0; }
 .tabs[data-glass-traveling] button[aria-selected="true"] { color: #e2edf5; }
+@container guide (max-width: 760px) {
+  .tabs button { padding-inline: 8px; overflow-wrap: anywhere; }
+}
 
 .panel[hidden] { display: none; }
 .panel:focus-visible { outline: 2px solid #b9d1e4; outline-offset: 8px; }

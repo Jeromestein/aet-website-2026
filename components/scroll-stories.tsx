@@ -14,7 +14,7 @@ import Image from "next/image";
 import { CardRail } from "./card-rail";
 import { BenefitCard } from "./benefit-card";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { FileCheck2, Globe2, GraduationCap, ShieldCheck, SquarePen, Star } from "lucide-react";
+import { FileCheck2, Globe2, GraduationCap, ShieldCheck, Star } from "lucide-react";
 
 function useFacts() {
   const t = useTranslations();
@@ -126,8 +126,7 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const email = applicationMethods[locale];
-  const isHome = variant === "home";
-  const homeApply = isHome ? <ApplyNowLink className="journey-apply-now" href={applicationHref} /> : null;
+  const applyNow = <ApplyNowLink className="journey-apply-now" href={applicationHref} />;
   const [method, setMethod] = useState<"online" | "email">("online");
   const [ready, setReady] = useState(false);
   useEffect(() => { setReady(true); }, []);
@@ -178,11 +177,10 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
   return <section ref={root} className={`journey-story ${enhanced && method === "online" ? "is-enhanced" : ""}`} id={id} data-variant={variant} aria-labelledby={titleId}>
     <div className="wrap">
       <div className="journey-heading">
-        <span className="eyebrow">{variant === "embedded" && "02 / "}{t("home.process.eyebrow")}</span>
+        <span className="eyebrow">{t("home.process.eyebrow")}</span>
         <h2 id={titleId}>{t("home.process.methodsTitle")}</h2>
-        {ready && <div role="tablist" aria-label={t("home.process.methodsLabel")} className={methodStyles.tabs}
-          data-glass-host={isHome ? "" : undefined}>
-          {isHome && <GlassLens value={method} />}
+        {ready && <div role="tablist" aria-label={t("home.process.methodsLabel")} className={methodStyles.tabs} data-glass-host="">
+          <GlassLens value={method} />
           {(["online", "email"] as const).map((value, index) => <button
             key={value} type="button" role="tab" id={`${id}-${value}-tab`}
             aria-controls={`${id}-${value}-panel`} aria-selected={method === value}
@@ -197,7 +195,7 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
               methodTabs.current[next]?.focus();
             }}
           >
-            {isHome && method === value && <span aria-hidden="true" data-glass-highlight="" />}
+            {method === value && <span aria-hidden="true" data-glass-highlight="" />}
             <span>{t(`home.process.${value}`)}</span>
           </button>)}
         </div>}
@@ -210,9 +208,7 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
             <h3 className={methodStyles.methodTitle}>{t("home.process.title")}</h3>
             <p>{t("home.process.text")}</p>
           </div>
-          {homeApply ?? <a className="button journey-apply" href={applicationHref}>
-            <SquarePen size={24} aria-hidden="true" />{t("home.process.action")}
-          </a>}
+          {applyNow}
         </div>
         <div className="journey-layout">
           <div className="journey-media">
@@ -232,7 +228,7 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
               </span>
               <span className="journey-number">0{i + 1}</span><div>
               <span className="eyebrow">{step.label}</span><h3>{step.title}</h3><p>{step.text}</p>
-              {i === steps.length - 1 && (homeApply ?? <a className="text-link" href={applicationHref}>{t("home.process.action")}</a>)}
+              {i === steps.length - 1 && applyNow}
             </div></div>
           </article>)}</CardRail>
         </div>

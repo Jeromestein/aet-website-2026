@@ -72,21 +72,23 @@ CSS gradient layers.
 The homepage fact cards use Liquid Glass with a translucent CSS fallback
 when WebGL is unavailable.
 
-The local homepage and Evaluation page share a four-step guide with
+The local homepage and Evaluation page use the same
+[four-step guide](../components/scroll-stories.tsx) with
 [localized screenshots](../ASSETS.md#online-application-screenshots--december-29-2026)
-of the current form and Status uploader. Above 760px the homepage places the
-Online introduction beside the main heading and aligns the application button
-with the tabs. The hero application button, the Online introduction and step 4,
-and the pre-evaluation link share
+of the current form and Status uploader. Both pages use GlassLens for the
+Online and Email tabs and the same Apply Now button in the introduction and
+step 4. Above 760px, both align the introduction with the main heading and
+the button with the tabs. Large screens pair each step with a pinned image
+that changes on scroll. Both pages share numbered glass cards and four dots
+below the rounded screenshot. Only the current step lights up.
+Short windows and reduced motion show each image
+beside its step on desktop. Mobile uses swipeable cards.
+The hero application button, the guide and the pre-evaluation link share
 [HomeAction](../components/ui/home-action.tsx). These tinted glass links retain
 their localized destinations and solid colors without WebGL.
-The homepage uses GlassLens to slide the selection between Online and Email.
-Both pages share numbered glass cards and four dots below the rounded
-screenshot. Only the current step lights up.
-The embedded Evaluation guide keeps its original tabs. Both retain keyboard
-navigation and show both sets of instructions without JavaScript. Switching
-methods keeps the heading and tabs in place. Email retains its full-width
-instructions below the tabs at all sizes.
+Both pages support keyboard navigation and show both sets of instructions
+without JavaScript. Switching methods keeps the heading and tabs in place.
+Email retains its full-width instructions below the tabs at all sizes.
 
 Public pages, including the Blog and campaign page, share a sticky
 [Liquid Glass header](../components/navigation-panel.tsx) and Apply Now link.

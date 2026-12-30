@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { getOffice, phoneHref } from '@/lib/contact';
 import { formatMoney } from '@/lib/pricing-format';
 import Home from '@/app/[locale]/page';
+import { ProcessStory } from '@/components/scroll-stories';
 import { NavigationClient } from '@/components/navigation-client';
 import navigationStyles from '@/components/navigation.module.css';
 import en from '@/messages/en.json';
@@ -91,17 +92,30 @@ it.each(['en', 'zh', 'es'] as const)('keeps navigation, hero and FAQ Apply links
   }
 });
 
-it('exposes both application methods before JavaScript enables the tabs', async () => {
-  translations.mockResolvedValue(createTranslator({ locale: 'en', messages: en }));
-  const page = await Home({ params: Promise.resolve({ locale: 'en' }) });
-  const html = renderToStaticMarkup(
-    <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">{page}</NextIntlClientProvider>,
-  );
-  for (const method of ['online', 'email']) {
-    const panel = html.match(new RegExp(`<div id="process-${method}-panel"[^>]*>`));
-    expect(panel).not.toBeNull();
-    expect(panel?.[0]).not.toContain('hidden');
-    expect(html).not.toContain(`id="process-${method}-tab"`);
+it.each(['en', 'zh', 'es'] as const)('shares the four steps, Apply Now links and no-JS fallback in %s', locale => {
+  const messages = { en, zh, es }[locale];
+  const href = (locale === 'en' ? '' : '/' + locale) + '/application?service=evaluation';
+  for (const [variant, id] of [['home', 'process'], ['embedded', 'steps']] as const) {
+    const html = renderToStaticMarkup(
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
+        <ProcessStory id={id} variant={variant} applicationHref={href} />
+      </NextIntlClientProvider>,
+    );
+    expect(html).toContain(messages.home.process.methodsTitle);
+    expect(html.match(/<article\b/g)).toHaveLength(4);
+    const buttons = [...html.matchAll(/<a\b[^>]*class="[^"]*journey-apply-now[^"]*"[^>]*>.*?<\/a>/gs)];
+    expect(buttons).toHaveLength(2);
+    for (const [button] of buttons) {
+      expect(button).toContain('data-glass-host');
+      expect(button).toContain(`href="${href}"`);
+      expect(button).toContain(messages.navigation.apply);
+    }
+    for (const method of ['online', 'email']) {
+      const panel = html.match(new RegExp(`<div id="${id}-${method}-panel"[^>]*>`));
+      expect(panel).not.toBeNull();
+      expect(panel?.[0]).not.toContain('hidden');
+      expect(html).not.toContain(`id="${id}-${method}-tab"`);
+    }
   }
 });
 

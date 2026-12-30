@@ -43,7 +43,7 @@ whose background color comes from a CSS module.
 | Floating phone link | [FloatingCall](../floating-call.tsx) | Use the circular `ContactButton` on customer pages. Keep office routing, the accessible name and collision handling in FloatingCall. |
 | Public and campaign headers | [NavigationHeader](../navigation-panel.tsx) | Keep the glass behind the controls. `data-glass-skip` excludes the header from backdrop snapshots. Preserve the engine's `data-glass-isolate` boundary so buttons behind the header cannot blend into it. |
 | Service and language menus | [NavigationPanel](../navigation-panel.tsx) | Keep native details, summary and links. The shared GlassCard sits behind the scrollable list. Use the tinted variant inside the mobile menu. |
-| Apply Now | [ApplyNowLink](home-action.tsx) | Pass the application URL. Public headers, the homepage online guide and FAQ use the same localized orange glass link. |
+| Apply Now | [ApplyNowLink](home-action.tsx) | Pass the application URL. Public headers, the shared application guide and the homepage FAQ use the same localized orange glass link. |
 | Other homepage action links | [HomeAction](home-action.tsx) | Pass the localized URL, label, icons and existing layout classes. It renders a tinted GlassButton on a native anchor. |
 | Application fields | [ApplicationInput and ApplicationSelect](../application/form-fields.tsx) | Labels, validation, office eligibility and draft state |
 | Application ID lookup | [ApplicationIdField and LookupButton](application-lookup.tsx) | Keep validation, request state and any extra verification fields with each form. |

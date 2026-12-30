@@ -104,7 +104,6 @@
 .journey-card .eyebrow { color:var(--muted);font-size:10px; }
 .journey-card h3 { font-size:clamp(24px,2.5vw,34px);line-height:1.25;letter-spacing:-1px;margin:16px 0 24px; }
 .journey-card p { font-size:15px;line-height:1.95;color:var(--muted); }
-.journey-card .text-link { display:inline-flex;margin-top:24px;color:var(--action-blue); }
 .journey-mobile-image { display:none; }
 .document-art { position:absolute;inset:0;background:radial-gradient(at 80% 20%,#f7fbff,#aac9df);display:flex;align-items:center;justify-content:center; }
 .document-sheet { width:64%;height:75%;background:var(--paper);transform:rotate(-7deg);box-shadow:15px 25px 50px #35557226;padding:30px 25px;color:var(--action-blue);border-radius:8px;position:relative; }

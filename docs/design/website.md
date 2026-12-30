@@ -164,30 +164,30 @@ between figures/labels and keep explanations 16px. Widen cards instead of shrink
   instructions. Round all four corners of each screenshot.
   Below the pinned screenshot, center the
   numbered caption and four dots. Highlight only the current step.
-- Homepage/Evaluation share Online/Email tabs, Online selected. Online explains
+  The GlassLens tabs default to Online. Online explains
   contact and service → report and processing time → purpose and submission →
   Status upload. Email keeps three legacy steps, form PDF and office links.
   These four explanatory steps are distinct from the unified application's
   three form steps.
   Support keyboard selection and expose both methods without JavaScript.
-- Above 760px on the homepage, give the section label its own row. Align the
+- Above 760px in both layouts, give the section label its own row. Align the
   tops of the main heading and Online introduction heading. Place the method
   tabs and application button on the same row, even when text wraps. Reuse
-  the header Apply Now label, style and link in the homepage Online
-  introduction and the fourth step. Preserve
-  the heading size, line breaks and tab positions when switching methods.
+  the header's Apply Now button and localized destination in the Online
+  introduction and the fourth step. Preserve the heading size, line breaks
+  and tab positions when switching methods.
   Leave 64px before the online steps. Align screenshots and descriptions
-  with those two columns even in short windows
-  and with reduced motion. Keep Email stacked at all widths, with its three
-  instructions spanning the full content width below the tabs. Keep the
-  mobile Online introduction stacked.
+  with those two columns. Pin the screenshot and update it on scroll when
+  space and motion preferences permit. In short windows and with reduced
+  motion, show each image beside its step. Keep all three Email instructions
+  stacked at full width below the tabs. On mobile, stack the Online
+  introduction and place the steps in a horizontal carousel.
 - In the homepage FAQ, reuse the header's Apply Now button below the online
   application, pricing and USCIS answers. Align it with the left edge of the
   answer and leave 16px between the text and the button.
 - Use [screenshots of the current form and Status uploader](../../ASSETS.md#online-application-screenshots--december-29-2026)
   in the page language. Keep controls fully visible at their original proportions
-  on the form background. Distinguish purpose from evaluation type. Put Start Online Application
-  below the introduction, using the currently approved destination.
+  on the form background. Distinguish purpose from evaluation type.
 
 ## In-page navigation
 
