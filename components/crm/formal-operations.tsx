@@ -13,6 +13,7 @@ import { Badge, errorMessage, request } from './ui';
 import s from './crm.module.css';
 
 export type FormalRecord = ApplicationRecord & {
+  payment_verification_enabled?: boolean;
   notification_state?: Record<
     string,
     { id: string; kind: string; state: string; recipient: string; attempts: number }
@@ -135,14 +136,10 @@ export function FormalOperations({
               onConfirm={(body) => void run('staff', body, 'Application saved.')}
             />
             <PaymentActivity
-              payments={record.payments}
-              disabled={['reported', 'paid'].includes(record.zelle?.state || '')}
-              onVerify={() => void run('reconcile', {}, 'Stripe payment status checked.')}
-            >
-              <p className={s.helperText}>
-                Verification checks existing Stripe payments without creating a charge.
-              </p>
-            </PaymentActivity>
+              record={record}
+              busy={busy}
+              onVerify={() => void run('admin/reconcile', {}, 'Stripe payment status checked.')}
+            />
           </>
         )}
         {tab === 'overview' && (

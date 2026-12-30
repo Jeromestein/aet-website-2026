@@ -183,10 +183,6 @@ export default function IntakeDrawer({
                 />
               </ReviewSection>
               <FeeBreakdown record={record} />
-              <section>
-                <h3>Payment Activity</h3>
-                <p className={s.helperText}>Payment processing is not enabled for this test submission.</p>
-              </section>
             </div>
           )}
           {record.workflowEnabled && !workflow && !error && tab !== 'education' && (

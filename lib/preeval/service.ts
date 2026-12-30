@@ -161,8 +161,8 @@ export async function application(id: string, staff = false) {
       await db()`select actor,action,detail,created_at from ${table("preeval.audit")} where application_id=${id} order by created_at desc limit 50`;
     response.payments =
       converged() ? await db()`select checkout_session_id as session_id,
-        ${sixTableMode(db()) ? db()`provider,paid_at,case when provider='zelle' then payment_id end as payment_id,` : db()``}
-        amount_cents,payment_status as status,refunded_cents,created_at from ${coreTable(db(),'aet_payments')} where application_id=${id} order by created_at desc` : await db()`select session_id,amount_cents,status,refunded_cents,created_at from ${table("preeval.payments")} where application_id=${id} order by created_at desc`;
+        provider,${sixTableMode(db()) ? db()`paid_at,case when provider='zelle' then payment_id end as payment_id,` : db()``}
+        amount_cents,payment_status as status,refunded_cents,created_at from ${coreTable(db(),'aet_payments')} where application_id=${id} order by created_at desc` : await db()`select 'stripe' as provider,session_id,amount_cents,status,refunded_cents,created_at from ${table("preeval.payments")} where application_id=${id} order by created_at desc`;
     response.runs =
       await db()`select id,input_version,input,output,state,error,created_at,model,response_id,usage,prompt_version from ${table("preeval.ai_runs")} where application_id=${id} order by created_at desc limit 10`;
   }

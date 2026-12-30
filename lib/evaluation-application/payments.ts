@@ -1,4 +1,5 @@
 import { formalCore } from '../application-core/formal-store';
+import { pilotCheckouts, type ReconciliationSource } from '../application-core/stripe-reconciliation';
 import {checkoutFormalCore,applyFormalCheckout,refundFormalCore,reconcileFormalCore,cancelFormalCore} from '../application-core/formal-payments';
 import { requireOpenOrExpired, type Merchant } from '../application-core/stripe-accounts';
 import { paymentModeMatches } from '../preeval/payment-mode';
@@ -71,9 +72,9 @@ export async function applyCheckout(session: Stripe.Checkout.Session, eventId: s
     await tx`insert into ${table("evaluation.audit")}(application_id,actor,action,detail) values(${id},'stripe',${eventType},${tx.json({ session: session.id, paymentStatus: session.payment_status })})`;
   });
 }
-export async function reconcile(id: string) {
-  if(formalCore())return reconcileFormalCore(id);
-  const rows = await db()`select session_id from ${table("evaluation.payments")} where application_id=${id} and status in ('open','paid','partially_refunded') order by created_at desc limit 3`;
+export async function reconcile(id: string, source: ReconciliationSource = 'customer') {
+  if (formalCore()) return reconcileFormalCore(id, source);
+  const rows = await pilotCheckouts(id, 'evaluation', source);
   for (const row of rows) {
     const session = await stripeClient().checkout.sessions.retrieve(row.session_id);
     await applyCheckout(session, `reconcile:${session.id}:${session.status}:${session.payment_status}`, 'checkout.reconciled');

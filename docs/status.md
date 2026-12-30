@@ -206,6 +206,12 @@ and mobile checks with sample records confirmed the yellow Pending and
 Expired controls and the green Paid control. Eligible legacy records show
 the glass button while the transfer check runs. It stays disabled until
 the check confirms an available action.
+Locally, **Payment Activity** appears only when an application has payment
+records. Staff can still read the history within their office scope. Only
+`tech@meiyugroup.org` can use **Verify Stripe payment** for a pending
+formal or pre-evaluation Stripe Checkout with a saved session. The staff
+endpoint rechecks the current payment state before contacting Stripe.
+Customer payment refresh and signed callbacks remain available.
 The Payment drawer shows separate manual events and preserves the original
 payment reference. Stripe status remains read-only. Legacy formal Payment
 edits and audit writes now share a TypeScript transaction. Local PostgreSQL

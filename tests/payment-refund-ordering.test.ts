@@ -95,6 +95,17 @@ describe.skipIf(!url)('F1 refund ordering with PostgreSQL and mocked providers',
         amount, currency: 'usd', latest_charge: { ...charge } }));
     });
 
+    it('allows CRM verification only while the saved checkout is pending', async () => {
+      await api.reconcile(id, 'crm');
+      expect(m.retrieve).toHaveBeenCalledWith(session.id);
+      expect((await state()).app.payment_status).toBe('paid');
+      m.retrieve.mockClear();
+      await expect(api.reconcile(id, 'crm')).rejects.toMatchObject({ code: 'payment_changed' });
+      expect(m.retrieve).not.toHaveBeenCalled();
+      await api.reconcile(id);
+      expect(m.retrieve).toHaveBeenCalledWith(session.id);
+    });
+
     it.each([100, 'full'] as const)('refund first (%s), duplicates and late checkout never restore paid', async value => {
       const refunded = value === 'full' ? amount : value;
       const refund = event(refunded);

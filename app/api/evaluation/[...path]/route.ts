@@ -4,6 +4,7 @@ import { requireStaffApplication } from '@/lib/staff/session';
 import {formalCore,formalRows,formalFiles} from '@/lib/application-core/formal-store';
 import {downloadIndexedBytes} from '@/lib/application-core/documents';
 import { staffPreviewResponse } from '@/lib/crm/document-preview';
+import { isTechStaff, requireTechStaff } from '@/lib/crm/test-access';
 import {requireEnabled} from '@/lib/dropbox/server';
 import { synchronizeFormalDocuments } from '@/lib/dropbox/formal-documents';
 import { NextResponse, after } from 'next/server';
@@ -86,7 +87,10 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
         if (!file) throw new AppError('not_found', 404);
         return await staffPreviewResponse(request, file, core);
       }
-      if (path[2] === 'admin' && path.length === 3 && !post) return response(await application(id, true));
+      if (path[2] === 'admin' && path.length === 3 && !post) {
+        const record = await application(id, true);
+        return response({ ...record, payment_verification_enabled: isTechStaff(current.actor) });
+      }
       if (path[2] === 'admin' && ['zelle', 'manual-payment'].includes(path[3]) && path.length === 4 && post) {
         const staff=await requireStaffApplication('formal',id);
         const result = path[3] === 'manual-payment'
@@ -102,7 +106,14 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
       if (path[2] === 'staff' && path.length === 3 && post) { await staffAction(id, body, current.actor); after(()=>flushFormalEmails(undefined,id)); return response({ ok: true }); }
       if (path[2] === 'access-link' && path.length === 3 && post) { await limit('formal-link:' + id, 10, 600); return response({ url: await makeAccessLink(id, current.actor) }); }
       if (path[2] === 'checkout' && path.length === 3 && post) { await limit('formal-checkout:' + id, 10, 600); return response({ url: await checkout(id) }); }
-      if (path[2] === 'reconcile' && path.length === 3 && post) { await limit('formal-reconcile:' + id, 30, 600); await reconcile(id); after(()=>flushFormalEmails(undefined,id)); return response({ ok: true }); }
+      const verify = path.length === 4 && path[2] === 'admin' && path[3] === 'reconcile';
+      if (post && (verify || (path[2] === 'reconcile' && path.length === 3))) {
+        if (verify || current.admin) requireTechStaff(current.actor);
+        await limit('formal-reconcile:' + id, 30, 600);
+        await reconcile(id, current.admin ? 'crm' : 'customer');
+        after(() => flushFormalEmails(undefined, id));
+        return response({ ok: true });
+      }
       if (path[2] === 'cancel' && path.length === 3 && post) { await cancel(id, current.actor); return response({ ok: true }); }
       if (upload) {
         await limit('formal-files:' + id, 40, 600);

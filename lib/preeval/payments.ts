@@ -1,4 +1,5 @@
 import { converged,publishConverged } from "../application-core/converged-store";
+import { pilotCheckouts, type ReconciliationSource } from "../application-core/stripe-reconciliation";
 import { checkoutConverged,applyConvergedCheckout,reconcileConverged,refundConverged,cancelConverged } from "../application-core/converged-payments";
 import type Stripe from "stripe";
 import type { TransactionSql } from 'postgres';
@@ -141,10 +142,9 @@ export async function applyCheckout(
   });
   await publishIfReady(id);
 }
-export async function reconcile(id: string) {
-  if (converged()) return reconcileConverged(id);
-  const rows =
-    await db()`select session_id from ${table("preeval.payments")} where application_id=${id} and status in ('open','paid','partially_refunded') order by created_at desc limit 3`;
+export async function reconcile(id: string, source: ReconciliationSource = "customer") {
+  if (converged()) return reconcileConverged(id, source);
+  const rows = await pilotCheckouts(id, "preeval", source);
   for (const row of rows) {
     const s = await stripeClient("pre-evaluation").checkout.sessions.retrieve(row.session_id);
     await applyCheckout(

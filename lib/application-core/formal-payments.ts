@@ -15,6 +15,7 @@ import {
 import { paymentModeMatches, preEvaluationPaymentMode as mode } from '../preeval/payment-mode';
 import { applicationRecipient } from '../preeval/recipients';
 import { formalPaymentScope } from './converged-payment-state';
+import { checkAttempts, checkoutFilter, type ReconciliationSource } from './stripe-reconciliation';
 import { canRecordPayment, readFormal, touchFormal, queueFormalNotification, formalCore } from './formal-store';
 import { zelleFields, currentZelleEnabled, instructions, zelleRequest, zelleConfirmation } from '../customer-status/zelle';
 import { paymentOffice } from '../customer-status/payment';
@@ -183,11 +184,12 @@ export async function refundFormalCore(event:Stripe.Event, merchant: Merchant = 
     await recordRefund(tx,locked,intent,c.amount_refunded);
   });
 }
-export async function reconcileFormalCore(id: string) {
+export async function reconcileFormalCore(id: string, source: ReconciliationSource = 'customer') {
   const sql = db();
   const rows = await sql`select checkout_session_id, provider_account from ${coreTable(sql,'aet_payments')} p
     where application_id=${id} and p.provider='stripe' and ${formalPaymentScope(sql)}
-      and payment_status in ('open','pending','paid','partially_refunded') order by created_at desc limit 3`;
+      and ${checkoutFilter(source, 'formal')} order by created_at desc limit 3`;
+  checkAttempts(source, rows.length);
   for (const p of rows) {
     const merchant = savedMerchant(p.provider_account);
     const stripe = await verifiedStripeClient(merchant);

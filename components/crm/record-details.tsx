@@ -13,6 +13,7 @@ import type { ApplicationRecord } from '@/lib/evaluation-application/workflow';
 import { date, label, money, type Education } from '@/lib/crm/contracts';
 import { countryName, type educationDetails, type serviceDetails } from '@/lib/crm/detail-presentation';
 import { formatPaymentTime } from '@/lib/crm/paid-at';
+import { showStripeVerification } from '@/lib/crm/stripe-verification';
 import s from './crm.module.css';
 
 export function RefreshAction({ busy, onRefresh }: { busy: boolean; onRefresh: () => void }) {
@@ -112,44 +113,42 @@ export function ActivityHistory({ events, children }: { events?: Audit[]; childr
 }
 
 export function PaymentActivity({
-  payments,
+  record,
   onVerify,
-  disabled,
-  children,
+  busy,
 }: {
-  payments: ApplicationRecord['payments'];
-  onVerify: () => void;
-  disabled: boolean;
-  children?: ReactNode;
+  record: ApplicationRecord & { payment_verification_enabled?: boolean };
+  onVerify?: () => void;
+  busy: boolean;
 }) {
+  const { payments } = record;
+  if (!payments?.length) return null;
   return (
     <ReviewSection title="Payment Activity">
-      {payments?.length ? (
-        payments.map((payment, index) => (
-          <div className={s.detailPayment} key={payment.id || payment.session_id || index}>
-            <div>
-              <strong>
-                {payment.provider === 'zelle' && 'Zelle · '}
-                {payment.provider === 'manual' && 'Manual · '}
-                {label(payment.status)}
-              </strong>
-              {payment.receipt && <small style={{ overflowWrap: 'anywhere' }}>
-                {payment.receipt.notes}{payment.receipt.paymentId && ' · ID ' + payment.receipt.paymentId}
-              </small>}
-              <small>Created {date(payment.created_at)}</small>
-            </div>
-            <strong>{money(payment.amount_cents)}</strong>
+      {payments.map((payment, index) => (
+        <div className={s.detailPayment} key={payment.id || payment.session_id || index}>
+          <div>
+            <strong>
+              {payment.provider === 'zelle' && 'Zelle · '}
+              {payment.provider === 'manual' && 'Manual · '}
+              {label(payment.status)}
+            </strong>
+            {payment.receipt && <small style={{ overflowWrap: 'anywhere' }}>
+              {payment.receipt.notes}{payment.receipt.paymentId && ' · ID ' + payment.receipt.paymentId}
+            </small>}
+            <small>Created {date(payment.created_at)}</small>
           </div>
-        ))
-      ) : (
-        <p className={s.helperText}>No payment attempts recorded.</p>
+          <strong>{money(payment.amount_cents)}</strong>
+        </div>
+      ))}
+      {onVerify && showStripeVerification(record) && (
+        <div data-crm-glass-ui="">
+          <CompactAction disabled={busy} onClick={onVerify}>
+            Verify Stripe payment
+          </CompactAction>
+          <p className={s.helperText}>Verification checks existing Stripe payments without creating a charge.</p>
+        </div>
       )}
-      <div data-crm-glass-ui="">
-        <CompactAction disabled={disabled} onClick={onVerify}>
-          Verify Stripe payment
-        </CompactAction>
-      </div>
-      {children}
     </ReviewSection>
   );
 }

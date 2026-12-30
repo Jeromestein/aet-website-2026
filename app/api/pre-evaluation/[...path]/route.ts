@@ -46,6 +46,7 @@ import { coreTable } from "@/lib/application-core/connection";
 import { requireStaffApplication } from "@/lib/staff/session";
 import { preEvaluationZelle, reviewPreEvaluationZelle } from "@/lib/application-core/pre-evaluation-zelle";
 import { staffPreviewResponse } from "@/lib/crm/document-preview";
+import { isTechStaff, requireTechStaff } from "@/lib/crm/test-access";
 import { coreSupportingFile, downloadCoreFile } from "@/lib/application-core/documents";
 import { downloadFile } from "@/lib/preeval/dropbox";
 
@@ -199,6 +200,9 @@ async function handler(
       const current = await authorize(id);
       if (path.length === 2 && !isPost) {
         const app = await application(id, current.role === "admin");
+        if (current.role === "admin") {
+          app.payment_verification_enabled = isTechStaff(current.email) && app.payment_verification_enabled === true;
+        }
         if (['queued', 'running'].includes(app.ai_status)) await scheduleAI(id);
         after(() => deliverApplicationEmails(id));
         return response(app);
@@ -232,9 +236,11 @@ async function handler(
         if (!language.success) throw new AppError("invalid_request");
         return response({ url: await checkout(id, language.data) });
       }
-      if (path[2] === "reconcile" && isPost) {
+      const verify = path.length === 4 && path[2] === "admin" && path[3] === "reconcile";
+      if (isPost && (verify || (path.length === 3 && path[2] === "reconcile"))) {
+        if (verify || current.role === "admin") requireTechStaff(current.role === "admin" ? current.email : null);
         await limit("reconcile:" + id, 20, 600);
-        await reconcile(id);
+        await reconcile(id, current.role === "admin" ? "crm" : "customer");
         after(() => deliverApplicationEmails(id));
         return response({ ok: true });
       }

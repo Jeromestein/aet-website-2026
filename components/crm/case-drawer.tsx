@@ -15,6 +15,7 @@ import { Badge, WorkspaceDialog, request, errorMessage, WorkspaceError } from '.
 import { FormalReviewForms, InternalNotesForm } from './review-forms';
 import { ConfirmQuoteForm } from './confirm-quote-form';
 import { caseQuote } from '@/lib/crm/payment-link';
+import { showStripeVerification } from '@/lib/crm/stripe-verification';
 import { CasePaymentLink } from './payment-link';
 import { FormalPaymentSummary } from './formal-payment-summary';
 import { ZelleReview } from './zelle-review';
@@ -155,7 +156,6 @@ export default function CaseDrawer({
         .map((f: any) => (f.kind ? f : { ...f, kind: 'document' }))
     : [];
   const zelle = !formal && ['reported', 'paid'].includes(record?.zelle?.state);
-  const canVerifyPayment = formal ? !cloudPreview : record?.payment_verification_enabled === true;
   const client = formal ? record?.data.client : undefined;
   const address =
     client &&
@@ -489,9 +489,9 @@ export default function CaseDrawer({
                           onSaved();
                         }} />
                     )}
-                    {canVerifyPayment && !zelle && (
+                    {showStripeVerification(record) && (
                       <div data-crm-glass-ui="">
-                        <CompactAction onClick={() => act({}, 'reconcile', 'Payment status checked.')}>
+                        <CompactAction disabled={busy} onClick={() => act({}, 'admin/reconcile', 'Payment status checked.')}>
                           Verify Stripe payment
                         </CompactAction>
                         {record.test_payment && <p className={s.helperText}>Stripe test mode is enabled.</p>}
@@ -502,12 +502,10 @@ export default function CaseDrawer({
                 {formal && <FeeBreakdown record={record} />}
                 {formal && <ConfirmQuoteForm key={record.version} record={record} onConfirm={act} />}
                 {formal && <PaymentActivity
-                  payments={record.payments}
-                  disabled={!canVerifyPayment || ['reported', 'paid'].includes(record.zelle?.state)}
-                  onVerify={() => act({}, 'reconcile', 'Payment status checked.')}
-                >
-                  {cloudPreview && <p className={s.helperText}>Payment processing is paused in this preview.</p>}
-                </PaymentActivity>}
+                  record={record}
+                  busy={busy}
+                  onVerify={cloudPreview ? undefined : () => act({}, 'admin/reconcile', 'Payment status checked.')}
+                />}
                 {formal && <section>
                   <h3>Customer Access</h3>
                   <p className={s.helperText}>

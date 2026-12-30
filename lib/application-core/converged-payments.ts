@@ -1,4 +1,5 @@
 import { coreTable } from './connection';
+import { checkAttempts, checkoutFilter, type ReconciliationSource } from './stripe-reconciliation';
 import { sixTableMode } from './convergence-mode';
 import 'server-only';
 import { paymentStateOnlyMode } from './convergence-mode';
@@ -140,10 +141,11 @@ export async function refundConverged(event:Stripe.Event) {
     await recordRefund(tx,locked,intent,c.amount_refunded);
   });
 }
-export async function reconcileConverged(id:string) {
-  const rows=await db()`select checkout_session_id from ${coreTable(db(),'aet_payments')} where application_id=${id}
+export async function reconcileConverged(id:string, source: ReconciliationSource = 'customer') {
+  const rows=await db()`select checkout_session_id from ${coreTable(db(),'aet_payments')} p where application_id=${id}
     and provider='stripe' and provider_account=${account()} and provider_mode=${mode()} and source is distinct from 'formal-evaluation'
-    and payment_status in ('open','pending','paid','partially_refunded') order by created_at desc limit 3`;
+    and ${checkoutFilter(source, 'preeval')} order by created_at desc limit 3`;
+  checkAttempts(source, rows.length);
   for(const p of rows){const s=await (await client()).checkout.sessions.retrieve(p.checkout_session_id);await applyConvergedCheckout(s,`reconcile:${s.id}:${s.status}:${s.payment_status}`,'checkout.reconciled');}
 }
 // The caller holds the application lock. A superseded assessment cannot keep
