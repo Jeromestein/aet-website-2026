@@ -157,6 +157,8 @@ between figures/labels and keep explanations 16px. Widen cards instead of shrink
 - On Evaluation, highlight the current index item, keep document requirements
   on the page background and reserve fine rules for comparing rates and rows.
   Use a blue glass link for full pricing and clear glass links for sample PDFs.
+  Keep Evaluation text links free of underlines. Use a light blue tint for
+  inline links and right arrows for the pre-evaluation prompt and article rows.
 - The embedded guide uses a glass surface behind the step instructions and keeps the original screenshots.
 - Homepage/Evaluation share Online/Email tabs, Online selected. Online explains
   contact and service → report and processing time → purpose and submission →

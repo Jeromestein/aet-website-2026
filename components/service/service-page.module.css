@@ -114,6 +114,61 @@
 .articles > p { margin: 26px 0 10px; }
 .articles > a { margin: 0 8px 8px 0; padding: 8px 14px; border-radius: 999px; background: #ffffff4d; box-shadow: inset 0 0 0 1px #28547c20; font-size: 14px; text-decoration: none; }
 .articles > a:hover { background: #ffffff85; color: var(--ink); }
+
+/* Keep the link treatment local to the Evaluation page. */
+.page[data-service-path="/evaluation"] {
+  --link-blue: #075fa6;
+  --link-tint: #1676c414;
+
+  & :is(.hero, .content, .index) a { text-decoration: none; }
+  & :is(.breadcrumb, .afterActions) a,
+  & .content :where(.copy, p, li) a:not(.articles a, [data-glass-host]) {
+    color: var(--link-blue);
+    font-weight: 600;
+    border-radius: 4px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    &:is(:hover, :focus-visible) {
+      color: var(--orange-hover);
+      background: #c7471d12;
+    }
+  }
+  & .content :where(.copy, p, li) a:not(.articles a, [data-glass-host]) {
+    background: var(--link-tint);
+  }
+  & .articles ul { list-style: none; padding: 0; }
+  & .articles li { padding: 0; margin: 0; }
+  & .articles li a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 12px;
+    min-height: 44px;
+    border-radius: 12px;
+    outline-offset: 1px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--link-blue);
+  }
+  & .articles li a:is(:hover, :focus-visible) {
+    color: var(--ink);
+    background: var(--link-tint);
+  }
+  & :is(.afterActions, .articles li, [id="testimonials"]) a::after {
+    content: "→" / "";
+    display: inline-block;
+    margin-left: .35em;
+    font-size: 1.2em;
+    line-height: 1;
+    flex: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & :is(.afterActions, .articles li) a::after { transition: transform .18s ease; }
+    & :is(.afterActions, .articles li) a:is(:hover, :focus-visible)::after { transform: translateX(4px); }
+  }
+}
+
 .sampleLinks { display: flex; flex-wrap: wrap; gap: 14px; }
 .evaluationFees > a[data-glass-host], .sampleLinks a[data-glass-host] {
   display: inline-flex;

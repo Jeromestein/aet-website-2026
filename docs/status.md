@@ -48,7 +48,8 @@ the fee tables and the blue View Full Pricing button. The page index tracks
 the current section. Both sample PDFs use glass links that stack on mobile.
 Evaluation and Expert Opinion Letters link to the same six English guides
 in all three languages. The Evaluation introduction also links to four of
-the guides. The five AI summary links follow the article list.
+the guides. Evaluation highlights inline links in blue and makes each
+article title a full-row link. The five AI summary links follow the article list.
 
 Evaluation types and Why Choose AET each use four equal-width Liquid Glass
 cards on desktop. Both rows scroll horizontally on mobile without arrows
