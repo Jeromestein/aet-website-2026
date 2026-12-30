@@ -35,9 +35,10 @@ export function getRailPosition(
     }
   });
 
-  const current = !loop && end ? cards.length - 1 : nearest;
+  // At the right edge, the nearest review can be the half card on the left.
+  const current = end ? (loop ? visible[0] ?? nearest : cards.length - 1) : nearest;
   const previous = start ? (loop ? max : null) : cards[current - 1]?.left ?? 0;
-  const next = end ? (loop ? 0 : null) : cards[current + 1]?.left ?? max;
+  const next = end ? (loop ? 0 : null) : Math.min(cards[current + 1]?.left ?? max, max);
 
   // During a swipe, keep the last announcement but update both destinations.
   const first = visible[0] ?? current;

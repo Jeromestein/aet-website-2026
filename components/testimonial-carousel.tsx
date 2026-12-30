@@ -60,7 +60,9 @@ export function TestimonialCarousel({ id, variant = "home", title }: Props) {
           <article data-rail-card className={styles.slide} key={review.name} aria-label={t("home.testimonials.position", { index: index + 1, total: reviews.length, name: review.name })}>
             <GlassCard className={styles.card} surface="liquid" tint={0} blur={8} optics={cardOptics}>
               <div className={styles.person}>
-                <img src={review.image} width={48} height={48} alt="" loading="lazy" />
+                <span className={styles.avatar}>
+                  <img src={review.image} width={48} height={48} alt="" loading="lazy" style={{ scale: review.avatarScale }} />
+                </span>
                 <div>
                   <h3>{review.name}</h3>
                   <span className={styles.stars} role="img" aria-label={t("home.testimonials.stars")}>★★★★★</span>

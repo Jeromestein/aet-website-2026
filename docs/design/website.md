@@ -220,7 +220,9 @@ Use about 110px anchor clearance; compact header at ≤1200px and mobile Hero at
   gap 32/24px; row gap 12/8px. Mobile copy 16px/1.6; directory link on its own 44px-high
   line.
 
-- **Client feedback:** Two desktop cards; one 88%-width mobile card plus cue at ≤760px.
+- **Client feedback:** Show two complete desktop cards and half the next card.
+  At ≤760px, keep one 88%-width card and a glimpse of the next. Crop white
+  image margins inside the 48px circular avatars.
   Lead with North American Economic Herald, then Andrew Ryan in every locale.
   Preserve the five legacy reviews and avatars, including only the second paragraph
   for xiao h. Pair each Google excerpt with its original avatar and identify

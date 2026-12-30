@@ -42,4 +42,15 @@ describe("card rail navigation", () => {
     expect(getRailPosition("testimonials", reviews, desktop(1572)))
       .toEqual({ counter: "4–5 / 5", previous: 1048, next: 0 });
   });
+
+  it("keeps the half-card preview out of the range and steps back from the last pair", () => {
+    const reviews = bounds(12, 400, 8);
+    const desktop = (scrollLeft: number) => ({ scrollLeft, clientWidth: 1016, scrollWidth: 4888 });
+    expect(getRailPosition("testimonials", reviews, desktop(0)))
+      .toEqual({ counter: "1–2 / 12", previous: 3872, next: 408 });
+    expect(getRailPosition("testimonials", reviews, desktop(3672)))
+      .toEqual({ counter: "10–11 / 12", previous: 3264, next: 3872 });
+    expect(getRailPosition("testimonials", reviews, desktop(3872)))
+      .toEqual({ counter: "11–12 / 12", previous: 3672, next: 0 });
+  });
 });

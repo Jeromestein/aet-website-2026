@@ -249,6 +249,8 @@ preserves migration history and acceptance evidence.
   link in the header, opening pair, Google wordmark and screen-reader-only
   counter on desktop and mobile. Verify untinted GlassCards, equal heights,
   compact spacing without an arrow row, horizontal scrolling and keyboard wraparound.
+  Check the half-card desktop preview, the final pair, the smaller mobile preview
+  and the circular avatars without white borders.
   Verify both page indexes, desktop and mobile layouts, localized links to
   `#stories` and `#testimonials` when changing languages, and the About careers link.
 - [x] Reuse the Status ID field and lookup button on Documents. Verify all three

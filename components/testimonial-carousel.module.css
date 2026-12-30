@@ -15,7 +15,8 @@
 .googleRating a:focus-visible { outline: 3px solid var(--action-blue); outline-offset: 4px; border-radius: 4px; }
 /* Keep the shadow inside each snap target so it cannot extend the scroll range. */
 .rail { position: relative; display: flex; gap: 8px; margin: -8px -8px 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: #9cb8cb transparent; }
-.slide { display: flex; flex: 0 0 calc((100% - 8px) / 2); min-width: 0; padding: 8px 8px 16px; overflow: clip; scroll-snap-align: start; }
+/* Two full reviews and half of the next, separated by two 8px gaps. */
+.slide { display: flex; flex: 0 0 calc((100% - 16px) / 2.5); min-width: 0; padding: 8px 8px 16px; overflow: clip; scroll-snap-align: start; }
 .card {
   --glass-card-shadow: 0 2px 5px rgb(27 48 68 / 5%), 0 8px 16px -8px rgb(27 48 68 / 16%);
   flex: 1;
@@ -27,7 +28,9 @@
 }
 .card > span[aria-hidden] { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
 .person { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
-.person img { flex: 0 0 48px; width: 48px; height: 48px; aspect-ratio: 1; border-radius: 50%; object-fit: contain; }
+/* Clip the white margins baked into the five legacy avatars. */
+.avatar { flex: 0 0 48px; height: 48px; overflow: hidden; border-radius: 50%; }
+.avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .person h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.5; margin: 0 0 4px; overflow-wrap: anywhere; }
 .stars { color: #ad6900; font-size: 1.125rem; letter-spacing: 3px; white-space: nowrap; }
 .card blockquote { margin: 0; }
@@ -38,6 +41,15 @@
 .embedded .heading h2 { font-size: clamp(27px, 3vw, 38px); line-height: 1.25; letter-spacing: -.025em; }
 .embedded .card { padding: 28px; border-radius: 22px; }
 .embedded .person { margin-bottom: 20px; }
+@media (width > 760px) {
+  .slide { container-type: inline-size; }
+  .slide:last-child { scroll-snap-align: end; }
+  @container (width < 320px) {
+    .slide .card { padding: 20px; }
+    .person { gap: 10px; margin-bottom: 20px; }
+    .person h3 { font-size: 1rem; }
+  }
+}
 @media (max-width: 1200px) {
   .heading { gap: 24px; }
   .googleRating { width: 230px; padding-left: 22px; }
