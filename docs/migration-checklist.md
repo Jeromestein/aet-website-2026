@@ -609,6 +609,8 @@ These checks do not activate hosted Production.
   links, related articles, mobile contents and redirects from old URLs.
 - [x] Check Evaluation links without underlines on desktop and mobile,
   including wrapped article titles, keyboard focus and expanded fee notes.
+- [x] Verify the rounded Evaluation screenshots, one active dot per pinned
+  step, numbered glass instructions and mobile carousel navigation.
 - [x] Check the four compact evaluation cards and the three-row report
   guide in all three languages. Compare prices and turnaround with Pricing.
   Verify mobile navigation, the report anchors and the reminder below the table.

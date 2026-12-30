@@ -154,7 +154,7 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
     return () => cancelAnimationFrame(frame);
   }, [ready, id, variant]);
   useEffect(() => {
-    if (variant === "embedded" || method !== "online") return;
+    if (method !== "online") return;
     const media = window.matchMedia("(min-width: 851px) and (min-height: 720px) and (prefers-reduced-motion: no-preference)");
     const cards = Array.from(root.current?.querySelectorAll<HTMLElement>(".journey-stage") ?? []);
     let frame = 0;
@@ -174,7 +174,7 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     return () => { media.removeEventListener("change", configure); cancelAnimationFrame(frame); window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule); };
-  }, [variant, method]);
+  }, [method]);
   return <section ref={root} className={`journey-story ${enhanced && method === "online" ? "is-enhanced" : ""}`} id={id} data-variant={variant} aria-labelledby={titleId}>
     <div className="wrap">
       <div className="journey-heading">
@@ -219,7 +219,12 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
             {steps.map((step, i) => <div key={step.image} className={`journey-photo ${i === active ? "is-active" : ""}`} aria-hidden={i !== active}>
               <StepVisual {...step} /><div className="journey-caption"><span>0{i + 1}</span>{step.caption}</div>
             </div>)}
-            <div className="journey-progress" aria-hidden="true">{steps.map((step, i) => <span key={step.image} className={i <= active ? "is-active" : ""} />)}</div>
+            <div className="journey-progress" aria-hidden="true">
+              {steps.map((step, i) => {
+                const highlighted = variant === "embedded" ? i === active : i <= active;
+                return <span key={step.image} className={highlighted ? "is-active" : ""} />;
+              })}
+            </div>
           </div>
           <CardRail className="journey-stages" label={t("home.process.title")}>{steps.map((step, i) => <article data-rail-card key={step.image} className={`journey-stage ${i === active ? "is-active" : ""}`}>
             <div className="journey-mobile-image"><StepVisual {...step} /></div>
