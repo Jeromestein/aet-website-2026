@@ -366,6 +366,8 @@ Production enables the gallery for staff. Preview keeps it closed. See
 The [English landing page](../content/evaluation/README.md#english-google-ads-page)
 at `/fce-google/` has a dedicated header with an unlinked AET logo,
 the Irvine phone number and Apply Now. In-page phone links also dial Irvine.
+The shared [glass button](../components/liquid-glass/glass-button.tsx) resolves
+links that React streams separately before reading their styles or cloning them.
 The floating link follows the shared footer's city rules. The page opens the
 formal or preliminary service through the public link setting.
 The trust bar below the hero shares the five homepage facts and links the Google

@@ -1,6 +1,9 @@
+import { Readable } from 'node:stream';
 import { NextIntlClientProvider } from 'next-intl';
+import { isValidElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
+import { GlassButton } from '@/components/liquid-glass/glass-button';
 import { ContactButton, ContactUsLink } from '@/components/ui/contact-us-link';
 import { ArticleAction } from '@/components/blog/article-action';
 import { getOffice, phoneHref } from '@/lib/contact';
@@ -45,4 +48,30 @@ it('keeps a single native anchor around a tracked article phone action', () => {
   expect(html).toContain('data-contact-action="phone"');
   expect(html).toContain('data-glass-host');
   expect(html).toContain(`href="${phoneHref(number)}"`);
+});
+
+it('prerenders the campaign phone link when React streams the anchor separately', async () => {
+  // A reduced Flight payload from /fce-google/. $L1 defers the anchor to row 1.
+  const { createFromNodeStream } = require('next/dist/compiled/react-server-dom-turbopack/client.node');
+  const href = phoneHref(getOffice('la').phones[0]);
+  const anchor = ['$', 'a', null, { href, className: 'rounded-lg', children: 'Free Estimate' }];
+  const stream = Readable.from(['0:{"children":"$L1"}\n', `1:${JSON.stringify(anchor)}\n`]);
+  const { children } = await createFromNodeStream(stream, { moduleMap: null, moduleLoading: null });
+  expect(isValidElement(children)).toBe(false);
+
+  const html = renderToStaticMarkup(<ContactButton kind="phone">{children}</ContactButton>);
+  expect(html.match(/<a /g)).toHaveLength(1);
+  expect(html).toContain(`href="${href}"`);
+  expect(html).toContain('data-glass-host');
+  expect(html).toContain('Free Estimate');
+  expect(html).toContain('rounded-lg');
+  expect(html).not.toContain('rounded-full');
+});
+
+it('rejects missing, text and array children in asChild mode', () => {
+  const error = /single React element/;
+  expect(() => renderToStaticMarkup(<GlassButton asChild />)).toThrow(error);
+  expect(() => renderToStaticMarkup(<GlassButton asChild>Call</GlassButton>)).toThrow(error);
+  expect(() => renderToStaticMarkup(<GlassButton asChild>{[<a key="one" />]}</GlassButton>)).toThrow(error);
+  expect(() => renderToStaticMarkup(<GlassButton asChild><a /><a /></GlassButton>)).toThrow(error);
 });

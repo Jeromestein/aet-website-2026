@@ -576,6 +576,8 @@ These checks do not activate hosted Production.
   old URL redirects with campaign parameters. Check the unlinked logo, the
   Irvine phone links in the header and body, Apply Now, shared footer,
   in-page applications, both price tables, map, mobile card controls and FAQ toggles.
+  [Test the phone link](../tests/contact-us-link.test.tsx) with a separately
+  streamed anchor and verify that it renders as one native link.
 - [x] Check the five trust facts, review anchor and compact 16-logo row on desktop
   and mobile. Verify hover pause, keyboard scrolling and reduced motion. Confirm
   Evaluation and Expert Opinion Letters keep their two rows on a transparent

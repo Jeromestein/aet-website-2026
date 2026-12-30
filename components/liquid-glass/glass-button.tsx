@@ -21,7 +21,7 @@
 
 import { Button } from '@ui-sdk/react/button'
 import { X } from 'lucide-react'
-import { Children, cloneElement, type ComponentProps, type ReactElement, type ReactNode } from 'react'
+import { Children, cloneElement, isValidElement, type ComponentProps, type ReactNode } from 'react'
 
 import type { GlassTempo } from './engine'
 import { GlassLayer, GlassSwap, type GlassMaterial } from './glass-layer'
@@ -65,6 +65,19 @@ const fallback: Record<GlassMaterial, string> = {
   tinted: '',
 }
 
+type ButtonChildProps = { className?: string; children?: ReactNode }
+
+function onlyButtonChild(children: ReactNode) {
+  if (isValidElement<ButtonChildProps>(children)) return children
+
+  // Server Components can stream the link as a lazy reference. React's traversal resolves it.
+  if (!Array.isArray(children)) {
+    const nodes = Children.toArray(children)
+    if (nodes.length === 1 && isValidElement<ButtonChildProps>(nodes[0])) return nodes[0]
+  }
+  throw new Error('GlassButton with asChild requires a single React element.')
+}
+
 export function GlassButton({
   children,
   material = 'clear',
@@ -82,7 +95,8 @@ export function GlassButton({
 }: GlassButtonProps) {
   // A pill unless you bring your own corners: any `rounded-*` class replaces `rounded-full`
   // (the stylesheet's order, not the class order, would otherwise decide which one wins).
-  const own = asChild ? `${(Children.only(children) as ReactElement<{ className?: string }>).props.className ?? ''} ${className}` : className
+  const child = asChild ? onlyButtonChild(children) : null
+  const own = child ? `${child.props.className ?? ''} ${className}` : className
   const corners = /(^|\s)!?rounded-/.test(own) ? '' : 'rounded-full'
   const classes = `inline-flex shrink-0 cursor-pointer items-center justify-center ${corners} font-semibold whitespace-nowrap select-none outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:opacity-40 [&_svg]:shrink-0 ${sizes[size]} ${fallback[material]}`
   // (A tint of yours, how much or its colour, is that of `liquid`.)
@@ -97,8 +111,7 @@ export function GlassButton({
       {icon && iconPosition === 'end' && <GlassSwap>{icon}</GlassSwap>}
     </>
   )
-  if (asChild) {
-    const child = Children.only(children) as ReactElement<{ className?: string; children?: ReactNode }>
+  if (child) {
     return cloneElement(
       child,
       { ...rest, 'data-glass-host': '', 'data-glass-tempo': tempo, className: `${classes} ${child.props.className ?? ''} ${className}` } as Record<string, unknown>,
