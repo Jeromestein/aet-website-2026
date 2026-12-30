@@ -385,6 +385,8 @@ These checks do not activate hosted Production.
   exclusive document/course selection, education and mailing-address requirements.
   Verify that the desktop and mobile forms and submission API require a date
   of birth for formal evaluations only.
+- [x] Show common uses, starting prices and standard turnaround times in
+  both formal report options and verify selection on desktop and mobile.
 - [x] Verify shared turnaround times, default selection of all qualifications
   including new entries, manual exclusions and draft recovery locally.
 - [x] Verify Licensure / Exam Eligibility in the unified formal application

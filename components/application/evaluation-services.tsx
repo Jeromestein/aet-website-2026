@@ -26,11 +26,11 @@ export function EvaluationServices({ locale, value, educations, licensure, error
   const c = evaluationCopy[locale];
   const common = applicationCopy[locale];
   const p = useTranslations('pricing');
-  const descriptions = useTranslations('evaluationApplication.serviceNotes');
+  const guide = useTranslations('reportGuide');
   const quote = quoteEvaluation(value, educations.length);
   return <section className={s.section} aria-labelledby="evaluation-services-title">
     <div className={s.evaluationHeading}>
-      <h3 id="evaluation-services-title">{c.title} <span className={s.requiredMark} aria-hidden="true">*</span></h3>
+      <h3 id="evaluation-services-title">{guide('title')} <span className={s.requiredMark} aria-hidden="true">*</span></h3>
       <a className={s.evaluationHelp} href={getPathname({ locale, href: '/evaluation' }) + '#service'} target="_blank" rel="noopener noreferrer" title={c.compareServices + ' · ' + common.sampleNewTab} aria-label={c.compareServices + ' · ' + common.sampleNewTab}>
         <CircleHelp size={21} aria-hidden="true" />
       </a>
@@ -44,11 +44,17 @@ export function EvaluationServices({ locale, value, educations, licensure, error
         const title = p('services.' + group.id);
         return <div key={group.id} className={s.evaluationOption} data-selected={choice.selected || undefined}>
           <label className={s.serviceOption}>
-            <Radio name="evaluation-service" value={group.id} checked={choice.selected} required aria-label={title} aria-controls={choice.selected ? path + '-details' : undefined} onChange={() => onChange(selectEvaluationService(value, group.id, educations.length))} />
-            <span className={s.serviceOptionText}><strong>{title}</strong><span>{descriptions(group.id)}</span></span>
+            <Radio id={path} name="evaluation-service" value={group.id} checked={choice.selected} required aria-label={title} aria-describedby={path + '-goal ' + path + '-rate'} aria-controls={choice.selected ? path + '-details' : undefined} onChange={() => onChange(selectEvaluationService(value, group.id, educations.length))} />
+            <span className={s.serviceOptionText}>
+              <strong>{title}</strong>
+              <span id={path + '-goal'}>{group.id === 'document' ? c.documentGoal : c.courseGoal}</span>
+            </span>
           </label>
           <div className={s.evaluationOptionMeta}>
-            <span className={s.evaluationPrice}>{p('format.from', { amount: formatPrice(group.rates[0].price, locale, p) })}</span>
+            <label id={path + '-rate'} htmlFor={path} className={s.evaluationRate}>
+              <span className={s.evaluationPrice}>{guide('from', { amount: formatPrice(group.price, locale, p) })}</span>
+              <span>{c.standardTime.replace('{time}', formatTurnaround(group.turnaround, p))}</span>
+            </label>
             <CompactAction asChild className={s.glassAction} icon={<FileText aria-hidden="true" />}>
               <a href={group.id === 'document' ? '/evaluation_report.pdf' : '/cbcevaluation_report.pdf'} target="_blank" rel="noopener noreferrer" aria-label={c.sampleReport + ' · ' + (group.id === 'document' ? common.degreeSample : common.courseSample) + ' · PDF · ' + common.sampleNewTab}>
                 <span className={s.sampleFull}>{c.sampleReport}</span><span className={s.sampleShort}>{c.sampleShort}</span>

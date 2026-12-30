@@ -326,6 +326,8 @@ without assigning a country. Document Credential Translation is an
 optional, separately quoted word-for-word translation of academic credentials.
 **Licensure / Exam Eligibility** adds exam-specific guidance to the optional
 notes field. Review, the receipt and Status share the localized purpose labels.
+The form shows common uses, starting prices and standard processing times
+for both reports before selection, using the Evaluation page's rate data.
 It selects all qualifications by default, preserves manual exclusions and
 retains matching turnaround times across report types. Desktop and mobile
 checks passed locally. See the [remaining suggestions](migration-checklist.md#credential-evaluation-ideas-for-review).

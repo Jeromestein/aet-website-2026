@@ -1,8 +1,10 @@
 import { createTranslator, NextIntlClientProvider } from 'next-intl';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
+import { EvaluationServices } from '@/components/application/evaluation-services';
 import { EvaluationFees } from '@/components/pricing/evaluation-fees';
 import pricingStyles from '@/components/pricing/pricing.module.css';
+import { emptyEvaluationRequest } from '@/lib/application/evaluation';
 import { evaluationCopy } from '@/lib/application/evaluation-copy';
 import { FEE_CENTS, TOTAL_CENTS } from '@/lib/preeval/domain';
 import { evaluationAddOns, evaluationGroups, preEvaluation, pricingPolicy } from '@/lib/pricing';
@@ -12,6 +14,28 @@ vi.mock('server-only', () => ({}));
 vi.mock('@/i18n/navigation', () => ({
   getPathname: ({ locale, href }: { locale: string; href: string }) => locale === 'en' ? href : '/' + locale + href,
 }));
+
+it.each(['en', 'zh', 'es'] as const)('shows both report goals and standard rates before selection in %s', async locale => {
+  const { default: messages } = await import(`../messages/${locale}.json`);
+  const pricing = createTranslator({ locale, messages, namespace: 'pricing' });
+  const guide = createTranslator({ locale, messages, namespace: 'reportGuide' });
+  const copy = evaluationCopy[locale];
+  const html = renderToStaticMarkup(
+    <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
+      <EvaluationServices locale={locale} value={emptyEvaluationRequest()} educations={[]} errors={{}} onChange={() => {}} />
+    </NextIntlClientProvider>,
+  );
+  expect(html).toContain(guide('title'));
+  expect(html.match(/name="evaluation-service"/g)).toHaveLength(2);
+  for (const id of ['document', 'course'] as const) {
+    const standard = evaluationGroups.find(group => group.id === id)!.rates.find(rate => rate.id === 'standard')!;
+    const row = html.split(`value="${id}"`)[1].split('</a>')[0];
+    expect(row).toContain(id === 'document' ? copy.documentGoal : copy.courseGoal);
+    expect(row).toContain(guide('from', { amount: formatPrice(standard.price, locale, pricing) }));
+    expect(row).toContain(copy.standardTime.replace('{time}', formatTurnaround(standard.turnaround!, pricing)));
+    expect(row).toContain(id === 'document' ? '/evaluation_report.pdf' : '/cbcevaluation_report.pdf');
+  }
+});
 
 it.each(['en', 'zh', 'es'] as const)('keeps each Evaluation fee and its terms in a separate disclosure in %s', async locale => {
   const { default: messages } = await import(`../messages/${locale}.json`);

@@ -104,6 +104,14 @@ export const evaluationGroups = [
   { id: "document", rates: documentEvaluation }, { id: "course", rates: courseEvaluation },
   { id: "expert", rates: expertOpinion }, { id: "position", rates: positionEvaluation },
 ] as const;
+
+/** Pair each report's starting price with its standard processing time. */
+export const evaluationFeeGroups = evaluationGroups.map(({ id, rates }) => {
+  const standard = rates.find(rate => rate.id === 'standard');
+  if (!standard?.turnaround) throw new Error(`Missing standard evaluation rate for ${id}`);
+  return { id, rates, price: standard.price, turnaround: standard.turnaround };
+});
+
 export const pricingAnchors: Record<PricingSectionId, string> = { translation: "translation", evaluation: "evaluation", expert: "expert-opinion", interpretation: "interpretation", general: "other", visa: "visa", shipping: "shipping" };
 
 /** Visa fees from the legacy Visa Service pages, preserved at the owner's request.

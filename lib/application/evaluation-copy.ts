@@ -2,7 +2,10 @@ import type { Locale } from '@/i18n/routing';
 import type { EvaluationRequest } from './evaluation';
 
 const en = {
-  title: 'Choose Your Evaluation Service', hint: 'Choose one evaluation service, then select a processing time.', sampleReport: 'View Evaluation Sample', sampleShort: 'Sample PDF',
+  hint: 'Check which report the receiving organization requires.',
+  documentGoal: 'For employment or immigration', courseGoal: 'For college admission, licensing or a USCIS request for evidence (RFE)',
+  standardTime: 'Standard · {time}',
+  sampleReport: 'View Evaluation Sample', sampleShort: 'Sample PDF',
   compareServices: 'Compare document-by-document and course-by-course evaluations',
   turnaround: 'Processing time', selectTier: 'Choose a processing time', qualifications: 'Qualifications to evaluate',
   qualificationHint: 'All qualifications are selected by default. Uncheck any you do not want evaluated.', included: 'One qualification is included in the base fee.',
@@ -20,7 +23,10 @@ const en = {
 };
 type EvaluationCopy = { [Key in keyof typeof en]: string };
 const zh: EvaluationCopy = {
-  title: '选择评估服务', hint: '选择一种评估服务，再选择办理时效。', sampleReport: '查看评估示例', sampleShort: '示例 PDF',
+  hint: '请以接收机构要求的报告类型为准。',
+  documentGoal: '适合求职或移民', courseGoal: '适合升学、考取执照或 USCIS 补件',
+  standardTime: '标准 · {time}',
+  sampleReport: '查看评估示例', sampleShort: '示例 PDF',
   compareServices: '了解逐份文件评估与逐门课程评估的区别',
   turnaround: '办理时效', selectTier: '请选择办理时效', qualifications: '需要评估的学历',
   qualificationHint: '默认选中所有学历。您可以取消勾选无需评估的学历。', included: '基础费用包含一项学历。', additional: '每项附加学历：{amount}', count: '{count} 项学历',
@@ -34,7 +40,10 @@ const zh: EvaluationCopy = {
   baseFee: '基础服务费', additionalFees: '附加学历费', serviceTotal: '本项服务小计', linkedEducation: '评估学历', reviewTitle: '服务与费用',
 };
 const es: EvaluationCopy = {
-  title: 'Elija el servicio de evaluación', hint: 'Elija un servicio de evaluación y seleccione un plazo de tramitación.', sampleReport: 'Ver ejemplo de evaluación', sampleShort: 'Ver PDF',
+  hint: 'Confirme qué informe exige la institución receptora.',
+  documentGoal: 'Para empleo o inmigración', courseGoal: 'Para ingreso universitario, licencias profesionales o solicitudes de evidencia de USCIS (RFE)',
+  standardTime: 'Estándar · {time}',
+  sampleReport: 'Ver ejemplo de evaluación', sampleShort: 'Ver PDF',
   compareServices: 'Comparar las evaluaciones documento por documento y curso por curso',
   turnaround: 'Plazo de tramitación', selectTier: 'Seleccione un plazo', qualifications: 'Titulaciones que desea evaluar',
   qualificationHint: 'Todas las titulaciones están seleccionadas por defecto. Desmarque las que no desea evaluar.', included: 'La tarifa base incluye una titulación.', additional: 'Cada titulación adicional: {amount}', count: '{count} titulación(es)',

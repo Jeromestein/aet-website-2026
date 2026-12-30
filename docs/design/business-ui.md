@@ -63,6 +63,9 @@ service introduction on the official homepage. Reserve glass surfaces for contro
   Course-by-Course are mutually exclusive radio choices. Hide expert/position
   services and the help-choosing option in this intake. Keep the Los Angeles
   help number for every office selection. The chosen office handles the case.
+- Show a short purpose cue, starting price and standard turnaround for both
+  reports before selection. Let applicants select a report by clicking its name,
+  purpose or rate. Keep the receiving organization's requirements visible.
 - Each row has a separate, always-available sample PDF link styled as a Liquid Glass action
   with a leading document icon, no underline and a localized accessible
   name. Open separately without changing the radio. Beside the service heading,

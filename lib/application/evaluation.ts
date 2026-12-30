@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { evaluationGroups, evaluationAdditionalDegree, type Rate } from '@/lib/pricing';
+import { evaluationFeeGroups, evaluationAdditionalDegree, type Rate } from '@/lib/pricing';
 
 export const evaluationServiceIds = ['document', 'course'] as const;
 export type EvaluationServiceId = typeof evaluationServiceIds[number];
-export const evaluationServiceGroups = evaluationGroups.filter((group): group is typeof group & { id: EvaluationServiceId } => group.id === 'document' || group.id === 'course');
+export const evaluationServiceGroups = evaluationFeeGroups.filter((group): group is typeof group & { id: EvaluationServiceId } => group.id === 'document' || group.id === 'course');
 const choiceSchema = z.object({
   selected: z.boolean(), tier: z.string().max(100),
   educationIndexes: z.array(z.number().int().min(0).max(9)).max(10),

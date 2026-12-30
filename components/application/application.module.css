@@ -145,10 +145,13 @@ fieldset > .sectionHint { margin-top: 0; }
 .addEducation[data-glass-host] { background-color: #15803d; border-color: #166534; color: white; }
 .requiredMark { color: #ba3b27; }
 .sampleShort { display: none; }
-.evaluationOptions { margin-top: 12px; }
-.evaluationOption { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding-block: 12px; }
+.evaluationOptions { margin-top: 12px; container-type: inline-size; }
+.evaluationOption { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 14px 12px; border-radius: 14px; }
+.evaluationOption[data-selected] { background: var(--blue); }
+.evaluationOption + .evaluationOption { margin-top: 4px; }
 .serviceOption { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; min-height: 44px; align-items: start; cursor: pointer; }
-.evaluationOptionMeta { display: grid; justify-items: end; gap: 6px; }
+.evaluationOptionMeta { display: flex; align-items: center; gap: 28px; }
+.evaluationRate { display: grid; gap: 4px; font-size: 13px; line-height: 1.55; color: var(--muted); cursor: pointer; }
 .evaluationHeading { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
 .evaluationHeading h3 { margin: 0; }
 .evaluationHelp { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; border: 1px solid #c6d6e3; border-radius: 50%; background: #eff6fc; color: var(--action-blue); }
@@ -157,7 +160,18 @@ fieldset > .sectionHint { margin-top: 0; }
 .serviceOptionText { min-width: 0; }
 .serviceOptionText strong { display: block; font-size: 16px; font-weight: 600; line-height: 1.55; }
 .serviceOptionText > span { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); line-height: 1.7; }
-.evaluationPrice { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--action-blue); white-space: nowrap; }
+.evaluationPrice { font-size: 15px; font-weight: 600; color: var(--action-blue); white-space: nowrap; }
+@container (max-width: 800px) {
+  .sampleFull { display: none; }
+  .sampleShort { display: inline; }
+  .evaluationOptionMeta .glassAction { flex-shrink: 0; padding-inline: 12px; font-size: 12px; }
+}
+@container (max-width: 680px) {
+  .evaluationOption { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px; }
+  .evaluationOptionMeta { justify-content: space-between; gap: 8px; margin-inline-start: 34px; }
+  .evaluationRate { gap: 0; font-size: 12px; }
+  .serviceOptionText strong { font-size: 15px; }
+}
 .evaluationDetails { padding-block-start: 24px; }
 .inlineSelectField {
   display: grid;
@@ -383,18 +397,6 @@ fieldset > .sectionHint { margin-top: 0; }
   .help { padding: 24px 8px 0; }
   .help a { margin-top: 8px; }
   .entryForm .section { margin-bottom: 24px; }
-  .evaluationOptions { display: grid; gap: 8px; }
-  .evaluationOption {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-    padding: 12px;
-    border-radius: 14px;
-  }
-  .evaluationOption[data-selected] { background: var(--blue); }
-  .sampleFull { display: none; }
-  .sampleShort { display: inline; }
-  .evaluationOptionMeta .glassAction { padding-inline: 12px; font-size: 12px; }
-  .evaluationOptionMeta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; margin-inline-start: 34px; }
   .inlineSelectField .formSelect button { padding-inline-start: 12px; }
   .serviceOptionText strong { font-size: 15px; }
   .mailingAddress { padding: 16px 13px 0; }
