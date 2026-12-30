@@ -17,7 +17,7 @@ em { font-style: normal; font-weight: 600; }
 .nav-links > a:hover, .text-link:hover { color: #447da8; }
 .eyebrow { font-size: 10px; letter-spacing: 1.6px; color: #52768f; }
 .status-dot { background: #6796b5; box-shadow: 0 0 0 5px #d6e7f2; }
-.hero-band { position: relative; isolation: isolate; overflow: hidden; background: var(--blue); }
+.hero-band { position: relative; isolation: isolate; overflow: hidden; background: var(--section-tint); }
 .hero { min-height: 680px; display: flex; padding-block: 70px 90px; }
 .hero-copy { width: 53%; position: relative; z-index: 3; }
 h1 { font-size: clamp(56px,5.3vw,78px); line-height: 1.05; letter-spacing: -3.6px; margin: 26px 0; }
@@ -34,7 +34,7 @@ h1 em { color: #5484aa; font-size: 1em; letter-spacing: -3px; }
 .photo-index { display: none; }
 .hero-proof { font-size: 10px; margin-top: 28px; }
 .proof-icon { background: #dcecf5; color: #467192; }
-.trust-strip { position: relative; background: var(--blue); border: 0; }
+.trust-strip { position: relative; background: var(--section-tint); border: 0; }
 .trust-inner { border-top: 1px solid #c9dce9; padding-block: 30px 36px; }
 .trust-inner > p > strong { font-family: "Poppins",Arial,sans-serif; font-size: 15px; font-style: normal; font-weight: 500; }
 .stat > strong { color: var(--action-blue); font-size: 34px; }

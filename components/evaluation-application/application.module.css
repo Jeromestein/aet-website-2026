@@ -1,4 +1,4 @@
-.page { min-height: 100vh; color: var(--ink); background: var(--paper); font-family: Poppins, Arial, sans-serif; }
+.page { min-height: 100vh; color: var(--ink); font-family: Poppins, Arial, sans-serif; }
 .page * { box-sizing: border-box; }
 .main a { color: var(--action-blue); text-underline-offset: 4px; }
 .main button, .main input, .main select, .main textarea { font: inherit; }

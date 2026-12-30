@@ -1,6 +1,5 @@
 .page {
   min-height: 100vh;
-  background: var(--paper);
   color: var(--ink);
   font-family: Poppins, Arial, sans-serif;
 }

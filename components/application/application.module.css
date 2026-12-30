@@ -1,4 +1,4 @@
-.main { background: linear-gradient(180deg, var(--blue) 0, var(--paper) 310px); padding: 52px 0 88px; }
+.main { padding: 52px 0 88px; }
 .shell { width: calc(100% - 80px); max-width: 1200px; margin: 0 auto; }
 .skip { position: fixed; left: 16px; top: -100px; z-index: 100; padding: 12px 20px; background: white; border: 2px solid var(--orange); border-radius: 8px; }
 .skip:focus { top: 10px; }

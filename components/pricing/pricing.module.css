@@ -1,5 +1,5 @@
-.page { color: var(--ink); background: var(--paper); }
-.hero { background: var(--blue); border-bottom: 1px solid var(--line); padding: 64px 0 72px; }
+.page { color: var(--ink); }
+.hero { background: var(--section-tint); border-bottom: 1px solid var(--line); padding: 64px 0 72px; }
 .breadcrumb { align-items: center; font-size: 14px; margin-bottom: 38px; }
 .hero h1 { font-size: clamp(44px, 6vw, 80px); line-height: 1.06; letter-spacing: -.045em; margin: 16px 0 24px; }
 .hero p { max-width: 720px; color: var(--muted); font-size: 18px; line-height: 1.8; }

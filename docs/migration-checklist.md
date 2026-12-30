@@ -571,6 +571,12 @@ These checks do not activate hosted Production.
   background on desktop and mobile. Check the Apply
   Now button below both carousels against the header in all three languages
   and verify the formal evaluation selection in the local application.
+- [x] Verify the shared background across the homepage, service pages, blog
+  and campaign page, including print and forced colors. Confirm both gradient
+  layers stay static on the desktop homepage and mobile Evaluation page.
+- [x] Check the homepage glass fact cards and background at 390, 820 and
+  1440px, including reduced motion, CSS fallback without WebGL, desktop
+  selectors and mobile paging.
 - [x] Verify the localized homepage heading, starting price and standard
   turnaround on desktop and mobile with the existing hero actions.
 - [x] Verify the Evaluation hero heading, diploma illustration, standard

@@ -1,5 +1,5 @@
-.page { color: var(--ink); background: var(--paper); }
-.hero { background: var(--blue); padding: 38px 0 70px; border-bottom: 1px solid var(--line); }
+.page { color: var(--ink); }
+.hero { background: var(--section-tint); padding: 38px 0 70px; border-bottom: 1px solid var(--line); }
 .breadcrumb { flex-wrap: wrap; margin-bottom: 40px; font-size: 14px; }
 .heroGrid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 76px; align-items: center; }
 .hero h1 { font-size: clamp(44px, 5.7vw, 80px); letter-spacing: -.045em; line-height: 1.06; max-width: 720px; margin: 20px 0 28px; }
@@ -44,7 +44,7 @@
 .notes summary { cursor: pointer; font-size: 13px; line-height: 1.6; font-weight: 500; padding: 12px 0; min-height: 44px; color: var(--action-blue); }
 .notes p { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.85; }
 .back { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; width: fit-content; margin: 40px auto 0; color: var(--action-blue); font-size: 14px; }
-.closing { background: var(--blue); padding: 70px 0; }
+.closing { background: var(--section-tint); padding: 70px 0; }
 .closingInner { display: flex; align-items: center; justify-content: space-between; gap: 44px; }
 .closing h2 { max-width: 760px; font-size: clamp(30px, 3.5vw, 48px); line-height: 1.2; letter-spacing: -.035em; margin: 18px 0 22px; }
 .closing p { max-width: 760px; color: var(--muted); font-size: 16px; line-height: 1.8; margin: 0; }

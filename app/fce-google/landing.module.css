@@ -37,7 +37,6 @@
   --rule: #e3e8ef;
   --section-gap: clamp(56px, 7vw, 88px);
   --panel-padding: clamp(28px, 4.6vw, 56px);
-  background: var(--surface);
   color: var(--text);
   font-size: 1.0625rem;
   line-height: 1.55;
@@ -78,7 +77,7 @@
 .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
 .hero .actions a, .closing .actions a { min-height: 54px; font-size: 1.0625rem; }
 
-.hero { background: var(--sky); overflow: clip; }
+.hero { background: var(--section-tint); overflow: clip; }
 .heroGrid {
   display: grid;
   grid-template-columns: 1.23fr 1fr;
@@ -296,7 +295,7 @@
 .officeGrid p { margin-top: 10px; color: var(--subtle); font-size: .875rem; }
 .officeGrid a { display: inline-flex; align-items: center; min-height: 44px; font-size: 1.1875rem; font-weight: 700; }
 .faq { display: grid; grid-template-columns: 1fr 1.8fr; gap: 48px; margin-bottom: var(--section-gap); }
-.closing { padding-block: 80px 72px; background: var(--sky); }
+.closing { padding-block: 80px 72px; background: var(--section-tint); }
 .closing p { margin-top: 24px; color: var(--copy); font-size: 1.125rem; }
 .closing .actions { justify-content: center; margin-top: 20px; }
 

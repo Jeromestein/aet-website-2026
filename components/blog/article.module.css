@@ -1,5 +1,4 @@
-.page { background: var(--paper); }
-.hero { background: var(--blue); padding: 32px 0 64px; border-bottom: 1px solid var(--line); }
+.hero { background: var(--section-tint); padding: 32px 0 64px; border-bottom: 1px solid var(--line); }
 .back { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: .875rem; color: var(--muted); }
 .back:hover { color: var(--ink); text-decoration: underline; }
 .heroCopy { max-width: 920px; margin: 36px auto 0; }

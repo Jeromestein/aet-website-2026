@@ -4,7 +4,6 @@
   grid-template-columns: minmax(0, 1fr);
   align-content: center;
   padding: clamp(56px, 8vh, 104px) 20px clamp(80px, 13vh, 156px);
-  background: radial-gradient(ellipse at 50% 48%, #e6f2ff 0%, transparent 68%), var(--paper);
 }
 
 .workspace {

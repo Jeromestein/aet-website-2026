@@ -4,7 +4,6 @@
   --crm-muted: #6c7b89;
   --crm-border: #e3e9ee;
   min-height: 100dvh;
-  background: var(--crm-bg);
   color: var(--crm-text);
   font: 500 14px/1.5 'Poppins', Arial, sans-serif;
 }

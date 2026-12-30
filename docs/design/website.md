@@ -140,8 +140,10 @@ between figures/labels and keep explanations 16px. Widen cards instead of shrink
   people are illustrative, not named staff/clients. Use explicit sizes, responsive
   sources and accurate alt text; never enlarge a thumbnail into a feature image.
 - Homepage facts and Evaluation benefits share `BenefitCard`: animated story on
-  homepage, compact static cards on Evaluation. Put comparisons in localized tables
-  and standalone promises in cards without duplicating source prose.
+  homepage, compact static cards on Evaluation. Clip the homepage `GlassLayer`
+  to the asymmetric card outline, keeping text and focus rings outside the
+  optical layer. Put comparisons in localized tables and standalone promises
+  in cards without duplicating source prose.
 - Homepage/Evaluation share Online/Email tabs, Online selected. Online explains
   contact and service → report and processing time → purpose and submission →
   Status upload. Email keeps three legacy steps, form PDF and office links.
@@ -235,10 +237,6 @@ Use about 110px anchor clearance; compact header at ≤1200px and mobile Hero at
   fact + one viewport (425vh total), equal intervals over actual sticky travel so the
   last fact has reading time. At 761–850px, unpinned; at ≤760px, manual rail. Reduced
   motion/no JavaScript exposes all facts without pinning.
-
-- **Fact background:** Pale-blue spheres, restrained gold accents, slow drift/scroll or
-  swipe response behind content; decorative and non-interactive. Freeze under reduced
-  motion.
 
 - **Process:** Desktop sticky imagery and numbered cards, 550–700ms transitions; at
   ≤850px place each image above its description. At ≤760px apply the accessible Online-
