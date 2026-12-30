@@ -113,7 +113,9 @@
   },
   "samples": {
     "title": "EJEMPLOS DE EVALUACIONES DE CREDENCIALES",
-    "html": "<p> <a href=\"/evaluation_report.pdf\" rel=\"noopener noreferrer\" target=\"_blank\">Reporte de Evaluación de Título/Diploma</a> <br/> <a href=\"/cbcevaluation_report.pdf\" rel=\"noopener noreferrer\" target=\"_blank\">Reporte de Evaluación Course-por-Curso</a> </p> <br/> <h3> <a href=\"/contact\"><b>Contáctenos </b></a>para un Estimado gratis! </h3>"
+    "doctoral": "Reporte de Evaluación de Título/Diploma",
+    "course": "Reporte de Evaluación Course-por-Curso",
+    "contactHtml": "<h3> <a href=\"/contact\"><b>Contáctenos </b></a>para un Estimado gratis! </h3>"
   },
   "partners": {
     "title": "Asociados de Evaluación de Credenciales",

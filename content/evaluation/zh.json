@@ -113,7 +113,9 @@
   },
   "samples": {
     "title": "国外学历评估报告示例",
-    "html": "<p> <a href=\"/evaluation_report.pdf\" rel=\"noopener noreferrer\" target=\"_blank\">博士学位评估报告</a> <br/> <a href=\"/cbcevaluation_report.pdf\" rel=\"noopener noreferrer\" target=\"_blank\">逐门课程评估报告</a> </p> <br/> <h3> <a href=\"/contact\"><b>联系我们</b></a> 获取免费报价！ </h3>"
+    "doctoral": "博士学位评估报告",
+    "course": "逐门课程评估报告",
+    "contactHtml": "<h3> <a href=\"/contact\"><b>联系我们</b></a> 获取免费报价！ </h3>"
   },
   "partners": {
     "title": "学历评估合作伙伴",

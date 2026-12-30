@@ -69,7 +69,7 @@
       {
         "label": "AET Guarantees",
         "values": [
-          "Experienced credential evaluators; <br/>Easy to be reached out; <br/>Customer service that puts you in first; <br/>Reply to your email in 30 mins.<br/><a href=\"/contact\"><b>Contact us </b></a>for a Free Estimate!"
+          "Experienced evaluators, easy access to support, and customer-first service. We reply to emails within 30 minutes.<br/><a href=\"/contact\"><b>Contact us </b></a>for a Free Estimate!"
         ]
       }
     ]
@@ -109,7 +109,9 @@
   },
   "samples": {
     "title": "Samples of Foreign Credential Evaluations",
-    "html": "<p> <a href=\"/evaluation_report.pdf\" rel=\"noopener noreferrer\" target=\"_blank\">Doctoral Degree Evaluation Report</a> <br/> <a href=\"/cbcevaluation_report.pdf\" rel=\"noopener noreferrer\" target=\"_blank\">Course by Course Evaluation Report</a> </p> <br/> <h3> <a href=\"/contact\"><b>Contact Us </b></a>for a Free Estimate! </h3>"
+    "doctoral": "Doctoral Degree Evaluation Report",
+    "course": "Course by Course Evaluation Report",
+    "contactHtml": "<h3> <a href=\"/contact\"><b>Contact Us </b></a>for a Free Estimate! </h3>"
   },
   "partners": {
     "title": "Credential Evaluation Partners",

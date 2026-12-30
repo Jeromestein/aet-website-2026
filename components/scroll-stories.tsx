@@ -145,11 +145,14 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
   const [active, setActive] = useState(0);
   const [enhanced, setEnhanced] = useState(false);
   useEffect(() => {
-    if (!ready || window.location.hash !== `#${id}`) return;
-    // Align after hydration expands the preceding scroll story.
-    const frame = requestAnimationFrame(() => root.current?.scrollIntoView({ behavior: "instant" }));
+    if (!ready || !root.current) return;
+    // The enhanced guide changes the height above later sections on initial load.
+    const target = window.location.hash === `#${id}` ? root.current
+      : variant === "embedded" ? root.current.closest("main")?.querySelector("section:target, details:target, #blog:target, #shipping:target") : null;
+    if (!target) return;
+    const frame = requestAnimationFrame(() => target.scrollIntoView({ behavior: "instant" }));
     return () => cancelAnimationFrame(frame);
-  }, [ready, id]);
+  }, [ready, id, variant]);
   useEffect(() => {
     if (variant === "embedded" || method !== "online") return;
     const media = window.matchMedia("(min-width: 851px) and (min-height: 720px) and (prefers-reduced-motion: no-preference)");
@@ -220,7 +223,12 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
           </div>
           <CardRail className="journey-stages" label={t("home.process.title")}>{steps.map((step, i) => <article data-rail-card key={step.image} className={`journey-stage ${i === active ? "is-active" : ""}`}>
             <div className="journey-mobile-image"><StepVisual {...step} /></div>
-            <div className="journey-card"><span className="journey-number">0{i + 1}</span><div>
+            <div className="journey-card">
+              {variant === "embedded" && <span className={methodStyles.stepGlass} data-glass-host="" aria-hidden="true">
+                <GlassLayer surface="liquid" tint={0.88} blur={12} swell={false} pull={false}
+                  optics={{ tintColor: "#f1f8ff", frame: true, light: 0.4, refraction: 0.3 }} />
+              </span>}
+              <span className="journey-number">0{i + 1}</span><div>
               <span className="eyebrow">{step.label}</span><h3>{step.title}</h3><p>{step.text}</p>
               {i === steps.length - 1 && (homeApply ?? <a className="text-link" href={applicationHref}>{t("home.process.action")}</a>)}
             </div></div>

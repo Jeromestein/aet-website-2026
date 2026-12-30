@@ -154,6 +154,10 @@ between figures/labels and keep explanations 16px. Widen cards instead of shrink
   descriptions and follow the types with a goal-based report guide using the Pricing
   table layout and standard rates. Keep the receiving-organization reminder
   below the table.
+- On Evaluation, highlight the current index item, keep document requirements
+  on the page background and reserve fine rules for comparing rates and rows.
+  Use a blue glass link for full pricing and clear glass links for sample PDFs.
+- The embedded guide uses a glass surface behind the step instructions and keeps the original screenshots.
 - Homepage/Evaluation share Online/Email tabs, Online selected. Online explains
   contact and service → report and processing time → purpose and submission →
   Status upload. Email keeps three legacy steps, form PDF and office links.

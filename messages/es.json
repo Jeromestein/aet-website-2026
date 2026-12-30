@@ -184,7 +184,8 @@
     "price": "Desde {price}, con entrega en {days} días hábiles.",
     "sameDay": "Servicio disponible el mismo día.",
     "question": "¿No sabe qué servicio necesita?",
-    "preEvaluation": "Solicite una evaluación preliminar por {total}."
+    "preEvaluation": "Solicite una evaluación preliminar por {price}.",
+    "fullPricing": "Ver todos los precios"
   },
   "home": {
     "skip": "Ir al contenido",

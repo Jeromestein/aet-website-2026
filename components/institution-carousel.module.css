@@ -51,6 +51,7 @@
 .section[data-ready="true"] .row:focus .duplicate { display: none; }
 
 .embedded { background: transparent; padding: 32px 0; margin-bottom: 64px; min-width: 0; }
+[data-service-path="/evaluation"] .embedded { padding-bottom: 0; margin-bottom: 0; }
 .embedded .heading, .embedded .footer { width: auto; margin-inline: 24px; }
 .embedded .heading h2 { font-size: clamp(27px, 3vw, 38px); line-height: 1.25; }
 @media (max-width: 600px) {

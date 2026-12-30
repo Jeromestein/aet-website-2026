@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { ArrowRight, GraduationCap, ListOrdered, BriefcaseBusiness, FileCheck2, Clock3, CreditCard, ShieldCheck } from 'lucide-react';
+import { ArrowRight, FileText, GraduationCap, ListOrdered, BriefcaseBusiness, FileCheck2, Clock3, CreditCard, ShieldCheck } from 'lucide-react';
 import { routing } from '@/i18n/routing';
 import { getPathname } from '@/i18n/navigation';
 import { ServicePage, ServiceCopy as Copy } from '@/components/service/service-page';
@@ -16,13 +16,15 @@ import { TestimonialCarousel } from '@/components/testimonial-carousel';
 import { CardRail } from '@/components/card-rail';
 import { BenefitCard } from '@/components/benefit-card';
 import { ApplyNowLink } from '@/components/ui/home-action';
+import { GlassCard } from '@/components/liquid-glass/glass-card';
+import { GlassButton } from '@/components/liquid-glass/glass-button';
+import actionStyles from '@/components/ui/contact-us-link.module.css';
 import { ShippingOptions } from '@/components/pricing/shipping-options';
 import { EvaluationFees } from '@/components/pricing/evaluation-fees';
 import { evaluationContent, evaluationFeeGroups } from '@/lib/evaluation';
-import { evaluationGroups, documentEvaluationStandard, evaluationExtraCopy } from '@/lib/pricing';
+import { evaluationGroups, documentEvaluationStandard, evaluationExtraCopy, preEvaluationPrice } from '@/lib/pricing';
 import { cslbBlogPath, cslbEntry } from '@/lib/cslb';
 import { formatMoney, formatPrice, formatTurnaround } from '@/lib/pricing-format';
-import { TOTAL_CENTS } from '@/lib/preeval/domain';
 import styles from '@/components/service/service-page.module.css';
 import pricingStyles from '@/components/pricing/pricing.module.css';
 import cslbStyles from '@/components/service/cslb.module.css';
@@ -78,7 +80,7 @@ export default async function EvaluationPage({ params }: Props) {
     afterActions={<>
       {t('evaluationHero.question')}{' '}
       <a href={publicApplicationHref(locale, 'pre-evaluation')}>
-        {t('evaluationHero.preEvaluation', { total: formatMoney(TOTAL_CENTS / 100, locale) })}
+        {t('evaluationHero.preEvaluation', { price: formatMoney(preEvaluationPrice, locale) })}
       </a>
     </>}
     nav={[...c.nav, { id: 'testimonials', label: t('home.testimonials.title') }]}
@@ -147,18 +149,32 @@ export default async function EvaluationPage({ params }: Props) {
           <section id="price" aria-labelledby="price-title" className={`${styles.section} ${styles.evaluationFees}`}>
             <h2 id="price-title">{c.fees.title}</h2>
             <EvaluationFees />
-            <a className="button" href={getPathname({ locale, href: '/pricing' })}>{pricing('title')}</a>
+            <GlassButton asChild size="lg" surface="liquid" material="tinted" pull={false}
+              className={actionStyles.contact} icon={<ArrowRight size={18} aria-hidden="true" />}>
+              <a href={getPathname({ locale, href: '/pricing' })}>{t('evaluationHero.fullPricing')}</a>
+            </GlassButton>
             <aside className={cslbStyles.entry} aria-labelledby="cslb-guide-title">
+              <GlassCard aria-hidden="true" className={cslbStyles.glass} surface="liquid" tint={0} blur={8}
+                optics={{ frame: true, light: 0.45, refraction: 0.45, saturation: 1 }} />
               <h3 id="cslb-guide-title">{cslb.title}</h3><p>{cslb.body}</p>
               <a href={cslbBlogPath}>{cslb.action}<ArrowRight size={18} aria-hidden="true" /></a>
             </aside>
           </section>
-          <ShippingOptions><Copy html={c.shipping.noteHtml} /></ShippingOptions>
+          <ShippingOptions chevron><Copy html={c.shipping.noteHtml} /></ShippingOptions>
           <section id="blog-list" aria-labelledby="blog-title" className={styles.section}>
-            <h2 id="blog-title">{c.blog.title}</h2><div id="blog"><Copy html={c.blog.html} /></div>
+            <h2 id="blog-title">{c.blog.title}</h2><div id="blog"><Copy html={c.blog.html} className={styles.articles} /></div>
           </section>
           <section id="sample" aria-labelledby="sample-title" className={styles.section}>
-            <h2 id="sample-title">{c.samples.title}</h2><Copy html={c.samples.html} className={styles.sampleLinks} />
+            <h2 id="sample-title">{c.samples.title}</h2>
+            <div className={styles.sampleLinks}>
+              {[[c.samples.doctoral, '/evaluation_report.pdf'], [c.samples.course, '/cbcevaluation_report.pdf']].map(([label, href]) =>
+                <GlassButton key={href} asChild size="lg" surface="liquid" pull={false} tint={0.22}
+                  iconPosition="start" icon={<FileText size={18} aria-hidden="true" />}>
+                  <a href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+                </GlassButton>
+              )}
+            </div>
+            <Copy html={c.samples.contactHtml} />
           </section>
           <TestimonialCarousel id="testimonials" variant="embedded" />
           <InstitutionCarousel id="partners" variant="embedded" title={c.partners.title} applicationHref={application} />

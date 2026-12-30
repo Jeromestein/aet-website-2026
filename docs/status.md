@@ -38,12 +38,14 @@ The local Evaluation hero shows the standard starting price, turnaround and
 same-day option alongside a [diploma illustration](../ASSETS.md#evaluation-hero).
 Its application button uses the same tinted Liquid Glass link as the
 homepage hero and retains the service-specific label.
-The $19.88 link below the actions opens the localized application with
-pre-evaluation selected.
+The hero link and fee summary show the $19 pre-evaluation price. The link
+opens the localized application with pre-evaluation selected. The expanded
+fee note explains the processing fee and total.
 The definition keeps both terms in bold without Wikipedia links and ends
 with the header's Apply Now button. A single index entry covers the
 evaluation types and report guide. The California contractor guide follows
-the fee tables and pricing link.
+the fee tables and the blue View Full Pricing button. The page index tracks
+the current section. Both sample PDFs use glass links that stack on mobile.
 Evaluation and Expert Opinion Letters link to the same six English guides
 in all three languages. The Evaluation introduction also links to four of
 the guides. The five AI summary links follow the article list.

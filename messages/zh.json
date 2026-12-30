@@ -184,7 +184,8 @@
     "price": "{price} 起，{days} 个工作日出报告。",
     "sameDay": "可加急，当天出报告。",
     "question": "不确定需要哪种评估？",
-    "preEvaluation": "先做学历预评估，费用为 {total}。"
+    "preEvaluation": "先做学历预评估，费用为 {price}。",
+    "fullPricing": "查看完整价目表"
   },
   "home": {
     "skip": "跳至正文",

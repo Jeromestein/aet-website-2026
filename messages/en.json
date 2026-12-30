@@ -184,7 +184,8 @@
     "price": "From {price}, ready in {days} business days.",
     "sameDay": "Same-day service available.",
     "question": "Not sure what you need?",
-    "preEvaluation": "Get a pre-evaluation for {total}."
+    "preEvaluation": "Get a pre-evaluation for {price}.",
+    "fullPricing": "View Full Pricing"
   },
   "home": {
     "skip": "Skip to content",

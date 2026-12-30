@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { shipping } from '@/lib/pricing';
 import styles from '@/components/service/service-page.module.css';
@@ -8,8 +9,9 @@ const groups = (['domestic', 'international'] as const).map(id => ({
   id, rates: shipping.filter(rate => rate.id.startsWith(id)),
 }));
 
-export function ShippingOptions({ children, heading, methodNames }: {
+export function ShippingOptions({ children, heading, methodNames, chevron }: {
   children: ReactNode;
+  chevron?: boolean;
   heading?: string;
   methodNames?: Readonly<Record<string, string>>;
 }) {
@@ -20,7 +22,7 @@ export function ShippingOptions({ children, heading, methodNames }: {
     // A link to the nested #shipping target can open the native disclosure before hydration.
     <details id="shipping-options" suppressHydrationWarning
       className={heading ? styles.disclosure : `${styles.section} ${styles.disclosure}`}>
-      <summary>{t('shippingToggle')}</summary>
+      <summary>{t('shippingToggle')}{chevron && <ChevronDown size={20} aria-hidden="true" />}</summary>
       <div id={heading ? undefined : 'shipping'}>
         {groups.map(({ id, rates }) => {
           const title = t(`shippingGroups.${id}`);

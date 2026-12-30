@@ -18,6 +18,9 @@
 .table tbody th { font-weight: 500; width: 36%; }
 .table tr:last-child > * { border-bottom: 0; }
 .table tbody tr:nth-child(even) { background: var(--paper); }
+[data-service-path="/evaluation"] .tableWrap { background: #ffffff52; border-color: #28547c18; }
+[data-service-path="/evaluation"] .table tbody tr:nth-child(even) { background: #e2effa66; }
+[data-service-path="/evaluation"] .table :is(tr, th, td) { border-color: #28547c1a; }
 .price { min-width: 160px; font-weight: 600; color: var(--action-blue); }
 .rateNote { font-size: 13px; color: var(--muted); }
 .note { color: var(--muted); font-size: 14px; line-height: 1.8; margin: 20px 0 0; }

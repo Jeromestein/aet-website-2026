@@ -46,6 +46,25 @@
   font-size: 13px;
 }
 
+.list[data-track] a {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  border-radius: 14px;
+  padding-inline: 10px;
+}
+.list[data-track] a[aria-current] { color: var(--action-blue); }
+.highlight {
+  --glass-card-shadow: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: clip;
+  border-radius: inherit;
+}
+.highlight:not([data-glass-ready]) { background: #bedfff80; }
+
 @media (max-width: 1000px) {
   .mobileChips {
     display: flex;
@@ -65,4 +84,5 @@
   .mobileChips .child {
     display: none;
   }
+  .mobileChips[data-track] a { border-radius: 999px; background: #ffffff42; box-shadow: inset 0 0 0 1px #28547c24; }
 }

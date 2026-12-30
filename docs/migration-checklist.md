@@ -583,7 +583,10 @@ These checks do not activate hosted Production.
   turnaround on desktop and mobile with the existing hero actions.
 - [x] Verify the Evaluation hero heading, diploma illustration, standard
   price, turnaround and same-day option on desktop and mobile. Check that
-  the $19.88 link preselects pre-evaluation in all three languages.
+  the $19 link preselects pre-evaluation in all three languages.
+- [x] Match the Evaluation hero to the base pre-evaluation price. Keep the
+  processing fee and total in the expanded details. Check the pricing link,
+  active index, sample buttons and shipping disclosure on desktop and mobile.
 - [x] Reuse the homepage Liquid Glass application link in the Evaluation
   hero. Verify the localized labels on narrow screens and confirm that
   the button opens the form with Credential Evaluation selected.

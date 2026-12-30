@@ -1,4 +1,16 @@
-.entry { margin-top: 30px; padding: 26px 28px; border: 1px solid var(--line); background: var(--blue); border-radius: 20px; }
+.entry { position: relative; isolation: isolate; margin-top: 32px; padding: 26px 28px; border-radius: 20px; }
+.glass {
+  --glass-card-shadow: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+  border: 1px solid #28547c20;
+  border-radius: inherit;
+  box-shadow: 0 4px 12px -6px rgb(27 48 68 / 16%);
+}
+.glass:not([data-glass-ready]) { backdrop-filter: blur(var(--glass-card-blur)); }
 .entry h3 { font-size: 23px; line-height: 1.4; margin: 0 0 14px; }
 .entry p { font-size: 16px; line-height: 1.8; margin: 0 0 16px; }
 .entry a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--action-blue); text-decoration: underline; text-underline-offset: 4px; font-weight: 600; }
