@@ -272,6 +272,8 @@
       "languagesText": "Inglés, chino, español, francés, alemán, ruso, árabe y más.",
       "ata": "Miembro de ATA desde",
       "memberSince": "Miembro desde {year}",
+      "corporateMember": "Miembro corporativo de la ATA desde {year}",
+      "googleScore": "{score} en Google",
       "bbbRating": "Calificación de BBB",
       "ataText": "Miembro de la Asociación Estadounidense de Traductores (ATA).",
       "bbb": "Better Business Bureau",

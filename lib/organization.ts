@@ -8,6 +8,7 @@ export const organizationFacts = {
   ataMemberSince: '2009',
   ataProfile: 'https://www.atanet.org/member-directory/american-education-and-translation-services-llc/',
   bbbRating: 'A+',
+  bbbProfile: 'https://www.bbb.org/us/ca/irvine/profile/translators/american-education-and-translation-services-corp-1126-1000124199',
   googleRating: 5,
   googleReviews: 'https://www.google.com/search?q=american+education+and+translation+services+%28aet%29+florida',
 } as const;

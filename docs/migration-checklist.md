@@ -284,6 +284,9 @@ preserves migration history and acceptance evidence.
 - [x] Verify the Certified Translation hero and header across all three locales
   on desktop and mobile. Check the document illustration, catalog pricing and
   turnaround, phone link and quote links to the existing email instructions.
+- [x] Verify the three credentials below the Certified Translation hero,
+  their source links and narrow-screen layout. Keep all five facts on the
+  Google Ads page.
 - [x] Check [shared glass controls](archive/liquid-glass-2026-12-29.md) locally on
   desktop and mobile, including form validation, date wheels, popup selection,
   mock submission recovery and rendering fallbacks.

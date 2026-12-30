@@ -272,6 +272,8 @@
       "languagesText": "English, Chinese, Spanish, French, German, Russian, Arabic, and more.",
       "ata": "An ATA Member Since",
       "memberSince": "Member Since {year}",
+      "corporateMember": "ATA corporate member since {year}",
+      "googleScore": "{score} on Google",
       "bbbRating": "BBB Rating",
       "ataText": "Member of the American Translators Association.",
       "bbb": "Better Business Bureau",

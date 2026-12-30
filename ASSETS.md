@@ -188,6 +188,18 @@ remove the surrounding border and white/navy backplates. Place the exact text
 “A+ Rating” in navy beside a thin separator. No additional words, stars, shields,
 certification claims, shadows, gradients, or mockup background.
 
+## Certified Translation credentials — December 30, 2026
+
+- The [ATA directory](https://www.atanet.org/member-directory/american-education-and-translation-services-llc/)
+  lists AET. The [membership certificate](public/images/certified-ata.jpg)
+  records corporate membership since 2009.
+- The [BBB business profile](https://www.bbb.org/us/ca/irvine/profile/translators/american-education-and-translation-services-corp-1126-1000124199)
+  lists AET's Irvine address and phone number and shows an A+ rating.
+- The [Google business panel for AET in Florida](https://www.google.com/search?q=american+education+and+translation+services+%28aet%29+florida)
+  showed 5.0 out of 5 from 211 reviews at the Palmetto Bay office. The
+  credentials row uses the shared score without a review count. Ratings
+  reflect the date checked and require manual verification when updated.
+
 ## Client testimonial carousel — September 28, 2026
 
 The five original avatars in `public/images/testimonials/` are unchanged copies of the

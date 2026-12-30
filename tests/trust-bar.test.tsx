@@ -28,6 +28,25 @@ it.each(['en', 'zh', 'es'] as const)('renders localized trust facts and a review
   expect(render()).toContain(`href="${organizationFacts.googleReviews}"`);
 });
 
+it.each(['en', 'zh', 'es'] as const)('links the three translation credentials to their sources in %s', locale => {
+  const messages = { en, zh, es }[locale];
+  const html = renderToStaticMarkup(
+    <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
+      <TrustBar variant="credentials" />
+    </NextIntlClientProvider>,
+  );
+  const links = html.match(/<a\b[^>]*>.*?<\/a>/gs) ?? [];
+  const { ataProfile, ataMemberSince, bbbProfile, bbbRating, googleReviews, googleRating } = organizationFacts;
+  expect(links).toHaveLength(3);
+  for (const [index, href] of [ataProfile, bbbProfile, googleReviews].entries()) {
+    expect(links[index]).toContain(`href="${href}"`);
+    expect(links[index]).toContain('target="_blank" rel="noopener noreferrer"');
+  }
+  expect(links[0]).toContain(messages.home.facts.corporateMember.replace('{year}', ataMemberSince));
+  expect(links[1]).toContain(`BBB ${bbbRating}`);
+  expect(links[2]).toContain(messages.home.facts.googleScore.replace('{score}', googleRating.toFixed(1)));
+});
+
 it.each(['en', 'zh', 'es'] as const)('uses the header Apply Now link below embedded logos in %s', locale => {
   const messages = { en, zh, es }[locale];
   const prefix = locale === 'en' ? '' : '/' + locale;

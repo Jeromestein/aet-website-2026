@@ -10,6 +10,7 @@ import { routing } from '@/i18n/routing';
 import { ServicePage, ServiceCopy as Copy } from '@/components/service/service-page';
 import { CardRail } from '@/components/card-rail';
 import { BenefitCard } from '@/components/benefit-card';
+import { TrustBar } from '@/components/trust-bar';
 import { FaqAccordion } from '@/components/faq-accordion';
 import { ShippingOptions } from '@/components/pricing/shipping-options';
 import { PricingTable } from '@/components/pricing/pricing-table';
@@ -63,6 +64,7 @@ export default async function CertifiedTranslationPage({ params }: Props) {
       })}</strong>
       <span className="hero-reply">{hero('reply')}</span>
     </>}
+    afterHero={<TrustBar variant="credentials" />}
     actions={[
       { label: hero('quote'), href: '#apply', glass: true },
       { contact: true, label: hero('call'), href: phoneHref(getOffice('la').phones[0]) },

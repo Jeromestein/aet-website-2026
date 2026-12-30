@@ -20,9 +20,9 @@ export function ServiceCopy({ html, className = '' }: { html: string; className?
 
 type HeroAction = { contact: true; label?: string; href?: string } | { contact?: false; label: string; href: string; glass?: boolean };
 
-export async function ServicePage({ path, locale, title, titleLang, label, eyebrow, nav, actions, heroImage, heroDescription, afterActions, children }: {
+export async function ServicePage({ path, locale, title, titleLang, label, eyebrow, nav, actions, heroImage, heroDescription, afterActions, afterHero, children }: {
   path: string; locale: Locale; title: string; titleLang?: string; label: string; eyebrow?: string;
-  heroImage?: ReactNode; heroDescription?: ReactNode; afterActions?: ReactNode;
+  heroImage?: ReactNode; heroDescription?: ReactNode; afterActions?: ReactNode; afterHero?: ReactNode;
   nav: readonly PageIndexItem[]; actions: HeroAction[]; children: ReactNode;
 }) {
   const t = await getTranslations();
@@ -52,6 +52,7 @@ export async function ServicePage({ path, locale, title, titleLang, label, eyebr
           {heroImage && <div className={styles.heroImage}>{heroImage}</div>}
         </div>
       </header>
+      {afterHero && <div className={`wrap ${styles.afterHero}`}>{afterHero}</div>}
       <div className={`wrap ${styles.layout}`}>
         <nav className={styles.index} aria-label={t('pricing.onPage')}>
           <PageIndexHeading>{t('pricing.onPage')}</PageIndexHeading>

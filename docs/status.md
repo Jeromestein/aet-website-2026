@@ -95,7 +95,9 @@ Public pages, including the Blog and campaign page, share a sticky
 [Liquid Glass header](../components/navigation-panel.tsx). The main action
 defaults to Apply Now. On Certified Translation, the header and illustrated
 hero link to the office and email instructions at `#apply`. The hero uses
-the shared document rates and the Irvine phone number.
+the shared document rates and the Irvine phone number. Below it, the compact
+[trust bar](../components/trust-bar.tsx) links to the ATA, BBB and Google
+[sources](../ASSETS.md#certified-translation-credentials--december-30-2026).
 Service and language menus use one glass panel each. The first paint uses
 matching CSS glass until WebGL draws, or throughout the visit without WebGL.
 The glass extends above the viewport so scrolling content stays behind it
