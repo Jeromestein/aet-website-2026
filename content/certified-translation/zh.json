@@ -16,6 +16,10 @@
       "label": "为什么选择AET？"
     },
     {
+      "id": "testimonials",
+      "label": "客户评价"
+    },
+    {
       "id": "price",
       "label": "常见文件价格"
     },
@@ -69,6 +73,9 @@
         "html": "大多数文件在3个工作日内完成<br/><a href=\"/#stories\">满意的客户</a>"
       }
     ]
+  },
+  "reviews": {
+    "title": "客户如何评价我们的翻译服务"
   },
   "fees": {
     "title": "常见文件估价",

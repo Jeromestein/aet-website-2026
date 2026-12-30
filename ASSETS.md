@@ -205,9 +205,8 @@ certification claims, shadows, gradients, or mockup background.
 The five original avatars in `public/images/testimonials/` are unchanged copies of the
 legacy `images/testimonials/` files: `xiao_h.png`,
 `North-American-Economic-Herald.png`, `Andrew-Ryan.png`, `Nicole Truong.png`
-(renamed `Nicole-Truong.png`), and `Niva-E.png`. Names, five-star ratings, and
-review text for these five entries in `components/testimonials.json` come from the same
-legacy homepage. These are existing reviews, not a newly fetched review feed.
+(renamed `Nicole-Truong.png`), and `Niva-E.png`. Those five original homepage reviews are
+retired from the shared carousel.
 
 Google rating checked September 28, 2026 in the owner-provided Google search:
 [American Education and Translation Services (AET), Florida](https://www.google.com/search?q=american+education+and+translation+services+%28aet%29+florida).
@@ -216,18 +215,21 @@ The section displays the score without a hard-coded review count and links to
 that search with tracking parameters removed. This rating is a verified snapshot,
 not an automatically updating feed.
 
-## Google review excerpts and avatars — December 29, 2026
+## Google review excerpts and avatars — December 30, 2026
 
-The seven cards with a `reviewUrl` use public five-star reviews from the [AET Florida listing](https://www.google.com/search?q=american+education+and+translation+services+%28aet%29+florida)
-at 15321 S Dixie Hwy #302, Palmetto Bay. Each entry in
-[`components/testimonials.json`](components/testimonials.json) pairs the reviewer's
-display name and verbatim English excerpt with the individual Google share link
-(`reviewUrl`) and the unmodified 64 × 64 PNG shown beside that review.
-The files are served locally from `public/images/testimonials/`. These are profile
-images and may include illustrations or group photos. Chinese and Spanish
-versions translate the excerpts. Individual source URLs remain in the
-blockquote `cite` attributes. Only the rating header has a visible link. The
-five legacy cards were outside this Google verification.
+[Carousel records](components/testimonials.json) use verified five-star reviews
+from [Miami](https://www.google.com/search?q=american+education+and+translation+services+%28aet%29+florida#lrd=0x88d9c41318a0b189:0xa93e92c67c06fc2f,1,,,,),
+[Boston](https://www.google.com/search?q=American%20Education%20and%20Translation%20Services%20AET%20Malden%20MA#lrd=0x89e371615ee05da7:0x5c461af3e67b4779,1,,,,)
+and [Irvine](https://www.google.com/search?q=American%20Education%20and%20Translation%20Services%20AET%20Irvine%20CA#lrd=0x80dcdff2dce918fb:0x25998125b0fa43b4,1,,,,).
+Office IDs identify the listing. Each record retains the original language,
+author, full review or verbatim excerpt, and localized versions. The blockquote
+citation points to the review share URL where available or the author's public
+Google Maps reviews. The only visible review link is the Florida rating header.
+
+Local 64 × 64 PNGs in `public/images/testimonials/` are the unchanged Google
+profile images, including initials where the reviewer has no photo. The
+[selection rules](lib/testimonials.ts) send just the twelve localized cards
+to the carousel. No dates or office labels are rendered.
 
 The rating header uses an unchanged copy of the [Google wordmark](https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png)
 at `public/images/testimonials/google-wordmark.png` (544 × 184). The mark belongs

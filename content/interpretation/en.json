@@ -33,10 +33,9 @@
       "html": "<img alt=\"service area\" loading=\"lazy\" src=\"/services/interpretation/service_area.png\"/> <p>\n            1. Find out which office provides service for your requested city.\n            Contact\n            <a href=\"/contact#boston\" rel=\"noopener noreferrer\" target=\"_blank\">Boston Office</a>\n            or\n            <a href=\"/contact#nyc\" rel=\"noopener noreferrer\" target=\"_blank\">New York Office</a>\n            for cities marked in blue(Boston, New York, Washington DC,\n            Philadelphia, Baltimore, Seattle, Chicago, etc.)；Contact\n            <a href=\"/contact#miami\" rel=\"noopener noreferrer\" target=\"_blank\">Miami Office</a>\n            for cities marked in black(Miami, San Francisco, Los Angeles, San\n            Diego, Dallas, Austin, Houston, etc.). <br/><br/>2. Email the\n            office and include: your contact info; requested service, time and\n            place; how many interpreters and what experienced level are needed.\n            <br/><br/>3. Application Process: File an application → Get a\n            quote → Prepay → Arrange interpreters within the agreed-upon\n            timeframe according to time, place, number and level of\n            interpreter(s) required → If the arrangement is successful,\n            translator information will be provided; if the arrangement is\n            unsuccessful, a full refund will be given.\n          </p>"
     },
     {
-      "id": "testimonials",
-      "title": "CLIENTS' FEEDBACK",
-      "englishHeading": "Clients' Feedback",
-      "html": "<p>\n        \"You are absolute best. Thank you for making yourself available on such\n        short notice and I appreciate your professionalism and understanding of\n        the program. You have been, and will continue to be, a valuable asset.\"\n        ——Mike from Pacific Group\n        <br/><br/>\n        \"Thank you very much for your efforts and help provided. You guys are\n        very responsible and friendly. Thanks to the great-quality\n        interpretation service you offered, we've achieved our business goals.\"\n        ——Mr Yu\n      </p> <br/> <br/> <p>Following shows some of AET's clients</p> <img alt=\"client list\" loading=\"lazy\" src=\"/services/interpretation/client_list.png\"/>"
+      "id": "clients",
+      "title": "Some of Our Clients",
+      "html": "<img alt=\"Interpretation clients\" loading=\"lazy\" src=\"/services/interpretation/client_list.png\"/>"
     }
   ]
 }

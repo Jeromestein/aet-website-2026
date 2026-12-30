@@ -16,7 +16,7 @@ Application and CRM rules belong in [business UI](business-ui.md).
 | 5 | Process | Four numbered online steps, Online/Email methods and prominent orange application action |
 | 6 | Pre-evaluation | Graduation image, complete preliminary-assessment explanation and action |
 | 7 | Questions | [FAQ accordion](../../components/faq-accordion.tsx) with independently expandable glass tiles and native disclosure fallback. Use a blue Liquid Glass contact button without an underline below the heading. |
-| 8 | Client feedback | Manual carousel with five legacy reviews and seven Google excerpts, all with avatars |
+| 8 | Client feedback | Twelve Google reviews with avatars, selected by page |
 | 9 | Footer | Practical navigation and legal links; no extra closing application panel |
 
 Keep homepage section labels and the featured evaluation card free of decorative
@@ -256,11 +256,14 @@ Use about 110px anchor clearance; compact header at ≤1200px and mobile Hero at
 - **Client feedback:** Show two complete desktop cards and half the next card.
   At ≤760px, keep one 88%-width card and a glimpse of the next. Crop white
   image margins inside the 48px circular avatars.
-  In every locale, start with North American Economic Herald, Andrew Ryan and
-  zaldy magpayo in that order. Place xiao h third from the end.
-  Preserve the five legacy reviews and avatars, including only the second paragraph
-  for xiao h. Pair each Google excerpt with its original avatar and identify
-  translated excerpts in Chinese and Spanish. Keep the Google reviews link
+  Use twelve reviews per placement, in the same order across languages.
+  Home and About mix eight evaluations, three translations and one interpretation.
+  Start with Gabriella TenNapel, Arijit Roy and zaldy magpayo. Use evaluation
+  reviews on Evaluation and written translation reviews on translation pages.
+  Lead Interpretation with all available interpretation reviews, then fill
+  the remaining places with translation reviews. Prefer personal photos within
+  each category. Keep original avatars, label translations and excerpts, and
+  omit dates and office labels. Keep the Google reviews link
   in the rating header only. Use the shared GlassCard with zero tint and no
   background fill. Keep all cards as tall as the longest review at each viewport.
   Place the full-color Google wordmark to the left of the 5.0 rating and review

@@ -1,98 +1,327 @@
-[
-  {
-    "name": "North American Economic Herald",
-    "image": "/images/testimonials/North-American-Economic-Herald.png",
-    "avatarScale": 1.23,
-    "paragraphs": [
-      "We had foreign credentials that needed urgent evaluation, AET provided on time and best services for us. Even when we needed revisions during the process, they handled everything professionally. Thanks a lot."
-    ]
-  },
-  {
-    "name": "Andrew Ryan",
-    "image": "/images/testimonials/Andrew-Ryan.png",
-    "avatarScale": 1.27,
-    "paragraphs": [
-      "The staffs at AET were very friendly and helpful. I presented them with an urgent need for credential evaluation for my visa application. They gave me an honest projection of the timeline and proceeded to make sure I had the best chance to receive it - and I did! I would recommend this service to anyone in similar need."
-    ]
-  },
-  {
-    "name": "zaldy magpayo",
-    "image": "/images/testimonials/zaldy-magpayo.png",
-    "reviewUrl": "https://share.google/juHea6rPc4sDSIOeO",
-    "paragraphs": [
-      "This evaluating agency exceeded my expectations. My transcripts were evaluated in a week and they were responsive to all my queries."
-    ]
-  },
-  {
-    "name": "Nicole Truong",
-    "image": "/images/testimonials/Nicole-Truong.png",
-    "avatarScale": 1.32,
-    "paragraphs": [
-      "It is a good company that will give you a good service. I've just used their credential evaluation service and I strongly recommend it if you're looking for professional evaluation services. They replied almost immediately to all of my emails, and their evaluation report looks professional and comprehensive."
-    ]
-  },
-  {
-    "name": "Niva E",
-    "image": "/images/testimonials/Niva-E.png",
-    "avatarScale": 1.22,
-    "paragraphs": [
-      "American Education Translation Services did a great job evaluating my foreign credentials for professional licensing. The evaluator was very friendly, smart and professional. Very fast turnaround time. Will definitely use again. Highly recommendable!"
-    ]
-  },
-  {
-    "name": "Gabriella TenNapel",
-    "image": "/images/testimonials/Gabriella-TenNapel.png",
-    "reviewUrl": "https://share.google/1dF0sYRhhgqE3n5WU",
-    "paragraphs": [
-      "Used AET for my course-by-course evaluation. They were BY FAR the most economical company to work with as a Canadian student."
-    ]
-  },
-  {
-    "name": "Arijit Roy",
-    "image": "/images/testimonials/Arijit-Roy.png",
-    "reviewUrl": "https://share.google/163LMeFFC2ydPC0ss",
-    "paragraphs": [
-      "They completed the evaluation precisely on the date they promised, which speaks volumes about their reliability and commitment to service."
-    ]
-  },
-  {
-    "name": "Alice Rosin",
-    "image": "/images/testimonials/Alice-Rosin.png",
-    "reviewUrl": "https://share.google/lIGlYgAvJ9tV6k3aG",
-    "paragraphs": [
-      "I had an outstanding experience with AET! From the moment I reached out, they responded immediately and were incredibly helpful."
-    ]
-  },
-  {
-    "name": "Alexa PGC",
-    "image": "/images/testimonials/Alexa-PGC.png",
-    "reviewUrl": "https://share.google/DFztWBq9whLXnkOQf",
-    "paragraphs": [
-      "Finally, I applied to two universities, and they received my transcript successfully. Thank you for a good job."
-    ]
-  },
-  {
-    "name": "xiao h",
-    "image": "/images/testimonials/xiao_h.png",
-    "avatarScale": 1.32,
-    "paragraphs": [
-      "I used their services to evaluate my foreign credentials for employment purposes. The evaluation was excellent and completed in less than a week. I was pleasantly surprised to see they were able to assess my qualifications very accurately. I definitely recommend their services!"
-    ]
-  },
-  {
-    "name": "Rogério Miranda",
-    "image": "/images/testimonials/Rogerio-Miranda.png",
-    "reviewUrl": "https://share.google/5ktyp3WY5UjOuF7ZY",
-    "paragraphs": [
-      "The PDF version was ready in less than a week, and the paper copy was on its way as scheduled. I am very satisfied!"
-    ]
-  },
-  {
-    "name": "Johanna Nina",
-    "image": "/images/testimonials/Johanna-Nina.png",
-    "reviewUrl": "https://share.google/AsByBkZ6UWsljJvkg",
-    "paragraphs": [
-      "They worked really fast and the information presented was easy to understand. We highly recommend to work with this company."
-    ]
-  }
-]
+{
+  "evaluation": [
+    {
+      "name": "Gabriella TenNapel",
+      "office": "miami",
+      "image": "/images/testimonials/Gabriella-TenNapel.png",
+      "reviewUrl": "https://share.google/1dF0sYRhhgqE3n5WU",
+      "original": "en",
+      "excerpt": true,
+      "en": "Used AET for my course-by-course evaluation. They were BY FAR the most economical company to work with as a Canadian student.",
+      "zh": "我在 AET 做了逐课评估。对我这个加拿大学生来说，和其他机构相比，他们的费用低得多。",
+      "es": "Utilicé AET para una evaluación curso por curso. Como estudiante canadiense, fue, con diferencia, la opción más económica que encontré."
+    },
+    {
+      "name": "Arijit Roy",
+      "office": "miami",
+      "image": "/images/testimonials/Arijit-Roy.png",
+      "reviewUrl": "https://share.google/163LMeFFC2ydPC0ss",
+      "original": "en",
+      "excerpt": true,
+      "en": "They completed the evaluation precisely on the date they promised, which speaks volumes about their reliability and commitment to service.",
+      "zh": "他们正好在承诺的那天完成了评估，足见他们办事可靠，服务用心。",
+      "es": "Terminaron la evaluación justo el día que prometieron. Eso dice mucho de su fiabilidad y su compromiso con el servicio."
+    },
+    {
+      "name": "zaldy magpayo",
+      "office": "miami",
+      "image": "/images/testimonials/zaldy-magpayo.png",
+      "reviewUrl": "https://share.google/juHea6rPc4sDSIOeO",
+      "original": "en",
+      "excerpt": true,
+      "en": "This evaluating agency exceeded my expectations. My transcripts were evaluated in a week and they were responsive to all my queries.",
+      "zh": "这家评估机构的表现超出了我的预期。他们一周就完成了我的成绩单评估，也及时回答了我的所有问题。",
+      "es": "Esta agencia superó mis expectativas. Evaluaron mi expediente académico en una semana y respondieron a todas mis consultas."
+    },
+    {
+      "name": "jodi brown",
+      "office": "miami",
+      "image": "/images/testimonials/jodi-brown.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/110354706879852247880/reviews?hl=en-US",
+      "original": "en",
+      "excerpt": false,
+      "en": "The service was a 10/10!! I recommend them for any transcript evaluation. The wait was relatively short and the communication was friendly.",
+      "zh": "服务满分！做成绩单评估的话，我推荐他们。等待时间不长，沟通也很友好。",
+      "es": "¡Un servicio de 10! Los recomiendo para evaluar expedientes académicos. La espera fue relativamente corta y el trato fue amable."
+    },
+    {
+      "name": "Katja Dalling",
+      "office": "la",
+      "image": "/images/testimonials/Katja-Dalling.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/107815730837404407695/reviews?hl=en-US",
+      "original": "en",
+      "excerpt": true,
+      "en": "I had an excellent experience with the evaluation service. They provided prompt, thorough, and insightful responses to all of my questions.",
+      "zh": "这次评估服务让我非常满意。我的每个问题都得到了及时、详尽又有见地的答复。",
+      "es": "Tuve una experiencia excelente con el servicio de evaluación. Respondieron a todas mis preguntas con rapidez, detalle y criterio."
+    },
+    {
+      "name": "Danilo Contreras",
+      "office": "miami",
+      "image": "/images/testimonials/Danilo-Contreras.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/116339040545835628265/reviews?hl=en-US",
+      "original": "en",
+      "excerpt": false,
+      "en": "I got my educational evaluation of my international bachelor's degree for my paperwork (visa H1B), and It was really quick and easy with them, just via email and by phone, and also I paid by transfer (Zelle).",
+      "zh": "为了办 H-1B 签证，我找他们评估了国外取得的学士学位。通过邮件和电话就办好了，又快又方便，付款也能用 Zelle 转账。",
+      "es": "Para los trámites de mi visa H-1B, les pedí que evaluaran mi título universitario extranjero. Fue muy rápido y sencillo, solo por correo electrónico y teléfono. También pagué por transferencia con Zelle."
+    },
+    {
+      "name": "gunasekhar reddy",
+      "office": "miami",
+      "image": "/images/testimonials/gunasekhar-reddy.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/109353001618028508286/reviews?hl=en-US",
+      "original": "en",
+      "excerpt": true,
+      "en": "Received Foreign Credential Evaluation from AET and had a wonderful professional experience.",
+      "zh": "我在 AET 做了海外学历评估，整个过程很专业，体验很好。",
+      "es": "Recibí una evaluación de credenciales extranjeras de AET y tuve una experiencia excelente y profesional."
+    },
+    {
+      "name": "Alice Rosin",
+      "office": "miami",
+      "image": "/images/testimonials/Alice-Rosin.png",
+      "reviewUrl": "https://share.google/lIGlYgAvJ9tV6k3aG",
+      "original": "en",
+      "excerpt": true,
+      "en": "Their customer service is simply top-notch! If you need an evaluation done quickly and correctly, this is the best service out there.",
+      "zh": "他们的客户服务真是一流！如果希望评估做得又快又准确，找他们就对了。",
+      "es": "¡Su atención al cliente es de primera! Si necesitan una evaluación rápida y precisa, es el mejor servicio que hay."
+    },
+    {
+      "name": "Hutch Butler",
+      "office": "miami",
+      "image": "/images/testimonials/Hutch-Butler.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/111046384897450197453/reviews?hl=en-US",
+      "original": "en",
+      "excerpt": true,
+      "en": "I would like to thank Lee at AET for the timely and quality work provided. We needed a bachelor's diploma and transcript verified from a university that had ceased operations.",
+      "zh": "感谢 AET 的 Lee 及时提供了高质量的服务。我们需要核实一所已经停办的大学颁发的学士学位证书和成绩单。",
+      "es": "Quiero agradecer a Lee de AET la rapidez y la calidad de su trabajo. Necesitábamos verificar el título de grado y el expediente académico de una universidad que ya había cerrado."
+    },
+    {
+      "name": "Dha3 Aithal",
+      "office": "miami",
+      "image": "/images/testimonials/Dha3-Aithal.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/116472782864648383122/reviews?hl=en-US",
+      "original": "en",
+      "excerpt": false,
+      "en": "Very supportive and communicative staff. The process of evaluation was very smooth. Way to go AET!",
+      "zh": "工作人员很热心，沟通也很顺畅。整个评估过程非常顺利。AET 做得好！",
+      "es": "El personal fue muy atento y mantuvo una buena comunicación. El proceso de evaluación fue muy sencillo. ¡Muy bien, AET!"
+    },
+    {
+      "name": "Alexa PGC",
+      "office": "miami",
+      "image": "/images/testimonials/Alexa-PGC.png",
+      "reviewUrl": "https://share.google/DFztWBq9whLXnkOQf",
+      "original": "en",
+      "excerpt": true,
+      "en": "You will have your evaluation of credits before 3 weeks. The attention through whatssap is fast. Finally, I applied to two universities, and they received my transcript successfully.",
+      "zh": "不到三周就能拿到学分评估结果。通过 WhatsApp 咨询，回复很快。最后我申请了两所大学，两所学校都顺利收到了我的成绩单。",
+      "es": "La evaluación de créditos está lista en menos de tres semanas. La atención por WhatsApp es rápida. Al final solicité el ingreso a dos universidades y ambas recibieron mi expediente sin problemas."
+    },
+    {
+      "name": "Viktoria A",
+      "office": "miami",
+      "image": "/images/testimonials/Viktoria-A.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/102996765690204239135/reviews?hl=en-US",
+      "original": "en",
+      "excerpt": false,
+      "en": "The best evaluation service! They do it fast and perfect! Highly recommend, They know what they are doing!",
+      "zh": "评估服务太棒了！做得又快又好！强烈推荐，他们非常在行！",
+      "es": "¡El mejor servicio de evaluación! Hacen el trabajo rápido y a la perfección. ¡Los recomiendo sin duda, saben lo que hacen!"
+    }
+  ],
+  "translation": [
+    {
+      "name": "Raghu Mulukutla",
+      "office": "boston",
+      "image": "/images/testimonials/Raghu-Mulukutla.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/113250643874392885395/reviews?hl=en-US",
+      "original": "en",
+      "excerpt": true,
+      "en": "My partner and I needed a certified translation for a police certificate for my permanent residency application, and it was done very well.",
+      "zh": "我申请永久居留时，我和伴侣需要一份无犯罪记录证明的认证翻译。他们翻译得很好。",
+      "es": "Mi pareja y yo necesitábamos una traducción certificada de un certificado de antecedentes penales para mi solicitud de residencia permanente. El trabajo quedó muy bien."
+    },
+    {
+      "name": "R.J. Santos Rangel",
+      "office": "miami",
+      "image": "/images/testimonials/RJ-Santos-Rangel.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/114947031527524872582/reviews?hl=en-US",
+      "original": "en",
+      "excerpt": true,
+      "en": "They got back with me everytime I sent an email very fast and the transcripts got translated super fast!",
+      "zh": "我每次发邮件，他们都很快回复，成绩单也很快就翻译好了！",
+      "es": "Cada vez que enviaba un correo me respondían enseguida, ¡y tradujeron mi expediente académico rapidísimo!"
+    },
+    {
+      "name": "Santia Deneus",
+      "office": "boston",
+      "image": "/images/testimonials/Santia-Deneus.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/101480061334515382456/reviews?hl=en-US",
+      "original": "en",
+      "excerpt": true,
+      "en": "Not only was the translation clear and precise, the customer service was just as wonderful.",
+      "zh": "翻译清楚又准确，客服也同样出色。",
+      "es": "La traducción fue clara y precisa, y la atención al cliente fue igual de excelente."
+    },
+    {
+      "name": "Wendong Xing",
+      "office": "miami",
+      "image": "/images/testimonials/Wendong-Xing.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/104270985315523568580/reviews?hl=en-US",
+      "original": "en",
+      "excerpt": false,
+      "en": "I used AET for my parent marriage certification translation, the certification is not a standard document, AET is very professional, can customize the service to my need and also has a timely response.",
+      "zh": "我请 AET 翻译父母的结婚证明。证明的格式不标准，他们很专业，能按我的需要处理，回复也及时。",
+      "es": "Recurrí a AET para traducir el certificado de matrimonio de mis padres. No tenía un formato estándar. Fueron muy profesionales, se adaptaron a mis necesidades y respondieron rápidamente."
+    },
+    {
+      "name": "Rita Elena Lopez Diaz",
+      "office": "miami",
+      "image": "/images/testimonials/Rita-Elena-Lopez-Diaz.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/100248058568664914578/reviews?hl=en-US",
+      "original": "en",
+      "excerpt": true,
+      "en": "The team was highly responsive, addressed all my questions and concerns clearly, and delivered the translated documentation in a timely manner.",
+      "zh": "团队回复很快，清楚地解答了我的所有问题和疑虑，还按时交付了译件。",
+      "es": "El equipo respondió con rapidez, resolvió todas mis dudas con claridad y entregó la documentación traducida a tiempo."
+    },
+    {
+      "name": "Manfredeau Valtrain",
+      "office": "boston",
+      "image": "/images/testimonials/Manfredeau-Valtrain.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/117976866252803808299/reviews?hl=en-US",
+      "original": "en",
+      "excerpt": false,
+      "en": "I had documents translated from French to English using AET services. Very professional, fast, and great service!",
+      "zh": "我请 AET 帮我把文件从法语翻译成英语。很专业，速度快，服务也很好！",
+      "es": "Contraté a AET para traducir unos documentos del francés al inglés. ¡Un servicio excelente, muy profesional y rápido!"
+    },
+    {
+      "name": "izabeli nuhana",
+      "office": "miami",
+      "image": "/images/testimonials/izabeli-nuhana.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/117294316949746142041/reviews?hl=en-US",
+      "original": "en",
+      "excerpt": true,
+      "en": "I highly recommend American Education & Translation service, I got my translation in just 5 days, and the service was very nice and efficient!",
+      "zh": "我强烈推荐 American Education & Translation。我只用了五天就拿到了译件，服务周到，效率也很高！",
+      "es": "Recomiendo mucho a American Education & Translation. Recibí mi traducción en solo cinco días y el servicio fue muy amable y eficiente."
+    },
+    {
+      "name": "Chase Hatch",
+      "office": "boston",
+      "image": "/images/testimonials/Chase-Hatch.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/117414750108985333280/reviews?hl=en-US",
+      "original": "en",
+      "excerpt": true,
+      "en": "I reached out to American Education and Translation Services for help having a French Car Title Translated to English and I was thoroughly impressed with their professional, responsiveness, and how accurately and correctly they completed the translation.",
+      "zh": "我请 American Education and Translation Services 把一份法国车辆所有权证译成英语。他们的专业程度、响应速度和翻译的准确性都让我印象深刻。",
+      "es": "Contacté con American Education and Translation Services para traducir al inglés un título de propiedad de un vehículo francés. Me impresionaron su profesionalidad, su rapidez de respuesta y la precisión de la traducción."
+    },
+    {
+      "name": "Julia Sandoval",
+      "office": "boston",
+      "image": "/images/testimonials/Julia-Sandoval.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/101359168273430798442/reviews?hl=en-US",
+      "original": "en",
+      "excerpt": true,
+      "en": "Jennifer and the translating team were great, friendly, and fast. I needed a document within 2 days and i got it right on time!",
+      "zh": "Jennifer 和翻译团队非常棒，既友好又高效。我两天之内就要用到一份文件，结果准时收到了！",
+      "es": "Jennifer y el equipo de traducción fueron estupendos, amables y rápidos. Necesitaba un documento en dos días y lo recibí justo a tiempo."
+    },
+    {
+      "name": "Thomas Darsney",
+      "office": "boston",
+      "image": "/images/testimonials/Thomas-Darsney.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/111125421214943539855/reviews?hl=en-US",
+      "original": "en",
+      "excerpt": true,
+      "en": "Because I’m getting married in Turkey I needed a translation and certification of English to Turkish. The first company I reached out to was over priced and then I found AET Services.",
+      "zh": "因为要在土耳其结婚，我需要一份英语译土耳其语的认证翻译。我最先联系的公司报价太高，之后我找到了 AET。",
+      "es": "Como voy a casarme en Turquía, necesitaba una traducción certificada del inglés al turco. La primera empresa que contacté cobraba demasiado y entonces encontré a AET."
+    },
+    {
+      "name": "Wanrun Lin",
+      "office": "boston",
+      "image": "/images/testimonials/Wanrun-Lin.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/110528368146725435861/reviews?hl=en-US",
+      "original": "en",
+      "excerpt": true,
+      "en": "I had more than 15 of my certificates translated by this company. The staff were kind, professional, and efficient, and the translated documents were excellent.",
+      "zh": "我在这家公司翻译了 15 份以上的证书。工作人员亲切、专业、效率高，译件质量也很出色。",
+      "es": "Esta empresa me tradujo más de 15 certificados. El personal fue amable, profesional y eficiente, y las traducciones fueron excelentes."
+    },
+    {
+      "name": "Jiayi Lu",
+      "office": "boston",
+      "image": "/images/testimonials/Jiayi-Lu.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/109196310521639720172/reviews?hl=en-US",
+      "original": "en",
+      "excerpt": false,
+      "en": "Get my Chinese driver’s license translated today and they work super efficient and professional. Will come again if needed.",
+      "zh": "今天找他们翻译了我的中国驾照，效率特别高，也很专业。有需要还会再来。",
+      "es": "Hoy me tradujeron la licencia de conducir china. Trabajan con mucha eficiencia y profesionalidad. Volveré si lo necesito."
+    }
+  ],
+  "interpretation": [
+    {
+      "name": "Hal",
+      "office": "boston",
+      "image": "/images/testimonials/Hal.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/100195106542454110959/reviews?hl=en-US",
+      "original": "en",
+      "excerpt": true,
+      "en": "I used AET's interpreter service for a family green card in-person interview (Mandarin/English). Jennifer is absolutely a pleasure to work with.",
+      "zh": "我在亲属移民绿卡面试时使用了 AET 的中英口译服务。和 Jennifer 合作非常愉快。",
+      "es": "Utilicé el servicio de interpretación de AET en mandarín e inglés para una entrevista presencial de residencia por motivos familiares. Fue un placer trabajar con Jennifer."
+    },
+    {
+      "name": "Catherina Wang",
+      "office": "miami",
+      "image": "/images/testimonials/Catherina-Wang.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/101030137763902487790/reviews?hl=en-US",
+      "original": "en",
+      "excerpt": false,
+      "en": "The interpreter was very professional and gave the accurate translation during we visited the doctor. We appreciate it.",
+      "zh": "去看医生时，口译员非常专业，翻译也很准确。我们很感谢。",
+      "es": "Durante la consulta médica, el servicio de interpretación fue muy profesional y preciso. Lo agradecemos."
+    },
+    {
+      "name": "Ella yu",
+      "office": "la",
+      "image": "/images/testimonials/Ella-yu.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/105426901960788423551/reviews?hl=en-US",
+      "original": "zh",
+      "excerpt": false,
+      "en": "The interpretation was very professional and accurate. I’m very satisfied and hope we can work together again.",
+      "zh": "口译很专业 且准确 ， 很满意。 下次有机会继续合作。",
+      "es": "La interpretación fue muy profesional y precisa. Me encantó el servicio. Espero que volvamos a trabajar juntos."
+    },
+    {
+      "name": "廖敬月",
+      "office": "boston",
+      "image": "/images/testimonials/Liao-Jingyue.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/101074525433405434560/reviews?hl=en-US",
+      "original": "zh",
+      "excerpt": false,
+      "en": "The interpreter helped us get through our interview and obtain our green cards. The service was excellent, the staff were friendly and welcoming, and the interpretation was clear and fluent. The price was reasonable. A great experience. I recommend them.",
+      "zh": "上次口译服务让我们顺利通过面试拿到了绿卡 服务非常到位 服务人员态度很好很热情 翻译的很清晰伶俐 价格合理 非常的不错的体验 推荐",
+      "es": "La interpretación nos ayudó a superar la entrevista y obtener la residencia permanente. El servicio fue excelente, el personal muy amable y la interpretación clara y ágil. El precio fue razonable. ¡Una experiencia muy buena, los recomiendo!"
+    },
+    {
+      "name": "Amanda Chitolie",
+      "office": "miami",
+      "image": "/images/testimonials/Amanda-Chitolie.png",
+      "reviewUrl": "https://www.google.com/maps/contrib/112668756598671466228/reviews?hl=en-US",
+      "original": "en",
+      "excerpt": true,
+      "en": "I definitely recommend using this institution's expertise in getting all of your foreign academic evaluation, translations/interpretations needs",
+      "zh": "如果需要海外学历评估、笔译或口译，我非常推荐这家机构的专业服务。",
+      "es": "Sin duda recomiendo los servicios profesionales de esta institución para la evaluación de credenciales extranjeras, la traducción y la interpretación."
+    }
+  ]
+}

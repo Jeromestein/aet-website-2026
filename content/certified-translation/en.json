@@ -16,6 +16,10 @@
       "label": "Why choose AET?"
     },
     {
+      "id": "testimonials",
+      "label": "Client reviews"
+    },
+    {
       "id": "price",
       "label": "Common documents price"
     },
@@ -69,6 +73,9 @@
         "html": "Finish most documents in 3 business days <br/><a href=\"/#stories\">Satisfied customers</a>"
       }
     ]
+  },
+  "reviews": {
+    "title": "What Our Translation Clients Say"
   },
   "fees": {
     "title": "Estimated Pricing for Common Documents",

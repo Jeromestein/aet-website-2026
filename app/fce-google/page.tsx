@@ -51,7 +51,7 @@ const steps = [
   ['Upload Your Documents', 'Drag and drop files on your status page.'],
 ];
 
-// Verbatim excerpts from the homepage testimonials in components/testimonials.json.
+// Historical homepage excerpts used by this standalone campaign.
 const testimonials = [
   ['xiao h', 'The evaluation was excellent and completed in less than a week.'],
   ['Andrew Ryan', 'They gave me an honest projection of the timeline and proceeded to make sure I had the best chance to receive it - and I did!'],

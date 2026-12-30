@@ -14,6 +14,7 @@ import { ApplyNowLink, HomeAction } from "@/components/ui/home-action";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { ContactUsLink } from "@/components/ui/contact-us-link";
 import { TestimonialCarousel } from "@/components/testimonial-carousel";
+import { getTestimonials } from "@/lib/testimonials";
 import { SiteFooter } from "@/components/site-footer";
 import { CardRail } from "@/components/card-rail";
 import { InstitutionCarousel } from "@/components/institution-carousel";
@@ -234,7 +235,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <FaqAccordion items={faqs} />
           </div>
         </section>
-        <TestimonialCarousel id="stories" />
+        <TestimonialCarousel id="stories" reviews={getTestimonials(locale, "mixed")} />
       </main>
       <SiteFooter />
     </>

@@ -16,6 +16,10 @@
       "label": "¿Por qué elegir AET?"
     },
     {
+      "id": "testimonials",
+      "label": "Opiniones"
+    },
+    {
       "id": "price",
       "label": "Precios de documentos comunes"
     },
@@ -69,6 +73,9 @@
         "html": "La mayoría de los documentos se completan en 3 días laborables <br/><a href=\"/#stories\">Clientes satisfechos</a>"
       }
     ]
+  },
+  "reviews": {
+    "title": "Opiniones sobre nuestras traducciones"
   },
   "fees": {
     "title": "Precios Estimados para Documentos Comunes",

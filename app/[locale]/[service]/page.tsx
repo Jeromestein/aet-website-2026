@@ -17,6 +17,8 @@ import { ServicePage, ServiceCopy } from '@/components/service/service-page';
 import { ShippingOptions } from '@/components/pricing/shipping-options';
 import { PricingTable } from '@/components/pricing/pricing-table';
 import { InstitutionCarousel } from '@/components/institution-carousel';
+import { TestimonialCarousel } from '@/components/testimonial-carousel';
+import { getTestimonials } from '@/lib/testimonials';
 import { CardRail } from '@/components/card-rail';
 import { BenefitCard } from '@/components/benefit-card';
 import styles from '@/components/service/service-page.module.css';
@@ -83,13 +85,18 @@ export default async function OtherServicePage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations();
   const { content, hasLocaleContent } = getOtherServiceContent(service, locale);
+  const reviewGroup = service === 'interpretation' ? 'interpretation'
+    : service === 'general-translation' || service === 'technical-translation' ? 'translation' : null;
   const sections = content.sections.filter(section => section.id !== 'blog-list' || service === 'expert-opinion-letters');
+  const nav = sections.map(({ id, title }) => ({ id, label: title }));
+  if (service === 'visa-service') nav.push({ id: 'price', label: t('pricing.title') });
+  if (reviewGroup) nav.push({ id: 'testimonials', label: t('home.testimonials.title') });
   const actionId = service === 'visa-service' ? 'apply' : service === 'interpretation' ? 'area' : service === 'expert-opinion-letters' ? 'steps' : service === 'general-translation' ? 'price' : 'sign';
   const action = service === 'technical-translation' ? { label: content.sections.find(section => section.id === 'apply')!.title, href: 'mailto:tech@americantranslationservice.com' }
     : { label: content.sections.find(section => section.id === actionId)?.title ?? t('home.contact'), href: `#${actionId}` };
 
   return <ServicePage path={`/${service}`} locale={locale} title={content.title} titleLang={hasLocaleContent ? undefined : 'en'} label={t(`navigation.${serviceLabels[service]}`)}
-    nav={[...sections.map(({ id, title }) => ({ id, label: title })), ...(service === 'visa-service' ? [{ id: 'price', label: t('pricing.title') }] : [])]}
+    nav={nav}
     actions={[action, { contact: true }]}>
     <ServiceStructuredData service={service} locale={locale} />
     {!hasLocaleContent && <p className={styles.languageNotice} lang="es">El contenido de este servicio está disponible en inglés; la traducción al español aún no está disponible.</p>}
@@ -102,6 +109,7 @@ export default async function OtherServicePage({ params }: Props) {
       : <section key={section.id} id={section.id} className={styles.section} aria-labelledby={`${section.id}-title`}>
         <h2 id={`${section.id}-title`}>{locale === 'en' ? section.englishHeading ?? section.title : section.title}</h2><SectionContent service={service} section={section} />
       </section>)}</div>
+    {reviewGroup && <TestimonialCarousel id="testimonials" variant="embedded" reviews={getTestimonials(locale, reviewGroup)} />}
     {service === 'visa-service' && <section id="price" className={styles.section} aria-labelledby="visa-price-title"><h2 id="visa-price-title">{t('pricing.title')}</h2><VisaPricing /></section>}
   </ServicePage>;
 }

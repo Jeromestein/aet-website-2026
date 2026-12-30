@@ -253,15 +253,13 @@ preserves migration history and acceptance evidence.
 - [x] Verify shared rail controls locally on mobile and desktop. Check disabled
   card arrows at both ends, testimonial keyboard wraparound and live range labels,
   keyboard navigation, native scrolling and reduced motion.
-- [x] Share 12 homepage reviews with Credential Evaluation and About.
-  Keep the five legacy cards and verify the seven Google excerpts, original
-  avatars, source citations and translations. Check the single Google reviews
-  link in the header, opening pair, Google wordmark and screen-reader-only
+- [x] Share the 12-card carousel across Home, About, Evaluation and language services.
+  Verify original author, source office, text, photo and localized copy.
+  Check the single Google reviews link in the header, opening pair, Google wordmark and screen-reader-only
   counter on desktop and mobile. Verify untinted GlassCards, equal heights,
   compact spacing without an arrow row, horizontal scrolling and keyboard wraparound.
   Check the half-card desktop preview, the final pair, the smaller mobile preview
-  and the circular avatars without white borders. Verify that zaldy magpayo
-  appears third and xiao h third from the end across all three languages.
+  and circular avatars without white borders. Check the selected mix in all three languages.
   Verify both page indexes, desktop and mobile layouts, localized links to
   `#stories` and `#testimonials` when changing languages, and the About careers link.
 - [x] Reuse the Status ID field and lookup button on Documents. Verify all three
@@ -291,6 +289,9 @@ preserves migration history and acceptance evidence.
 - [x] Verify the three credentials below the Certified Translation hero,
   their source links and narrow-screen layout. Keep all five facts on the
   Google Ads page.
+- [x] Verify twelve undated translation reviews on Certified, General and Technical
+  Translation. Check Interpretation's five related entries before the seven
+  translation cards and preserve its client list.
 - [x] Check [shared glass controls](archive/liquid-glass-2026-12-29.md) locally on
   desktop and mobile, including form validation, date wheels, popup selection,
   mock submission recovery and rendering fallbacks.

@@ -11,10 +11,12 @@ import { ServicePage, ServiceCopy as Copy } from '@/components/service/service-p
 import { CardRail } from '@/components/card-rail';
 import { BenefitCard } from '@/components/benefit-card';
 import { TrustBar } from '@/components/trust-bar';
+import { TestimonialCarousel } from '@/components/testimonial-carousel';
 import { FaqAccordion } from '@/components/faq-accordion';
 import { ShippingOptions } from '@/components/pricing/shipping-options';
 import { PricingTable } from '@/components/pricing/pricing-table';
 import { certifiedTranslationContent } from '@/lib/certified-translation';
+import { getTestimonials } from '@/lib/testimonials';
 import { getOffice, phoneHref } from '@/lib/contact';
 import { organizationFacts } from '@/lib/organization';
 import { certifiedTranslation } from '@/lib/pricing';
@@ -80,6 +82,8 @@ export default async function CertifiedTranslationPage({ params }: Props) {
         return <BenefitCard data-rail-card key={card.title} title={card.title} visual={<Icon aria-hidden="true" />}><Copy html={card.html} /></BenefitCard>;
       })}</CardRail>
     </section>
+    <TestimonialCarousel id="testimonials" variant="embedded" title={c.reviews.title}
+      reviews={getTestimonials(locale, 'translation')} />
     <section id="price" className={styles.section} aria-labelledby="price-title">
       <h2 id="price-title">{c.fees.title}</h2>
       <PricingTable rates={certifiedTranslation} caption={c.fees.title} />

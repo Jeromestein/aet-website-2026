@@ -29,9 +29,9 @@
       "html": "<img alt=\"service area\" loading=\"lazy\" src=\"/services/interpretation/service_area.png\"/> <p>\n            1. 找出哪个办公室为您的所需城市提供服务。联系\n            <a href=\"/contact#boston\" rel=\"noopener noreferrer\" target=\"_blank\">波士顿办公室</a>\n            或\n            <a href=\"/contact#nyc\" rel=\"noopener noreferrer\" target=\"_blank\">纽约办公室</a>\n            处理蓝色标记的城市（波士顿、纽约、华盛顿特区、费城、巴尔的摩、西雅图、芝加哥等）；联系\n            <a href=\"/contact#miami\" rel=\"noopener noreferrer\" target=\"_blank\">迈阿密办公室</a>\n            处理黑色标记的城市（迈阿密、旧金山、洛杉矶、圣迭戈、达拉斯、奥斯汀、休斯顿等）。<br/><br/>2.\n            向办公室发送电子邮件，包括：您的联系信息；所需的服务、时间和地点；需要多少口译员以及需要什么经验水平。\n            <br/><br/>3. 申请流程：提交申请 → 获取报价 → 预付款 →\n            在约定的时间范围内根据所需的时间、地点、数量和口译员水平安排口译员 →\n            如果安排成功，将提供口译员信息；如果安排不成功，将全额退款。\n          </p>"
     },
     {
-      "id": "testimonials",
-      "title": "客户反馈",
-      "html": "<p>\n        \"你们绝对是最棒的。感谢你们在这么短的通知时间内让自己可用，我欣赏你们的职业精神和对项目的理解。你们一直是，并且将继续是一个宝贵的资产。\"\n        ——Pacific Group的Mike\n        <br/><br/>\n        \"非常感谢你们的努力和提供的帮助。你们非常负责任和友好。多亏了你们提供的高质量口译服务，我们实现了我们的商业目标。\"\n        ——Yu先生\n      </p> <br/> <br/> <p>以下显示了AET的一些客户</p> <img alt=\"client list\" loading=\"lazy\" src=\"/services/interpretation/client_list.png\"/>"
+      "id": "clients",
+      "title": "部分口译客户",
+      "html": "<img alt=\"口译客户名单\" loading=\"lazy\" src=\"/services/interpretation/client_list.png\"/>"
     }
   ]
 }

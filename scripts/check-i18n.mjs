@@ -30,7 +30,11 @@ for (const locale of ["en", "zh", "es"]) {
   console.log(`${locale}: ${Object.keys(flat).length} complete, valid messages`);
 }
 const reviews = await read("../components/testimonials.json");
-reviews.forEach((review, index) => {
-  assert.equal(english.home.testimonials.reviews[index], review.paragraphs.join("\n\n"), `Review ${index}: original English changed`);
-});
-console.log("Original English reviews preserved.");
+for (const [category, cards] of Object.entries(reviews)) {
+  for (const card of cards) {
+    for (const locale of ["en", "zh", "es"]) {
+      assert.ok(card[locale]?.trim(), `${category}: ${card.name} is missing ${locale} text`);
+    }
+  }
+}
+console.log("All testimonial translations present.");

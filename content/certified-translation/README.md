@@ -7,6 +7,9 @@ Imported September 29, 2026 from the local legacy website at
 - `zh.json`: `e-notarized-content-zh.html` and `e-notarized-zh.php` metadata.
 - `es.json`: `e-notarized-content-es.html` and `e-notarized-es.php` metadata.
 
+The shared carousel uses twelve undated [translation reviews](../../components/testimonials.json)
+with the original Google profile images. The page retains its localized heading.
+
 Definitions, formats, uses, benefits, application instructions, coverage, languages,
 and all four FAQ answers retain each source's wording after whitespace and markup
 normalization. Source statements about acceptance, notarization, PDF/paper formats,

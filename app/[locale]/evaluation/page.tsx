@@ -13,6 +13,7 @@ import { ServicePage, ServiceCopy as Copy } from '@/components/service/service-p
 import { ProcessStory } from '@/components/scroll-stories';
 import { InstitutionCarousel } from '@/components/institution-carousel';
 import { TestimonialCarousel } from '@/components/testimonial-carousel';
+import { getTestimonials } from '@/lib/testimonials';
 import { CardRail } from '@/components/card-rail';
 import { BenefitCard } from '@/components/benefit-card';
 import { ApplyNowLink } from '@/components/ui/home-action';
@@ -176,7 +177,7 @@ export default async function EvaluationPage({ params }: Props) {
             </div>
             <Copy html={c.samples.contactHtml} />
           </section>
-          <TestimonialCarousel id="testimonials" variant="embedded" />
+          <TestimonialCarousel id="testimonials" variant="embedded" reviews={getTestimonials(locale, 'evaluation')} />
           <InstitutionCarousel id="partners" variant="embedded" title={c.partners.title} applicationHref={application} />
   </ServicePage>;
 }

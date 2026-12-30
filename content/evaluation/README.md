@@ -45,9 +45,8 @@ source asset; the owner marked it outdated and requested the homepage
 institution selection and shared carousel instead. This import does not reconcile historical
 claims or establish that external legacy pages will survive the domain migration.
 
-The evaluation page shares the [homepage reviews](../../components/testimonials.json)
-and their localized text in `messages/*.json`. The [recorded Google rating and source](../../ASSETS.md#client-testimonial-carousel--september-28-2026)
-apply to both placements.
+The evaluation page uses twelve [evaluation reviews](../../components/testimonials.json)
+with localized copy and the [recorded Google rating](../../ASSETS.md#client-testimonial-carousel--september-28-2026).
 
 ## English Google Ads page
 
@@ -69,6 +68,6 @@ buttons open the same form directly. Get a pre-evaluation opens the
 pre-evaluation form. Both follow the [public link setting](../../docs/development.md#application-domains-and-staff-urls).
 The page uses the standard site footer.
 
-Three [homepage testimonials](../../components/testimonials.json) are quoted
+Three historical homepage testimonials are quoted
 in part. The Google score and review link follow the [homepage source](../../ASSETS.md#client-testimonial-carousel--september-28-2026).
 The score is a recorded value. The page omits the placeholder review count.

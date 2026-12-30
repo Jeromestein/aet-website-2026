@@ -5,14 +5,19 @@ import { useEffect, useRef } from "react";
 import { organizationFacts } from "@/lib/organization";
 import { GlassCard } from "./liquid-glass/glass-card";
 import { RailControls } from "./rail-controls";
-import reviews from "./testimonials.json";
+import type { Testimonial } from "@/lib/testimonials";
 import styles from "./testimonial-carousel.module.css";
 
-type Props = { id: string; variant?: "home" | "embedded"; title?: string };
+type Props = {
+  id: string;
+  variant?: "home" | "embedded";
+  title?: string;
+  reviews: readonly Testimonial[];
+};
 
 const cardOptics = { frame: true, light: 0.45, refraction: 0.45, saturation: 1 };
 
-export function TestimonialCarousel({ id, variant = "home", title }: Props) {
+export function TestimonialCarousel({ id, variant = "home", title, reviews }: Props) {
   const t = useTranslations();
   const locale = useLocale();
   const section = useRef<HTMLElement>(null);
@@ -61,19 +66,15 @@ export function TestimonialCarousel({ id, variant = "home", title }: Props) {
             <GlassCard className={styles.card} surface="liquid" tint={0} blur={8} optics={cardOptics}>
               <div className={styles.person}>
                 <span className={styles.avatar}>
-                  <img src={review.image} width={48} height={48} alt="" loading="lazy" style={{ scale: review.avatarScale }} />
+                  <img src={review.image} width={48} height={48} alt="" loading="lazy" />
                 </span>
                 <div>
                   <h3>{review.name}</h3>
                   <span className={styles.stars} role="img" aria-label={t("home.testimonials.stars")}>★★★★★</span>
                 </div>
               </div>
-              <blockquote cite={review.reviewUrl}><p>{t(`home.testimonials.reviews.${index}`)}</p></blockquote>
-              {(review.reviewUrl || locale !== "en") && (
-                <p className={styles.reviewNote}>
-                  {review.reviewUrl ? t("home.testimonials.excerpt") : t("home.testimonials.translated")}
-                </p>
-              )}
+              <blockquote cite={review.reviewUrl}><p>{review.text}</p></blockquote>
+              {review.note && <p className={styles.reviewNote}>{t(`home.testimonials.${review.note}`)}</p>}
             </GlassCard>
           </article>
         ))}
