@@ -17,11 +17,11 @@
 .drawerFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding: 20px; border: 1px solid #e6edf3; border-radius: 8px; }
 .drawerFields i { width: 40%; height: 10px; }
 .drawerFields i + i { width: 76%; height: 14px; margin-top: 8px; }
-.columns, .record { display: grid; align-items: center; border-bottom: 1px solid var(--crm-border); }
+.columns, .record { display: grid; align-items: center; }
 @media (min-width: 761px) {
   .columns, .record { min-width: 1100px; grid-template-columns: 64px 110px 23% 1fr 1fr 13% 15%; }
   .columns > *, .record > * { margin-inline-start: 10px; }
-  .columns > :first-child, .record > :first-child { margin-inline-start: 4px; }
+  .columns > :first-child, .record > :first-child { margin-inline-start: 16px; }
 }
 .columns { height: 48px; }
 .columns i { height: 9px; width: 60%; }

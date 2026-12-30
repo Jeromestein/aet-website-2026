@@ -1,5 +1,7 @@
 .workspace {
-  --crm-bg: #f5f7fa;
+  --crm-list-muted: #506779;
+  --crm-row-hover: color-mix(in srgb, var(--action-blue) 5%, transparent);
+  --crm-cell-hover: color-mix(in srgb, var(--action-blue) 9%, transparent);
   --crm-text: #233c51;
   --crm-muted: #6c7b89;
   --crm-border: #e3e9ee;
@@ -102,22 +104,40 @@
 .recordsTable th:first-child { width: 64px; }
 .recordsTable th:nth-child(2) { width: 110px; }
 .recordsTable th:nth-child(4), .recordsTable th:nth-child(5) { width: auto; }
-.rowNumber { color: #6e8190; font-variant-numeric: tabular-nums; }
+.rowNumber { color: var(--crm-list-muted); font-variant-numeric: tabular-nums; }
 .table th { background: #f9fafc; color: #6b7e8d; font-weight: 600; letter-spacing: .7px; font-size: 12px; padding: 14px 10px; border-block: 1px solid #edf1f5; }
 .table th:first-child, .table td:first-child { padding-left: 18px; }
 .table th:last-child, .table td:last-child { padding-right: 18px; }
 .table td { padding: 20px 10px; border-bottom: 1px solid #eef1f4; font-size: 14px; }
 .table tbody tr:last-child td { border-bottom: 0; }
-.table tbody tr:hover { background: #fafcfe; }
-.recordsTable th {
-  background: var(--crm-bg);
-  color: #586f83;
-  border: 0;
-  box-shadow: inset 0 -1px var(--crm-border);
+.table:not(.recordsTable) tbody tr:hover { background: #fafcfe; }
+/* Clip the fixed page backdrop to the header so rows scroll behind it. */
+.recordsTable thead {
+  position: relative;
+  z-index: 1;
+  clip-path: inset(0);
+  background: Canvas;
 }
-.recordsTable td { border-bottom-color: var(--crm-border); }
-.recordsTable :is(th, td):first-child { padding-left: 4px; }
-.recordsTable :is(th, td):last-child { padding-right: 6px; }
+.recordsTable th {
+  background: transparent;
+  color: var(--crm-list-muted);
+  border: 0;
+}
+.recordsTable td { border: 0; }
+.recordsTable :is(th, td):first-child { padding-left: 16px; }
+.recordsTable :is(th, td):last-child { padding-right: 16px; }
+/* Anchor the highlight inside a cell so it doesn't generate an extra table column. */
+.clickableRow { position: relative; isolation: isolate; cursor: pointer; }
+.clickableRow > .rowNumber::before {
+  content: "";
+  position: absolute;
+  inset: 2px 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 16px;
+}
+.clickableRow:focus-visible { outline: none; }
+.clickableRow:focus-visible > .rowNumber::before { outline: 2px solid #36668a; outline-offset: -2px; }
 .clientCell { width: 100%; min-width: 0; display: flex; align-items: center; gap: 11px; text-align: left; padding: 0; }
 .clientCell strong { overflow-wrap: anywhere; font-size: 15px; font-weight: 600; color: #28465f; }
 .clientCell small { display: block; font-size: 12px; color: #6e8190; margin-top: 4px; letter-spacing: .3px; }
@@ -128,7 +148,20 @@
 .officeBadge[data-office="SF"] { background: #edf5f7; border-color: #d7e9ed; color: #3f7583; }
 .detailCell, .detailCellEmpty { display: block; width: 100%; text-align: left; padding: 6px 0; border-radius: 5px; }
 .detailCell { min-height: 48px; cursor: pointer; }
-.workspace .detailCell:hover, .workspace .detailCell:focus-visible { background: #edf4fa; box-shadow: 0 0 0 5px #edf4fa; }
+.recordsTable .detailCell {
+  width: calc(100% + 12px);
+  margin-inline: -6px;
+  padding-inline: 6px;
+  border-radius: 10px;
+}
+.workspace .detailCell:focus-visible { background-color: var(--crm-cell-hover); }
+@media (hover: hover) {
+  .clickableRow:hover > .rowNumber::before, .recordSummary:hover { background-color: var(--crm-row-hover); }
+  .workspace .detailCell:hover { background-color: var(--crm-cell-hover); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .clickableRow > .rowNumber::before, .recordSummary { transition: background-color 150ms ease; }
+}
 .detailCell .cellTitle { display: flex; align-items: baseline; gap: 6px; color: #2c618a; }
 .detailCell .cellTitle > svg { flex: none; align-self: flex-start; margin-top: 4px; color: #527998; }
 .detailCell .cellTitle > span { min-width: 0; overflow-wrap: anywhere; }
@@ -161,7 +194,11 @@
 .table .paymentPending .paymentDate { flex-basis: 100%; }
 .paymentPaid { color: #357a58; }
 .paymentPending { color: #92692e; }
-.updated { color: #506779; font-size: 13px !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.updated { color: var(--crm-list-muted); font-size: 13px !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.listMain :is(.cellHint, .paymentDate, .detailCellEmpty .cellTitle, .clientCell small) { color: var(--crm-list-muted); }
+.listMain .detailCell:is(:hover, :focus-visible) :is(.cellHint, .paymentDate) { color: #455c70; }
+.listMain .paymentPaid { color: #286442; }
+.listMain .paymentPending { color: #7a521f; }
 .pagination { padding: 18px 23px; border-top: 1px solid var(--crm-border); display: flex; justify-content: space-between; align-items: center; color: #8c9aa5; font-size: 12px; gap: 15px; }
 .pagination strong { color: #5f7587; font-weight: 600; }
 .pagination > div { display: flex; gap: 5px; }
@@ -348,20 +385,19 @@
   .selectWrap select { flex: 1; font-size: 14px; max-width: none; width: 100%; }
   .tableWrap { display: none; }
   .mobileCards { display: flex !important; flex-direction: column; }
-  .recordSummary { padding: 10px 5px 6px; border-bottom: 1px solid var(--crm-border); overflow-wrap: anywhere; cursor: pointer; }
-  .recordSummary:last-child { border-bottom: 0; }
+  .recordSummary { padding: 14px 5px 12px; border-radius: 16px; overflow-wrap: anywhere; cursor: pointer; }
   .recordHeader { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
   .recordHeader .recordName { min-height: 44px; padding: 0; text-align: left; color: var(--crm-text); font-size: 16px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
   .recordHeader .badge, .recordHeader time { justify-self: end; }
-  .recordId, .recordHeader time, .recordFooter > small { color: #617586; font-size: 12px; }
+  .recordId, .recordHeader time, .recordFooter > small { color: var(--crm-list-muted); font-size: 12px; }
   .recordId { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
   .recordId .officeBadge { width: auto; height: auto; padding: 0 5px; border-radius: 4px; font-size: 11px; line-height: 18px; }
   .recordDetails { display: grid; grid-template-columns: 65px minmax(0, 1fr); align-items: baseline; column-gap: 9px; margin: 9px 0 5px; }
-  .recordDetails dt { color: #617586; font-size: 12px; }
+  .recordDetails dt { color: var(--crm-list-muted); font-size: 12px; }
   .recordDetails dd { min-width: 0; margin: 0; }
   .recordDetails .detailCell { min-height: 44px; }
   .recordDetails .cellHint { margin: 1px 0 0; }
-  .recordFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 8px; border-top: 1px solid #edf1f4; }
+  .recordFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 8px; }
   .recordFooter .paymentTrigger { display: inline-flex; width: auto; min-height: 44px; align-items: center; flex-wrap: wrap; gap: 6px; }
   .recordFooter .paymentTrigger small { margin: 0; }
   .recordFooter .paymentTrigger small::before { content: '·'; color: #617586; margin-right: 3px; }
@@ -527,8 +563,7 @@
 .mobileCard > .completion { margin-top: 14px; }
 
 
-.clickableRow, .mobileCard { cursor: pointer; }
-.clickableRow:focus-visible { outline: 2px solid #36668a; outline-offset: -2px; }
+.mobileCard { cursor: pointer; }
 .drawer::backdrop { background: #263f542e; backdrop-filter: blur(2px); }
 .drawer .dialogInner { padding-top: 12px; }
 .drawer .dialogHeader { margin-bottom: 8px; }
@@ -588,23 +623,23 @@
 .workspace .panelButton { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border-radius: 8px; color: #466a88; cursor: pointer; }
 .workspace .panelButton:hover { color: var(--ink); }
 @media (min-width: 761px) {
-  .workspaceCollapsed.sidebar { width: 72px; padding-inline: 13px; }
+  .workspaceCollapsed.sidebar { width: 72px; padding-inline: 13px; background: rgb(255 255 255 / 58%); border: 0; }
   .workspaceCollapsed ~ .mainShell { margin-left: 72px; }
-  .workspaceCollapsed .sidebarHeader { gap: 6px; padding-block: 10px; }
+  .workspaceCollapsed .sidebarHeader { gap: 6px; padding-block: 10px; border: 0; }
   .workspaceCollapsed .brand img { width: 40px; }
   .workspaceCollapsed .navLabel, .workspaceCollapsed .nav span,
   .workspaceCollapsed .previewIcon,
   .workspaceCollapsed .previewCard strong, .workspaceCollapsed .previewCard p,
   .workspaceCollapsed .previewCard button span, .workspaceCollapsed .websiteLink span, .workspaceCollapsed .refreshButton span,
   .workspaceCollapsed .profile > div { display: none; }
-  .workspaceCollapsed .nav { gap: 8px; padding-block: 14px; border-bottom: 1px solid var(--crm-border); }
+  .workspaceCollapsed .nav { gap: 8px; padding-block: 14px; }
   .workspaceCollapsed .nav button, .workspaceCollapsed .nav a { justify-content: center; width: 44px; min-height: 44px; padding: 0; }
   .workspaceCollapsed .sidebarBottom { padding-top: 24px; }
   .workspaceCollapsed .previewCard { padding: 0; background: none; border: 0; }
   .workspaceCollapsed .previewCard button { justify-content: center; width: 44px; min-height: 44px; border-radius: 7px; }
   .workspaceCollapsed .previewCard button:hover { background: #eaf2f8; }
   .workspaceCollapsed :is(.refreshButton, .websiteLink) { justify-content: center; width: 44px; padding: 0; }
-  .workspaceCollapsed .profile { flex-direction: column; padding-block: 16px; gap: 8px; }
+  .workspaceCollapsed .profile { flex-direction: column; padding-block: 16px; gap: 8px; border: 0; }
   .workspaceCollapsed .profile > button { width: 44px; min-height: 44px; }
 }
 
@@ -679,7 +714,7 @@
   .listMain .tableWrap, .listMain .empty { flex: 1; min-height: 0; overflow: auto; }
   .listMain .tableWrap { scroll-padding-top: 48px; }
   .listMain .tableWrap:focus-visible { outline: 2px solid #507fa6; outline-offset: -2px; }
-  .listMain .table th { position: sticky; top: 0; z-index: 1; }
+  .listMain .recordsTable thead { position: sticky; top: 0; }
 }
 @media (min-width: 761px) and (max-width: 1000px) {
   .listToolbar {

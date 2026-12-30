@@ -184,9 +184,11 @@ Desktop and phone checks with mock records preserved the layouts, keyboard
 focus and read-only behavior.
 Desktop and phone checks covered a historical record in local CRM and the five
 tabs with sample data. The connected local Test list remains unavailable.
-Applications and Pre-Evaluation use 20-case scroll batches and render around
-the visible range. The local list and loading skeleton share the workspace
-background on desktop and mobile, with thin dividers between cases.
+All three application lists use 20-case scroll batches and render around
+the visible range. The lists and loading skeleton share the workspace gradient
+and use spacing between records on desktop and mobile. The desktop header
+stays aligned with the gradient while scrolling. Rounded highlights distinguish
+the hovered row and its Education, Service and Payment shortcuts.
 The desktop list shows full application IDs below each name and keeps dates
 on one line. The [December 21 Production comparison](archive/crm-parity-2026-12-21.md)
 matched 40 consecutive Miami cases across the first two batches. Production

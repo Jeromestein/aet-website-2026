@@ -132,6 +132,9 @@ preserves migration history and acceptance evidence.
   restoring the default scale on desktop and mobile.
 - [x] Separate All Applications, Credential Evaluation and Pre-Evaluation in both
   navigation layouts. Restrict CRM Test to the tech account on the page and APIs.
+- [x] Verify the shared CRM list on the workspace gradient locally. Check
+  sticky column alignment, rounded row and shortcut highlights, keyboard
+  focus and spacing between mobile records.
 - [ ] Reconcile local Test reads with the current Preview schema and verify that
   the authorized account can load the list without falling back to Live.
 - [x] Compare the 78 legacy table fields with the unified staff CRM. See the [field audit](crm-parity-checklist.md#crm-field-audit) and [source evidence](archive/crm-parity-2026-12-21.md#field-audit-evidence).

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { GlassSurfaceProvider } from "@/components/liquid-glass/glass-surface";
 import { ClarityTag } from "@/components/clarity-tag";
 import { SiteAnalytics } from "@/components/site-analytics";
+import { SiteAurora } from "@/components/site-aurora";
 import { OpenAiAdsPixel } from "@/components/openai-ads-pixel";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -38,7 +39,7 @@ export function SiteDocument({ children, locale }: { children: React.ReactNode; 
     <html lang={locale === "zh" ? "zh-Hans" : locale}>
       <head><ClarityTag /></head>
       <body>
-        <div className="site-aurora" aria-hidden="true"><span /><span /></div>
+        <SiteAurora />
         <NextIntlClientProvider>
           <GlassSurfaceProvider surface="liquid">{children}</GlassSurfaceProvider>
         </NextIntlClientProvider>

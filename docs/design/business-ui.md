@@ -291,9 +291,11 @@ mail remain English. Staff sign-in is separate.
 - Apply [Flat Content and Liquid Glass](README.md#flat-content-and-liquid-glass)
   to all three application lists. Place the table, stacked phone records
   and loading skeleton directly on the workspace background. Omit the outer
-  card, border, rounded corners and shadow. Give the sticky header the same
-  opaque background so scrolling rows stay hidden beneath it. Separate cases
-  with fine horizontal rules and keep row hover feedback subtle.
+  card, border, rounded corners and shadow. Keep the sticky header aligned
+  with the page gradient and hide scrolling rows beneath it. Separate cases
+  and desktop rail groups with spacing. On hover, tint the whole row with
+  translucent brand blue (5%, 16px radius) and give the targeted shortcut a
+  stronger tint (9%, 10px radius). Keep keyboard focus clearly outlined.
 - Use the floating `GlassTabBar` for All, Paid and Completed with icons above
   labels. Let the component draw the glass and animate selection. Use a navy
   pill for the selected filter and omit any enclosing capsule. Keep search

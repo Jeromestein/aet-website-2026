@@ -6,6 +6,7 @@ import { CheckCheck, PanelRight, Truck } from 'lucide-react';
 import { date, label, money, officeCodes, purposeLabel, type WorkspaceRow } from '@/lib/crm/contracts';
 import { dueLabel } from '@/lib/crm/due-amount';
 import { formatPaymentTime } from '@/lib/crm/paid-at';
+import { SiteAurora } from '@/components/site-aurora';
 import { ApplicationStatus, useLegacyCaption } from './application-status';
 import { OfficeBadge } from './ui';
 import CompletionProgress from './completion-progress';
@@ -313,6 +314,7 @@ export function ApplicationRecords({
         <thead>
           <tr>
             <th scope="col">
+              <SiteAurora />
               <span aria-hidden="true">#</span>
               <span className={s.srOnly}>Row number</span>
             </th>
