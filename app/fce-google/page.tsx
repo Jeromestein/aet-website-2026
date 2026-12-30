@@ -109,7 +109,7 @@ function Hero({ rush, standard }: { rush: string; standard: string }) {
     `Standard ${standard} · 24‑hour & same‑day rush`,
     'Certified translation of your documents, in-house',
   ];
-  return <section className={styles.hero}>
+  return <section className={styles.hero} data-phone-placement="hero">
     <div className={`${styles.wrap} ${styles.heroGrid}`}>
       <div className={styles.intro}>
         <p className={styles.eyebrow}>Foreign Credential Evaluation</p>
@@ -192,7 +192,7 @@ function OfficeCard({ west = false }: { west?: boolean }) {
   const office = west ? irvine : getOffice('miami');
   const { streetAddress, addressLocality, addressRegion, postalCode } = office.postalAddress;
   const hours = officeHours(office, 'en').replace('Mon. – Fri.', 'Mon–Fri').replace(/([EP])ST$/, '$1T');
-  return <article className={west ? styles.west : styles.east}>
+  return <article className={west ? styles.west : styles.east} data-phone-placement="office_card">
     <span>{west ? 'West' : 'East'} Coast</span>
     <h3>{west ? <>Los Angeles /<br /> Irvine, CA</> : 'Miami, FL — HQ'}</h3>
     <address>{streetAddress}<br />{addressLocality}, {addressRegion} {postalCode}</address>

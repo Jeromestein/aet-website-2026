@@ -27,7 +27,7 @@ export function OfficeQuote({ office, content, locale, action, titleId }: Pick<P
 }) {
   const { id, phones: [phone], emails: [email] } = office;
   const href = `mailto:${email}?subject=${encodeURIComponent(action.subject)}`;
-  return <article className={styles.quote} aria-labelledby={titleId}>
+  return <article className={styles.quote} aria-labelledby={titleId} data-phone-office={id}>
     <h3 id={titleId}>
       <a href={contactPath(locale, id)} title={content.labels.officeDetails}>
         {officeName(id, content)}<ArrowRight size={18} aria-hidden="true" />
@@ -80,7 +80,7 @@ export function OfficeCard({ office, content, locale, expanded = false, wechatAc
   </>;
 
   if (expanded) {
-    return <article id={id} className={`${styles.office} ${styles.expanded}`} aria-labelledby={`${id}-title`}>
+    return <article id={id} className={`${styles.office} ${styles.expanded}`} aria-labelledby={`${id}-title`} data-phone-office={id}>
       <div className={styles.officeHead}><MapPin size={23} aria-hidden="true" /><h3 id={`${id}-title`}>{copy.title}</h3></div>
       {copy.visitNote && <p className={styles.visitNote}>{copy.visitNote}</p>}
       <dl className={styles.facts}>
@@ -100,7 +100,7 @@ export function OfficeCard({ office, content, locale, expanded = false, wechatAc
   }
 
   const name = officeName(id, content);
-  return <article className={styles.selected} aria-labelledby={`${id}-title`}>
+  return <article className={styles.selected} aria-labelledby={`${id}-title`} data-phone-office={id}>
     <div className={styles.summary} data-call-clearance="">
       <h3 id={`${id}-title`}>
         {office.slug ? <a href={officePath(locale, office)} title={labels.officeDetails}>

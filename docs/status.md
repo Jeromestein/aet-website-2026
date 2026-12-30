@@ -406,7 +406,9 @@ Production enables the gallery for staff. Preview keeps it closed. See
 Local code includes [GA4 measurement](development.md#analytics) for successful
 formal and preliminary applications, public phone clicks and verified live
 Stripe application payments. Payment reporting requires the server-side GA4
-secret and web stream cookies. Hosted delivery and Ads goal changes are pending.
+secret and web stream cookies. Local phone tracking distinguishes six button
+placements and covers public legal pages. Live receipt of the new placement
+parameter still needs verification after deployment.
 
 The [English landing page](../content/evaluation/README.md#english-google-ads-page)
 at `/fce-google/` has a dedicated header with an unlinked AET logo,

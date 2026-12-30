@@ -57,6 +57,32 @@ describe('GA4 public events', () => {
     ]);
   });
 
+  it.each([
+    ['/zh/privacy/', 'footer', '', 'floating', 'la'],
+    ['/es/terms', 'footer', '', 'footer', 'la'],
+    ['/certified-translation', 'header', '', 'hero', 'la'],
+    ['/fce-google/', '[data-phone-placement]', 'hero', 'hero', 'la'],
+    ['/fce-google/', '[data-phone-placement]', 'office_card', 'office_card', 'la'],
+    ['/contact', '[data-phone-office]', 'sf', 'office_card', 'sf'],
+    ['/zh/certified-translation', '[data-phone-office]', 'miami', 'office_card', 'la'],
+    ['/blog/guide', 'article', '', 'article', 'la'],
+    ['/es/application', '[data-phone-placement]', 'private', 'inline', 'la'],
+  ])('classifies a %s phone click inside %s (%s)', (path, selector, value, placement, office) => {
+    const browser = browserAt(path + '?applicationId=private#secret');
+    listenForPhoneClicks(window);
+    const handler = browser.addEventListener.mock.calls[0][1];
+    const link = {
+      getAttribute: (key: string) => key === 'href' ? 'tel:+19499547996' :
+        key === 'data-contact-action' && placement === 'floating' ? 'floating' : null,
+      closest: (query: string) => query === selector ? { getAttribute: () => value } : null,
+      hasAttribute: () => false,
+    };
+    handler({ button: 0, target: { closest: (query: string) => query === 'a[href]' ? link : null } });
+    expect(browser.gtag).toHaveBeenCalledExactlyOnceWith('event', 'phone_click', {
+      send_to: ga4Id, placement, office, page_location: origin + path, page_referrer: '',
+    });
+  });
+
   it('leaves native phone links alone and rechecks the page on every click', () => {
     const browser = browserAt('/fce-google/?gclid=private');
     const cleanup = listenForPhoneClicks(window);
@@ -66,15 +92,20 @@ describe('GA4 public events', () => {
     handler(event);
     handler({ ...event, defaultPrevented: true });
     handler({ ...event, button: 2 });
-    for (const path of ['/status', '/es/documents', '/admin/CRM', '/pay/secret', '/payment/result']) {
+    for (const path of [
+      '/status', '/zh/status/', '/es/documents', '/admin/CRM', '/pay/secret', '/payment',
+      '/es/payment/result', '/gpa-calculator', '/application/private', '/unknown',
+      'http://localhost:3021/contact', 'https://example.vercel.app/privacy',
+    ]) {
       browser.location = new URL(path, origin);
       handler(event);
     }
     browser.location = new URL('/contact', origin);
+    handler({ ...event, target: { closest: () => ({ ...link, hasAttribute: () => true }) } });
     link.getAttribute = () => 'mailto:test@example.invalid';
     handler(event);
     expect(browser.gtag).toHaveBeenCalledExactlyOnceWith('event', 'phone_click', {
-      send_to: ga4Id, office: 'la', page_location: origin + '/fce-google/', page_referrer: '',
+      send_to: ga4Id, office: 'la', placement: 'inline', page_location: origin + '/fce-google/', page_referrer: '',
     });
     expect(event.preventDefault).not.toHaveBeenCalled();
     cleanup();

@@ -444,10 +444,20 @@ The [GA4 browser events](../lib/ga4-browser.ts) use the same tag only on the
 production www and apex hosts. The form emits `evaluation_submitted` or
 `pre_evaluation_submitted` after a successful save, with a per-service session
 guard for retries. A restored receipt and visits to Status send neither event.
-`phone_click` measures a native phone link on marketing, application and
-`/fce-google/` pages. The office code describes the dial target, not a completed
-call. Blog contact intent remains separate. Do not add contact values, query
-strings or application identifiers to these events.
+
+`phone_click` measures clicks on native `tel:` links on public marketing,
+application, privacy, terms and `/fce-google/` pages. It excludes Status,
+documents, payment and staff routes. It cannot confirm a connected call.
+The `office` parameter identifies the dial target (`other` for unknown lines).
+An office card can distinguish LA from SF when both use the same line.
+The `placement` parameter distinguishes the floating button (`floating`),
+header or hero (`hero`), office cards (`office_card`), Blog article body
+(`article`), ordinary footer links (`footer`) and remaining links (`inline`).
+Use `data-phone-office` for shared office cards and `data-phone-placement`
+for special hero or office sections. The floating button takes precedence
+over its enclosing footer. Filter by `phone_click` for phone reports because
+authored Blog phone links also send `contact_us`. Keep contact values, query
+strings and application identifiers out of these events.
 
 For [application purchases](../lib/ga4-purchase.ts), configure `GA4_API_SECRET`
 only in the Production server environment. Use a Measurement Protocol secret for

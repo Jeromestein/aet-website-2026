@@ -56,7 +56,7 @@ export default async function ContactPage({ params }: Props) {
         <div id="bj">
           <OfficeCard office={getOffice('bj')} content={c} locale={locale} />
         </div>
-        <article id="other-contact" className={officeStyles.selected} aria-labelledby="taiyuan-title" data-call-clearance="">
+        <article id="other-contact" className={officeStyles.selected} aria-labelledby="taiyuan-title" data-phone-placement="office_card" data-call-clearance="">
           <div className={officeStyles.summary}><h3 id="taiyuan-title">{c.other.taiyuan}</h3></div>
           <dl className={officeStyles.contacts}>
             <div>
