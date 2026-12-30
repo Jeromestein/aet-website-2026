@@ -121,20 +121,24 @@ between figures/labels and keep explanations 16px. Widen cards instead of shrink
 
 ## Hero, imagery and service components
 
-- The Evaluation hero shares the homepage price and turnaround typography.
-  Place the diploma illustration to the right of the copy, moving it below
-  the pre-evaluation link at 760px and narrower. Keep the link directly
-  beneath the service actions.
-- Hero: three heading lines on wide desktops, natural smaller-screen wrapping;
+- **Service pages.** Follow the [Evaluation-based template](../service-page-template.md)
+  for [hero artwork and actions](../service-page-template.md#hero-and-right-hand-image),
+  [links without underlines](../service-page-template.md#links-without-underlines)
+  and [content surfaces](../service-page-template.md#content-glass-and-pricing).
+  Place the service illustration beside the text on desktop and below the actions
+  and help link on phones. Use Liquid Glass on the actions. Let the site gradient
+  show through the hero.
+- **Homepage portrait.** Use three heading lines on wide desktops and natural smaller-screen wrapping.
   Chinese uses two balanced lines. Copy may span 680px, supporting text 620px,
   with the desktop paragraph around 510px to avoid the portrait. Grow the section
   instead of shrinking text.
-- Keep the photo behind Hero copy on every viewport, person toward the right and
+- Keep the homepage photo behind the copy on every viewport, person toward the right and
   pale-blue gradient strongest behind text/actions. On phones, allow 24px above
   the rating and 52px below actions, 20–28px before the paragraph and 28–36px before
   buttons. No fixed mobile height or separate photo block beneath the copy.
 - Give hero buttons a minimum height of 54px on desktop and 50px on mobile.
-  Allow long translated text to wrap. Keep Apply Now orange with an edit icon.
+  Allow long translated text to wrap. Reuse the orange [Apply Now link](../../components/ui/home-action.tsx)
+  for the header wording and the same tinted glass treatment for a service-specific label.
 - Use the [shared contact button](../../components/ui/contact-us-link.tsx)
   for contact and quote actions. Use a blue glass pill with white text and a
   leading message icon. Use a phone icon for direct calls. Preserve each
@@ -154,16 +158,11 @@ between figures/labels and keep explanations 16px. Widen cards instead of shrink
   descriptions and follow the types with a goal-based report guide using the Pricing
   table layout and standard rates. Keep the receiving-organization reminder
   below the table.
-- On Evaluation, highlight the current index item, keep document requirements
-  on the page background and reserve fine rules for comparing rates and rows.
-  Use a blue glass link for full pricing and clear glass links for sample PDFs.
-  Keep Evaluation text links free of underlines. Use a light blue tint for
-  inline links and right arrows for the pre-evaluation prompt and article rows.
 - Use [ProcessStory](../../components/scroll-stories.tsx) for both the homepage
   and Evaluation. Both guides use a glass surface behind the numbered
   instructions. Round all four corners of each screenshot.
-  Below the pinned screenshot, center the
-  numbered caption and four dots. Highlight only the current step.
+  Below the pinned screenshot, center the numbered caption and four dots.
+  Highlight only the current step.
   The GlassLens tabs default to Online. Online explains
   contact and service → report and processing time → purpose and submission →
   Status upload. Email keeps three legacy steps, form PDF and office links.
@@ -192,9 +191,12 @@ between figures/labels and keep explanations 16px. Widen cards instead of shrink
 ## In-page navigation
 
 Service, Pricing and legal pages use the [shared section list](../../components/page-index.tsx).
-Use the Pricing style with an uppercase heading, thin row dividers and a visible
-inset keyboard focus outline. Keep two-digit numbers on the first line of each
-label. Indented service links skip numbering. Legal links stay unnumbered.
+Use an uppercase heading and a visible inset keyboard focus outline. On long
+service pages, follow the [tracked Evaluation index](../service-page-template.md#page-index-and-section-rhythm).
+Highlight the current location with pale blue glass and omit row dividers.
+Static lists such as Pricing can retain fine row dividers. Keep two-digit
+numbers on the first line of each main label. Indented service links skip
+numbering. Legal links stay unnumbered.
 
 Each page controls sticky positioning and mobile disclosure. At 1000px and below,
 service and Pricing pages show wrapping links without numbers or child entries.
