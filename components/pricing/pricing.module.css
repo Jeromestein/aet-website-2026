@@ -5,8 +5,7 @@
 .hero p { max-width: 720px; color: var(--muted); font-size: 18px; line-height: 1.8; }
 .heroBottom { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 32px; }
 .currency { font-size: 14px; font-weight: 600; }
-.layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 56px; padding-top: 64px; padding-bottom: 88px; align-items: start; }
-.index { position: sticky; top: 112px; padding: 22px 0; }
+.layout { --index-width: 230px; padding-top: 64px; padding-bottom: 88px; }
 .section { scroll-margin-top: 24px; margin-bottom: 72px; min-width: 0; }
 .sectionHeading h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.2; letter-spacing: -.03em; margin: 0 0 16px; }
 .sectionHeading p { color: var(--muted); line-height: 1.8; margin: 0 0 24px; }
@@ -60,10 +59,6 @@
   .tiers .price { font-size: 1.125rem; }
   .tiers td:last-child { margin-top: 4px; text-align: left; }
 }
-@media (max-width: 1000px) {
-  .layout { grid-template-columns: 1fr; gap: 36px; }
-  .index { position: static; padding: 0; }
-}
 @media (max-width: 600px) {
   .hero { padding: 32px 0 40px; }
   .breadcrumb { margin-bottom: 26px; }
@@ -84,7 +79,6 @@
 }
 
 /* Visa has separate service, price and qualification columns. */
-.section[id='visa'] { scroll-margin-top: 110px; }
 @media (min-width: 601px) {
   .visaGroup .table { table-layout: fixed; }
   .visaGroup .table tbody th { width: 40%; }

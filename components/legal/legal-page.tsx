@@ -8,7 +8,7 @@ import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { getLegalContent, type LegalDocument } from '@/lib/legal';
 import { Navigation } from '@/components/navigation';
-import { PageIndexHeading, PageIndexList } from '@/components/page-index';
+import { PageIndexLayout } from '@/components/page-index-layout';
 import { SiteFooter } from '@/components/site-footer';
 import styles from './legal-page.module.css';
 
@@ -31,7 +31,7 @@ export async function LegalPage({ document, params }: LegalPageProps & { documen
   const t = await getTranslations();
   const content = getLegalContent(document);
   const title = t(`footer.${document}`);
-  const index = <PageIndexList lang="en" items={content.sections.map(({ id, title }) => ({ id, label: title }))} />;
+  const items = content.sections.map(({ id, title }) => ({ id, label: title }));
 
   return <>
     <BreadcrumbStructuredData path={`/${document}`} locale={locale} title={title} />
@@ -42,26 +42,16 @@ export async function LegalPage({ document, params }: LegalPageProps & { documen
         <Breadcrumb locale={locale} title={title} className={styles.breadcrumb} />
         <h1>{title}</h1>
       </div></header>
-      <div className={`wrap ${styles.layout}`}>
-        <nav className={styles.desktopIndex} aria-label={t('pricing.onPage')}>
-          <PageIndexHeading>{t('pricing.onPage')}</PageIndexHeading>
-          {index}
-        </nav>
-        <div className={styles.content}>
-          <details className={styles.mobileIndex}>
-            <summary>{t('pricing.onPage')}</summary>
-            <nav aria-label={t('pricing.onPage')}>{index}</nav>
-          </details>
-          <article lang="en" aria-label={content.title}>
-            {content.sections.map(section => <section key={section.id} id={section.id}
-              className={styles.section} aria-labelledby={`${section.id}-title`}>
-              <h2 id={`${section.id}-title`}>{section.title}</h2>
-              {/* Only reviewed, checked-in legacy legal text is rendered here. */}
-              <div className={styles.copy} dangerouslySetInnerHTML={{ __html: section.html }} />
-            </section>)}
-          </article>
-        </div>
-      </div>
+      <PageIndexLayout className={styles.layout} label={t('pricing.onPage')} items={items} lang="en">
+        <article lang="en" aria-label={content.title}>
+          {content.sections.map(section => <section key={section.id} id={section.id}
+            className={styles.section} aria-labelledby={`${section.id}-title`}>
+            <h2 id={`${section.id}-title`}>{section.title}</h2>
+            {/* Only reviewed, checked-in legacy legal text is rendered here. */}
+            <div className={styles.copy} dangerouslySetInnerHTML={{ __html: section.html }} />
+          </section>)}
+        </article>
+      </PageIndexLayout>
     </main>
     <SiteFooter />
   </>;

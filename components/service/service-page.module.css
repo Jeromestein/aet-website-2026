@@ -34,11 +34,10 @@
 .actions :global(.button):not(:first-child) { border: 1px solid var(--action-blue); color: var(--action-blue); }
 .actions :global(.button):not(:first-child):hover { background: var(--action-blue); color: var(--surface); }
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-.layout { display: grid; grid-template-columns: 218px minmax(0, 1fr); gap: 64px; align-items: start; padding-top: 64px; padding-bottom: 88px; }
+.layout { padding-top: 64px; padding-bottom: 88px; }
 .afterHero + .layout { padding-top: clamp(32px, 3vw, 48px); }
-.index { position: sticky; top: 110px; }
 .content { min-width: 0; }
-.section { margin-bottom: 64px; scroll-margin-top: 110px; }
+.section { margin-bottom: 64px; scroll-margin-top: 16px; }
 .section h2, .disclosure > summary { font-size: clamp(27px, 3vw, 38px); line-height: 1.25; letter-spacing: -.025em; margin: 0 0 24px; }
 .copy { font-size: 16px; line-height: 1.85; overflow-wrap: anywhere; }
 .copy p { margin: 0 0 20px; }
@@ -59,7 +58,7 @@
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .section.reportTypes { margin-bottom: 40px; }
 /* The root already reserves the sticky header's height for anchor links. */
-.page[data-service-guide] .content :is(.section, [id="steps"], [id="testimonials"]) { scroll-margin-top: 16px; }
+.content :is([id="steps"], [id="testimonials"], [id="partners"]) { scroll-margin-top: 16px; }
 .compactCards { display: grid; grid-template-columns: repeat(var(--service-columns, 4), minmax(0, 1fr)); gap: 14px; }
 .compactCards > article { padding: clamp(14px, 1.3vw, 20px); border-radius: 18px; }
 .compactCards > article[id] { scroll-margin-top: 80px; }
@@ -69,7 +68,7 @@
 .compactCards > article p, .compactCards .copy { margin: 0; font-size: 14px; line-height: 1.6; color: var(--muted); }
 .compactCards .copy > a { display: inline; margin: 0; }
 @media (min-width: 1001px) and (max-width: 1199px) {
-  .layout:has(.reportTypes) { grid-template-columns: 180px minmax(0, 1fr); gap: 28px; }
+  .layout:has(.reportTypes) { --index-width: 180px; }
 }
 @media (min-width: 761px) {
   .compactCards > article { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 12px; }
@@ -98,7 +97,7 @@
 .comparison thead { background: var(--ink); color: white; }
 .rateGroup { margin: 28px 0; }
 .rateGroup h3 { margin: 0 0 14px; font-size: 19px; line-height: 1.5; font-weight: 500; }
-.disclosure { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 24px 0; scroll-margin-top: 110px; }
+.disclosure { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 24px 0; scroll-margin-top: 16px; }
 .disclosure > summary { cursor: pointer; font-size: 23px; margin: 0; padding: 6px 0; min-height: 44px; }
 .disclosure[open] > summary { margin-bottom: 28px; }
 [data-service-guide] .evaluationFees { margin-bottom: 20px; }
@@ -124,9 +123,9 @@
   --link-blue: #075fa6;
   --link-tint: #1676c414;
 
-  & :is(.breadcrumb, .afterActions, .content, .index) a { text-decoration: none; }
+  & :is(.breadcrumb, .afterActions, .content) a { text-decoration: none; }
   & :is(.breadcrumb, .afterActions) a,
-  & .content :where(.copy, p, li) a:not(.articles a, [data-glass-host]) {
+  & .content :where(.copy, p, li) a:not(.articles a, nav a, [data-glass-host]) {
     color: var(--link-blue);
     font-weight: 600;
     border-radius: 4px;
@@ -137,7 +136,7 @@
       background: #c7471d12;
     }
   }
-  & .content :where(.copy, p, li) a:not(.articles a, [data-glass-host]) {
+  & .content :where(.copy, p, li) a:not(.articles a, nav a, [data-glass-host]) {
     background: var(--link-tint);
     text-decoration: none;
   }
@@ -198,10 +197,6 @@
 @media (max-width: 760px) {
   .sampleLinks { flex-direction: column; }
   .sampleLinks a[data-glass-host] { width: 100%; padding-inline: 14px; }
-}
-@media (max-width: 1000px) {
-  .layout { grid-template-columns: 1fr; gap: 36px; }
-  .index { position: static; }
 }
 @media (max-width: 600px) {
   .hero { padding: 32px 0 40px; }
