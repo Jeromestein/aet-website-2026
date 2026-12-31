@@ -1,25 +1,42 @@
 # Service Page Template
 
-Use [Credential Evaluation](../app/%5Blocale%5D/evaluation/page.tsx) as the
-reference for new and existing AET service pages. **Put the service, outcome
-and next action first. Keep reading areas open. Use glass to distinguish
-actions, the current selection and groups people need to compare.**
+**Help visitors choose the right service and complete the next step.**
+Use [Credential Evaluation](../app/%5Blocale%5D/evaluation/page.tsx) for an
+application, [Certified Translation](../app/%5Blocale%5D/certified-translation/page.tsx)
+for a quote and [Contact](../app/%5Blocale%5D/contact/page.tsx) for an office
+lookup. Choose the closest task before choosing a layout.
 
 Start with [core design](design/README.md) and [website patterns](design/website.md).
 The measurements below describe the Evaluation layout. Adapt them to the
 content and verify the result. [Status](status.md) records completed checks.
 The [migration checklist](migration-checklist.md) owns route and launch scope.
 
-[Page structure](#page-composition) · [Hero and image](#hero-and-right-hand-image) ·
+[Conversion goals](#conversion-goals-by-page) · [Page structure](#page-composition) ·
+[Hero and image](#hero-and-right-hand-image) ·
 [Links](#links-without-underlines) · [Index](#page-index-and-section-rhythm) ·
 [Glass and pricing](#content-glass-and-pricing) · [Examples](#applying-the-pattern-to-another-page) ·
 [Components](#reusable-implementation) · [Mobile](#mobile-requirements) ·
-[Review checklist](#verification-and-delivery)
+[Measurement](#measuring-conversion) · [Review checklist](#verification-and-delivery)
+
+## Conversion goals by page
+
+Give each decision one primary action. A visitor who already knows what to
+order should be able to start immediately. A visitor who needs help should
+find the answer beside that action, without searching another page.
+
+| Page and visitor intent | Shortest useful path | What to count |
+| --- | --- | --- |
+| [Homepage](../app/%5Blocale%5D/page.tsx) · “Which service do I need?” | Send ready applicants straight to evaluation. Link each service row to the relevant report or page. Keep translation inquiries separate from applications. | Track service selection as an intermediate step. Assess completed applications and received quote requests separately. |
+| Credential Evaluation · “Which report will meet my goal?” | Show outcome, starting fee and turnaround. Offer Apply Now, a goal-based report comparison and a quieter pre-evaluation link for uncertain visitors. | Count successfully saved formal applications. Report pre-evaluations separately. |
+| Certified Translation · “What will this document cost?” | Header and hero lead to the three steps at `#apply`. At `#areas`, select an office and email a scan or photo for a quote. Keep a call option visible. | Count distinct quote requests received by an office when attribution is available. An opened email draft only indicates intent. |
+| Contact · “Who can help me?” | Start with brief instructions and `#offices`. Show the selected office’s hours and contact channels immediately. | Use confirmed inquiries or connected calls where available. Report phone clicks separately. |
+| [Standalone Payment](../app/%5Blocale%5D/payment/page.tsx) · “How do I pay my quote?” | Take visitors to the payment form. Keep the payee, amount, applicable fees and total visible at the decision. | Use reconciled payments. A provider redirect or return page alone cannot confirm payment. |
 
 ## Before editing a page
 
-1. Name the visitor's goal, the primary action and its **working destination**.
-   Decide what a visitor who is unsure should do instead.
+1. Write down the visitor's goal, the obstacle, one proposed change, the
+   **working destination** and how to tell whether the change helped.
+   Record the baseline and one outcome that should not get worse.
 2. Capture the existing desktop and mobile page. List its headings, anchors,
    links, prices and repeated claims. Keep, combine, move or remove each block
    according to the decision it helps the visitor make.
@@ -28,14 +45,19 @@ The [migration checklist](migration-checklist.md) owns route and launch scope.
    When two pages need the same behavior, put it in their shared component.
    Keep content, business rules and genuinely different layouts local.
 
+For example, a translation visitor who has picked Boston should be able to
+email that office directly. Test whether showing the recipient and quote
+action together increases received requests. Watch for inquiries sent to
+the wrong office. Keep the actual email visible for people without a mail app.
+
 ## Source and content authority
 
 - Read each locale's legacy content and wrapper before implementation. Preserve
   source prose, qualifications, samples, and real differences between locales.
 - Use [the pricing catalog](../lib/pricing.ts) for rates, turnaround and shipping,
   [contact records](../lib/contact.ts) for offices and `messages/*.json` for
-  translated interface text. Do not
-  copy stale prices into content JSON. Record replaced values in provenance notes.
+  translated interface text. Keep stale prices out of content JSON.
+  Record replaced values in provenance notes.
 - Apply owner-approved revisions ahead of legacy copy and audit suggestions.
   Preserve the original request alongside revised items in the CRO checklist.
   For example, the approved guide retains the four application screenshots.
@@ -50,6 +72,10 @@ The [migration checklist](migration-checklist.md) owns route and launch scope.
 Keep localized metadata, one H1, the shared header and footer, breadcrumbs,
 an introduction and a relevant action. Preserve useful legacy anchors.
 Choose the remaining sections by the questions visitors need answered.
+Repeat a primary action after a section resolves a real objection, such as
+the cost FAQ or the last application step. Remove adjacent duplicate prompts.
+If two paragraphs answer the same question, merge them. Move specialist
+articles and external resources below the decision they support.
 
 | Visitor question | Treatment | Evaluation example |
 | --- | --- | --- |
@@ -157,43 +183,80 @@ recipient requirements, rush cutoff, shipping terms and processing fees.
 
 ## Applying the pattern to another page
 
-| Page | Right-side visual | Action and content to adapt |
-| --- | --- | --- |
-| Certified Translation | A fictional birth certificate next to its matching English translation | Lead with a working quote or contact route. Show the approved pricing unit, formats, samples and actual ordering steps. Use a direct upload action only when available. |
-| Contact | A map of verified office locations | Lead to office selection or a working contact method. Keep city, phone, email and hours available as accessible text independently of the map. |
+Use a section only when it helps visitors make a choice or finish a task.
 
-These are design directions. Confirm each destination and claim before use.
-The existing Certified Translation office, email and payment instructions
-remain authoritative until the quote workflow changes. Never route translation
-or interpretation visitors to a credential evaluation application.
+- **“I know which report I need.”** Link each homepage service row directly
+  to its destination. Document and course reports go to `#document-by-document`
+  and `#course-by-course` on Evaluation. Expert Opinion Letters opens its own
+  localized page. Remove the generic “Learn More” link beneath these choices.
+- **“Can you handle my document?”** Show a representative deliverable. The
+  translation hero pairs a fictional birth certificate with its translation.
+  Put sample PDFs beside rates. Certified Translation prioritizes languages
+  from South Asia, the Philippines, South America and Africa. Group remaining
+  options by region so visitors can still find their language.
+- **“Can I trust this service?”** Choose evidence that answers that concern.
+  Use a single row of institution logos for the homepage, linked credentials
+  for Certified Translation and reviews about the selected service. Avoid
+  repeating the same claim in the hero, a benefits row and a second trust panel.
+  A logo alone cannot establish acceptance by a particular recipient.
+- **“What do I send?”** List what is needed, where it goes and what happens
+  next. For email quotes, explain the scan, approval and delivery steps.
+  Offer an upload action only when the service actually accepts online files.
+  Never send a translation or interpretation inquiry to the evaluation form.
+- **“Which office?”** Put the selector where the visitor needs it. Show
+  the phone, email and hours as text. Keep essential contacts and visit
+  restrictions visible. Reserve disclosures for secondary offices, shipping
+  details, uncommon options and FAQs.
 
 ## Reusable implementation
 
-**Check what is enabled on the target route.** `ServicePage` already supports
-the image, description, buttons and help link. Section tracking is currently
-enabled for `/evaluation` only. Several styles, including the transparent
-hero, link treatment and table tints, also use Evaluation-specific selectors.
-When adopting these on another page, share the relevant option or style
-and check both routes. Keep other service pages unchanged until reviewed.
+**Check the route before copying the layout.** Evaluation and Certified
+Translation use the tracked section index. Contact shares the guide styles
+with an empty `nav` and `actions`, a screen-reader H1 and a visible office
+selector. It needs no second hero illustration or quote button. Other
+`ServicePage` routes do not automatically opt in to tracked navigation.
+Check the route selector, supplied props and destination together.
 
 | Module | Usage |
 | --- | --- |
-| [ServicePage and ServiceCopy](../components/service/service-page.tsx) | Shared navigation, breadcrumb, footer and reviewed HTML. Supply `heroDescription`, `actions`, `afterActions`, `heroImage` and `nav` as needed. |
+| [ServicePage and ServiceCopy](../components/service/service-page.tsx) | Shared navigation, breadcrumb, footer and reviewed HTML. Supply `heroDescription`, `actions`, `afterActions`, `heroImage`, `afterHero` and `nav` as needed. |
 | [Service styles](../components/service/service-page.module.css) and [PageIndexList](../components/page-index.tsx) | Reuse the grid, anchor offsets and link states. Use `trackSection` for the current location and `mobileChips` for compact navigation. |
-| [HomeAction and ApplyNowLink](../components/ui/home-action.tsx) | Use `glass: true` in the service action for a custom application label. Use `ApplyNowLink` for the header wording. Use [publicApplicationHref](../lib/public-application.ts) for the correct locale and evaluation type. |
-| [ContactUsLink and ContactButton](../components/ui/contact-us-link.tsx) | Use `contact: true` for the shared contact action. Supply the correct label and URL for a quote. Preserve the native `tel:` link for calls. |
+| [HomeAction and ApplyNowLink](../components/ui/home-action.tsx) | Set `glass: true` on the primary hero action. Reuse its label and destination with `ApplyNowLink` elsewhere. Use [publicApplicationHref](../lib/public-application.ts) for the correct locale and evaluation type. Certified Translation supplies a quote label and `#apply` instead. |
+| [ContactUsLink and ContactButton](../components/ui/contact-us-link.tsx) | Set `contact: true` for a secondary contact action. For a direct call, give it a localized call label and the office’s native `tel:` link. |
 | [GlassButton](../components/liquid-glass/glass-button.tsx) | Use `asChild` with one real anchor for full pricing or samples. Reuse the [shared controls and fallbacks](../components/ui/README.md). |
 | [BenefitCard](../components/benefit-card.tsx) and [CardRail](../components/card-rail.tsx) | Use `variant="liquid"` on compact peer cards. Set `showControls={false}` on the rail for short, unordered options. |
 | [PricingTable](../components/pricing/pricing-table.tsx) and [FaqAccordion](../components/faq-accordion.tsx) | Follow [EvaluationFees](../components/pricing/evaluation-fees.tsx) for flat rate summaries. Keep unique IDs, localized answers and legacy anchors. Use `defaultOpen` when all answers should start expanded. |
-| [ProcessStory](../components/scroll-stories.tsx) | Shared by the homepage and Evaluation for the same application. Reuse its interaction patterns only where the workflow matches. |
-| [InstitutionCarousel](../components/institution-carousel.tsx) and [TestimonialCarousel](../components/testimonial-carousel.tsx) | Use approved, relevant institutions and reviews. For embedded testimonials, match the section ID to the index destination. |
+| [ProcessStory](../components/scroll-stories.tsx) | Use the default homepage layout at `#process` and `variant="embedded"` at `#steps` on Evaluation. Keep the Online and Email tabs stable as text wraps. Email retains the PDF, acceptance reminder and selected recipient. |
+| [InstitutionCarousel](../components/institution-carousel.tsx) and [TrustBar](../components/trust-bar.tsx) | Choose `variant="logos"` for the homepage logo row or `variant="credentials"` for the ATA, BBB and Google links below the translation hero. |
+| [TestimonialCarousel](../components/testimonial-carousel.tsx) and [getTestimonials](../lib/testimonials.ts) | Choose `mixed`, `evaluation` or `translation` for the relevant audience. Preserve attribution, excerpts and language labels. Match the embedded section ID to the index destination. |
+| [ShippingOptions](../components/pricing/shipping-options.tsx) | Share the disclosure and shipping data. Keep delivery choices visible beside the relevant service or fee. |
 
 Keep locale content in `content/<service>/{en,zh,es}.json` with a provenance README.
 Prefer optional components over a large configuration engine. Extract only when
 actual pages share behavior. Keep business workflows service-specific.
 When a legacy locale does not exist, use a visibly labeled source-language
-fallback and exclude that route from indexing until translated; do not invent
-legacy-localized prose.
+fallback and exclude that route from indexing until translated.
+
+### Office selection
+
+Use [OfficeMap](../components/offices/office-map.tsx) with
+[shared contact records](../lib/contact.ts). Choose the smallest version
+that completes the task. See [map layout and interactions](design/website.md#contact-office-map).
+
+| Variant | Use it for | Preserve |
+| --- | --- | --- |
+| `full` | Contact | Five city tabs, one selected office, full details and one Google map. Group Beijing and Taiyuan under Other Offices. Direct links reveal the requested details. |
+| `compact` | Homepage offices, About and Certified Translation quotes, plus Email application steps | Supply a unique `idPrefix` and localized `action` per instance. Update the hours, phone, email and draft recipient together. Link the office name to Contact. Keep the section URL and omit the Google embed. |
+| `single` | Individual office pages | Show the complete contact details without another selector. Pair them with a Google map for U.S. offices only. |
+
+The homepage has two independent selectors. A quote from Our Offices and an
+application from the Email tab need different subjects. Pass
+`service: "evaluation"` on the application action so Boston uses its
+evaluation line. Changing either selector must leave the other one intact.
+For [standalone payments](../content/payment/README.md), keep
+[`PaymentOfficeSelection`](../components/payment/office-selection.tsx) in
+charge of the payee and Zelle instructions. A marketing map cannot determine
+which office may collect a payment.
 
 ## Mobile requirements
 
@@ -202,31 +265,74 @@ of the available width per card, with a 16px gap and a hint of the next card.
 Keep native touch and keyboard scrolling. A single card stays full width.
 
 - **Options and benefits** use swipeable cards without arrows or counters.
-- **Ordered steps** retain their sequence numbers, 44px previous/next controls
+- **Online steps in ProcessStory** retain their sequence numbers, 44px previous/next controls
   and a counter. Keep the last action reachable. The Evaluation guide retains
   01–04 and uses four centered dots on desktop with only the current one bright.
-  Keep the numbered caption
-  below the fully rounded screenshot and the glass step card alongside it.
+  Keep the numbered caption below the fully rounded screenshot and the glass
+  step card alongside it.
   Short desktop windows and reduced motion show the image beside each step.
+- **Translation quotes** show the three short steps in order, stacked on
+  phones. Keep all three visible before the office selector.
 - **Sample downloads** stack at equal width. Long translated labels wrap.
 
-Continuous explanations, document requirements and Email instructions stay
-vertical. Price and shipping tables retain their responsive treatment.
+For the [localized application screenshots](../components/application-screenshots.ts),
+keep static imports, lazy loading and `sizes="auto, …"` with separate fallback
+widths for the homepage and the narrower service column. Keep `data-glass-skip`
+on the image wrapper to avoid fetching the largest image for a glass effect.
+Check that each step displays a decoded image in the selected language.
+
+Keep explanations, document requirements and Email instructions in reading
+order on phones. Price and shipping tables retain their responsive treatment.
 Comparison tables scroll within their container. FAQs use a vertical glass accordion
 with native disclosures before the controls load and without JavaScript.
 No page-wide horizontal overflow. Desktop layouts remain independent of rails.
+
+## Measuring conversion
+
+Choose one primary outcome for each change. For example, to assess formal
+applications from Evaluation, divide **sessions with a successful formal
+submission after viewing Evaluation** by **sessions that viewed Evaluation**.
+Count each session once on each side. Keep the same eligibility rules and
+time window. Report both counts alongside the percentage.
+
+Use the [analytics definitions](development.md#analytics) to decide what
+the available evidence can support.
+
+| Evidence | What it establishes | Limit |
+| --- | --- | --- |
+| `evaluation_submitted` or `pre_evaluation_submitted` | A successful form save for that service | Keep the two outcomes separate. A save does not establish payment. |
+| `phone_click` | A dial link was selected. Inspect `office` and `placement` to find the source. | Confirm answered calls separately. Count a Blog telephone click once. |
+| `contact_us` | An authored Blog button led toward Contact | This event covers those buttons only. For emailed quotes use confirmed, attributable inquiries. |
+| `purchase` | A supported live Stripe application payment reached its first verified paid state | Delivery is best effort. Reconcile against payment records. Standalone payments and manual transfers fall outside this event. |
+
+If the office cannot attribute a received inquiry to a page, report the
+available click rate as an **intent signal** and mark the inquiry rate unknown.
+Keep personal details, document data, query strings and application IDs out
+of event payloads. Local and Preview checks verify behavior. Verify event
+receipt separately on Production before drawing conclusions.
+
+Compare the same page, language, device and traffic source over comparable
+periods. Check for changes in campaigns, pricing or tracking. Use a controlled
+test when feasible. A before-and-after comparison alone cannot establish
+cause. If clicks rise while completed requests fall, check the destination,
+form errors and office routing before adding more buttons.
 
 ## Verification and delivery
 
 Copy these checks into the working checklist for each page. Record what was
 actually verified. Reuse the owner's server on port 3021 and the in-app browser.
 
+- [ ] **Goal.** Record the obstacle, proposed change, primary outcome,
+  denominator, baseline and one risk to monitor. Flag any measurement gap.
 - [ ] **Content.** Compare English, Chinese and Spanish with their sources.
   Verify qualifications, claims, pricing units, times and any approved exceptions.
 - [ ] **Hero.** See the offer and main action before the mobile image.
   Check image edges, alt text, loading, translated labels and button heights.
 - [ ] **Actions.** Follow the header, hero, in-page and closing links. Verify
   the destination, language, selected service, calls, files and legacy redirects.
+- [ ] **Office routing.** Switch offices by map and keyboard. Match the
+  displayed details to the phone link, email recipient, subject and map
+  where applicable. Test multiple selectors independently and reopen deep links.
 - [ ] **Index.** Click a link, open its hash directly, scroll both ways, then
   expand fees. Check the active item, sticky header clearance and keyboard focus.
 - [ ] **Links and surfaces.** Recognize links before hover. Test Tab and Enter,
@@ -238,7 +344,11 @@ actually verified. Reuse the owner's server on port 3021 and the in-app browser.
 - [ ] **Responsive behavior.** Check wide desktop, 1000px index and 760px hero
   transitions, 390px and 320px phones, 200% zoom and reduced motion.
   Verify language switching, no page-wide overflow and usable content without WebGL.
+  Check every localized step on a high-density display for missing or duplicate downloads.
 - [ ] **Shared changes.** Recheck the homepage and Evaluation when affected.
   Run `pnpm typecheck`, `pnpm check:i18n` and `git diff --check` for implementation
   changes. Skip local production builds. Update status, checklist and provenance
   with evidence. Commit or push only when asked.
+- [ ] **After release.** Check event receipt and duplicates. Compare the
+  outcome and risk against the baseline. Record whether to keep, revise or
+  retest the change, or whether the evidence is still insufficient.

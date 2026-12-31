@@ -9,7 +9,7 @@ page pattern below. These are requirements, not proof of implementation;
 | Homepage, navigation, Blog, institutions and motion | [Website patterns](website.md) |
 | Application forms, customer Status, pre-evaluation and CRM | [Business UI patterns](business-ui.md) |
 | Business email | [Email design](../email-templates.md#visual-design) |
-| Service page redesigns and new services | [Evaluation-based service template and review checklist](../service-page-template.md) |
+| Key page conversion and service redesigns | [Conversion goals](../service-page-template.md#conversion-goals-by-page), [component selection](../service-page-template.md#reusable-implementation) and [review checklist](../service-page-template.md#verification-and-delivery) |
 | Article writing | [Blog requirements](../blog-requirements.md) |
 | Source assets / configuration | [Asset provenance](../../ASSETS.md) / [Development](../development.md) |
 

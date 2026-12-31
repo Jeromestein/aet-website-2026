@@ -169,9 +169,11 @@ between figures/labels and keep explanations 16px. Widen cards instead of shrink
   buttons. No fixed mobile height or separate photo block beneath the copy.
 - Give hero buttons a minimum height of 54px on desktop and 50px on mobile.
   Allow long translated text to wrap. Reuse the orange [Apply Now link](../../components/ui/home-action.tsx)
-  for the header wording and the same tinted glass treatment for a service-specific label.
+  for a primary application or quote. On Certified Translation, give it the
+  localized quote label and point it to the quote steps at `#apply`. The
+  office selector then opens an email addressed to the chosen office.
 - Use the [shared contact button](../../components/ui/contact-us-link.tsx)
-  for contact and quote actions. Use a blue glass pill with white text and a
+  for secondary contact and call actions. Use a blue glass pill with white text and a
   leading message icon. Use a phone icon for direct calls. Preserve each
   action's wording and destination. Keep inline and navigation links as text.
 - Images: education, office and document-review scenes with natural color/subtle
