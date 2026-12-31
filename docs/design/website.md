@@ -105,8 +105,10 @@ Start Your Pre-Evaluation action without an arrow.
   dialog covers the page. Keep the accessible label and tooltip in sync with
   the office and phone number. Default to Irvine and switch to Boston for
   visitors identified in Boston or one of New York City's five boroughs.
-- On public information pages, place Ask Ava beside the phone when chat is
-  enabled. Move both controls together to avoid collisions. On activation, slide
+- When chat is enabled, place Ask Ava beside the phone on public information
+  pages and on Payment, Application and Status. On those three forms, use
+  the [compact stack or header slot](ava.md#small-screens) when the pair
+  would cover the form. Restore the controls when a menu closes. On activation, slide
   Ask Ava to the bottom center, then expand upward into a single glass panel.
   Keep the input anchored above the keyboard as the transcript grows. Merge
   the send button into the field while waiting. Respect reduced motion.

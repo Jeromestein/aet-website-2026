@@ -5,10 +5,29 @@ import { GET } from '@/app/api/call-office/route';
 import { callOffset } from '@/components/floating-call';
 import { SiteFooter } from '@/components/site-footer';
 import { getOffice, phoneHref } from '@/lib/contact';
+import { avaPageType } from '@/lib/public-pages';
+import { isAdsMarketingPage } from '@/lib/openai-ads';
 
 vi.mock('@/i18n/navigation', () => ({
   getPathname: ({ href }: { href: string }) => href,
 }));
+
+it.each(['', '/en', '/zh', '/es'])('allows customer help independently of ad tracking under "%s"', prefix => {
+  for (const page of ['/payment', '/application', '/status']) {
+    for (const suffix of ['', '/']) {
+      const path = prefix + page + suffix;
+      expect(avaPageType(path)).toBe('form');
+      expect(isAdsMarketingPage(path)).toBe(false);
+    }
+  }
+  for (const page of ['/', '/evaluation', '/contact', '/blog/article', '/offices/boston']) {
+    expect(avaPageType(prefix + page)).toBe('information');
+  }
+  for (const page of ['/payment/result', '/pay/token', '/application/success', '/status/private',
+    '/documents', '/admin/CRM', '/unknown']) {
+    expect(avaPageType(prefix + page)).toBeNull();
+  }
+});
 
 it.each([
   ['US', 'MA', 'Boston', 'boston'],

@@ -108,8 +108,14 @@ html:has(.call) {
   align-items: center;
   position: fixed;
   z-index: 30;
+  pointer-events: none;
   right: max(var(--call-inset), env(safe-area-inset-right));
   bottom: var(--call-bottom);
+}
+.dock > :is(button, .call) {
+  pointer-events: auto;
+  translate: 0 var(--dock-offset, 0px);
+  visibility: var(--dock-visibility, inherit);
 }
 
 .footer .call {
@@ -124,9 +130,48 @@ html:has(.call) {
 
 .footer .call svg { width: 24px; height: 24px; }
 .footer .call:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; border-radius: 50%; }
-.dock[data-obstructed]:not(:focus-within),
+.dock[data-obstructed]:not(:focus-within) { --dock-visibility: hidden; }
+
+/* Reserve room beside the application summary and the status guide.
+   The 1090px checkout already leaves this space. */
+@media (width > 1200px) {
+  html:has(.dock[data-ava-form]) { --ava-form-width: calc(100vw - 410px); }
+}
+@media (1200px < width <= 1600px) {
+  html:has(.dock[data-ava-form]) { --ava-form-width: max(1090px, 100vw - 240px); }
+  .footer .dock[data-ava-form] {
+    --call-size: 44px;
+    --gutter: calc((100vw - 1090px) / 2);
+    flex-direction: column;
+    right: clamp(6px, var(--gutter) / 8, 24px);
+  }
+  .dock[data-ava-form] > button[data-glass-host] {
+    width: clamp(44px, var(--gutter) * .75, 84px);
+    padding: 0;
+  }
+  .dock[data-ava-form] > button svg { width: min(72%, 52px); }
+}
+
+/* On full-width forms, keep Ava in the mobile header's reserved slot.
+   The phone can still yield to form controls and the summary below. */
+@media (max-width: 1200px) {
+  .footer .dock[data-ava-form] { z-index: 51; }
+  .dock[data-ava-form][data-obstructed] .call:not(:focus-visible) { visibility: hidden; }
+  .dock[data-ava-form] > button[data-glass-host] {
+    --call-size: 44px;
+    position: fixed;
+    top: 16px;
+    right: var(--ava-header-right);
+    width: var(--ava-header-width);
+    padding: 0;
+    translate: none;
+    visibility: inherit;
+  }
+}
+
+/* Closed glass menus can stay mounted with the hidden attribute. */
 .footer[inert] .dock,
-body:has([data-glass-popup], [data-glass-dialog], dialog[open]) .dock { visibility: hidden; }
+body:has([data-glass-popup]:not([hidden]), [data-glass-dialog]:not([hidden], dialog), dialog[open]) .dock { visibility: hidden; }
 
 @media (max-width: 1480px) {
   .bottom { padding-right: 48px; }

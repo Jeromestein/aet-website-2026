@@ -13,7 +13,7 @@ import zh from '@/messages/zh.json';
 const pathname = vi.hoisted(() => vi.fn());
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/application-release', () => ({ applicationsEnabled: () => true }));
-vi.mock('next/navigation', () => ({ useRouter: () => ({}) }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({}), usePathname: pathname }));
 vi.mock('@/i18n/navigation', () => ({
   usePathname: pathname,
   getPathname: ({ locale, href }: { locale: string; href: string }) => locale === 'en' ? href : '/' + locale + href,

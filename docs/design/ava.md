@@ -81,9 +81,9 @@ flowchart TD
 
 | State or trigger | What the visitor sees | Interaction and next state |
 | --- | --- | --- |
-| Disabled or ineligible page | No empty slot or unavailable chat button | Keep the existing phone behavior. Limit Ava to [eligible public pages](../../lib/openai-ads.ts) when [enabled](../../lib/ava-config.ts). Exclude application, payment, status and staff flows. |
+| Disabled or ineligible page | No empty slot or unavailable chat button | Keep the existing phone behavior. When [enabled](../../lib/ava-config.ts), show Ava on [information pages and the three customer forms](../../lib/public-pages.ts). Exclude result pages, private links and staff flows. Keep advertising eligibility separate. |
 | Resting | Blue capsule on the left of the phone, 10 px apart | No automatic opening, fake unread count, bouncing or repeating glow. Each action has its own target. |
-| Collision or other overlay | Both controls move together above nearby actions or disappear if space runs out | Preserve a focused control during collision handling. Hide the dock under menus and dialogs. Measure the actual launcher position for motion. |
+| Collision or other overlay | Move the floating controls clear of nearby actions. On narrow customer forms, keep Ava in the sticky header. | Preserve a focused control. Hide the controls while a menu or dialog covers the page and restore them when it closes, even if it stays mounted. Measure the actual launcher position for motion. |
 | Opening | One capsule moves to bottom center and grows into the panel | Open a single named modal. Lock background scroll. Ignore duplicate opens. Honor Escape immediately. |
 | Welcome | One question with Evaluation, Translation and Turnaround shortcuts | A shortcut submits its localized full question once. The first accepted question replaces the greeting and topics. A fine pointer can start typing immediately. On touch, wait for a field tap before raising the keyboard. |
 | Close, Escape or outside click | The sheet returns to the launcher | Abort the request immediately, ignore late chunks and repeated closes, then clear all turns and drafts. Restore page scroll and focus to Ask Ava without moving the page. Reopen at Welcome. |
@@ -213,6 +213,7 @@ and a software keyboard. The launcher and sheet use different breakpoints.
 | Measurement | Desktop | Narrow layout |
 | --- | --- | --- |
 | Floating pair | 56 px high, 24 px inset | At 850 px and below, 48 px high, 16 px inset |
+| Payment, Application and Status | Stack 44 px controls in the side margin above 1200 px through 1600 px. Use the regular pair on wider screens. Keep the application summary and status guide clear. | At 1200 px and below, reserve 72 × 44 px for Ava beside the menu. Keep the call link clear of form controls. |
 | Panel width | Up to 600 px, 24 px side clearance | At 760 px and below, up to 600 px with 12 px on each side. At 390 px the panel is 366 px wide. |
 | Panel bottom gap | 24 px | 12 px. Below 460 px of visible height, use 6 px on any device. |
 | Normal height limit | 55% of visible height | 65% at 760 px and below |

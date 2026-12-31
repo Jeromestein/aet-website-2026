@@ -117,6 +117,12 @@
   .language { margin-left: auto; padding-left: 0; border-left: 0; }
   .languageOptions { top: calc(100% + 24px); }
   .mobileMenu { display: block; flex: 0 0 auto; }
+  /* Reserve a slot next to the menu without remounting the chat on resize. */
+  body:has(.header):has([data-ava-form]) {
+    --ava-header-width: 72px;
+    --ava-header-right: calc(24px + 48px + 20px);
+  }
+  body:has([data-ava-form]) .mobileMenu { margin-left: calc(var(--ava-header-width) + 20px); }
   .menuToggle {
     --glass-tint: #dcebf7;
     display: flex;
@@ -174,9 +180,17 @@
 
 @media (max-width: 600px) {
   .shell { padding-inline: 16px; gap: 10px; }
+  body:has(.header):has([data-ava-form]) { --ava-header-right: calc(16px + 44px + 10px); }
+  body:has([data-ava-form]) .mobileMenu { margin-left: calc(var(--ava-header-width) + 10px); }
   .brand { flex: 1 1 220px; max-width: 220px; }
   .language > summary { gap: 4px; }
   .menuToggle { width: 44px; height: 44px; }
+}
+
+/* Keep the emblem legible when the full 520 × 120 lockup no longer fits. */
+@media (max-width: 390px) {
+  body:has([data-ava-form]) .brand { flex: 0 0 60px; overflow: clip; }
+  body:has([data-ava-form]) .brand img { flex: none; width: 260px; max-width: none; }
 }
 
 @media (max-width: 360px) {

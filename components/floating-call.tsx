@@ -1,9 +1,10 @@
 "use client";
 
 import { Phone } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Ava, type AvaOffice } from "./ava";
-import { isAdsMarketingPage } from "@/lib/openai-ads";
+import { avaPageType } from "@/lib/public-pages";
 import { ContactButton } from "./ui/contact-us-link";
 import styles from "./site-footer.module.css";
 
@@ -29,14 +30,16 @@ export function callOffset(top: number, left: number, size: number, bounds: Boun
 
 export function FloatingCall({ irvine, boston, ava }: { ava: boolean; irvine: AvaOffice; boston: AvaOffice }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [showAva, setShowAva] = useState(false);
+  const pathname = usePathname();
+  const [mounted, setMounted] = useState(false);
+  const avaPage = mounted && ava ? avaPageType(pathname) : null;
   const [isBoston, setIsBoston] = useState(false);
   const office = isBoston ? boston : irvine;
   const { href, label } = office;
 
   useEffect(() => {
-    setShowAva(ava && isAdsMarketingPage(window.location.pathname));
-  }, [ava]);
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -64,7 +67,7 @@ export function FloatingCall({ irvine, boston, ava }: { ava: boolean; irvine: Av
       const rects = Array.from(nearby).flatMap(item => Array.from(item.getClientRects()));
       const offset = callOffset(dock.offsetTop, dock.offsetLeft, dock.offsetHeight, rects, dock.offsetWidth);
       dock.toggleAttribute("data-obstructed", offset === null);
-      dock.style.translate = offset ? `0 ${offset}px` : "";
+      dock.style.setProperty("--dock-offset", `${offset ?? 0}px`);
     };
 
     let observer: IntersectionObserver;
@@ -97,11 +100,11 @@ export function FloatingCall({ irvine, boston, ava }: { ava: boolean; irvine: Av
       window.removeEventListener("resize", watch);
       document.removeEventListener("scroll", onScroll, true);
     };
-  }, []);
+  }, [pathname]);
 
   return (
-    <div className={styles.dock} ref={ref}>
-      {showAva && <Ava office={office} />}
+    <div className={styles.dock} ref={ref} data-ava-form={avaPage === "form" || undefined}>
+      {avaPage && <Ava office={office} />}
       <ContactButton kind="floating">
         <a className={styles.call} href={href} aria-label={label} title={label}>
           <Phone size={24} strokeWidth={1.5} fill="currentColor" aria-hidden="true" />
