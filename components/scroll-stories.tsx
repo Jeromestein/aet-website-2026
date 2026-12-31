@@ -6,12 +6,13 @@ import { contactContent } from "@/lib/contact-content";
 import { OfficeMap } from "./offices/office-map";
 import { organizationFacts } from "@/lib/organization";
 import applicationMethods from "@/content/application-methods.json";
+import { onlineSteps } from "./application-screenshots";
 import methodStyles from "./application-methods.module.css";
 import { GlassLayer } from "./liquid-glass/glass-layer";
 import { GlassLens } from "./liquid-glass/glass-lens";
 import { ApplyNowLink } from "./ui/home-action";
 
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import { CardRail } from "./card-rail";
 import { BenefitCard } from "./benefit-card";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -113,12 +114,20 @@ export function ImpactStory() {
   </section>;
 }
 
-const onlineSteps = ["application", "evaluation", "purpose", "documents"] as const;
+// Lazy images use the rendered width. Older browsers need separate estimates
+// for the full homepage and the narrower column beside the evaluation menu.
+const screenshotSizes = {
+  home: "auto, (max-width: 760px) 80vw, (max-width: 1392px) 42vw, 580px",
+  embedded: "auto, (max-width: 760px) 76vw, (max-width: 1000px) 40vw, (max-width: 1392px) 30vw, 420px",
+};
 
-function StepVisual({ screen, image, alt }: { screen: string; image: string; alt: string }) {
+function StepVisual({ screen, image, alt, sizes }: { screen: string; image: StaticImageData; alt: string; sizes: string }) {
   return <>
     <div className="journey-screen-label">{screen}</div>
-    <div className="journey-screen"><Image src={image} alt={alt} fill sizes="(max-width: 850px) 90vw, (max-width: 1280px) 48vw, 600px" /></div>
+    {/* The glass snapshot would fetch the largest fallback before currentSrc is ready. */}
+    <div className="journey-screen" data-glass-skip="">
+      <Image src={image} alt={alt} fill loading="lazy" sizes={sizes} />
+    </div>
   </>;
 }
 
@@ -141,13 +150,15 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
     return () => window.removeEventListener("hashchange", showLinkedOffice);
   }, [officePrefix]);
   const methodTabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const steps = onlineSteps.map(step => ({
+  const steps = onlineSteps.map(({ id: step, ...images }) => ({
+    id: step,
     label: t(`home.process.${step}Label`),
     title: t(`home.process.${step}Title`),
     text: t(`home.process.${step}Text`),
     caption: t(`home.process.${step}Caption`),
     screen: t(step === "documents" ? "home.process.statusScreen" : "home.process.screen"),
-    image: `/images/application/${locale}/${step}.png`,
+    image: images[locale],
+    sizes: screenshotSizes[variant],
     alt: t(`home.process.${step}Alt`),
   }));
   const root = useRef<HTMLElement>(null);
@@ -222,14 +233,14 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
         </div>
         <div className="journey-layout">
           <div className="journey-media">
-            {steps.map((step, i) => <div key={step.image} className={`journey-photo ${i === active ? "is-active" : ""}`} aria-hidden={i !== active}>
+            {steps.map((step, i) => <div key={step.id} className={`journey-photo ${i === active ? "is-active" : ""}`} aria-hidden={i !== active}>
               <StepVisual {...step} /><div className="journey-caption"><span>0{i + 1}</span>{step.caption}</div>
             </div>)}
             <div className="journey-progress" aria-hidden="true">
-              {steps.map((step, i) => <span key={step.image} className={i === active ? "is-active" : ""} />)}
+              {steps.map((step, i) => <span key={step.id} className={i === active ? "is-active" : ""} />)}
             </div>
           </div>
-          <CardRail className="journey-stages" label={t("home.process.title")}>{steps.map((step, i) => <article data-rail-card key={step.image} className={`journey-stage ${i === active ? "is-active" : ""}`}>
+          <CardRail className="journey-stages" label={t("home.process.title")}>{steps.map((step, i) => <article data-rail-card key={step.id} className={`journey-stage ${i === active ? "is-active" : ""}`}>
             <div className="journey-mobile-image"><StepVisual {...step} /></div>
             <div className="journey-card">
               <span className={methodStyles.stepGlass} data-glass-host="" aria-hidden="true">

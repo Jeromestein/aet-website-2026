@@ -326,8 +326,9 @@ preserves migration history and acceptance evidence.
   Apply Now buttons match the header and open the localized evaluation form
   in English, Chinese and Spanish on desktop and mobile.
 - [x] Match the homepage and Evaluation online guide to the unified form and
-  Status upload sequence. Verify localized screenshots, Online heading and
-  button alignment, Email instructions, stable heading size and tab
+  Status upload sequence. Verify all four screenshots load in English, Chinese
+  and Spanish on desktop and mobile, including high-density screens.
+  Check Online heading and button alignment, Email instructions, stable heading size and tab
   positions when switching methods, desktop scrolling and the mobile carousel.
 - [x] Replace the five office links in the shared Email guide with the map.
   Keep the PDF and acceptance note, route the localized email to the selected

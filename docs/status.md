@@ -87,7 +87,10 @@ when WebGL is unavailable.
 The local homepage and Evaluation page use the same
 [four-step guide](../components/scroll-stories.tsx) with
 [localized screenshots](../ASSETS.md#online-application-screenshots--december-29-2026)
-of the current form and Status uploader. Both pages use GlassLens for the
+of the current form and Status uploader. Next.js serves optimized versions
+of the [original screenshots](../components/application-screenshots.ts).
+Browsers use the displayed width to select an image, with separate size
+estimates for the homepage and Evaluation. Both pages use GlassLens for the
 Online and Email tabs and the same Apply Now button in the introduction and
 step 4. Above 760px, both align the introduction with the main heading and
 the button with the tabs. Large screens pair each step with a pinned image

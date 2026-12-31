@@ -109,6 +109,17 @@ it.each(['en', 'zh', 'es'] as const)('shares the four steps, Apply Now links and
     const [online, email] = html.split(`id="${id}-email-panel"`);
     expect(online.match(/<article\b/g)).toHaveLength(4);
     expect(online).not.toContain('data-office-glass');
+    const screenshots = online.match(/<img\b[^>]*>/g) ?? [];
+    const steps = ['application', 'evaluation', 'purpose', 'documents'];
+    // The pinned desktop view and mobile rail must show the same localized steps.
+    expect(screenshots).toHaveLength(steps.length * 2);
+    screenshots.forEach((img, index) => {
+      const file = steps[index % steps.length];
+      expect(img).toContain(encodeURIComponent(`/images/application/${locale}/${file}.png`));
+      expect(img).toContain('loading="lazy"');
+      expect(img).toContain('sizes="auto,');
+      expect(img).toContain('srcSet=');
+    });
     expect(email.match(/<li>/g)).toHaveLength(3);
     expect(email).toContain('href="/down/applicationform.pdf"');
     expect(email).toContain('data-variant="compact"');
