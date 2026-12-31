@@ -17,8 +17,7 @@
     "handoff": "Talk to our team about your next step.",
     "unavailable": "I couldn’t finish that answer. Our team can help.",
     "ask": "Ask in any language…",
-    "send": "Send message",
-    "privacy": "Messages go to OpenAI. Leave out personal details."
+    "send": "Send message"
   },
   "gpa": {
     "title": "GPA Calculator",

@@ -209,7 +209,6 @@ function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; 
               <ArrowUp size={22} aria-hidden="true" />
             </button>
           </form>
-          <p className={s.note}>{t("privacy")}</p>
         </>}
       </div>
     </dialog>

@@ -110,9 +110,11 @@ Start Your Pre-Evaluation action without an arrow.
   Ask Ava to the bottom center, then expand upward into a single glass panel.
   Keep the input anchored above the keyboard as the transcript grows. Merge
   the send button into the field while waiting. Respect reduced motion.
-  Offer phone and email for the same office throughout and replace the input
-  with those actions after three replies. Closing clears the conversation and
-  returns focus to Ask Ava.
+  Offer phone and email for the same office throughout. When visitors ask for
+  human help, point them straight to those buttons. Never ask for contact
+  details in chat or promise a callback. Replace the input with the office
+  actions after three replies. Closing clears the conversation and returns
+  focus to Ask Ava.
 
 ## Contact office map
 

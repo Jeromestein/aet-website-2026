@@ -46,6 +46,16 @@ it('rejects cross-site posts, extra roles, oversized inputs and a fourth round b
   expect(provider).not.toHaveBeenCalled();
 });
 
+it('directs callback requests to the office buttons without collecting details on the first turn', async () => {
+  provider.mockResolvedValueOnce(new Response('data: {"type":"response.completed"}\n'));
+  await (await ask({ ...inquiry, question: '我可以留下电话或邮箱，让工作人员联系我吗？' })).text();
+  const { instructions } = JSON.parse(provider.mock.calls[0][1].body);
+  expect(instructions).toContain('Turn 1 of 3');
+  expect(instructions).toContain('Never ask visitors to leave a phone number, email address');
+  expect(instructions).toContain('Never offer to arrange a callback');
+  expect(instructions).toContain('immediately invite visitors to use the buttons below to call or email AET directly');
+});
+
 it('streams only visible text, including split UTF-8, and requests a final handoff without storing responses', async () => {
   const bytes = new TextEncoder().encode([
     'event: response.created', 'data: {"type":"response.created","id":"private"}', '',
