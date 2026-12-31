@@ -2,11 +2,14 @@ import { createTranslator, NextIntlClientProvider } from 'next-intl';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import ContactPage from '@/app/[locale]/contact/page';
-import { OfficeCard } from '@/components/offices/office-card';
+import OfficePage from '@/app/[locale]/offices/[slug]/page';
+import AboutPage from '@/app/[locale]/about/page';
+import { aboutPhotos } from '@/lib/about-content';
+import { officeContent } from '@/lib/office-content';
 import { OfficeMap } from '@/components/offices/office-map';
 import { regions } from '@/components/offices/office-map-data';
 import paths from '@/components/offices/us-state-paths.json';
-import { featuredOffices, getOffice, officeAddress, officeDirections, officeHours, officeMapEmbed, offices, otherContacts, phoneHref } from '@/lib/contact';
+import { featuredOffices, getOffice, officeAddress, officeHours, officeMapEmbed, offices, otherContacts, phoneHref } from '@/lib/contact';
 import { contactContent } from '@/lib/contact-content';
 import { publicApplicationHref } from '@/lib/public-application';
 import en from '@/messages/en.json';
@@ -129,19 +132,54 @@ it.each(['en', 'zh', 'es'] as const)('renders a single office and its map withou
   expect(html).not.toContain(content.offices.la.name);
 });
 
-it.each(['en', 'zh', 'es'] as const)('keeps the full contact list on %s office pages', locale => {
+it.each(['en', 'zh', 'es'] as const)('shows only the selected office and only U.S. maps on %s office pages', async locale => {
   const content = contactContent[locale];
+  const messages = { en, zh, es }[locale];
   for (const office of featuredOffices) {
-    const html = renderToStaticMarkup(<OfficeCard office={office} content={content} locale={locale} expanded />);
+    const { props } = await OfficePage({ params: Promise.resolve({ locale, slug: office.slug! }) });
+    const html = renderToStaticMarkup(
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">{props.children}</NextIntlClientProvider>,
+    ).split('id="contact"')[1].split('</section>')[0];
+    expect(html).toContain(`id="${office.id}"`);
     expect(html).toContain(content.offices[office.id].title);
     expect(html).toContain(officeAddress(office, locale));
-    expect(html).toContain(officeDirections(office).replace('&', '&amp;'));
+    expect(html).not.toContain('<details');
+    expect(html).not.toContain('data-office-glass');
+    expect(html).not.toContain('google.com/maps/search');
+    expect(html).not.toContain('/offices/');
+    if (office.id === 'bj') {
+      expect(html).not.toContain('<iframe');
+      expect(html).toContain(office.qq);
+    } else {
+      expect(html.match(/<iframe/g)).toHaveLength(1);
+      expect(html).toContain(officeMapEmbed(office, locale).replaceAll('&', '&amp;'));
+      expect(html).toContain('loading="lazy"');
+    }
     for (const phone of office.phones) expect(html).toContain(phoneHref(phone));
     for (const email of office.emails) expect(html).toContain(`mailto:${email}`);
     if (office.hours) expect(html).toContain(officeHours(office, locale));
-    if (office.wechat || office.qq) {
-      expect(html).toMatch(/<details[^>]* open=""/);
-      expect(html).toContain(office.wechat ?? office.qq);
+    if (office.wechat) {
+      expect(html).toContain(office.wechat);
+      expect(html).toContain(content.map.copyId);
     }
+  }
+});
+
+it.each(['en', 'zh', 'es'] as const)('shares the %s compact map above the original About photos', async locale => {
+  const messages = { en, zh, es }[locale];
+  translations.mockResolvedValue(createTranslator({ locale, messages }));
+  const { props } = await AboutPage({ params: Promise.resolve({ locale }) });
+  const html = renderToStaticMarkup(
+    <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">{props.children}</NextIntlClientProvider>,
+  ).split('id="photos"')[1].split('</section>')[0];
+  expect(html).toContain('data-variant="compact"');
+  expect(html).not.toContain('<iframe');
+  for (const { id } of regions) {
+    expect(html).toContain(`id="photos-${id}"`);
+    expect(html).toContain(`mailto:${getOffice(id).emails[0]}?subject=${encodeURIComponent(officeContent[locale].quote)}`);
+  }
+  for (const photo of aboutPhotos) {
+    expect(html).toContain(`href="${photo.src}"`);
+    expect(html.indexOf(photo.src)).toBeGreaterThan(html.indexOf('data-office-glass'));
   }
 });

@@ -12,7 +12,7 @@ import { contactContent } from '@/lib/contact-content';
 import { officeContent } from '@/lib/office-content';
 import { ServicePage } from '@/components/service/service-page';
 import { ContactUsLink } from '@/components/ui/contact-us-link';
-import { OfficeCard } from '@/components/offices/office-card';
+import { OfficeMap } from '@/components/offices/office-map';
 import styles from './office.module.css';
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -46,9 +46,8 @@ export default async function OfficePage({ params }: Props) {
     </section>
     <section id="contact" className={styles.section} aria-labelledby="contact-title">
       <h2 id="contact-title">{c.contact}</h2>
-      <OfficeCard office={office} content={contact} locale={locale} expanded />
-      <p className={styles.note}>{contact.introHeading}</p>
-      <div className={styles.methods}>{contact.options.map(option => <div key={option.title}><h3>{option.title}</h3><p>{option.body}</p></div>)}</div>
+      <p className={styles.note}>{contact.emailInstructions}</p>
+      <OfficeMap variant="single" office={office.id} content={contact} locale={locale} />
     </section>
     <section id="services" className={styles.section} aria-labelledby="services-title">
       <h2 id="services-title">{c.services}</h2><ul>{services.map(item => <li key={item}>{item}</li>)}</ul>

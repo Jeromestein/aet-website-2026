@@ -252,8 +252,19 @@ h2, .faq-section h2 { font-size: clamp(2.15rem, 4.3vw, 4.5rem); line-height: 1.1
     .journey-story .journey-online > .journey-heading { grid-area: 1 / 2 / span 2; }
     .journey-story .journey-layout { margin-top: 64px; }
     .journey-story .journey-online > :is(.journey-layout, p) { grid-column: 1 / -1; }
-    .journey-story .journey-email { grid-column: 1 / -1; margin-top: clamp(64px, 8vw, 104px); }
-    .journey-story .journey-email:not([role]) { margin-top: 48px; }
+    /* Extra lines in the email instructions grow the row below the tabs. */
+    .journey-story > .wrap:has(> .journey-email[role]:not([hidden])) {
+      grid-template-rows: auto auto auto 1fr auto;
+    }
+    .journey-story .journey-email[role]:not([hidden]) {
+      display: grid;
+      grid-area: 2 / 1 / span 4 / -1;
+      grid-template-columns: subgrid;
+      grid-template-rows: subgrid;
+    }
+    .journey-story .journey-email[role] > :first-child { grid-area: 1 / 2 / span 3; }
+    .journey-story .journey-email[role] > :last-child { grid-column: 1 / -1; }
+    .journey-story .journey-email:not([role]) { grid-column: 1 / -1; margin-top: 48px; }
   }
   @container guide (max-width: 1050px) {
     .journey-card { gap: 14px; padding: 24px 20px; }

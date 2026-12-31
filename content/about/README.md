@@ -20,8 +20,9 @@
   `americantranslationservice.com/images/homepage/clients.png`.
   The full-resolution Alaska photo replaces its small `case1.jpg` preview.
   All photos use contained, proportional display and link to the local original.
-- Office photos and certificates are archival; the page links to Contact for
-  current visiting information. Source membership, approval, translation-count,
+- The compact office selector above the photo archive links each office name
+  to Contact for current visiting information. The selected email and quote
+  action use the same inbox. Source membership, approval, translation-count,
   client, and office-availability claims have not been independently recertified.
   Production publication review remains separate from this migration.
 - The footer links to the localized About route. Legacy `e-aboutus.php`,

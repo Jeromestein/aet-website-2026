@@ -11,7 +11,10 @@ were normalized; prose, headings, report descriptions,
 sample labels and locale-specific claims were retained
 as requested. Application instructions use the homepage’s shared `ProcessStory`
 module with Online and Email tabs. Online contains the current four-step flow;
-Email retains the source three-step list in `content/application-methods.json`.
+Email uses the three localized steps in `content/application-methods.json`.
+The shared office map replaces the inline office list. The PDF link opens
+the original application form, and the email action fills in the recipient
+and subject for the applicant.
 Acceptance reminders appear within the selected method. Required documents and
 pre-evaluation notes remain in `applicationNotesHtml`. Chinese and Spanish retain
 the source WES/ECE comparison, and shipping-policy wording differs. These are

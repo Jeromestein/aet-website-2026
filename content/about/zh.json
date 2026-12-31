@@ -6,7 +6,7 @@
   "sections": {
     "history": "AET 历史、奖项与会员资格",
     "highlights": "AET 亮点",
-    "photos": "AET 照片",
+    "photos": "办公室与历史照片",
     "clients": "AET 客户",
     "testimonials": "客户评价",
     "careers": "职业机会"
@@ -105,7 +105,7 @@
       "body": "拥有高素质的双语内部员工，以及遍布世界各地的经验丰富的翻译员。"
     }
   ],
-  "photoNote": "以下为 AET 历史照片。最新办公地址及到访信息请查看“联系我们”。",
+  "photoNote": "以下为 AET 历史照片。点击上方的办公室名称，可查看当前地址和到访须知。",
   "clientsAlt": "原公司网站展示的 AET 客户标志合集",
   "viewPhoto": "查看照片：{name}",
   "careersLink": "查看职业机会",

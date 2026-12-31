@@ -119,12 +119,14 @@ initially collapsed Other Offices disclosure below the map. When expanded,
 show both side by side on desktop and stacked on phones. Keep the office
 anchors inside the disclosure so direct links reveal the contacts.
 
-Reuse `OfficeMap` in compact mode on service pages. Keep the same map and
+Reuse `OfficeMap` in compact mode on About and service pages. Keep the same map and
 tabs, with Irvine selected by default. Pair the office name with its hours,
 primary phone, email and a quote button addressed to that office. Link the
 name to its Contact section. Scope office IDs to the host section and keep
-its URL intact when switching cities. Reserve the Google map for the full
-directory and single-office views.
+its URL intact when switching cities. For the Email application method,
+use the selected office's evaluation phone and an application email action.
+On U.S. office pages, place one Google map beside the complete contact list
+and below it on phones. Beijing uses the same contact layout without a map.
 
 ## Display typography
 
@@ -190,7 +192,7 @@ between figures/labels and keep explanations 16px. Widen cards instead of shrink
   Highlight only the current step.
   The GlassLens tabs default to Online. Online explains
   contact and service → report and processing time → purpose and submission →
-  Status upload. Email keeps three legacy steps, form PDF and office links.
+  Status upload. Email keeps the three steps, form PDF and acceptance reminder.
   These four explanatory steps are distinct from the unified application's
   three form steps.
   Support keyboard selection and expose both methods without JavaScript.
@@ -203,9 +205,10 @@ between figures/labels and keep explanations 16px. Widen cards instead of shrink
   Leave 64px before the online steps. Align screenshots and descriptions
   with those two columns. Pin the screenshot and update it on scroll when
   space and motion preferences permit. In short windows and with reduced
-  motion, show each image beside its step. Keep all three Email instructions
-  stacked at full width below the tabs. On mobile, stack the Online
-  introduction and place the steps in a horizontal carousel.
+  motion, show each image beside its step. Align Email instructions beside
+  the heading and span both columns with the compact office map below.
+  On mobile, stack the Email steps, map and contacts below the tabs. Keep
+  the Online introduction above its horizontal step carousel.
 - In the homepage FAQ, reuse the header's Apply Now button below the online
   application, pricing and USCIS answers. Align it with the left edge of the
   answer and leave 16px between the text and the button.

@@ -2,6 +2,8 @@ import { createTranslator, NextIntlClientProvider } from 'next-intl';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, it, vi } from 'vitest';
 import { getOffice, phoneHref } from '@/lib/contact';
+import { regions } from '@/components/offices/office-map-data';
+import methods from '@/content/application-methods.json';
 import { formatMoney } from '@/lib/pricing-format';
 import Home from '@/app/[locale]/page';
 import { ProcessStory } from '@/components/scroll-stories';
@@ -83,8 +85,10 @@ it.each(['en', 'zh', 'es'] as const)('keeps navigation, hero and FAQ Apply links
     expect(contactButtons.map(([, href]) => href)).toEqual([contact, contact]);
     expect(faq).toContain(messages.home.contact);
     expect(faq).toContain('data-contact-action="message"');
+    const emailButtons = regions.map(({ id }) =>
+      `mailto:${getOffice(id).emails[0]}?subject=${encodeURIComponent(methods[locale].subject)}`);
     expect(glassLinks.map(([, href]) => href).sort()).toEqual(
-      [...Array(8).fill(formal), pre, contact, contact, phoneHref(getOffice('la').phones[0])].sort(),
+      [...Array(8).fill(formal), ...emailButtons, pre, contact, contact, phoneHref(getOffice('la').phones[0])].sort(),
     );
     expect(destinations(messages.home.process.action)).toEqual([]);
     expect(destinations(messages.home.preEvaluation.action)).toEqual([pre]);
@@ -102,7 +106,22 @@ it.each(['en', 'zh', 'es'] as const)('shares the four steps, Apply Now links and
       </NextIntlClientProvider>,
     );
     expect(html).toContain(messages.home.process.methodsTitle);
-    expect(html.match(/<article\b/g)).toHaveLength(4);
+    const [online, email] = html.split(`id="${id}-email-panel"`);
+    expect(online.match(/<article\b/g)).toHaveLength(4);
+    expect(online).not.toContain('data-office-glass');
+    expect(email.match(/<li>/g)).toHaveLength(3);
+    expect(email).toContain('href="/down/applicationform.pdf"');
+    expect(email).toContain('data-variant="compact"');
+    expect(email).not.toContain('<iframe');
+    expect(email).not.toContain('office-bj');
+    for (const { id: city } of regions) {
+      const office = getOffice(city);
+      const panel = email.split(`id="${id}-office-${city}"`)[1].split('</article>')[0];
+      const mailto = `mailto:${office.emails[0]}?subject=${encodeURIComponent(methods[locale].subject)}`;
+      expect(panel.split(mailto)).toHaveLength(3);
+      expect(panel).toContain(phoneHref(office.phones[city === 'boston' ? 1 : 0]));
+      expect(panel).toContain(methods[locale].action);
+    }
     const buttons = [...html.matchAll(/<a\b[^>]*class="[^"]*journey-apply-now[^"]*"[^>]*>.*?<\/a>/gs)];
     expect(buttons).toHaveLength(2);
     for (const [button] of buttons) {

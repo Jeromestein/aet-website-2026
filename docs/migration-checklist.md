@@ -248,6 +248,9 @@ preserves migration history and acceptance evidence.
   visible. Verify that Other Offices starts collapsed, opens both contacts
   together and expands for direct links to Beijing or Taiyuan. Check the
   [server-rendered contacts and anchors](../tests/office-map.test.tsx) for all six offices.
+- [x] Reuse the compact selector above the About photo archive. Check the
+  original photo links and localized office links. Verify single-office
+  contact details on all four pages, with maps only for Miami, Boston and Irvine.
 - [x] Verify the floating phone link locally in all three languages.
   Check the dial target without placing a call, keyboard focus, mobile menus,
   application summary, simulated Status guide, page controls and footer links.
@@ -324,8 +327,11 @@ preserves migration history and acceptance evidence.
   in English, Chinese and Spanish on desktop and mobile.
 - [x] Match the homepage and Evaluation online guide to the unified form and
   Status upload sequence. Verify localized screenshots, Online heading and
-  button alignment, full-width Email instructions, stable heading size and tab
+  button alignment, Email instructions, stable heading size and tab
   positions when switching methods, desktop scrolling and the mobile carousel.
+- [x] Replace the five office links in the shared Email guide with the map.
+  Keep the PDF and acceptance note, route the localized email to the selected
+  office and keep the Online application destination unchanged.
 - [x] Share GlassLens method tabs and both Apply Now buttons between the
   homepage and Evaluation guide. Check click, drag, keyboard navigation,
   reduced motion, narrow layouts and the fallback without WebGL.

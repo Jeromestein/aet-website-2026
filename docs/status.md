@@ -42,6 +42,9 @@ all contact channels appear beside the selector on desktop and below it on
 phones. A full-width Google map follows the selection. Other Offices
 expands to show Beijing and the limited services in Taiyuan together.
 Existing office links still work. Spanish retains its dedicated phone line.
+About places the compact office selector above its archived photos. Miami,
+Boston and Los Angeles show their own contact details beside a Google map.
+Beijing shows its phone, email, QQ and address without a map.
 
 The local Evaluation hero shows the standard starting price, turnaround and
 same-day option alongside a [diploma illustration](../ASSETS.md#evaluation-hero).
@@ -97,7 +100,9 @@ The hero application button, the guide and the pre-evaluation link share
 their localized destinations and solid colors without WebGL.
 Both pages support keyboard navigation and show both sets of instructions
 without JavaScript. Switching methods keeps the heading and tabs in place.
-Email retains its full-width instructions below the tabs at all sizes.
+Email shows three steps and a PDF form link above the office map. Selecting a
+city updates the local phone, email and application recipient. Boston uses
+its other-services number for evaluation inquiries.
 
 Public pages, including the Blog and campaign page, share a sticky
 [Liquid Glass header](../components/navigation-panel.tsx). The main action

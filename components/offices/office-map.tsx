@@ -6,9 +6,9 @@ import { GlassTabBar, GlassTabBarPanel } from '@/components/liquid-glass/glass-t
 import '@/components/ui/glass-utilities.css';
 import { useCompactLayout } from '@/components/ui/use-compact-layout';
 import type { Locale } from '@/i18n/routing';
-import { getOffice, officeMapEmbed } from '@/lib/contact';
+import { getOffice, officeMapEmbed, type OfficeId } from '@/lib/contact';
 import type { ContactContent } from '@/lib/contact-content';
-import { OfficeCard, OfficeQuote, type QuoteAction } from './office-card';
+import { OfficeCard, OfficeSummary, type OfficeEmailAction } from './office-card';
 import { regions, type USOfficeId } from './office-map-data';
 import paths from './us-state-paths.json';
 import styles from './office-map.module.css';
@@ -19,16 +19,18 @@ const height = 6100;
 type SharedProps = { content: ContactContent; locale: Locale };
 type SelectorProps = SharedProps & { defaultOffice?: USOfficeId } & (
   | { variant?: 'full' }
-  | { variant: 'compact'; idPrefix: string; quote: QuoteAction }
+  | { variant: 'compact'; idPrefix: string; action: OfficeEmailAction }
 );
-type MapProps = SelectorProps | (SharedProps & { variant: 'single'; office: USOfficeId });
+type MapProps = SelectorProps | (SharedProps & { variant: 'single'; office: OfficeId });
 
 export function OfficeMap(props: MapProps) {
   if (props.variant === 'single') {
     const { office, content, locale } = props;
     return <div className={styles.map}>
-      <OfficeDetails id={office} content={content} locale={locale} />
-      <StreetMap id={office} content={content} locale={locale} />
+      <div className={styles.single} data-call-clearance="">
+        <OfficeDetails id={office} content={content} locale={locale} standalone />
+        {office !== 'bj' && <StreetMap id={office} content={content} locale={locale} />}
+      </div>
     </div>;
   }
   return <OfficeSelector {...props} />;
@@ -47,7 +49,7 @@ function StreetMap({ id, content, locale }: SharedProps & { id: USOfficeId | nul
   </div>;
 }
 
-function OfficeDetails({ id, content, locale }: SharedProps & { id: USOfficeId }) {
+function OfficeDetails({ id, content, locale, standalone }: SharedProps & { id: OfficeId; standalone?: boolean }) {
   const office = getOffice(id);
   const [message, setMessage] = useState('');
   const { copyId, copied, copyFailed } = content.map;
@@ -62,7 +64,7 @@ function OfficeDetails({ id, content, locale }: SharedProps & { id: USOfficeId }
     }
   }
 
-  return <OfficeCard office={office} content={content} locale={locale}
+  return <OfficeCard office={office} content={content} locale={locale} standalone={standalone}
     wechatAction={wechat && <>
       <button className={styles.copy} type="button" aria-label={copyId} title={copyId}
         onClick={() => copy(wechat)}>
@@ -138,7 +140,7 @@ function OfficeSelector(props: SelectorProps) {
     <div id={prefix + 'office-details'} className={styles.details} data-call-clearance="" data-ready={selected !== null || undefined}>
       {regions.map(({ id }) => {
         const card = embedded
-          ? <OfficeQuote office={getOffice(id)} content={content} locale={locale} action={props.quote} titleId={prefix + id + '-title'} />
+          ? <OfficeSummary office={getOffice(id)} content={content} locale={locale} action={props.action} titleId={prefix + id + '-title'} />
           : <OfficeDetails id={id} content={content} locale={locale} />;
         // Stable hash targets also let the browser find an office before hydration.
         return <div key={id} id={prefix + id} data-default={id === defaultOffice || undefined}>

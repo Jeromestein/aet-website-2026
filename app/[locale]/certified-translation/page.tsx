@@ -164,7 +164,7 @@ export default async function CertifiedTranslationPage({ params }: Props) {
       <h2 id="areas-title">{c.areas.title}</h2>
       <p data-call-clearance="">{c.areas.body}</p>
       <OfficeMap variant="compact" idPrefix="areas" content={contactContent[locale]} locale={locale}
-        quote={{ label: quote.label, subject: c.apply.subject }} />
+        action={{ label: quote.label, subject: c.apply.subject }} />
     </section>
     <section id="langs" className={styles.section} aria-labelledby="langs-title">
       <h2 id="langs-title">{c.langs.title}</h2>

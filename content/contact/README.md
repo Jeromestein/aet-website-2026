@@ -33,7 +33,8 @@
   for the selected U.S. office and uses the map's own directions control.
   Beijing and Taiyuan share a collapsed Other Offices disclosure without
   map embeds. Links to `#other`, `#bj` and `#other-contact` open it.
-  Standalone office pages retain the full contact list and their own directions links.
+  Standalone U.S. office pages show the full contact list and one embedded
+  Google map with directions. The Beijing page shows its contacts without a map.
 
 ## Office page migration — September 30, 2026
 

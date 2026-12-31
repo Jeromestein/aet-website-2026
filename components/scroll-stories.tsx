@@ -2,7 +2,8 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/routing";
-import { renderContactReferences } from "@/lib/contact-html";
+import { contactContent } from "@/lib/contact-content";
+import { OfficeMap } from "./offices/office-map";
 import { organizationFacts } from "@/lib/organization";
 import applicationMethods from "@/content/application-methods.json";
 import methodStyles from "./application-methods.module.css";
@@ -14,7 +15,7 @@ import Image from "next/image";
 import { CardRail } from "./card-rail";
 import { BenefitCard } from "./benefit-card";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { FileCheck2, Globe2, GraduationCap, ShieldCheck, Star } from "lucide-react";
+import { FileCheck2, FileText, Globe2, GraduationCap, ShieldCheck, Star } from "lucide-react";
 
 function useFacts() {
   const t = useTranslations();
@@ -126,10 +127,19 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const email = applicationMethods[locale];
+  const officePrefix = `${id}-office`;
   const applyNow = <ApplyNowLink className="journey-apply-now" href={applicationHref} />;
   const [method, setMethod] = useState<"online" | "email">("online");
   const [ready, setReady] = useState(false);
-  useEffect(() => { setReady(true); }, []);
+  useEffect(() => {
+    function showLinkedOffice() {
+      if (window.location.hash.startsWith(`#${officePrefix}-`)) setMethod("email");
+    }
+    showLinkedOffice();
+    setReady(true);
+    window.addEventListener("hashchange", showLinkedOffice);
+    return () => window.removeEventListener("hashchange", showLinkedOffice);
+  }, [officePrefix]);
   const methodTabs = useRef<(HTMLButtonElement | null)[]>([]);
   const steps = onlineSteps.map(step => ({
     label: t(`home.process.${step}Label`),
@@ -237,9 +247,20 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
       <div id={`${id}-email-panel`} role={ready ? "tabpanel" : undefined}
         aria-labelledby={ready ? `${id}-email-tab` : undefined} tabIndex={ready ? 0 : undefined}
         hidden={ready && method !== "email"} className={`${methodStyles.panel} journey-email`}>
-        <h3 className={methodStyles.methodTitle}>{email.title}</h3>
-        {/* Checked-in, sanitized legacy instructions; never runtime user HTML. */}
-        <div className={methodStyles.email} dangerouslySetInnerHTML={{ __html: renderContactReferences(email.html, locale) }} />
+        <div className={methodStyles.email} data-call-clearance="">
+          <h3 className={methodStyles.methodTitle}>{email.title}</h3>
+          <ol>
+            <li>{email.choose}<small>{email.acceptanceNote}</small></li>
+            <li><a href="/down/applicationform.pdf" target="_blank" rel="noopener noreferrer">
+              <FileText size={18} aria-hidden="true" />{email.form}
+            </a></li>
+            <li>{email.send}</li>
+          </ol>
+        </div>
+        <div className={methodStyles.offices}>
+          <OfficeMap variant="compact" idPrefix={officePrefix} content={contactContent[locale]} locale={locale}
+            action={{ label: email.action, subject: email.subject, service: "evaluation" }} />
+        </div>
       </div>
     </div>
   </section>;

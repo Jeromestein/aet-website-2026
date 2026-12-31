@@ -15,6 +15,7 @@
 
 .tabs {
   display: inline-grid;
+  align-self: start;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   max-width: 100%;
   gap: 6px;
@@ -27,6 +28,9 @@
 }
 .tabs button {
   position: relative;
+  min-width: 0;
+  white-space: normal;
+  text-wrap: balance;
   font: inherit;
   font-size: 16px;
   font-weight: 600;
@@ -52,6 +56,9 @@
 }
 .tabs[data-glass-moving] [data-glass-highlight] { opacity: 0; }
 .tabs[data-glass-traveling] button[aria-selected="true"] { color: #e2edf5; }
+@container guide (max-width: 980px) {
+  .tabs:lang(es) button { padding-inline: 8px; overflow-wrap: anywhere; }
+}
 @container guide (max-width: 760px) {
   .tabs button { padding-inline: 8px; overflow-wrap: anywhere; }
 }
@@ -60,17 +67,34 @@
 .panel:focus-visible { outline: 2px solid #b9d1e4; outline-offset: 8px; }
 .panel h3.methodTitle { color: var(--surface); font-size: clamp(24px, 3vw, 36px); line-height: 1.3; margin: 0 0 18px; }
 .acceptance { margin-top: 24px; color: #e2edf5; font-size: 14px; line-height: 1.8; }
-.email { background: var(--surface); color: var(--ink); border-radius: 22px; padding: 32px; font-size: 17px; line-height: 1.9; overflow-wrap: anywhere; }
-.email ol { margin: 0; padding-left: 26px; }
-.email li { padding-left: 8px; margin-bottom: 24px; }
-.email li:last-child { margin-bottom: 0; }
-.email small { display: inline-block; margin-top: 8px; font-size: 14px; color: var(--muted); }
-.email a { color: var(--action-blue); text-decoration: underline; text-underline-offset: 4px; }
-.email a:hover { color: var(--orange); }
+.email {
+  --link-blue: #fff;
+  --link-tint: transparent;
+  --orange-hover: #ffd0a4;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #e1edf7;
+}
+.email h3.methodTitle { font-size: clamp(23px, 2.85cqw, 32px); margin-bottom: 14px; }
+.email ol { margin: 0; padding-left: 1.4em; }
+.email li { padding-left: 6px; }
+.email li::marker { color: #b6dbfa; font-weight: 600; }
+.email small { display: block; font-size: 14px; color: #c5d9e9; margin-top: 4px; }
+.email a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #fff; font-weight: 600; }
+.email a:is(:hover, :focus-visible) { color: #ffd0a4; }
+.offices {
+  --office-muted: #d1e3ef;
+  --office-link: #f1f9ff;
+  --office-icon: #a3d3ff;
+  --office-hover: #ffd0a4;
+  margin-top: 36px;
+  min-width: 0;
+}
+.offices [role=tablist] { background-color: #e4f2ffed; }
+.offices [role=tablist] [role=tab][aria-selected=false] { color: var(--ink); }
 @media (max-width: 600px) {
   .tabs { display: grid; width: 100%; }
   .tabs button { padding: 12px 8px; font-size: 15px; overflow-wrap: anywhere; }
-  .email { padding: 24px 18px; font-size: 16px; }
-  .email ol { padding-left: 20px; }
-  .email li { padding-left: 4px; }
+  .email { font-size: 15px; }
+  .offices { margin-top: 28px; }
 }

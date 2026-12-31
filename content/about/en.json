@@ -6,7 +6,7 @@
   "sections": {
     "history": "AET History, Awards and Membership",
     "highlights": "AET Highlights",
-    "photos": "AET Photos",
+    "photos": "Our Offices & Photos",
     "clients": "AET Clients",
     "testimonials": "Testimonials",
     "careers": "Careers"
@@ -105,7 +105,7 @@
       "body": "Highly qualified and bilingual in house employees. Experienced translators across the world."
     }
   ],
-  "photoNote": "From the AET photo archive. For current office locations and visiting information, see Contact Us.",
+  "photoNote": "These photos are from the AET archive. Select an office name above for the current address and visiting information.",
   "clientsAlt": "AET client-logo collection from the original company website",
   "viewPhoto": "View photo: {name}",
   "careersLink": "View career opportunities",

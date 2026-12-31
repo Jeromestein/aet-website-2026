@@ -13,6 +13,9 @@ import { getPathname } from '@/i18n/navigation';
 import { ServicePage } from '@/components/service/service-page';
 import { CardRail } from '@/components/card-rail';
 import { TestimonialCarousel } from '@/components/testimonial-carousel';
+import { OfficeMap } from '@/components/offices/office-map';
+import { contactContent } from '@/lib/contact-content';
+import { officeContent } from '@/lib/office-content';
 import { getTestimonials } from '@/lib/testimonials';
 import { aboutContent, aboutPhotos } from '@/lib/about-content';
 import styles from './about.module.css';
@@ -32,7 +35,7 @@ export default async function AboutPage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations();
   const c = aboutContent[locale];
-  const contact = getPathname({ locale, href: '/contact' });
+  const { quote } = officeContent[locale];
 
   return <ServicePage path={'/about'} locale={locale} title={c.title} label={t('footer.about')} eyebrow={c.eyebrow}
     nav={Object.entries(c.sections).map(([id, label]) => ({ id, label }))}
@@ -55,7 +58,9 @@ export default async function AboutPage({ params }: Props) {
     </section>
     <section id="photos" className={styles.section} aria-labelledby="photos-title">
       <h2 id="photos-title">{c.sections.photos}</h2>
-      <p className={styles.note}>{c.photoNote} <a href={contact}>{t('home.contact')}</a></p>
+      <OfficeMap variant="compact" idPrefix="photos" content={contactContent[locale]} locale={locale}
+        action={{ label: quote, subject: quote }} />
+      <p className={styles.note}>{c.photoNote}</p>
       <CardRail className={styles.photos} label={c.sections.photos}>{aboutPhotos.map((photo, i) => <figure data-rail-card key={photo.src} className={styles.photo}>
         <a href={photo.src} aria-label={c.viewPhoto.replace('{name}', c.photos[i])}>
           <Image src={photo.src} alt={c.photos[i]} width={photo.width} height={photo.height} sizes="(max-width: 760px) 85vw, (max-width: 1000px) 45vw, 28vw" />

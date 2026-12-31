@@ -6,7 +6,7 @@
   "sections": {
     "history": "Historia, premios y afiliaciones de AET",
     "highlights": "Aspectos destacados de AET",
-    "photos": "Fotos de AET",
+    "photos": "Oficinas y fotos de AET",
     "clients": "Clientes de AET",
     "testimonials": "Testimonios",
     "careers": "Oportunidades laborales"
@@ -105,7 +105,7 @@
       "body": "Personal interno bilingüe altamente cualificado y traductores experimentados en todo el mundo."
     }
   ],
-  "photoNote": "Fotos del archivo de AET. Consulte Contacto para conocer las ubicaciones actuales y la información sobre visitas.",
+  "photoNote": "Estas fotos son del archivo de AET. Seleccione el nombre de la oficina para consultar su dirección actual y la información para visitas.",
   "clientsAlt": "Colección de logotipos de clientes de AET del sitio web original de la empresa",
   "viewPhoto": "Ver foto: {name}",
   "careersLink": "Ver oportunidades laborales",
