@@ -1,33 +1,30 @@
 {
   "title": "Payment",
-  "eyebrow": "Pay for AET Services",
   "description": "Complete the form for your quoted service and choose a payment method.",
   "sections": {
-    "card": "Card Payment",
-    "alternatives": "Zelle Transfer / Deposit / Check",
+    "card": "Online payment",
     "security": "Payment Security & Processing",
     "shipping": "Shipping Options"
   },
   "form": {
-    "intro": "Select the office handling your service, then choose a payment method.",
-    "name": "Your Name",
-    "email": "Your Email",
+    "name": "Name",
+    "email": "Email",
     "phone": "Your Phone Number",
     "address": "Mailing Address (First line)",
     "address2": "Mailing Address (Second line Optional)",
     "city": "City",
     "state": "State",
     "zip": "Zip Code",
-    "addressGroup": "Mailing address (optional)",
-    "service": "Requested Service",
-    "serviceOther": "Please specify if you choose other",
-    "office": "Pay to which office",
-    "amount": "Amount in $",
+    "addressGroup": "Phone and mailing address (optional)",
+    "service": "Service",
+    "serviceOther": "Service description",
+    "office": "Office",
+    "amount": "Amount (USD)",
     "amountHelp": "Use the exact USD amount on your quote or invoice.",
     "terms": "I've read and I agree with your terms and conditions.",
     "termsLink": "Service Terms",
     "privacyLink": "Privacy Notice",
-    "submit": "Start Online Payment",
+    "submit": "Continue to PayPal",
     "newTab": "PayPal opens in a new tab",
     "provider": "Payment method",
     "paypalDescription": "Pay for your quoted service.",
@@ -39,7 +36,7 @@
     "stripeSubmit": "Continue to Stripe test",
     "stripeNewTab": "Stripe test checkout opens in a new tab",
     "stripeTerms": "I understand this is a test with no real charge or service order.",
-    "stripeOfficeUnavailable": "Stripe is not currently available for this office. Please use PayPal or another payment method below."
+    "stripeOfficeUnavailable": "Stripe is unavailable for this office. Choose PayPal or another payment method."
   },
   "services": {
     "certified": "Certified Translation",
@@ -54,11 +51,8 @@
     "nyc": "New York Office"
   },
   "alternatives": {
-    "miami": "Miami Office:",
-    "boston": "Boston Office:",
     "deposit": "Deposit:",
     "check": "Check:",
-    "instructions": "Zelle Transfer Instructions:",
     "stepsTitle": "Zelle Payment Steps",
     "steps": [
       "Login to your bank account that participates in Zelle (via computer or mobile app).",
@@ -69,7 +63,6 @@
       "Select \"Confirm\" to complete the payment."
     ],
     "bankTitle": "Zelle Bank Information",
-    "selectOffice": "Select Office:",
     "offices": {
       "miami": "Miami",
       "california": "California",
@@ -91,7 +84,6 @@
     "zelleEmail": "Zelle Email:",
     "noteLabel": "Note:",
     "note": "For a list of Zelle participating banks, visit:",
-    "navLabel": "Zelle/Bank Transfer",
     "depositCheckTitle": "Deposit / Check"
   },
   "security": {
@@ -174,8 +166,7 @@
     }
   },
   "card": {
-    "restriction": "We accept Visa and MasterCard ONLY. Zelle or Venmo if over $250.",
-    "description": "Secure and convenient online payments for AET services. Invest in education and translation with trusted payment options. Start your secure payment today!"
+    "restriction": "We accept Visa and MasterCard ONLY. Zelle or Venmo if over $250."
   },
   "stripeLive": {
     "stripe": "Stripe · Card payment",
@@ -185,5 +176,16 @@
     "stripeSubmit": "Continue to Stripe",
     "stripeNewTab": "Stripe checkout opens in a new tab",
     "stripeTerms": "I confirm the total including the processing fee and agree to the Service Terms and Privacy Notice."
+  },
+  "checkout": {
+    "chooseOffice": "Select your office",
+    "officeHint": "Use the office listed on your quote or invoice.",
+    "officeRequired": "Select your office above to see payment instructions.",
+    "details": "Payment details",
+    "summary": "Payment summary",
+    "invalidAmount": "Check the amount and use no more than two decimal places.",
+    "total": "Total",
+    "depositHelp": "Contact your office for deposit or check instructions.",
+    "contact": "Contact your office"
   }
 }

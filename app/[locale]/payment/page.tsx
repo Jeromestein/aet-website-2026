@@ -9,9 +9,9 @@ import { routing } from '@/i18n/routing';
 import { paymentBankDetails, paymentContent, paymentOffices } from '@/lib/payment';
 import { ShippingOptions } from '@/components/pricing/shipping-options';
 import { PaymentOfficeSelection } from '@/components/payment/office-selection';
-import { PaymentForm } from '@/components/payment/payment-form';
+import { FaqAccordion } from '@/components/faq-accordion';
 import { stripeAvailable, stripePaymentMode } from '@/lib/stripe';
-import { ZelleOffices } from '@/components/payment/zelle-offices';
+import { getPathname } from '@/i18n/navigation';
 import { ServicePage } from '@/components/service/service-page';
 import styles from './payment.module.css';
 
@@ -35,45 +35,36 @@ export default async function PaymentPage({ params }: Props) {
   const bankDetails = (rows: { label: string; value: string }[]) => <dl className={styles.bankDetails}>
     {rows.map(({ label, value }) => <div key={label}><dt>{a.fields[label]}:</dt><dd>{value}</dd></div>)}
   </dl>;
-  return <ServicePage path={'/payment'} locale={locale} title={c.title} label={t('navigation.payment')} eyebrow={c.eyebrow}
-    nav={[{ id: 'card-payment', label: c.sections.card }, { id: 'other-methods', label: a.navLabel },
-      { id: 'payment-security', label: c.sections.security }, { id: 'shipping', label: c.sections.shipping }]}
-    actions={[{ label: c.form.submit, href: '#card-payment' }]}>
-    <PaymentOfficeSelection>
-      <section id="card-payment" className={styles.section} aria-labelledby="card-payment-title">
-        <h2 id="card-payment-title">{c.sections.card}</h2>
-        <p className={styles.cardRestriction}>{c.card.restriction}</p>
-        <p className={styles.sectionIntro}>{c.card.description}</p>
-        <PaymentForm c={c} locale={locale} stripeMode={stripePaymentMode()} stripeOffices={paymentOffices.filter(office => stripeAvailable(office))} checkoutToken={randomUUID()} />
-      </section>
-      <section id="other-methods" className={styles.section} aria-labelledby="other-methods-title">
-        <h2 id="other-methods-title">{c.sections.alternatives}</h2>
-        <h3 className={styles.subheading}>{a.instructions}</h3>
-        <ZelleOffices locale={locale} />
-        <h3 className={styles.subheading}>{a.depositCheckTitle}</h3>
-        <div className={styles.instructionCard}><h3>{a.miami}</h3>{bankDetails(paymentBankDetails.miami)}</div>
-        <div className={styles.instructionCard}><h3>{a.boston}</h3>
-          <h4>{a.deposit}</h4>{bankDetails(paymentBankDetails.boston)}
-          <h4>{a.check}</h4>{bankDetails(paymentBankDetails.check)}
-        </div>
-      </section>
-    </PaymentOfficeSelection>
-    <section id="payment-security" className={styles.section} aria-labelledby="payment-security-title">
-      <h2 id="payment-security-title">{c.sections.security}</h2>
-      <table className={styles.processingTable}>
-        <caption className={styles.srOnly}>{c.sections.security}</caption>
-        <thead><tr>{c.security.columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
-        {c.security.methods.map(method => <tbody key={method.method}>
-          {method.details.map(([time, security], index) => <tr key={time}>
-            {index === 0 && <th scope="rowgroup" rowSpan={method.details.length}>{method.method}</th>}
-            <td data-label={c.security.columns[1]}>{time}</td><td data-label={c.security.columns[2]}>{security}</td>
-          </tr>)}
-        </tbody>)}
-      </table>
-      <p className={styles.note}><strong>{c.security.noteLabel}</strong> {c.security.note}</p>
-    </section>
-    <ShippingOptions heading={c.sections.shipping} methodNames={c.shipping.methods}>
-      <p className={styles.note}><strong>{c.shipping.noteLabel}</strong> {c.shipping.note}</p>
-    </ShippingOptions>
+  return <ServicePage path="/payment" locale={locale} title={c.title} label={t('navigation.payment')} nav={[]} actions={[]}>
+    <PaymentOfficeSelection locale={locale} contactHref={getPathname({ locale, href: '/contact' })}
+      stripeMode={stripePaymentMode()} stripeOffices={paymentOffices.filter(office => stripeAvailable(office))}
+      checkoutToken={randomUUID()}
+      deposits={{
+        miami: bankDetails(paymentBankDetails.miami),
+        boston: <div className={styles.depositGrid}>
+          <div><h3>{a.deposit}</h3>{bankDetails(paymentBankDetails.boston)}</div>
+          <div><h3>{a.check}</h3>{bankDetails(paymentBankDetails.check)}</div>
+        </div>,
+      }} />
+    <div className={styles.resources} data-call-clearance="">
+      <FaqAccordion variant="flat" items={[{
+        id: 'payment-security', question: c.sections.security, answer: <>
+          <table className={styles.processingTable}>
+            <caption className={styles.srOnly}>{c.sections.security}</caption>
+            <thead><tr>{c.security.columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
+            {c.security.methods.map(method => <tbody key={method.method}>
+              {method.details.map(([time, security], index) => <tr key={time}>
+                {index === 0 && <th scope="rowgroup" rowSpan={method.details.length}>{method.method}</th>}
+                <td data-label={c.security.columns[1]}>{time}</td><td data-label={c.security.columns[2]}>{security}</td>
+              </tr>)}
+            </tbody>)}
+          </table>
+          <p className={styles.note}><strong>{c.security.noteLabel}</strong> {c.security.note}</p>
+        </>,
+      }]} />
+      <ShippingOptions chevron summaryLabel={c.sections.shipping} methodNames={c.shipping.methods}>
+        <p className={styles.note}><strong>{c.shipping.noteLabel}</strong> {c.shipping.note}</p>
+      </ShippingOptions>
+    </div>
   </ServicePage>;
 }

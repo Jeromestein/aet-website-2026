@@ -527,7 +527,9 @@ code only for the verified recipient. Boston, New York and simulated orders
 keep manual instructions. Status groups the saved Zelle amount and copyable
 memo together and locks the office to the application.
 The local [standalone Payment form](../content/payment/README.md#checkout-and-verification)
-shows a separate processing fee for Stripe using the application pricing
+starts with one office dropdown and no default payee. The three payment
+tabs retain the online form. The summary shows the selected office, service
+and total, with a separate processing fee for Stripe using the application pricing
 formula. The server verifies the displayed total before starting Checkout.
 PayPal and Zelle amounts are unchanged. Local tests used mocked Stripe
 requests. Office and card eligibility for a live surcharge remain unverified.

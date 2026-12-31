@@ -1,15 +1,12 @@
 {
   "title": "付款",
-  "eyebrow": "支付 AET 服务费用",
   "description": "填写服务付款信息并选择付款方式。",
   "sections": {
-    "card": "银行卡付款",
-    "alternatives": "Zelle 转账／存款／支票",
+    "card": "在线付款",
     "security": "付款安全与处理",
     "shipping": "邮寄选项"
   },
   "form": {
-    "intro": "请选择负责您服务的办公室，再选择付款方式。",
     "name": "姓名",
     "email": "电子邮箱",
     "phone": "电话号码",
@@ -18,16 +15,16 @@
     "city": "城市",
     "state": "州／省",
     "zip": "邮编",
-    "addressGroup": "邮寄地址（可选）",
-    "service": "申请的服务",
-    "serviceOther": "如选择其他服务，请说明",
+    "addressGroup": "电话及邮寄地址（可选）",
+    "service": "服务项目",
+    "serviceOther": "请说明服务内容",
     "office": "收款办公室",
     "amount": "付款金额（美元）",
     "amountHelp": "请填写报价单或账单上的准确美元金额。",
     "terms": "我已阅读并同意服务条款及隐私声明。",
     "termsLink": "服务条款",
     "privacyLink": "隐私声明",
-    "submit": "开始在线付款",
+    "submit": "前往 PayPal 付款",
     "newTab": "PayPal 将在新标签页打开",
     "provider": "付款方式",
     "paypalDescription": "支付已报价的服务费用。",
@@ -39,7 +36,7 @@
     "stripeSubmit": "前往 Stripe 测试付款",
     "stripeNewTab": "Stripe 测试付款页面将在新标签页中打开",
     "stripeTerms": "我了解这仅是测试，不会实际扣款或创建服务订单。",
-    "stripeOfficeUnavailable": "此办公室暂不支持 Stripe，请使用 PayPal 或下方其他付款方式。"
+    "stripeOfficeUnavailable": "此办公室暂不支持 Stripe，请选择 PayPal 或其他付款方式。"
   },
   "services": {
     "certified": "认证翻译",
@@ -54,11 +51,8 @@
     "nyc": "纽约办公室"
   },
   "alternatives": {
-    "miami": "迈阿密办公室：",
-    "boston": "波士顿办公室：",
     "deposit": "存款：",
     "check": "支票：",
-    "instructions": "Zelle 转账说明：",
     "stepsTitle": "Zelle 付款步骤",
     "steps": [
       "通过电脑或手机应用登录支持 Zelle 的银行账户。",
@@ -69,7 +63,6 @@
       "选择“Confirm”完成付款。"
     ],
     "bankTitle": "Zelle 收款银行信息",
-    "selectOffice": "选择办公室：",
     "offices": {
       "miami": "迈阿密",
       "california": "加州",
@@ -91,7 +84,6 @@
     "zelleEmail": "Zelle 邮箱：",
     "noteLabel": "注意：",
     "note": "支持 Zelle 的银行列表请见：",
-    "navLabel": "Zelle／银行转账",
     "depositCheckTitle": "存款／支票"
   },
   "security": {
@@ -174,8 +166,7 @@
     }
   },
   "card": {
-    "restriction": "我们仅接受 Visa 和 MasterCard。超过 $250 请使用 Zelle 或 Venmo。",
-    "description": "安全便捷地在线支付 AET 服务费用。通过值得信赖的付款方式，投资教育与翻译服务，助力您的发展。立即开始安全付款！"
+    "restriction": "我们仅接受 Visa 和 MasterCard。超过 $250 请使用 Zelle 或 Venmo。"
   },
   "stripeLive": {
     "stripe": "Stripe · 银行卡付款",
@@ -185,5 +176,16 @@
     "stripeSubmit": "前往 Stripe 付款",
     "stripeNewTab": "Stripe 付款页面将在新标签页中打开",
     "stripeTerms": "我已确认含手续费的付款总额，并同意服务条款及隐私声明。"
+  },
+  "checkout": {
+    "chooseOffice": "选择收款办公室",
+    "officeHint": "请选择报价单或账单上列出的办公室。",
+    "officeRequired": "请先在上方选择收款办公室，查看对应的付款说明。",
+    "details": "付款信息",
+    "summary": "付款摘要",
+    "invalidAmount": "请核对付款金额，最多保留两位小数。",
+    "total": "合计",
+    "depositHelp": "请向经办办公室确认存款或支票的付款方式。",
+    "contact": "联系经办办公室"
   }
 }

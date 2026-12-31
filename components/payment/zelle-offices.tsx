@@ -1,6 +1,5 @@
 'use client';
 
-import { usePaymentOffice } from './office-selection';
 import { useState } from 'react';
 import Image from 'next/image';
 import { Check, Copy, ScanLine } from 'lucide-react';
@@ -11,7 +10,6 @@ import paymentBankDetails from '@/content/payment/bank-details.json';
 import type { ZelleInstructions as Transfer } from '@/lib/customer-status/payment';
 import styles from '@/app/[locale]/payment/payment.module.css';
 
-const offices: PaymentOffice[] = ['miami', 'california', 'boston', 'nyc'];
 const messages = {
   zh: {
     amount: '应付金额',
@@ -94,16 +92,11 @@ function CopyValue({ value, locale, label }: { value: string; locale: Locale; la
   );
 }
 
-export function ZelleOffices({ locale }: { locale: Locale }) {
-  const { office, setOffice } = usePaymentOffice();
-  return <ZelleInstructions locale={locale} office={office || 'miami'} onOffice={setOffice} />;
-}
-
 type Props = { locale: Locale; office: PaymentOffice } & (
-  | { order: Transfer; amountDue: string; onOffice?: never }
-  | { order?: never; amountDue?: never; onOffice: (office: PaymentOffice) => void }
+  | { order: Transfer; amountDue: string }
+  | { order?: never; amountDue?: never }
 );
-export function ZelleInstructions({ locale, office, order, amountDue, onOffice }: Props) {
+export function ZelleInstructions({ locale, office, order, amountDue }: Props) {
   const copy: PaymentContent['alternatives'] = paymentCopy[locale].alternatives;
   const t = messages[locale];
   const details = paymentBankDetails.zelle,
@@ -119,30 +112,7 @@ export function ZelleInstructions({ locale, office, order, amountDue, onOffice }
   return (
     <div className={styles.zelle}>
       <div className={styles.instructionCard}>
-        <h3>
-          {copy.bankTitle}
-          {order && ' · ' + copy.offices[office]}
-        </h3>
-        {onOffice && (
-          <>
-            <p id="zelle-office-label" className={styles.officeLabel}>
-              {copy.selectOffice}
-            </p>
-            <div className={styles.officeButtons} role="group" aria-labelledby="zelle-office-label">
-              {offices.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={office === value}
-                  aria-controls="zelle-bank-info"
-                  onClick={() => onOffice(value)}
-                >
-                  {copy.offices[value]}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
+        <h3>{copy.bankTitle} · {copy.offices[office]}</h3>
         {order?.test && (
           <p role="status">
             <strong>{t.test}</strong>

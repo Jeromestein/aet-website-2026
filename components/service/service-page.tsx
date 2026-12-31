@@ -26,13 +26,13 @@ export async function ServicePage({ path, locale, title, titleLang, label, eyebr
   nav: readonly PageIndexItem[]; actions: HeroAction[]; children: ReactNode;
 }) {
   const t = await getTranslations();
-  const guide = path === '/evaluation' || path === '/certified-translation' || path === '/contact';
+  const guide = path === '/evaluation' || path === '/certified-translation' || path === '/contact' || path === '/payment';
   return <>
     <BreadcrumbStructuredData path={path} locale={locale} title={label} />
     <a className="skip-link" href="#main-content">{t('home.skip')}</a>
     <Navigation />
     <main id="main-content" className={styles.page} data-service-path={path} data-service-guide={guide || undefined}>
-      <header className={styles.hero}>
+      {path === '/payment' ? <h1 className={styles.srOnly}>{title}</h1> : <header className={styles.hero}>
         <div className={heroImage ? `wrap ${styles.heroGrid}` : 'wrap'}>
           <div className={styles.heroInner}>
             <Breadcrumb locale={locale} title={label} className={styles.breadcrumb} />
@@ -52,7 +52,7 @@ export async function ServicePage({ path, locale, title, titleLang, label, eyebr
           </div>
           {heroImage && <div className={styles.heroImage}>{heroImage}</div>}
         </div>
-      </header>
+      </header>}
       {afterHero && <div className={`wrap ${styles.afterHero}`}>{afterHero}</div>}
       <div className={`wrap ${styles.layout}`}>
         {nav.length > 0 && <nav className={styles.index} aria-label={t('pricing.onPage')}>

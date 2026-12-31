@@ -1,33 +1,30 @@
 {
   "title": "Pago",
-  "eyebrow": "Pague los servicios de AET",
   "description": "Complete los datos del servicio cotizado y elija un método de pago.",
   "sections": {
-    "card": "Pago con tarjeta",
-    "alternatives": "Transferencia por Zelle / Depósito / Cheque",
+    "card": "Pago en línea",
     "security": "Seguridad y procesamiento de pagos",
     "shipping": "Opciones de envío"
   },
   "form": {
-    "intro": "Seleccione la oficina que atiende su servicio y luego el método de pago.",
-    "name": "Su nombre",
-    "email": "Su correo electrónico",
+    "name": "Nombre",
+    "email": "Correo electrónico",
     "phone": "Su número de teléfono",
     "address": "Dirección postal (primera línea)",
     "address2": "Dirección postal (segunda línea, opcional)",
     "city": "Ciudad",
     "state": "Estado",
     "zip": "Código postal",
-    "addressGroup": "Dirección postal (opcional)",
-    "service": "Servicio solicitado",
-    "serviceOther": "Si elige otro servicio, especifíquelo",
-    "office": "Oficina que recibirá el pago",
+    "addressGroup": "Teléfono y dirección postal (opcionales)",
+    "service": "Servicio",
+    "serviceOther": "Descripción del servicio",
+    "office": "Oficina",
     "amount": "Importe en USD",
     "amountHelp": "Use el importe exacto en USD de su cotización o factura.",
     "terms": "He leído y acepto los Términos del servicio y el Aviso de privacidad.",
     "termsLink": "Términos del servicio",
     "privacyLink": "Aviso de privacidad",
-    "submit": "Iniciar pago en línea",
+    "submit": "Continuar a PayPal",
     "newTab": "PayPal se abrirá en una pestaña nueva",
     "provider": "Método de pago",
     "paypalDescription": "Pague el importe de su servicio cotizado.",
@@ -39,7 +36,7 @@
     "stripeSubmit": "Continuar a Stripe de prueba",
     "stripeNewTab": "El pago de prueba de Stripe se abre en una pestaña nueva",
     "stripeTerms": "Entiendo que es una prueba sin cargos reales ni pedidos de servicio.",
-    "stripeOfficeUnavailable": "Stripe no está disponible para esta oficina. Use PayPal u otro método de pago que aparece abajo."
+    "stripeOfficeUnavailable": "Stripe no está disponible para esta oficina. Elija PayPal u otro método de pago."
   },
   "services": {
     "certified": "Traducción certificada",
@@ -54,11 +51,8 @@
     "nyc": "Oficina de Nueva York"
   },
   "alternatives": {
-    "miami": "Oficina de Miami:",
-    "boston": "Oficina de Boston:",
     "deposit": "Depósito:",
     "check": "Cheque:",
-    "instructions": "Instrucciones de transferencia por Zelle:",
     "stepsTitle": "Pasos para pagar con Zelle",
     "steps": [
       "Inicie sesión en su cuenta bancaria participante en Zelle desde una computadora o aplicación móvil.",
@@ -69,7 +63,6 @@
       "Seleccione “Confirm” para completar el pago."
     ],
     "bankTitle": "Información bancaria para Zelle",
-    "selectOffice": "Seleccione una oficina:",
     "offices": {
       "miami": "Miami",
       "california": "California",
@@ -91,7 +84,6 @@
     "zelleEmail": "Correo de Zelle:",
     "noteLabel": "Nota:",
     "note": "Para consultar la lista de bancos participantes en Zelle, visite:",
-    "navLabel": "Zelle/Transferencia bancaria",
     "depositCheckTitle": "Depósito / Cheque"
   },
   "security": {
@@ -174,8 +166,7 @@
     }
   },
   "card": {
-    "restriction": "Aceptamos ÚNICAMENTE Visa y MasterCard. Para importes superiores a $250, utilice Zelle o Venmo.",
-    "description": "Pagos en línea seguros y convenientes para los servicios de AET. Invierta en educación y traducción con opciones de pago confiables. ¡Comience hoy su pago seguro!"
+    "restriction": "Aceptamos ÚNICAMENTE Visa y MasterCard. Para importes superiores a $250, utilice Zelle o Venmo."
   },
   "stripeLive": {
     "stripe": "Stripe · Pago con tarjeta",
@@ -185,5 +176,16 @@
     "stripeSubmit": "Continuar a Stripe",
     "stripeNewTab": "Stripe se abre en una pestaña nueva",
     "stripeTerms": "Confirmo el total con el cargo de procesamiento incluido y acepto los Términos del servicio y el Aviso de privacidad."
+  },
+  "checkout": {
+    "chooseOffice": "Seleccione su oficina",
+    "officeHint": "Elija la oficina indicada en su cotización o factura.",
+    "officeRequired": "Seleccione su oficina arriba para ver las instrucciones de pago.",
+    "details": "Datos del pago",
+    "summary": "Resumen del pago",
+    "invalidAmount": "Revise el importe y use como máximo dos decimales.",
+    "total": "Total",
+    "depositHelp": "Consulte con su oficina cómo pagar por depósito o cheque.",
+    "contact": "Contactar con su oficina"
   }
 }

@@ -9,9 +9,10 @@ const groups = (['domestic', 'international'] as const).map(id => ({
   id, rates: shipping.filter(rate => rate.id.startsWith(id)),
 }));
 
-export function ShippingOptions({ children, heading, methodNames, chevron }: {
+export function ShippingOptions({ children, heading, methodNames, chevron, summaryLabel }: {
   children: ReactNode;
   chevron?: boolean;
+  summaryLabel?: string;
   heading?: string;
   methodNames?: Readonly<Record<string, string>>;
 }) {
@@ -22,7 +23,7 @@ export function ShippingOptions({ children, heading, methodNames, chevron }: {
     // A link to the nested #shipping target can open the native disclosure before hydration.
     <details id="shipping-options" suppressHydrationWarning
       className={heading ? styles.disclosure : `${styles.section} ${styles.disclosure}`}>
-      <summary>{t('shippingToggle')}{chevron && <ChevronDown size={20} aria-hidden="true" />}</summary>
+      <summary>{summaryLabel ?? t('shippingToggle')}{chevron && <ChevronDown size={20} aria-hidden="true" />}</summary>
       <div id={heading ? undefined : 'shipping'}>
         {groups.map(({ id, rates }) => {
           const title = t(`shippingGroups.${id}`);

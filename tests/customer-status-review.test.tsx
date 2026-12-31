@@ -171,9 +171,10 @@ it('uses the same order payment controls and blocks both methods during office r
 
 it('shares the localized six steps and limits the QR code to the matching recipient', () => {
   const officeGuide = (office: 'miami' | 'california' | 'boston' | 'nyc') =>
-    renderToStaticMarkup(<ZelleInstructions office={office} locale="zh" onOffice={() => {}} />);
+    renderToStaticMarkup(<ZelleInstructions office={office} locale="zh" />);
   for (const office of ['miami', 'california', 'boston', 'nyc'] as const) {
     const html = officeGuide(office);
+    expect(html).not.toContain('aria-pressed');
     const qr = office === 'miami' || office === 'california';
     expect(html.includes('zelle-info.png')).toBe(qr);
     expect(html).not.toContain('download=');

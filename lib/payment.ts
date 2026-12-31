@@ -14,12 +14,15 @@ export type PaymentService = (typeof paymentServices)[number];
 
 export type PaymentContent = {
   title: string;
-  eyebrow: string;
   description: string;
-  card: { restriction: string; description: string };
-  sections: { card: string; alternatives: string; security: string; shipping: string };
+  card: { restriction: string };
+  sections: { card: string; security: string; shipping: string };
+  checkout: {
+    chooseOffice: string; officeHint: string; officeRequired: string; details: string; summary: string;
+    invalidAmount: string; total: string; depositHelp: string; contact: string;
+  };
   form: {
-    intro: string; name: string; email: string; phone: string; address: string; address2: string;
+    name: string; email: string; phone: string; address: string; address2: string;
     city: string; state: string; zip: string; service: string; serviceOther: string;
     addressGroup: string; office: string; amount: string; amountHelp: string; terms: string; termsLink: string;
     privacyLink: string; submit: string; newTab: string;
@@ -30,8 +33,8 @@ export type PaymentContent = {
   services: Record<PaymentService, string>;
   offices: Record<PaymentOffice, string>;
   alternatives: {
-    navLabel: string; depositCheckTitle: string; miami: string; boston: string; deposit: string; check: string; instructions: string;
-    stepsTitle: string; steps: string[]; bankTitle: string; selectOffice: string;
+    depositCheckTitle: string; deposit: string; check: string;
+    stepsTitle: string; steps: string[]; bankTitle: string;
     offices: Record<PaymentOffice, string>; fields: Record<string, string>;
     businessName: string; zelleEmail: string; noteLabel: string; note: string;
   };

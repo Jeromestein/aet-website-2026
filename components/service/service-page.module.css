@@ -225,6 +225,11 @@
 }
 
 /* Contact leads straight into the office selector, without a sidebar. */
+.page[data-service-path="/payment"] .layout {
+  display: block;
+  max-width: 1090px;
+  padding-block: clamp(24px, 3.5vw, 52px) 56px;
+}
 .page[data-service-path="/contact"] {
   & .hero { background: transparent; border: none; padding: 24px 0; }
   & .heroInner, & .layout { max-width: 1080px; margin-inline: auto; }

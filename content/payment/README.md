@@ -30,10 +30,12 @@
   masked account numbers, routing/SWIFT details, addresses, Zelle steps and
   office selector. `bank-details.json` copies only the public legacy page's
   values; it does not contain PayPal environment configuration or unmasked
-  account numbers. Use the selected Payment office as the authority for Zelle,
-  including the initial Miami panel. All four offices currently display Bank
-  of America. The form and Zelle tabs share an office selection. Status locks
-  that selection to the saved application and displays a transfer memo.
+  account numbers. The standalone page starts with no office selected. Online
+  payment, Zelle and Deposit / Check use one explicit office selection.
+  Display recipient information only after selection. Use the existing Miami
+  and Boston deposit records and Boston check instructions. For other offices,
+  link to Contact. Status locks the office to the saved application and
+  displays a transfer memo.
   See [application payments](../../docs/legacy-status-payment.md). The card
   introduction still mentions $250 and the processing note $500.
 - Restore all nine payment-processing rows and both lost-package policies.
@@ -48,11 +50,10 @@
   payment destination until the four payees, return/cancel states, and payment
   reconciliation have been reviewed and tested in a safe payment environment.
 
-- October 8, 2026: prioritize Zelle immediately after Card Payment. The alternative
-  methods heading lists Zelle first; its instructions, office selector and
-  explicitly named Zelle Bank Information precede the retained Deposit / Check
-  details. Apply the same method order in the processing table and all three
-  locales. This presentation update does not change recipients or payment terms.
+- Preserve the October 8, 2026 method order across all three locales. Online
+  payment comes first, followed by Zelle and Deposit / Check. The tabs
+  retain the online form when switching methods. Open the optional group
+  for phone and address fields. Service details appear for Other Services.
 
 ## Stripe Checkout (October 15, 2026)
 
@@ -92,7 +93,7 @@ the correct Stripe Dashboard and match them to their service requests.
 ### Checkout and verification
 
 - Select an office, then PayPal or Stripe. PayPal remains the default. Changing
-  the office, provider or Stripe total resets the agreement.
+  the office, provider or total resets the agreement.
 - The server validates the quoted amount ($0.50–$970,999.69), office, service,
   name, email, mode and agreement. It recomputes the Stripe total using
   `checkoutTotal` and compares it with the preview in `expected_total_cents`.
