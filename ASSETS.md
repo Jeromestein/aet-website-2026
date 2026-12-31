@@ -1,5 +1,18 @@
 # Asset and content provenance
 
+## 2026 changelog
+
+`public/changelog/2026/` contains the web edition of AET's 2026 review.
+The 27 WebP files are English interface captures from the archived and
+updated AET website, AET App, and email templates. Applicant and transaction
+examples use demo data. The payment comparisons show the local interface
+before and after changes at `b77fe48` and `18b458b`. The diagrams are
+rendered locally by `illustrations.js`.
+
+Keep the offline presentation, meeting notes, source exports and sharing
+archive in the ignored `AET-2026-IT汇报/` directory, outside `public/`.
+The web edition does not require any of those files at build or run time.
+
 ## Evaluation hero
 
 `public/images/evaluation-diplomas.webp` is a 1402 × 1122 transparent

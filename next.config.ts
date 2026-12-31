@@ -17,6 +17,9 @@ const nextConfig: NextConfig = {
       headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }],
     }];
   },
+  async rewrites() {
+    return [{ source: "/changelog/2026", destination: "/changelog/2026/index.html" }];
+  },
   async redirects() {
     return [
       { source: "/ads/credential-evaluation", destination: "/fce-google/", permanent: true },

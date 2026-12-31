@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AET 2026 更新日志 | 官网与申请系统改版回顾</title>
+    <meta
+      name="description"
+      content="对比 AET 官网、学历评估申请、邮件通知、进度查询、员工工作台和付款页面的改版前后变化。"
+    />
+    <link rel="canonical" href="https://www.americantranslationservice.com/changelog/2026" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="stylesheet" href="/changelog/2026/changelog.css" />
+    <link rel="modulepreload" href="/changelog/2026/illustrations.js" />
+    <script type="module" src="/changelog/2026/player.js"></script>
+  </head>
+  <body>
+    <noscript>
+      <h1>AET 2026 更新日志</h1>
+      <p>请开启 JavaScript，查看官网和申请系统的改版对比与动画。</p>
+    </noscript>
+    <main aria-label="AET 2026 更新日志">
+      <section data-key="intro" class="opening player" aria-label="系统整合开场动画">
+        <div class="mobile-heading">
+          AET 2026 更新日志 / 系统整合
+          <h1></h1>
+        </div>
+        <div class="film" id="film" aria-live="off"></div>
+        <nav aria-label="开场播放控制">
+          <button id="play">暂停</button>
+          <button id="restart">从头播放</button>
+          <input aria-label="开场动画进度，秒" type="range" id="seek" step=".01" min="0" max="22" value="0" />
+          <output id="clock" aria-live="off">00 / 22 s</output>
+          <button data-chapter="0" class="phase">过去</button>
+          <button data-chapter="1" class="phase">整合</button>
+          <button data-chapter="2" class="phase">现在</button>
+          <a class="split" href="#summary">静态对比</a>
+          <a href="#overview">
+            流程总览
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l7 7-7 7" /></svg>
+          </a>
+        </nav>
+      </section>
+      <section data-key="summary" class="summary" hidden aria-label="静态对比">
+        <div class="mobile-heading">
+          AET 2026 更新日志 / 系统整合
+          <h1>从两个网站到一套系统</h1>
+        </div>
+        <div class="diagram"></div>
+        <nav aria-label="演示导航">
+          <a href="#intro">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5l-7 7 7 7" /></svg>
+            开场动画
+          </a>
+          <span class="gap"></span>
+          <a href="#overview">
+            流程总览
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l7 7-7 7" /></svg>
+          </a>
+        </nav>
+      </section>
+      <section data-key="overview" hidden class="flow diagram" aria-label="新旧申请流程">
+        <div class="mobile-heading">
+          AET 2026 更新日志 / 申请流程
+          <h1>提交申请，还要换网站吗？</h1>
+        </div>
+        <nav aria-label="演示导航">
+          <a href="#intro">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5l-7 7 7 7" /></svg>
+            开场动画
+          </a>
+          <a href="#summary">静态对比</a>
+          <span class="gap"></span>
+          <a href="#payment">付款页</a>
+          <a href="#marketing">营销追踪</a>
+          <a href="#1" class="split">
+            查看对比
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l7 7-7 7" /></svg>
+          </a>
+        </nav>
+      </section>
+      <section data-key="1" hidden class="compare web" aria-label="官网首页">
+        <header>
+          <span>AET 2026 更新日志&ensp;/&ensp;官网首页</span>
+          <span>01 / 13</span>
+        </header>
+        <h1>首页写清费用和办理时间</h1>
+        <div class="pair" style="--left: 43.3cqw; --right: 43.3cqw; --link: 3.9cqw">
+          <figure class="before">
+            <figcaption>改版前</figcaption>
+            <button class="pic" aria-label="放大改版前官网首页">
+              <img
+                alt="改版前官网首页"
+                width="1232"
+                height="1040"
+                decoding="async"
+                data-src="/changelog/2026/home-before.webp"
+              />
+            </button>
+          </figure>
+          <svg class="step" aria-hidden="true" viewBox="0 0 96 38">
+            <path pathLength="1" d="M4 19H91M77 5l14 14-14 14" />
+            <circle cx="4" cy="19" r="6" />
+          </svg>
+          <figure class="after">
+            <figcaption>改版后</figcaption>
+            <button class="pic" aria-label="放大改版后官网首页">
+              <img
+                alt="改版后官网首页"
+                width="1232"
+                height="1040"
+                decoding="async"
+                data-src="/changelog/2026/home-after.webp"
+              />
+              <span
+                aria-hidden="true"
+                class="focus"
+                style="--x: 3.15%; --y: 44.95%; --w: 45.5%; --h: 10%"
+              ></span>
+            </button>
+          </figure>
+        </div>
+      </section>
+      <section data-key="2" hidden class="compare phone" aria-label="手机首页">
+        <header>
+          <span>AET 2026 更新日志&ensp;/&ensp;手机首页</span>
+          <span>02 / 13</span>
+        </header>
+        <h1>评估和翻译，各有入口</h1>
+        <div class="pair" style="--left: 17.35cqw; --right: 17.35cqw; --link: 6.8cqw">
+          <figure class="before">
+            <figcaption>改版前</figcaption>
+            <button class="pic" aria-label="放大改版前手机首页">
+              <img
+                alt="改版前手机首页"
+                width="390"
+                height="844"
+                decoding="async"
+                data-src="/changelog/2026/home-mobile-before.webp"
+              />
+            </button>
+          </figure>
+          <svg class="step" aria-hidden="true" viewBox="0 0 96 38">
+            <path pathLength="1" d="M4 19H91M77 5l14 14-14 14" />
+            <circle cx="4" cy="19" r="6" />
+          </svg>
+          <figure class="after">
+            <figcaption>改版后</figcaption>
+            <button class="pic" aria-label="放大改版后手机首页">
+              <img
+                alt="改版后手机首页"
+                width="390"
+                height="844"
+                decoding="async"
+                data-src="/changelog/2026/home-mobile-after.webp"
+              />
+              <span
+                aria-hidden="true"
+                class="focus"
+                style="--x: 3.6%; --y: 65.8%; --w: 94%; --h: 16.8%"
+              ></span>
+            </button>
+          </figure>
+        </div>
+      </section>
+      <section data-key="footer" hidden class="compare foot" aria-label="手机页脚">
+        <header>
+          <span>AET 2026 更新日志&ensp;/&ensp;手机页脚</span>
+          <span>03 / 13</span>
+        </header>
+        <h1>付款和联系入口更好找</h1>
+        <div class="pair">
+          <figure class="before">
+            <figcaption>
+              改版前
+              <span>1,059 px</span>
+            </figcaption>
+            <button class="pic" aria-label="放大改版前的手机页脚">
+              <img
+                alt="改版前的手机页脚"
+                width="780"
+                height="2118"
+                decoding="async"
+                data-src="/changelog/2026/footer-mobile-before.webp"
+              />
+            </button>
+          </figure>
+          <svg class="step" aria-hidden="true" viewBox="0 0 96 38">
+            <path pathLength="1" d="M4 19H91M77 5l14 14-14 14" />
+            <circle cx="4" cy="19" r="6" />
+          </svg>
+          <figure class="after">
+            <figcaption>
+              改版后
+              <span>479 px</span>
+            </figcaption>
+            <button class="pic" aria-label="放大改版后的手机页脚，学历认证、付款和联系我们集中在上方">
+              <img
+                alt="改版后的手机页脚，学历认证、付款和联系我们集中在上方"
+                width="780"
+                height="958"
+                decoding="async"
+                data-src="/changelog/2026/footer-mobile-after.webp"
+              />
+              <span class="focus" aria-hidden="true" style="--x: 4%; --y: 29.1%; --w: 92%; --h: 13.2%"></span>
+            </button>
+            <div
+              class="distance"
+              role="img"
+              aria-label="在 390 像素宽的英文页面，页脚默认高度减少 580 像素，约 55%"
+            >
+              <span class="delta">−55%</span>
+              <span class="saved">少 580 px</span>
+              <i class="endpoint"></i>
+              <i class="sweep"></i>
+            </div>
+          </figure>
+        </div>
+      </section>
+      <section data-key="3" hidden class="compare web" aria-label="学历评估">
+        <header>
+          <span>AET 2026 更新日志&ensp;/&ensp;学历评估</span>
+          <span>04 / 13</span>
+        </header>
+        <h1>正式评估，还是预评估？</h1>
+        <div class="pair" style="--left: 43.3cqw; --right: 43.3cqw; --link: 3.9cqw">
+          <figure class="before">
+            <figcaption>改版前</figcaption>
+            <button class="pic" aria-label="放大改版前学历评估服务页">
+              <img
+                alt="改版前学历评估服务页"
+                width="1232"
+                height="1040"
+                decoding="async"
+                data-src="/changelog/2026/evaluation-before.webp"
+              />
+            </button>
+          </figure>
+          <svg class="step" aria-hidden="true" viewBox="0 0 96 38">
+            <path pathLength="1" d="M4 19H91M77 5l14 14-14 14" />
+            <circle cx="4" cy="19" r="6" />
+          </svg>
+          <figure class="after">
+            <figcaption>改版后</figcaption>
+            <button class="pic" aria-label="放大改版后学历评估服务页">
+              <img
+                alt="改版后学历评估服务页"
+                width="1232"
+                height="1040"
+                decoding="async"
+                data-src="/changelog/2026/evaluation-after.webp"
+              />
+              <span
+                aria-hidden="true"
+                class="focus"
+                style="--x: 3.05%; --y: 52.1%; --w: 43%; --h: 14.7%"
+              ></span>
+            </button>
+          </figure>
+        </div>
+      </section>
+      <section data-key="4" hidden class="compare select" aria-label="申请表">
+        <header>
+          <span>AET 2026 更新日志&ensp;/&ensp;申请表</span>
+          <span>05 / 13</span>
+        </header>
+        <h1>对比报告价格和样本</h1>
+        <div class="pair" style="--left: 34.8cqw; --right: 50.3cqw; --link: 4.2cqw">
+          <figure class="before">
+            <figcaption>改版前</figcaption>
+            <button class="pic" aria-label="放大改版前申请表">
+              <img
+                alt="改版前申请表"
+                width="720"
+                height="356"
+                decoding="async"
+                data-src="/changelog/2026/application-before.webp"
+              />
+            </button>
+          </figure>
+          <svg class="step" aria-hidden="true" viewBox="0 0 96 38">
+            <path pathLength="1" d="M4 19H91M77 5l14 14-14 14" />
+            <circle cx="4" cy="19" r="6" />
+          </svg>
+          <figure class="after">
+            <figcaption>改版后</figcaption>
+            <button class="pic" aria-label="放大改版后申请表">
+              <img
+                alt="改版后申请表"
+                width="1220"
+                height="870"
+                decoding="async"
+                data-src="/changelog/2026/application-after.webp"
+              />
+              <span
+                aria-hidden="true"
+                class="focus"
+                style="--x: 61.6%; --y: 23.4%; --w: 37.5%; --h: 45.3%"
+              ></span>
+            </button>
+          </figure>
+        </div>
+      </section>
+      <section data-key="5" hidden class="compare upload" aria-label="材料上传">
+        <header>
+          <span>AET 2026 更新日志&ensp;/&ensp;材料上传 · 示例</span>
+          <span>06 / 13</span>
+        </header>
+        <h1>先申请，后补材料</h1>
+        <div class="pair" style="--left: 34cqw; --right: 50.8cqw; --link: 4.4cqw">
+          <figure class="before">
+            <figcaption>改版前</figcaption>
+            <button class="pic" aria-label="放大改版前申请状态页">
+              <img
+                alt="改版前申请状态页"
+                width="1577"
+                height="548"
+                decoding="async"
+                data-src="/changelog/2026/upload-before.webp"
+              />
+            </button>
+          </figure>
+          <svg class="step" aria-hidden="true" viewBox="0 0 96 38">
+            <path pathLength="1" d="M4 19H91M77 5l14 14-14 14" />
+            <circle cx="4" cy="19" r="6" />
+          </svg>
+          <figure class="after">
+            <figcaption>改版后</figcaption>
+            <button class="pic" aria-label="放大改版后申请状态页">
+              <img
+                alt="改版后申请状态页"
+                width="1220"
+                height="706"
+                decoding="async"
+                data-src="/changelog/2026/upload-after.webp"
+              />
+              <span
+                aria-hidden="true"
+                class="focus"
+                style="--x: 23.6%; --y: 76.7%; --w: 52.8%; --h: 11%"
+              ></span>
+            </button>
+          </figure>
+        </div>
+      </section>
+      <section data-key="6" hidden class="compare mail" aria-label="确认邮件">
+        <header>
+          <span>AET 2026 更新日志&ensp;/&ensp;确认邮件 · 示例</span>
+          <span>07 / 13</span>
+        </header>
+        <h1>从邮件直接查进度</h1>
+        <div class="pair" style="--left: 35.9cqw; --right: 35.9cqw; --link: 6.2cqw">
+          <figure class="before">
+            <figcaption>改版前</figcaption>
+            <button class="pic" aria-label="放大改版前申请确认邮件">
+              <img
+                alt="改版前申请确认邮件"
+                width="656"
+                height="668"
+                decoding="async"
+                data-src="/changelog/2026/email-before.webp"
+              />
+            </button>
+          </figure>
+          <svg class="step" aria-hidden="true" viewBox="0 0 96 38">
+            <path pathLength="1" d="M4 19H91M77 5l14 14-14 14" />
+            <circle cx="4" cy="19" r="6" />
+          </svg>
+          <figure class="after">
+            <figcaption>改版后</figcaption>
+            <button class="pic" aria-label="放大改版后申请确认邮件">
+              <img
+                alt="改版后申请确认邮件"
+                width="656"
+                height="668"
+                decoding="async"
+                data-src="/changelog/2026/email-after.webp"
+              />
+              <span
+                aria-hidden="true"
+                class="focus"
+                style="--x: 7.7%; --y: 53.2%; --w: 24.8%; --h: 11.2%"
+              ></span>
+            </button>
+          </figure>
+        </div>
+      </section>
+      <section data-key="7" hidden class="compare status" aria-label="申请状态">
+        <header>
+          <span>AET 2026 更新日志&ensp;/&ensp;申请状态 · 示例</span>
+          <span>08 / 13</span>
+        </header>
+        <h1>还要付多少？谁在办理？</h1>
+        <div class="pair" style="--left: 43.3cqw; --right: 43.3cqw; --link: 3.9cqw">
+          <figure class="before">
+            <figcaption>改版前</figcaption>
+            <button class="pic" aria-label="放大改版前客户状态页　Status">
+              <img
+                alt="改版前客户状态页　Status"
+                width="1040"
+                height="878"
+                decoding="async"
+                data-src="/changelog/2026/status-before.webp"
+              />
+            </button>
+          </figure>
+          <svg class="step" aria-hidden="true" viewBox="0 0 96 38">
+            <path pathLength="1" d="M4 19H91M77 5l14 14-14 14" />
+            <circle cx="4" cy="19" r="6" />
+          </svg>
+          <figure class="after">
+            <figcaption>改版后</figcaption>
+            <button class="pic" aria-label="放大改版后客户状态页　Status">
+              <img
+                alt="改版后客户状态页　Status"
+                width="1040"
+                height="878"
+                decoding="async"
+                data-src="/changelog/2026/status-after.webp"
+              />
+              <span
+                aria-hidden="true"
+                class="focus"
+                style="--x: 1.15%; --y: 42.05%; --w: 60.5%; --h: 17.8%"
+              ></span>
+            </button>
+          </figure>
+        </div>
+      </section>
+      <section data-key="8" hidden class="compare crm" aria-label="员工工作台  ·  CRM">
+        <header>
+          <span>AET 2026 更新日志&ensp;/&ensp;员工工作台 · CRM · 示例</span>
+          <span>09 / 13</span>
+        </header>
+        <h1>一行看清服务、付款和进度</h1>
+        <div class="pair" style="--left: 31.3cqw; --right: 54.1cqw; --link: 4.3cqw">
+          <figure class="before">
+            <figcaption>改版前</figcaption>
+            <button class="pic" aria-label="放大旧版 CRM 申请人列表">
+              <img
+                alt="旧版 CRM 申请人列表"
+                width="2284"
+                height="1262"
+                decoding="async"
+                data-src="/changelog/2026/crm-before.webp"
+              />
+            </button>
+            <button class="pic" aria-label="放大旧版 CRM 付款信息">
+              <img
+                alt="旧版 CRM 付款信息"
+                width="2284"
+                height="1262"
+                decoding="async"
+                data-src="/changelog/2026/crm-payment-before.webp"
+              />
+            </button>
+          </figure>
+          <svg class="step" aria-hidden="true" viewBox="0 0 96 38">
+            <path pathLength="1" d="M4 19H91M77 5l14 14-14 14" />
+            <circle cx="4" cy="19" r="6" />
+          </svg>
+          <figure class="after">
+            <figcaption>改版后</figcaption>
+            <button class="pic" aria-label="放大新版 CRM 申请人、服务、付款和进度">
+              <img
+                alt="新版 CRM 申请人、服务、付款和进度"
+                width="1888"
+                height="1284"
+                decoding="async"
+                data-src="/changelog/2026/crm-after.webp"
+              />
+              <span
+                aria-hidden="true"
+                class="focus"
+                style="--x: 0.62%; --y: 8.05%; --w: 98.8%; --h: 17.6%"
+              ></span>
+            </button>
+          </figure>
+        </div>
+        <a href="#payment">付款页</a>
+      </section>
+      <section data-key="payment" hidden class="compare paydesk" aria-label="电脑付款页">
+        <header>
+          <span>AET 2026 更新日志&ensp;/&ensp;电脑付款页 · 示例</span>
+          <span>10 / 13</span>
+        </header>
+        <h1>打开付款页就能填写</h1>
+        <div class="pair" style="--left: 43.3cqw; --right: 43.3cqw; --link: 3.9cqw">
+          <figure class="before">
+            <figcaption>改版前</figcaption>
+            <button class="pic" aria-label="放大旧版付款页顶部的入口和目录">
+              <img
+                alt="旧版付款页顶部的入口和目录"
+                width="2560"
+                height="1760"
+                decoding="async"
+                data-src="/changelog/2026/payment-before.webp"
+              />
+            </button>
+          </figure>
+          <svg class="step" aria-hidden="true" viewBox="0 0 96 38">
+            <path pathLength="1" d="M4 19H91M77 5l14 14-14 14" />
+            <circle cx="4" cy="19" r="6" />
+          </svg>
+          <figure class="after">
+            <figcaption>改版后</figcaption>
+            <button class="pic" aria-label="放大新版付款页首屏的办公室选择、表单和付款摘要">
+              <img
+                alt="新版付款页首屏的办公室选择、表单和付款摘要"
+                width="2560"
+                height="1760"
+                decoding="async"
+                data-src="/changelog/2026/payment-after.webp"
+              />
+              <span aria-hidden="true" class="focus" style="--x: 6%; --y: 34%; --w: 52%; --h: 52%"></span>
+            </button>
+          </figure>
+        </div>
+      </section>
+      <section data-key="payment-mobile" hidden class="compare phone" aria-label="手机付款页">
+        <header>
+          <span>AET 2026 更新日志&ensp;/&ensp;手机付款页 · 示例</span>
+          <span>11 / 13</span>
+        </header>
+        <h1>首屏就能选办公室和付款方式</h1>
+        <div class="pair" style="--left: 17.35cqw; --right: 17.35cqw; --link: 6.8cqw">
+          <figure class="before">
+            <figcaption>改版前</figcaption>
+            <button class="pic" aria-label="放大旧版手机付款页的标题和目录">
+              <img
+                alt="旧版手机付款页的标题和目录"
+                width="780"
+                height="1688"
+                decoding="async"
+                data-src="/changelog/2026/payment-mobile-before.webp"
+              />
+            </button>
+          </figure>
+          <svg class="step" aria-hidden="true" viewBox="0 0 96 38">
+            <path pathLength="1" d="M4 19H91M77 5l14 14-14 14" />
+            <circle cx="4" cy="19" r="6" />
+          </svg>
+          <figure class="after">
+            <figcaption>改版后</figcaption>
+            <button class="pic" aria-label="放大新版手机付款页首屏的办公室下拉框和付款方式">
+              <img
+                alt="新版手机付款页首屏的办公室下拉框和付款方式"
+                width="780"
+                height="1688"
+                decoding="async"
+                data-src="/changelog/2026/payment-mobile-after.webp"
+              />
+              <span aria-hidden="true" class="focus" style="--x: 3%; --y: 11%; --w: 94%; --h: 25.3%"></span>
+            </button>
+          </figure>
+        </div>
+      </section>
+      <section data-key="payment-review" hidden class="compare payform" aria-label="付款核对">
+        <header>
+          <span>AET 2026 更新日志&ensp;/&ensp;付款核对 · 示例</span>
+          <span>12 / 13</span>
+        </header>
+        <h1>付款前，核对收款方和金额</h1>
+        <div class="pair" style="--left: 43.3cqw; --right: 43.3cqw; --link: 3.9cqw">
+          <figure class="before">
+            <figcaption>改版前</figcaption>
+            <button class="pic" aria-label="放大旧版波士顿办公室认证翻译付款表单">
+              <img
+                alt="旧版波士顿办公室认证翻译付款表单"
+                width="2560"
+                height="2000"
+                decoding="async"
+                data-src="/changelog/2026/payment-review-before.webp"
+              />
+            </button>
+          </figure>
+          <svg class="step" aria-hidden="true" viewBox="0 0 96 38">
+            <path pathLength="1" d="M4 19H91M77 5l14 14-14 14" />
+            <circle cx="4" cy="19" r="6" />
+          </svg>
+          <figure class="after">
+            <figcaption>改版后</figcaption>
+            <button class="pic" aria-label="放大新版波士顿办公室的认证翻译付款摘要，合计 100 美元">
+              <img
+                alt="新版波士顿办公室的认证翻译付款摘要，合计 100 美元"
+                width="2560"
+                height="2000"
+                decoding="async"
+                data-src="/changelog/2026/payment-review-after.webp"
+              />
+              <span
+                aria-hidden="true"
+                class="focus"
+                style="--x: 61%; --y: 31.6%; --w: 31.5%; --h: 25.8%"
+              ></span>
+            </button>
+          </figure>
+        </div>
+      </section>
+      <section data-key="payment-zelle" hidden class="compare payzelle" aria-label="Zelle 转账">
+        <header>
+          <span>AET 2026 更新日志&ensp;/&ensp;Zelle 转账 · 示例</span>
+          <span>13 / 13</span>
+        </header>
+        <h1>收款信息和转账步骤并排看</h1>
+        <div class="pair" style="--left: 43.3cqw; --right: 43.3cqw; --link: 3.9cqw">
+          <figure class="before">
+            <figcaption>改版前</figcaption>
+            <button class="pic" aria-label="放大旧版分上下两段显示的 Zelle 收款信息和步骤">
+              <img
+                alt="旧版分上下两段显示的 Zelle 收款信息和步骤"
+                width="2560"
+                height="2000"
+                decoding="async"
+                data-src="/changelog/2026/payment-zelle-before.webp"
+              />
+            </button>
+          </figure>
+          <svg class="step" aria-hidden="true" viewBox="0 0 96 38">
+            <path pathLength="1" d="M4 19H91M77 5l14 14-14 14" />
+            <circle cx="4" cy="19" r="6" />
+          </svg>
+          <figure class="after">
+            <figcaption>改版后</figcaption>
+            <button class="pic" aria-label="放大新版并排显示的波士顿办公室收款信息和 Zelle 转账步骤">
+              <img
+                alt="新版并排显示的波士顿办公室收款信息和 Zelle 转账步骤"
+                width="2560"
+                height="2000"
+                decoding="async"
+                data-src="/changelog/2026/payment-zelle-after.webp"
+              />
+              <span aria-hidden="true" class="focus" style="--x: 6%; --y: 29.8%; --w: 88%; --h: 48%"></span>
+            </button>
+          </figure>
+        </div>
+        <a href="#marketing">营销追踪</a>
+      </section>
+      <section data-key="marketing" class="marketing player" hidden aria-label="SEO 与 Google Ads 转化动画">
+        <div class="mobile-heading">
+          AET 2026 更新日志 / 营销转化
+          <h1></h1>
+        </div>
+        <div class="film" id="m-film" aria-live="off"></div>
+        <div class="film print"></div>
+        <nav aria-label="营销动画控制">
+          <button id="m-play">播放</button>
+          <button id="m-restart">从头播放</button>
+          <input
+            type="range"
+            min="0"
+            max="27"
+            value="0"
+            step=".01"
+            id="m-seek"
+            aria-label="营销动画进度，秒"
+          />
+          <output id="m-clock" aria-live="off">00 / 27 s</output>
+          <button data-chapter="0">SEO</button>
+          <button data-chapter="1">转化信号</button>
+          <button data-chapter="2">Google Ads</button>
+          <button data-chapter="3">智能出价</button>
+          <a class="split" href="#payment-zelle">上一页</a>
+          <a href="#overview">流程总览</a>
+          <a href="#intro">回到开场</a>
+        </nav>
+      </section>
+    </main>
+    <aside class="directory" aria-label="改版对比目录">
+      <h2>改版前后</h2>
+      <ol></ol>
+      <a href="#marketing">营销追踪</a>
+    </aside>
+    <template id="compare-nav">
+      <nav aria-label="演示导航">
+        <a href="#overview">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />
+          </svg>
+          流程总览
+        </a>
+        <span class="dots"></span>
+        <span class="gap"></span>
+        <button class="move" aria-label="上一页" data-step="-1">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5l-7 7 7 7" /></svg>
+        </button>
+        <button class="move" aria-label="下一页" data-step="1">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l7 7-7 7" /></svg>
+        </button>
+      </nav>
+    </template>
+    <dialog aria-label="查看原图"><img alt="放大后的页面截图" /></dialog>
+  </body>
+</html>

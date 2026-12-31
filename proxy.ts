@@ -56,5 +56,5 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next|_vercel|fce-google/?$|(?:(?:en|zh|es)/)?blog(?:/|$)|.*\\..*).*)"],
+  matcher: ["/((?!api|_next|_vercel|fce-google/?$|changelog/2026/?$|(?:(?:en|zh|es)/)?blog(?:/|$)|.*\\..*).*)"],
 };

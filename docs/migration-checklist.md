@@ -726,6 +726,13 @@ These checks do not activate hosted Production.
   without visible copy. Verify desktop and mobile layout, hover pause and
   the localized Evaluation link.
 
+## 2026 changelog
+
+- [x] Check the static route locally on desktop and mobile, including direct
+  chapter links, image zoom and isolation from the private review folder.
+- [ ] After deployment, verify `/changelog/2026` and `/changelog/2026#payment`
+  on the public domain, including animation playback and image loading.
+
 ## AICE calendar — separate frontend preview
 
 - [x] Add link-only `/admin/calendar` on dev without a public navigation entry.

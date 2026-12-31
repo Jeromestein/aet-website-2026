@@ -21,7 +21,8 @@ __pycache__/
 
 /formal-synthetic-report.pdf
 
-# Local annual review and private source exports
+# Keep the offline deck, notes, ZIP and private exports local.
+# The standalone web edition lives in public/changelog/2026/.
 /AET-2026-IT汇报/
 
 # Supabase CLI local state

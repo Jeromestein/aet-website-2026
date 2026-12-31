@@ -417,6 +417,14 @@ The staff email gallery and CRM Tools link now require `EMAIL_PREVIEW_ENABLED=tr
 Production enables the gallery for staff. Preview keeps it closed. See
 [email gallery configuration](email-templates.md#gallery-release-switch).
 
+## 2026 changelog (local only)
+
+`/changelog/2026` serves the [standalone review](../public/changelog/2026/index.html)
+without locale routing. It includes the integration and marketing animations,
+13 English screenshot comparisons with Chinese captions, and a mobile
+chapter directory. It has no site navigation entry or live application,
+payment or analytics integrations. Production availability is unverified.
+
 ## Credential evaluation advertising
 
 Local code includes [GA4 measurement](development.md#analytics) for successful
