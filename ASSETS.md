@@ -9,6 +9,10 @@ examples use demo data. The payment comparisons show the local interface
 before and after changes at `b77fe48` and `18b458b`. The diagrams are
 rendered locally by `illustrations.js`.
 
+The interactive Ava chapters reuse the wordmark from `components/ava.tsx`.
+The conversation, contact details and usage metrics are fictional. The
+fee example uses the standard course-by-course rate in `lib/pricing.ts`.
+
 Keep the offline presentation, meeting notes, source exports and sharing
 archive in the ignored `AET-2026-IT汇报/` directory, outside `public/`.
 The web edition does not require any of those files at build or run time.

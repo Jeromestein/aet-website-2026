@@ -424,8 +424,11 @@ Production enables the gallery for staff. Preview keeps it closed. See
 `/changelog/2026` serves the [standalone review](../public/changelog/2026/index.html)
 without locale routing. It includes the integration and marketing animations,
 13 English screenshot comparisons with Chinese captions, and a mobile
-chapter directory. It has no site navigation entry or live application,
-payment or analytics integrations. Production availability is unverified.
+chapter directory. Two interactive demos follow the same fictional inquiry
+from report selection to application (`#ava`) and authorized staff review
+of replies, timing and estimated costs (`#ava-dashboard`). The review has no
+site navigation entry and does not connect to live chat, CRM, application,
+payment or analytics services. Changelog deployment is unverified.
 
 ## Credential evaluation advertising
 

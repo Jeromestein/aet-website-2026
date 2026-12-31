@@ -734,8 +734,11 @@ These checks do not activate hosted Production.
 
 - [x] Check the static route locally on desktop and mobile, including direct
   chapter links, image zoom and isolation from the private review folder.
-- [ ] After deployment, verify `/changelog/2026` and `/changelog/2026#payment`
-  on the public domain, including animation playback and image loading.
+- [x] Verify the local Ask Ava and Ava Dashboard chapters on desktop and
+  mobile, including playback, office switching and isolation from live APIs.
+- [ ] After deployment, verify `/changelog/2026` and its `#payment`, `#ava`
+  and `#ava-dashboard` links on the public domain, including playback and
+  image loading.
 
 ## Ask Ava
 

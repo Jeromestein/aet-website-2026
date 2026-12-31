@@ -35,29 +35,57 @@ for (const slide of comparisons) {
     button.onclick = () => go(Number(button.dataset.step));
   slide.append(controls);
 }
-function player(key, prefix, length, marks, stills) {
+// Reuse the fictitious exchange on both sides of the demo, without any live chat or staff requests.
+const questions = document.querySelectorAll('#ava-film .ava-question');
+document.querySelectorAll('.ava-turn').forEach((turn, index) => {
+  const [customer, reply] = turn.querySelectorAll('p');
+  customer.textContent = questions[index].textContent;
+  reply.textContent = questions[index].nextElementSibling.textContent;
+});
+const office = el('ava-office');
+function showSampleContacts() {
+  const [phone, email] = document.querySelectorAll('.ava-contact dd');
+  phone.textContent = '+1 (' + office.selectedOptions[0].dataset.area + ') 555-0142';
+  email.textContent = office.value + '@example.com';
+}
+office.addEventListener('change', showSampleContacts);
+showSampleContacts();
+
+function player(key, prefix, length, marks, stills = marks) {
   const find = (id) => el(prefix + id);
   const scene = find('film'),
     slider = find('seek'),
     label = find('clock'),
     action = find('play');
-  const chapters = [...scene.parentElement.querySelectorAll('[data-chapter]')];
-  const heading = scene.parentElement.querySelector('h1');
+  const slide = scene.closest('section');
+  const chapters = [...slide.querySelectorAll('[data-chapter]')];
+  const heading = slide.querySelector('h1');
+  const panels = scene.querySelectorAll('[data-panel]');
+  const tools = scene.querySelectorAll('[data-tool]');
   let position = 0,
     frame = 0,
     start = 0,
     last = -1,
     chapter = -1;
-  function paint(t) {
+  function paint(t, preview) {
     position = Math.min(length, Math.max(0, t));
-    scene.innerHTML = renderFrame(position, key);
+    if (!panels.length) scene.innerHTML = renderFrame(position, key);
     slider.value = position;
     label.value = String(Math.floor(position)).padStart(2, '0') + ' / ' + length + ' s';
     const next = marks.filter((x) => x <= position).length - 1;
-    if (chapter !== next) {
-      chapter = next;
-      heading.textContent = scene.firstElementChild.getAttribute('aria-label');
-      chapters.forEach((c, i) => c.setAttribute('aria-current', String(i === chapter)));
+    if (chapter !== next || preview) {
+      // Optional tool previews are temporary. Resume the regular sequence on play or seek.
+      chapter = preview ? -1 : next;
+      if (panels.length) {
+        const current = preview || panels[next].dataset.panel;
+        panels.forEach((panel) => (panel.hidden = panel.dataset.panel !== current));
+        tools.forEach((button) => {
+          button.setAttribute('aria-pressed', String(button.dataset.tool === current));
+        });
+      } else {
+        heading.textContent = scene.firstElementChild.getAttribute('aria-label');
+      }
+      chapters.forEach((c, i) => c.setAttribute('aria-current', String(i === next)));
     }
     action.textContent = frame ? '暂停' : position >= length ? '重播' : '播放';
   }
@@ -95,7 +123,7 @@ function player(key, prefix, length, marks, stills) {
     if (key === 'intro' && ['summary', 'overview'].includes(prior) && position > 0) paint(position);
     else if (reduced.matches) {
       stop();
-      paint(length);
+      paint(panels.length ? 0 : length);
     } else playFrom(0);
   }
   action.onclick = toggle;
@@ -106,19 +134,30 @@ function player(key, prefix, length, marks, stills) {
   };
   slider.onpointerdown = stop;
   slider.onpointerup = () => slider.blur();
-  chapters.forEach(
-    (b, i) =>
-      (b.onclick = () => {
-        if (key === 'intro' || reduced.matches) {
-          stop();
-          paint(stills[i]);
-        } else playFrom(marks[i]);
-      }),
-  );
+  function selectChapter(i) {
+    if (panels.length || key === 'intro' || reduced.matches) {
+      stop();
+      paint(stills[i]);
+    } else playFrom(marks[i]);
+  }
+  chapters.forEach((button, i) => (button.onclick = () => selectChapter(i)));
+  tools.forEach((button) => {
+    button.onclick = () => {
+      stop();
+      const tool = button.dataset.tool;
+      paint(marks[tool === 'checklist' ? 1 : 0], tool);
+    };
+  });
+  scene.querySelectorAll('[data-cue]').forEach((button) => {
+    button.onclick = () => selectChapter(Number(button.dataset.cue));
+  });
+  if (panels.length) scene.addEventListener('focusin', stop);
   return { enter, leave: stop, toggle };
 }
 const players = {
   intro: player('intro', '', 22, [0, 7, 14.25], [3.64, 13.29, 21.7]),
+  ava: player('ava', 'ava-', 24, [0, 7, 13, 18]),
+  'ava-dashboard': player('ava-dashboard', 'review-', 18, [0, 5, 13]),
   marketing: player('marketing', 'm-', 27, [0, 6, 10.5, 18], [5.38, 9.86, 17.52, 27]),
 };
 
@@ -163,7 +202,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) players[active]?.leave();
 });
 document.onkeydown = (e) => {
-  if (dlg.open || e.altKey || e.ctrlKey || e.metaKey || e.target.matches('input')) return;
+  if (dlg.open || e.altKey || e.ctrlKey || e.metaKey || e.target.matches('input, select')) return;
   if (e.key === 'ArrowRight' || e.key === 'PageDown') {
     e.preventDefault();
     go(1);

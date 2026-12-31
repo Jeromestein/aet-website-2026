@@ -6,7 +6,7 @@
     <title>AET 2026 更新日志 | 官网与申请系统改版回顾</title>
     <meta
       name="description"
-      content="对比 AET 官网、学历评估申请、邮件通知、进度查询、员工工作台和付款页面的改版前后变化。"
+      content="对比 AET 官网、学历评估申请、邮件通知、进度查询、员工工作台和付款页面的改版前后变化，了解 Ask Ava 多语言客服和员工复盘功能。"
     />
     <link rel="canonical" href="https://www.americantranslationservice.com/changelog/2026" />
     <link rel="icon" href="/favicon.ico" />
@@ -72,6 +72,7 @@
           <a href="#summary">静态对比</a>
           <span class="gap"></span>
           <a href="#payment">付款页</a>
+          <a href="#ava">Ask Ava</a>
           <a href="#marketing">营销追踪</a>
           <a href="#1" class="split">
             查看对比
@@ -634,7 +635,255 @@
             </button>
           </figure>
         </div>
-        <a href="#marketing">营销追踪</a>
+        <a href="#ava">Ask Ava</a>
+      </section>
+      <section data-key="ava" class="ava-demo" hidden aria-label="Ask Ava 多语言客服">
+        <header>
+          <span>AET 2026 更新日志&ensp;/&ensp;Ask Ava 多语言客服</span>
+          <span>界面示例 · 01 / 02</span>
+        </header>
+        <h1>学校要看学分、成绩和 GPA，<span>该选哪种报告？</span></h1>
+        <div class="ava-layout">
+          <div class="ava-steps" role="group" aria-label="客户咨询步骤">
+            <button data-chapter="0">
+              选报告
+              <small>Ava 推荐逐门课程评估</small>
+            </button>
+            <button data-chapter="1">
+              查材料
+              <small>追问需要准备哪些文件</small>
+            </button>
+            <button data-chapter="2">
+              在线申请
+              <small>打开申请表，已选中正式评估</small>
+            </button>
+            <button data-chapter="3">
+              联系办公室
+              <small>切换美国办公室，电话和邮箱随之更新</small>
+            </button>
+          </div>
+          <div id="ava-film" class="ava-preview" lang="en">
+            <div class="ava-sheet">
+              <div class="ava-identity">
+                <svg class="ava-wordmark" width="55" height="24" viewBox="0 0 55 24" aria-hidden="true">
+                  <path
+                    fill="currentColor"
+                    fill-rule="evenodd"
+                    d="M1.4 19.6 8.5 4.1a3.85 3.85 0 0 1 7 0l7.1 15.5a2 2 0 0 1-3.65 1.65l-2.12-4.78c-4.26.12-7.86 1.11-11.04 3.02l-.74 1.76a2 2 0 0 1-3.65-1.65ZM7.62 14.97c2.14-1.11 4.63-1.8 7.65-1.99l-2.6-5.95c-.27-.65-1.06-.65-1.34 0L9.67 10.8c-.38.86-.28 1.45-.06 1.94l-1.99 2.23Z"
+                  />
+                  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="4">
+                    <path d="M22.3 9.2 27 19.6c.55 1.22 2.25 1.22 2.8 0l4.7-10.4" />
+                    <circle cx="45.4" cy="14.9" r="5.85" />
+                    <path d="M51.25 9.2v11.4" />
+                  </g>
+                </svg>
+                <span>AET AI Assistant</span>
+              </div>
+              <div class="ava-modes">
+                <button data-tool="chat">Chat</button>
+                <button data-tool="fees">Fees</button>
+                <button data-tool="compare">Compare</button>
+                <button data-tool="checklist">Checklist</button>
+              </div>
+              <div data-panel="chat">
+                <p class="ava-question">
+                  My school needs credits, grades and GPA. Which report should I choose?
+                </p>
+                <p>
+                  I recommend a <strong>Course-by-Course Evaluation</strong>. It includes your courses,
+                  credits, grades and GPA.
+                </p>
+                <button class="ava-apply" data-cue="2">
+                  Apply for Credential Evaluation
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
+              <div data-panel="checklist" hidden>
+                <p class="ava-question">What documents do I need?</p>
+                <p>Start with your diploma and transcript. Include English translations if needed.</p>
+                <ul class="ava-docs">
+                  <li>Diploma or degree certificate</li>
+                  <li>Academic transcript</li>
+                  <li>English translations, if needed</li>
+                </ul>
+              </div>
+              <div data-panel="application" hidden>
+                <b class="ava-kicker">STEP 1 OF 4</b>
+                <h2>Client information</h2>
+                <p>Service</p>
+                <div class="ava-choice">Pre-Evaluation</div>
+                <div class="ava-choice selected">Credential Evaluation</div>
+                <p>Office</p>
+                <div class="ava-select">Select an option</div>
+              </div>
+              <div data-panel="office" hidden>
+                <h2>Contact an office</h2>
+                <p>Choose a U.S. office to reach our team.</p>
+                <select id="ava-office" aria-label="U.S. office">
+                  <option value="boston" data-area="617">Boston</option>
+                  <option value="miami" data-area="305">Miami</option>
+                  <option value="nyc" data-area="212">New York</option>
+                  <option value="la" data-area="213">Los Angeles</option>
+                  <option value="sf" data-area="415">San Francisco</option>
+                </select>
+                <dl class="ava-contact" aria-live="polite">
+                  <dt>Call AET</dt>
+                  <dd></dd>
+                  <dt>Email AET</dt>
+                  <dd></dd>
+                </dl>
+                <small>Sample contact details</small>
+              </div>
+              <div data-panel="fees" hidden>
+                <h2>Course-by-Course Evaluation</h2>
+                <p>1 qualification · 8 business days</p>
+                <div class="ava-tally"><span>Estimated evaluation fee</span><strong>$180</strong></div>
+                <p><small>Report, shipping, translation and payment fees are separate.</small></p>
+              </div>
+              <div data-panel="compare" hidden>
+                <h2>Document-by-Document</h2>
+                <p>Shows the U.S. equivalent of your degree.</p>
+                <h2>Course-by-Course</h2>
+                <p>Also includes your courses, credits, grades and GPA.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <nav aria-label="Ask Ava 演示控制">
+          <button id="ava-play">播放</button>
+          <button id="ava-restart">从头播放</button>
+          <input
+            type="range"
+            min="0"
+            max="24"
+            step=".01"
+            value="0"
+            id="ava-seek"
+            aria-label="客服演示进度，秒"
+          />
+          <output id="ava-clock" aria-live="off">00 / 24 s</output>
+          <a class="split" href="#payment-zelle">上一页</a>
+          <a href="#overview">流程总览</a>
+          <a href="#ava-dashboard">
+            员工复盘
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l7 7-7 7" /></svg>
+          </a>
+        </nav>
+      </section>
+      <section data-key="ava-dashboard" class="ava-demo ava-staff" hidden aria-label="Ava Dashboard 员工复盘">
+        <header>
+          <span>AET 2026 更新日志&ensp;/&ensp;Ava Dashboard</span>
+          <span>虚构数据 · 02 / 02</span>
+        </header>
+        <h1>授权员工如何复盘这次咨询？</h1>
+        <div class="ava-layout">
+          <div class="ava-steps" role="group" aria-label="员工复盘步骤">
+            <button data-chapter="0">
+              搜索会话
+              <small>用 GPA 找到这次咨询</small>
+            </button>
+            <button data-chapter="1">
+              逐轮看问答
+              <small>核对报告建议和材料清单</small>
+            </button>
+            <button data-chapter="2">
+              看耗时和费用
+              <small>查看响应时间、Token 用量和预估费用</small>
+            </button>
+          </div>
+          <div id="review-film" class="ava-preview" lang="en">
+            <div class="ava-sheet">
+              <div class="ava-dash-title">
+                <strong>Ava Dashboard</strong>
+                <small>Demo data</small>
+              </div>
+              <div data-panel="search">
+                <h2>Conversations</h2>
+                <div class="ava-search">
+                  <svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="10" cy="10" r="7" />
+                    <path d="m15 15 6 6" />
+                  </svg>
+                  GPA
+                </div>
+                <button class="ava-result" data-cue="1">
+                  <small>English &nbsp;·&nbsp; 2 turns</small>
+                  <span>My school needs credits, grades and <mark>GPA</mark>. Which report should I choose?</span>
+                  <b>
+                    Conversation details
+                    <span aria-hidden="true">→</span>
+                  </b>
+                </button>
+              </div>
+              <div data-panel="messages" hidden>
+                <h2>Conversation details</h2>
+                <div class="ava-turn">
+                  <b>Customer</b>
+                  <p></p>
+                  <b>Ava</b>
+                  <p></p>
+                </div>
+                <div class="ava-turn">
+                  <b>Customer</b>
+                  <p></p>
+                  <b>Ava</b>
+                  <p></p>
+                </div>
+              </div>
+              <div data-panel="cost" hidden>
+                <h2>Conversation details</h2>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Turn</th>
+                      <th>First reply</th>
+                      <th>Tokens</th>
+                      <th>Est. API cost</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th>01</th>
+                      <td>1.20s</td>
+                      <td>1,240</td>
+                      <td>$0.00280</td>
+                    </tr>
+                    <tr>
+                      <th>02</th>
+                      <td>1.60s</td>
+                      <td>1,660</td>
+                      <td>$0.00380</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="ava-tally">
+                  <span>Conversation cost</span>
+                  <strong>$0.00660</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <nav aria-label="Ava Dashboard 演示控制">
+          <button id="review-play">播放</button>
+          <button id="review-restart">从头播放</button>
+          <input
+            type="range"
+            min="0"
+            max="18"
+            step=".01"
+            value="0"
+            id="review-seek"
+            aria-label="员工演示进度，秒"
+          />
+          <output id="review-clock" aria-live="off">00 / 18 s</output>
+          <a class="split" href="#ava">Ask Ava</a>
+          <a href="#overview">流程总览</a>
+          <a href="#marketing">
+            营销追踪
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l7 7-7 7" /></svg>
+          </a>
+        </nav>
       </section>
       <section data-key="marketing" class="marketing player" hidden aria-label="SEO 与 Google Ads 转化动画">
         <div class="mobile-heading">
@@ -660,7 +909,7 @@
           <button data-chapter="1">转化信号</button>
           <button data-chapter="2">Google Ads</button>
           <button data-chapter="3">智能出价</button>
-          <a class="split" href="#payment-zelle">上一页</a>
+          <a class="split" href="#ava-dashboard">上一页</a>
           <a href="#overview">流程总览</a>
           <a href="#intro">回到开场</a>
         </nav>
@@ -669,6 +918,8 @@
     <aside class="directory" aria-label="改版对比目录">
       <h2>改版前后</h2>
       <ol></ol>
+      <a href="#ava">Ask Ava</a>
+      <a href="#ava-dashboard">员工复盘</a>
       <a href="#marketing">营销追踪</a>
     </aside>
     <template id="compare-nav">

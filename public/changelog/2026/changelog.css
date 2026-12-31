@@ -458,7 +458,7 @@ dialog img {
     margin: 0 4vw;
     padding-inline: 0;
   }
-  body:has(section:not(.compare, [hidden])) .directory {
+  body:has(section:not(.compare, .ava-demo, [hidden])) .directory {
     display: block;
     margin: 4vw 5.4vw;
     padding-block: 4vw;
@@ -493,9 +493,12 @@ dialog img {
     font-variant-numeric: tabular-nums;
   }
   .directory > a {
+    display: inline-flex;
+    margin-right: 4vw;
     color: var(--blue);
   }
-  body:has(.marketing:not([hidden]), .flow:not([hidden])) .directory > a {
+  body:has(.flow:not([hidden])) .directory > a[href='#ava'],
+  body:has(.marketing:not([hidden]), .flow:not([hidden])) .directory > a[href='#marketing'] {
     display: none;
   }
   nav {
@@ -906,4 +909,449 @@ body:has(noscript h1) main {
 }
 noscript:has(h1) {
   padding: 1.5rem;
+}
+
+/* The two Ava chapters are local, interactive illustrations. */
+.ava-layout {
+  position: absolute;
+  inset: 11cqw 3.75cqw 6.3cqw;
+  display: grid;
+  grid-template-columns: 38fr 62fr;
+  align-items: center;
+  gap: 2cqw;
+}
+.ava-steps {
+  display: grid;
+  counter-reset: scene;
+}
+.ava-steps button {
+  color: var(--muted);
+  position: relative;
+  text-align: left;
+  padding: 1.55cqw 0 1.55cqw 4.7cqw;
+  font-size: 1.94cqw;
+  line-height: 1.3;
+  font-weight: 650;
+}
+.ava-steps button::before {
+  counter-increment: scene;
+  content: counter(scene, decimal-leading-zero);
+  position: absolute;
+  left: 0.25cqw;
+  top: 1.5cqw;
+  background: #e8eff6;
+  color: #56738a;
+  width: 3cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font:
+    600 1.17cqw/1 Arial,
+    sans-serif;
+}
+.ava-steps button:hover,
+.ava-steps button[aria-current='true'] {
+  color: var(--sea);
+}
+.ava-steps button[aria-current='true']::before {
+  background: var(--sea);
+  color: white;
+}
+.ava-steps small {
+  display: block;
+  margin-top: 0.45em;
+  font-weight: 500;
+  font-size: 1.22cqw;
+}
+.ava-preview {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(125deg, #e6f1fa, #daeafa 50%, #e3f4f0);
+  border-radius: 1.35cqw;
+  font:
+    1.38cqw/1.45 Arial,
+    sans-serif;
+  color: #18334e;
+}
+.ava-sheet {
+  width: 73%;
+  min-height: 23.7em;
+  padding: 1.45em 1.58em;
+  border: 1px solid #fff;
+  border-radius: 1.55em;
+  background: linear-gradient(30deg, #f3f9ff, #ffffffeb);
+  box-shadow: 0 0.7em 2em #18334e1a;
+}
+.ava-identity,
+.ava-dash-title,
+.ava-tally,
+.ava-search {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+}
+.ava-wordmark {
+  width: 3.1em;
+  height: auto;
+}
+.ava-preview small,
+.ava-identity span,
+.ava-kicker {
+  font-size: 0.82em;
+  color: var(--muted);
+}
+.ava-preview h2 {
+  font-size: 1.25em;
+  letter-spacing: -0.018em;
+  margin: 0 0 0.75em;
+}
+.ava-preview p {
+  margin: 0.85em 0;
+}
+.ava-modes {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 1.1em 0 1.4em;
+  padding: 0.27em;
+  background: #e4eef7;
+  border-radius: 2em;
+  font-size: 0.86em;
+  font-weight: 600;
+  color: #48657e;
+}
+.ava-modes > * {
+  padding: 0.45em 0.9em;
+  border-radius: 2em;
+}
+
+.ava-modes button[aria-pressed='true'] {
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 0.1em 0.35em #12385415;
+}
+.ava-sheet:has([data-panel='application']:not([hidden])) :is(.ava-identity, .ava-modes),
+.ava-sheet:has([data-panel='office']:not([hidden])) .ava-modes {
+  display: none;
+}
+.ava-preview .ava-question {
+  text-align: right;
+  margin: 0 0 1.1em auto;
+  color: #48657e;
+  max-width: 89%;
+}
+.ava-apply {
+  background: #b74a19;
+  color: white;
+  padding: 0.85em 1.45em;
+  font-weight: 600;
+  font-size: 0.91em;
+  border-radius: 2em;
+  display: block;
+  margin: 1.45em auto 0;
+}
+.ava-apply:hover {
+  color: white;
+  background: #9b390d;
+}
+.ava-docs {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-weight: 600;
+}
+.ava-docs li + li {
+  margin-top: 0.38em;
+}
+.ava-docs li::before {
+  content: '–';
+  color: var(--sea);
+  margin-right: 0.7em;
+}
+.ava-kicker {
+  letter-spacing: 0.08em;
+  display: block;
+  margin-bottom: 0.45em;
+}
+.ava-choice,
+.ava-select,
+.ava-sheet select,
+.ava-search {
+  display: flex;
+  align-items: center;
+  padding: 0.62em 0.94em;
+  width: 100%;
+  font: inherit;
+  border: 1px solid #ccdcea;
+  border-radius: 0.72em;
+  background: white;
+  color: var(--muted);
+  margin-top: 0.5em;
+}
+.ava-choice::before {
+  content: '';
+  margin-right: 0.75em;
+  border: 1px solid #8da7b9;
+  width: 0.9em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.ava-choice.selected {
+  font-weight: 600;
+  border-color: #38749c;
+  color: #204f78;
+  background: #eaf4fe;
+}
+.ava-choice.selected::before {
+  border: 0.28em solid #284f75;
+  width: 0.48em;
+}
+.ava-select::after {
+  content: '⌄';
+  margin-left: auto;
+}
+[data-panel='office'] h2 {
+  margin-top: 1.4em;
+}
+.ava-sheet select {
+  color: var(--ink);
+}
+.ava-contact {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.9em 1.2em;
+  margin: 1.65em 0;
+}
+.ava-contact dt {
+  color: var(--muted);
+}
+.ava-contact dd {
+  margin: 0;
+  font-weight: 600;
+}
+.ava-staff .ava-sheet {
+  width: 87%;
+  background: white;
+  border-radius: 1em;
+}
+.ava-dash-title,
+.ava-tally {
+  justify-content: space-between;
+}
+.ava-dash-title {
+  padding-bottom: 1.08em;
+  margin-bottom: 1.1em;
+  border-bottom: 1px solid var(--rule);
+}
+.ava-dash-title strong {
+  font-size: 1.4em;
+  letter-spacing: -0.035em;
+}
+.ava-staff h2 {
+  font-size: 1.06em;
+}
+.ava-search {
+  color: var(--ink);
+}
+.ava-search svg {
+  width: 1.1em;
+  height: 1.1em;
+  color: var(--muted);
+}
+.ava-result {
+  display: grid;
+  gap: 0.67em;
+  width: 100%;
+  padding: 1.1em;
+  margin-top: 1em;
+  text-align: left;
+  white-space: normal;
+  border-radius: 0.8em;
+  background: #f1f7fd;
+}
+.ava-result b,
+.ava-turn b {
+  font-size: 0.86em;
+  color: var(--blue);
+}
+.ava-result mark {
+  color: inherit;
+  background: #ffecac;
+}
+.ava-turn {
+  display: grid;
+  grid-template-columns: 5.6em 1fr;
+  gap: 0.5em 0.4em;
+  font-size: 0.9em;
+  line-height: 1.34;
+}
+.ava-turn p {
+  margin: 0;
+}
+.ava-turn b {
+  padding-top: 0.08em;
+}
+.ava-turn b:nth-of-type(2) {
+  color: var(--sea);
+}
+.ava-turn + .ava-turn {
+  margin-top: 1em;
+  padding-top: 1em;
+  border-top: 1px solid var(--rule);
+}
+.ava-preview table {
+  width: 100%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+}
+.ava-preview tr > :first-child {
+  text-align: left;
+}
+.ava-preview th,
+.ava-preview td {
+  padding: 0.78em 0;
+  border-bottom: 1px solid var(--rule);
+}
+.ava-preview thead th {
+  font-size: 0.82em;
+  color: var(--muted);
+}
+.ava-tally {
+  margin-top: 1.4em;
+  color: var(--sea);
+  font-weight: 600;
+}
+.ava-tally strong {
+  font-size: 1.5em;
+}
+.ava-demo nav button:first-child {
+  min-width: 2.7cqw;
+  color: var(--blue);
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .ava-demo:not([hidden]) [data-panel]:not([hidden]) {
+    animation: reveal 0.38s ease-out both;
+  }
+}
+@media screen and (max-width: 720px) and (max-aspect-ratio: 4/5) {
+  body:has(.ava-demo:not([hidden])) main {
+    width: min(100vw, 55svh);
+    margin-inline: auto;
+  }
+  .ava-demo {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    padding: 3.6cqw 0 0;
+  }
+  .ava-demo header,
+  .ava-demo h1,
+  .ava-layout {
+    position: static;
+  }
+  .ava-demo header {
+    font-size: 3cqw;
+    line-height: 1.45;
+    margin-inline: 4.6cqw;
+  }
+  .ava-demo h1 {
+    font-size: 5.35cqw;
+    line-height: 1.4;
+    margin: 2.6cqw 4.6cqw;
+    text-wrap: balance;
+  }
+  .ava-demo h1 span {
+    display: block;
+  }
+  .ava-layout {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3.6cqw;
+  }
+  .ava-steps {
+    width: 92cqw;
+    display: flex;
+    justify-content: space-around;
+    position: relative;
+    padding-bottom: 8.2cqw;
+  }
+  .ava-steps button {
+    position: static;
+    display: flex;
+    font-size: 3.26cqw;
+    align-items: center;
+    gap: 0.8cqw;
+    padding: 2cqw 0.45cqw;
+  }
+  .ava-steps button::before {
+    position: static;
+    font-size: 2.6cqw;
+    width: 5.4cqw;
+    flex-shrink: 0;
+  }
+  .ava-steps small {
+    display: none;
+  }
+  .ava-steps [aria-current='true'] small {
+    display: block;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 3.7cqw;
+  }
+  .ava-preview {
+    width: 100%;
+    height: auto;
+    padding: 3.3cqw 0;
+    font-size: 3.78cqw;
+    border-radius: 0;
+  }
+  .ava-sheet,
+  .ava-staff .ava-sheet {
+    width: 92%;
+    padding: 1.16em;
+    min-height: 24.7em;
+  }
+  .ava-steps button,
+  .ava-apply,
+  .ava-sheet select,
+  .ava-result {
+    min-height: 42px;
+  }
+  .ava-modes > * {
+    padding: 0.6em 0.7em;
+  }
+  .ava-staff .ava-preview {
+    font-size: 3.54cqw;
+  }
+  .ava-turn {
+    font-size: 0.94em;
+  }
+  section.ava-demo:not(.compare) nav {
+    margin: 2.6cqw 4cqw 0;
+  }
+  .ava-demo nav a {
+    width: 29cqw;
+  }
+  .ava-demo nav button:first-child {
+    min-width: 9cqw;
+  }
+  .ava-demo nav input {
+    min-width: 36cqw;
+  }
+  .ava-demo nav a:last-child {
+    font-weight: 700;
+  }
+  .ava-demo button:focus-visible,
+  .ava-demo select:focus-visible {
+    outline: 2px solid var(--blue);
+  }
 }
