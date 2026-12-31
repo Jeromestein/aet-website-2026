@@ -1,4 +1,46 @@
 {
+  "ava": {
+    "identity": "AET 智能助手",
+    "close": "关闭对话",
+    "hello": "你好，想了解什么？",
+    "privacy": "AET 会保留对话 90 天，请勿输入个人信息。",
+    "privacyLink": "隐私说明",
+    "limited": "已达到咨询次数上限，请稍后再试，或直接致电或发邮件给我们。",
+    "tools": {
+      "label": "学历评估工具",
+      "chat": "对话",
+      "fees": "费用估算",
+      "compare": "服务对比",
+      "documents": "材料清单",
+      "document": "逐份文件",
+      "course": "逐门课程",
+      "count": "学历数量",
+      "less": "减少一项学历",
+      "more": "增加一项学历",
+      "scope": "仅估算评估服务费（美元），不含报告、邮寄、翻译及支付手续费。",
+      "documentDetail": "美国学位等效结果",
+      "courseDetail": "另含课程、学分与 GPA",
+      "estimate": "估算所选服务费用",
+      "empty": "未找到国家或地区"
+    },
+    "topics": {
+      "evaluation": "学历评估",
+      "translation": "认证翻译",
+      "time": "办理时间"
+    },
+    "evaluation": "我该选哪种学历认证？",
+    "translation": "我需要认证翻译",
+    "time": "办理需要多久？",
+    "waiting": "Ava 正在回复",
+    "limit": "已达到 {count} 个字符的上限。",
+    "unsent": "未发送的草稿",
+    "call": "致电 AET",
+    "email": "发送邮件",
+    "handoff": "下一步，请联系我们确认具体需求。",
+    "unavailable": "这次没能完成回复，请直接联系我们。",
+    "ask": "用你熟悉的语言提问…",
+    "send": "发送"
+  },
   "gpa": {
     "title": "GPA 计算器",
     "intro": "上传成绩单，核对课程并估算 GPA。",

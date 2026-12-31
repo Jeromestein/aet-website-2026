@@ -5,10 +5,29 @@ import { GET } from '@/app/api/call-office/route';
 import { callOffset } from '@/components/floating-call';
 import { SiteFooter } from '@/components/site-footer';
 import { getOffice, phoneHref } from '@/lib/contact';
+import { avaPageType } from '@/lib/public-pages';
+import { isAdsMarketingPage } from '@/lib/openai-ads';
 
 vi.mock('@/i18n/navigation', () => ({
   getPathname: ({ href }: { href: string }) => href,
 }));
+
+it.each(['', '/en', '/zh', '/es'])('allows customer help independently of ad tracking under "%s"', prefix => {
+  for (const page of ['/payment', '/application', '/status']) {
+    for (const suffix of ['', '/']) {
+      const path = prefix + page + suffix;
+      expect(avaPageType(path)).toBe('form');
+      expect(isAdsMarketingPage(path)).toBe(false);
+    }
+  }
+  for (const page of ['/', '/evaluation', '/contact', '/blog/article', '/offices/boston']) {
+    expect(avaPageType(prefix + page)).toBe('information');
+  }
+  for (const page of ['/payment/result', '/pay/token', '/application/success', '/status/private',
+    '/documents', '/admin/CRM', '/unknown']) {
+    expect(avaPageType(prefix + page)).toBeNull();
+  }
+});
 
 it.each([
   ['US', 'MA', 'Boston', 'boston'],
@@ -72,4 +91,9 @@ it('yields to crowded controls and the header on short screens', () => {
   const card = { top: 490, left: 20, bottom: 844, right: 370 };
   expect(callOffset(780, 326, 48, [card])).toBeNull();
   expect(callOffset(160, 326, 48, [{ ...card, top: 140 }])).toBeNull();
+});
+
+it('checks the full width of Ask Ava without moving the dock by its width', () => {
+  const nearAva = { left: 230, right: 290, top: 780, bottom: 820 };
+  expect(callOffset(780, 180, 48, [nearAva], 194)).toBe(-56);
 });

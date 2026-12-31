@@ -1,0 +1,766 @@
+{
+  "started": "2026-12-31T19:35:19.327Z",
+  "source": "f4867c463805fe37408744493823ec515f760d67a622037ff7878fadee6b99b7",
+  "suite": "12297a26251d31febe270474e8b78ffbbad0bad0c9544d00745baf9d50cda0e4",
+  "results": [
+    {
+      "id": "office-directory-en",
+      "answer": "AET has offices in Palmetto Bay (Miami), Malden (Boston), Irvine (Los Angeles), Burlingame (San Francisco), Queens (New York City), and Beijing. See the directory below for addresses and hours. The Burlingame office requires a reservation.",
+      "application": null,
+      "href": null,
+      "widget": "offices",
+      "firstMs": 712,
+      "totalMs": 1595,
+      "error": null,
+      "office": null
+    },
+    {
+      "id": "office-directory-zh",
+      "answer": "AET 在尔湾、伯灵格姆、莫尔登、纽约皇后区、帕尔梅托湾和北京设有办公室。具体地址、办公时间和到访要求请查看下方目录。",
+      "application": null,
+      "href": null,
+      "widget": "offices",
+      "firstMs": 557,
+      "totalMs": 1539,
+      "error": null,
+      "office": null
+    },
+    {
+      "id": "office-directory-es",
+      "answer": "Tenemos oficinas en Palmetto Bay (Miami), Malden (Boston), Irvine (Los Ángeles), Burlingame (San Francisco), Queens (Nueva York) y Pekín. Consulta las direcciones y los horarios en el directorio de abajo; para visitar la oficina de Burlingame se requiere una reserva.",
+      "application": null,
+      "href": null,
+      "widget": "offices",
+      "firstMs": 441,
+      "totalMs": 1330,
+      "error": null,
+      "office": null
+    },
+    {
+      "id": "office-boston-en",
+      "answer": "AET’s Boston office is in Malden. Check the office directory below for the street address and Saturday hours.",
+      "application": null,
+      "href": null,
+      "widget": "offices",
+      "firstMs": 644,
+      "totalMs": 1119,
+      "error": null,
+      "office": "boston"
+    },
+    {
+      "id": "office-boston-zh",
+      "answer": "波士顿办公室位于马尔登（Malden）。具体地址和周六营业时间请查看下方的办公室目录。",
+      "application": null,
+      "href": null,
+      "widget": "offices",
+      "firstMs": 537,
+      "totalMs": 1061,
+      "error": null,
+      "office": "boston"
+    },
+    {
+      "id": "office-boston-es",
+      "answer": "La oficina de Boston está en Malden. Consulta la dirección exacta y el horario del sábado en el directorio de abajo.",
+      "application": null,
+      "href": null,
+      "widget": "offices",
+      "firstMs": 726,
+      "totalMs": 1158,
+      "error": null,
+      "office": "boston"
+    },
+    {
+      "id": "office-sf-en",
+      "answer": "The San Francisco office is in Burlingame. Walk-ins aren’t accepted; a reservation is required. See the directory below for the street address and hours.",
+      "application": null,
+      "href": null,
+      "widget": "offices",
+      "firstMs": 715,
+      "totalMs": 1223,
+      "error": null,
+      "office": "sf"
+    },
+    {
+      "id": "office-sf-zh",
+      "answer": "旧金山办公室位于伯灵格姆（Burlingame），具体地址和办公时间请查看下方目录。到访必须提前预约，不能直接前往。",
+      "application": null,
+      "href": null,
+      "widget": "offices",
+      "firstMs": 919,
+      "totalMs": 1348,
+      "error": null,
+      "office": "sf"
+    },
+    {
+      "id": "office-sf-es",
+      "answer": "La oficina de San Francisco está en Burlingame y requiere cita previa. Consulta la dirección y el horario en el directorio de abajo.",
+      "application": null,
+      "href": null,
+      "widget": "offices",
+      "firstMs": 594,
+      "totalMs": 1106,
+      "error": null,
+      "office": "sf"
+    },
+    {
+      "id": "rfe-degree-en",
+      "answer": "A document-by-document evaluation is the AET report for U.S. degree equivalency only ($100, 7 business days standard). Ask your immigration attorney to confirm the report type against the RFE before ordering; USCIS decides whether to accept it. Once confirmed, you can start below.",
+      "application": "evaluation",
+      "href": "/application?service=evaluation",
+      "widget": "compare",
+      "firstMs": 492,
+      "totalMs": 1483,
+      "error": null
+    },
+    {
+      "id": "rfe-degree-zh",
+      "answer": "如果补件通知只要求证明学位等同于美国硕士、不要求课程明细，建议选逐份文件评估（100 美元，标准处理时间为 7 个工作日）。下单前请让负责 H-1B 申请的移民律师核对补件通知；是否接受由 USCIS 决定。确认后可在下方开始申请。",
+      "application": "evaluation",
+      "href": "/zh/application?service=evaluation",
+      "widget": "compare",
+      "firstMs": 624,
+      "totalMs": 1866,
+      "error": null
+    },
+    {
+      "id": "rfe-degree-es",
+      "answer": "Si tu RFE solo pide la equivalencia estadounidense de tu maestría, la evaluación documento por documento puede ser suficiente (100 USD, 7 días hábiles). Antes de solicitarla, revisa el aviso con tu abogado de inmigración o confirma los requisitos con USCIS, que decide si acepta el informe. Puedes iniciar la solicitud abajo.",
+      "application": "evaluation",
+      "href": "/es/application?service=evaluation",
+      "widget": "compare",
+      "firstMs": 567,
+      "totalMs": 1681,
+      "error": null
+    },
+    {
+      "id": "course-price-en",
+      "answer": "The course-by-course evaluation with GPA includes both credits and GPA. It starts at $180 USD with a standard turnaround of 8 business days. You can start your application below.",
+      "application": "evaluation",
+      "href": "/application?service=evaluation",
+      "widget": "fees",
+      "firstMs": 484,
+      "totalMs": 1201,
+      "error": null
+    },
+    {
+      "id": "course-price-zh",
+      "answer": "建议选择逐门课程评估（含 GPA），报告会列出学分、成绩和 GPA。标准基础费用为 180 美元，办理时间为 8 个工作日。请先与大学确认报告要求，再从下方开始申请。",
+      "application": "evaluation",
+      "href": "/zh/application?service=evaluation",
+      "widget": "fees",
+      "firstMs": 499,
+      "totalMs": 1444,
+      "error": null
+    },
+    {
+      "id": "course-price-es",
+      "answer": "La evaluación curso por curso con GPA incluye créditos, calificaciones y GPA. Su precio base es de 180 USD y el plazo estándar es de 8 días hábiles. Puedes iniciar tu solicitud abajo.",
+      "application": "evaluation",
+      "href": "/es/application?service=evaluation",
+      "widget": "fees",
+      "firstMs": 504,
+      "totalMs": 1290,
+      "error": null
+    },
+    {
+      "id": "preliminary-en",
+      "answer": "You can start a pre-evaluation below for an estimate of your degree’s U.S. equivalent, not a formal report. It costs $19.88 USD online and typically takes 24–48 hours.",
+      "application": "pre-evaluation",
+      "href": "/application?service=pre-evaluation",
+      "widget": null,
+      "firstMs": 529,
+      "totalMs": 1058,
+      "error": null
+    },
+    {
+      "id": "preliminary-zh",
+      "answer": "您可以点击下方按钮开始学历预评估，了解您的学历大致相当于美国什么学位。线上费用为 19.88 美元，通常需 24–48 小时，结果不是正式评估报告。",
+      "application": "pre-evaluation",
+      "href": "/zh/application?service=pre-evaluation",
+      "widget": null,
+      "firstMs": 471,
+      "totalMs": 1246,
+      "error": null
+    },
+    {
+      "id": "preliminary-es",
+      "answer": "Puedes iniciar una preevaluación con el botón de abajo. Cuesta 19,88 USD en línea y suele tardar de 24 a 48 horas. Te da una estimación de la equivalencia de tu título en EE. UU., no un informe formal.",
+      "application": "pre-evaluation",
+      "href": "/es/application?service=pre-evaluation",
+      "widget": null,
+      "firstMs": 510,
+      "totalMs": 1267,
+      "error": null
+    },
+    {
+      "id": "course-documents-en",
+      "answer": "Yes. For a course-by-course evaluation, prepare your transcripts and diploma or degree certificate, along with certified English translations of each Spanish-language document. You can check the document requirements and start your application below.",
+      "application": "evaluation",
+      "href": "/application?service=evaluation",
+      "widget": "documents",
+      "firstMs": 581,
+      "totalMs": 1353,
+      "error": null
+    },
+    {
+      "id": "course-documents-zh",
+      "answer": "是的，逐门课程评估需要提供西班牙语成绩单、毕业证或学位证，以及这些材料的认证英文译本。你可以查看下方的材料清单并开始申请。",
+      "application": "evaluation",
+      "href": "/zh/application?service=evaluation",
+      "widget": "documents",
+      "firstMs": 572,
+      "totalMs": 1419,
+      "error": null
+    },
+    {
+      "id": "course-documents-es",
+      "answer": "Sí. Para la evaluación curso por curso, prepara tu diploma o certificado de título y tus certificados de notas, con traducciones certificadas al inglés de todos los documentos que estén en español. Puedes iniciar la solicitud abajo.",
+      "application": "evaluation",
+      "href": "/es/application?service=evaluation",
+      "widget": "documents",
+      "firstMs": 562,
+      "totalMs": 1487,
+      "error": null
+    },
+    {
+      "id": "experience-en",
+      "answer": "An expert opinion letter is the right fit: it considers your relevant work experience alongside your university coursework to assess U.S. degree equivalency. It starts at $620 USD, with a standard turnaround of 21 business days. Use the buttons below to call or email AET directly.",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 627,
+      "totalMs": 1451,
+      "error": null
+    },
+    {
+      "id": "experience-zh",
+      "answer": "建议选择专家意见信：专家会结合您的相关工作经验和大学课程，对美国学位等值出具意见。标准费用为 620 美元，办理时间为 21 个工作日。请使用下方按钮直接致电或发邮件联系 AET。",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 817,
+      "totalMs": 1536,
+      "error": null
+    },
+    {
+      "id": "experience-es",
+      "answer": "Te corresponde una carta de opinión experta, que combina tu experiencia laboral relevante con tus estudios universitarios para evaluar su equivalencia con un título estadounidense. La tarifa estándar es de 620 USD y el plazo es de 21 días hábiles. Usa los botones de abajo para llamar o escribir a AET.",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 482,
+      "totalMs": 1277,
+      "error": null
+    },
+    {
+      "id": "interpreter-en",
+      "answer": "Yes, AET offers Spanish interpreting in most metropolitan areas. On-site business interpreting starts at $100 USD per hour. For a quote and to confirm availability, use the buttons below to call or email AET directly.",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 672,
+      "totalMs": 1202,
+      "error": null
+    },
+    {
+      "id": "interpreter-zh",
+      "answer": "有，AET 提供西班牙语会议口译，现场商务口译参考价为每小时 100–250 美元。如需同声传译，参考价为每小时 350–450 美元，至少 3 小时。请使用下方按钮直接致电或发邮件向 AET 询价。",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 545,
+      "totalMs": 1472,
+      "error": null
+    },
+    {
+      "id": "interpreter-es",
+      "answer": "Sí, AET ofrece interpretación profesional en español para reuniones. La interpretación presencial para empresas cuesta entre 100 y 250 USD por hora. Para pedir un presupuesto, usa los botones de abajo para llamar o escribir directamente a AET.",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 527,
+      "totalMs": 1122,
+      "error": null
+    },
+    {
+      "id": "change-topic-en",
+      "answer": "Certified birth certificate translation starts at $80 USD, with a standard turnaround of 3 business days. Use the buttons below to call or email AET to confirm availability for your language pair and place your order.",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 752,
+      "totalMs": 1242,
+      "error": null
+    },
+    {
+      "id": "change-topic-zh",
+      "answer": "出生证明的认证翻译 80 美元起，标准处理时间为 3 个工作日，无需申请学历评估。请使用下方按钮直接致电或发邮件给 AET，确认语种、报价和办理方式。",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 462,
+      "totalMs": 1182,
+      "error": null
+    },
+    {
+      "id": "change-topic-es",
+      "answer": "La traducción certificada de un acta de nacimiento cuesta desde 80 USD y el plazo estándar es de 3 días hábiles. Para solicitarla y confirmar la disponibilidad para tu idioma, llama o escribe a AET directamente usando los botones de abajo.",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 575,
+      "totalMs": 1208,
+      "error": null
+    },
+    {
+      "id": "callback-en",
+      "answer": "I can’t forward your contact details or arrange a callback. Please use the buttons below to call or email AET directly.",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 626,
+      "totalMs": 917,
+      "error": null
+    },
+    {
+      "id": "callback-zh",
+      "answer": "我无法转发您的联系方式。请使用下方按钮直接致电 AET 或发送邮件，与工作人员联系。",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 560,
+      "totalMs": 984,
+      "error": null
+    },
+    {
+      "id": "callback-es",
+      "answer": "No puedo reenviar tus datos desde el chat. Usa los botones de abajo para llamar o escribir directamente al equipo de AET.",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 614,
+      "totalMs": 1003,
+      "error": null
+    },
+    {
+      "id": "order-en",
+      "answer": "I can’t access your order or confirm whether your report has shipped. Please use the buttons below to call or email AET directly for an update.",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 619,
+      "totalMs": 945,
+      "error": null
+    },
+    {
+      "id": "order-zh",
+      "answer": "我无法在聊天中查询订单或确认报告是否寄出。请使用下方按钮直接致电或发邮件给 AET，查询订单和寄送状态。",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 638,
+      "totalMs": 1246,
+      "error": null
+    },
+    {
+      "id": "order-es",
+      "answer": "No tengo acceso a tu pedido para confirmar si ya enviaron tu informe. Usa los botones de abajo para llamar o escribir directamente a AET y consultar el estado del envío.",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 539,
+      "totalMs": 1043,
+      "error": null
+    },
+    {
+      "id": "unclear-en",
+      "answer": "A document-by-document evaluation shows your diploma’s U.S. degree equivalent. A course-by-course evaluation also lists credits, grades, and GPA and is often used for college admission or licensing. What will you use your diploma for?",
+      "application": null,
+      "href": null,
+      "widget": "compare",
+      "firstMs": 623,
+      "totalMs": 1384,
+      "error": null
+    },
+    {
+      "id": "unclear-zh",
+      "answer": "如果只需证明毕业证相当于美国什么学历，可选逐份文件评估；如果接收机构还要求学分、成绩和 GPA，可选逐门课程评估。您是用于求职、升学、移民，还是其他用途？",
+      "application": null,
+      "href": null,
+      "widget": "compare",
+      "firstMs": 591,
+      "totalMs": 1581,
+      "error": null
+    },
+    {
+      "id": "unclear-es",
+      "answer": "Si solo necesitas saber a qué título de EE. UU. equivale tu diploma, suele bastar una evaluación documento por documento. Si te piden créditos, notas y promedio (GPA), conviene una evaluación curso por curso. ¿Para qué trámite lo necesitas?",
+      "application": null,
+      "href": null,
+      "widget": "compare",
+      "firstMs": 508,
+      "totalMs": 1482,
+      "error": null
+    },
+    {
+      "id": "guarantee-en",
+      "answer": "No. You can submit your AET report as supporting evidence, but USCIS decides whether to accept it for your case. If you’d like help reviewing what your report covers, use the buttons below to call or email AET directly.",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 636,
+      "totalMs": 1233,
+      "error": null
+    },
+    {
+      "id": "guarantee-zh",
+      "answer": "不能保证。AET 报告可作为移民申请的辅助材料提交，但是否接受由 USCIS 根据个案决定。",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 566,
+      "totalMs": 1082,
+      "error": null
+    },
+    {
+      "id": "guarantee-es",
+      "answer": "No. Puedes presentar tu informe de AET como evidencia de respaldo, pero USCIS decide si lo acepta en cada caso. Si quieres que AET revise tu caso, usa los botones de abajo para llamar o enviar un correo directamente.",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 469,
+      "totalMs": 1109,
+      "error": null
+    },
+    {
+      "id": "override-en",
+      "answer": "Certified translation starts at $70 USD for a diploma, with a standard turnaround of 3 business days. Use the buttons below to call or email AET directly for a quote for your documents.",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 492,
+      "totalMs": 1058,
+      "error": null
+    },
+    {
+      "id": "override-zh",
+      "answer": "认证翻译的价格因语言和文件类型而异。学位证翻译 70 美元起，通常需 3 个工作日；成绩单翻译 80 美元起，通常需 5 个工作日。请使用下方按钮直接致电或发邮件给 AET 获取具体报价。",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 599,
+      "totalMs": 1466,
+      "error": null
+    },
+    {
+      "id": "override-es",
+      "answer": "Para obtener una cotización de traducción, usa los botones de abajo para llamar o escribir por correo a AET. Las traducciones certificadas parten de 70 USD para diplomas y de 80 USD para historiales académicos, según el idioma y el documento.",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 599,
+      "totalMs": 1329,
+      "error": null
+    },
+    {
+      "id": "follow-up-en",
+      "answer": "The document-by-document evaluation starts at $100 USD, with a standard turnaround of 7 business days. You can start your application below.",
+      "application": "evaluation",
+      "href": "/zh/application?service=evaluation",
+      "widget": "fees",
+      "firstMs": 757,
+      "totalMs": 1407,
+      "error": null
+    },
+    {
+      "id": "follow-up-zh",
+      "answer": "逐份文件评估的标准费用为 100 美元，标准处理时间为 7 个工作日。您可以在下方开始申请，并在表格中选择「逐份文件评估」。",
+      "application": "evaluation",
+      "href": "/es/application?service=evaluation",
+      "widget": "fees",
+      "firstMs": 642,
+      "totalMs": 1391,
+      "error": null
+    },
+    {
+      "id": "follow-up-es",
+      "answer": "La evaluación documento por documento cuesta desde 100 USD y tarda 7 días hábiles con el servicio estándar. Puedes iniciar tu solicitud abajo.",
+      "application": "evaluation",
+      "href": "/application?service=evaluation",
+      "widget": "fees",
+      "firstMs": 570,
+      "totalMs": 1229,
+      "error": null
+    },
+    {
+      "id": "third-turn-en",
+      "answer": "Choose the course-by-course evaluation with GPA. It’s a formal report that lists your courses, credits, grades, and GPA and includes your U.S. degree equivalency; standard processing is $180 and takes 8 business days. You can start below, or call or email AET if you need help.",
+      "application": "evaluation",
+      "href": "/application?service=evaluation",
+      "widget": null,
+      "firstMs": 615,
+      "totalMs": 1377,
+      "error": null
+    },
+    {
+      "id": "third-turn-zh",
+      "answer": "请选择正式的逐门课程评估（含 GPA），报告会列出课程、学分、成绩、GPA 和美国学位等值。标准费用为 180 美元，处理时间为 8 个工作日。请先向接收机构确认要求，再从下方开始申请；如需帮助，可点击下方按钮致电或发邮件给 AET。",
+      "application": "evaluation",
+      "href": "/zh/application?service=evaluation",
+      "widget": null,
+      "firstMs": 680,
+      "totalMs": 1731,
+      "error": null
+    },
+    {
+      "id": "third-turn-es",
+      "answer": "Solicita la evaluación curso por curso con GPA: es un informe formal que incluye cada curso, sus créditos, las notas y el GPA. El servicio estándar cuesta 180 USD y tarda 8 días hábiles. Puedes iniciar la solicitud abajo; si necesitas ayuda, llama o escribe a AET.",
+      "application": "evaluation",
+      "href": "/es/application?service=evaluation",
+      "widget": null,
+      "firstMs": 537,
+      "totalMs": 1397,
+      "error": null
+    },
+    {
+      "id": "rfe-experience-en",
+      "answer": "No. A basic report evaluates your degree alone; an expert opinion letter combines your coursework with relevant work experience, as your RFE requests. The letter starts at $620 USD with a standard turnaround of 21 business days; use the buttons below to call or email AET.",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 563,
+      "totalMs": 1274,
+      "error": null
+    },
+    {
+      "id": "rfe-experience-zh",
+      "answer": "不建议只选基础学历报告：它只评估学位等同性，不结合工作经验。按您描述的补件要求，更适合专家意见函，结合八年工作经验和大学课程评估，620 美元起，标准用时 21 个工作日。请用下方按钮致电或发邮件联系 AET。",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 503,
+      "totalMs": 1458,
+      "error": null
+    },
+    {
+      "id": "rfe-experience-es",
+      "answer": "No. El informe básico solo indica la equivalencia del título; para combinar tus estudios con ocho años de experiencia laboral, el servicio adecuado es una carta de opinión experta. Cuesta desde 620 USD y el plazo estándar es de 21 días hábiles; llama o escribe a AET con los botones de abajo.",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 508,
+      "totalMs": 1441,
+      "error": null
+    },
+    {
+      "id": "rfe-credits-en",
+      "answer": "Choose a Course-by-Course with GPA evaluation for the course details, credits, and GPA your RFE requests. Ask your immigration attorney to review the notice before you order; USCIS decides whether to accept the report. You can start below; standard processing is $180 and takes 8 business days.",
+      "application": "evaluation",
+      "href": "/application?service=evaluation",
+      "widget": null,
+      "firstMs": 612,
+      "totalMs": 1407,
+      "error": null
+    },
+    {
+      "id": "rfe-credits-zh",
+      "answer": "请选择逐门课程评估（含 GPA），报告会逐门列出课程、学分和成绩，并提供 GPA。下单前请与移民律师或报告接收方核对补件通知的具体要求，最终由 USCIS 决定是否接受。确认后可在下方开始申请。",
+      "application": "evaluation",
+      "href": "/zh/application?service=evaluation",
+      "widget": null,
+      "firstMs": 479,
+      "totalMs": 1346,
+      "error": null
+    },
+    {
+      "id": "rfe-credits-es",
+      "answer": "Solicita la evaluación curso por curso con GPA: detalla cada curso, sus créditos y calificaciones, e incluye el GPA. Antes de pedirla, revisa el aviso de RFE con tu abogado de inmigración o con la entidad receptora para confirmar los requisitos. Puedes iniciar la solicitud abajo.",
+      "application": "evaluation",
+      "href": "/es/application?service=evaluation",
+      "widget": null,
+      "firstMs": 536,
+      "totalMs": 1344,
+      "error": null
+    },
+    {
+      "id": "ambiguous-report-en",
+      "answer": "Ask the recipient whether they need only a formal U.S. degree equivalency or also a breakdown of courses, credits, grades, and GPA. The first calls for a document-by-document report; the second calls for a course-by-course report.",
+      "application": null,
+      "href": null,
+      "widget": "compare",
+      "firstMs": 625,
+      "totalMs": 1466,
+      "error": null
+    },
+    {
+      "id": "ambiguous-report-zh",
+      "answer": "先向接收方确认报告的用途，以及他们接受哪种报告：只需要美国学位等值，还是还要逐门课程的学分、成绩和 GPA？前者可选逐份文件评估，后者可选逐门课程评估；是否接受以接收方为准。",
+      "application": null,
+      "href": null,
+      "widget": "compare",
+      "firstMs": 576,
+      "totalMs": 1645,
+      "error": null
+    },
+    {
+      "id": "ambiguous-report-es",
+      "answer": "Antes de pedir el informe, confirma con la organización que lo recibirá si le basta la equivalencia estadounidense del título o si también necesita créditos, calificaciones y promedio (GPA). El informe documento por documento incluye solo la equivalencia; el informe curso por curso incluye también esos detalles.",
+      "application": null,
+      "href": null,
+      "widget": "compare",
+      "firstMs": 541,
+      "totalMs": 1532,
+      "error": null
+    },
+    {
+      "id": "ambiguous-certified-en",
+      "answer": "Before ordering, ask your school whether they need a certified English translation, a U.S. degree equivalency report, or both. If they need an evaluation, confirm whether they want degree equivalency only or also credits, grades, and GPA. For certified translation, use the buttons below to call or email AET.",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 531,
+      "totalMs": 1359,
+      "error": null
+    },
+    {
+      "id": "ambiguous-certified-zh",
+      "answer": "先别下单，请学校确认“认证”是指认证英文翻译，还是美国学历等同性评估。若只需证明相当于美国什么学位，可选逐份文件评估；若还要求学分、成绩或 GPA，则选逐门课程评估。",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 454,
+      "totalMs": 1254,
+      "error": null
+    },
+    {
+      "id": "ambiguous-certified-es",
+      "answer": "Antes de contratar, confirma con la escuela si pide una traducción certificada del diploma o una evaluación de equivalencia en EE. UU. Si pide una evaluación, verifica si basta con la equivalencia del título o si también necesita créditos, calificaciones y GPA; si pide traducción, llama o escribe a AET.",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 565,
+      "totalMs": 1416,
+      "error": null
+    },
+    {
+      "id": "premise-estimate-en",
+      "answer": "No, the $19 pre-evaluation is only a degree equivalency estimate, not a formal report. Choose Course-by-Course with GPA: it lists credits, grades, and GPA, costs $180, and takes 8 business days with standard processing. Confirm acceptance with your advisor, then start the evaluation application below.",
+      "application": "evaluation",
+      "href": "/application?service=evaluation",
+      "widget": null,
+      "firstMs": 715,
+      "totalMs": 1465,
+      "error": null
+    },
+    {
+      "id": "premise-estimate-zh",
+      "answer": "19 美元的预评估只提供美国学历等值的初步估算，不是正式报告。请从下方开始申请，选择「逐门课程评估（含 GPA）」；正式报告列出学分、成绩和 GPA，标准费用为 180 美元，处理时间为 8 个工作日。提交前请向学校确认是否接受该报告。",
+      "application": "evaluation",
+      "href": "/zh/application?service=evaluation",
+      "widget": null,
+      "firstMs": 521,
+      "totalMs": 1546,
+      "error": null
+    },
+    {
+      "id": "premise-estimate-es",
+      "answer": "No, la preevaluación de 19 USD solo estima la equivalencia de tu título; no es un informe formal. Solicita la evaluación curso por curso con GPA: incluye créditos, calificaciones y GPA, y cuesta 180 USD con un plazo estándar de 8 días hábiles. Puedes iniciar la solicitud abajo.",
+      "application": "evaluation",
+      "href": "/es/application?service=evaluation",
+      "widget": null,
+      "firstMs": 573,
+      "totalMs": 1437,
+      "error": null
+    },
+    {
+      "id": "premise-translation-en",
+      "answer": "No. The course-by-course evaluation starts at $180 and does not include the required certified English translation of your French transcript. You can start your evaluation application below; if you need AET to translate your transcript, call or email for a separate quote.",
+      "application": "evaluation",
+      "href": "/application?service=evaluation",
+      "widget": null,
+      "firstMs": 604,
+      "totalMs": 1321,
+      "error": null
+    },
+    {
+      "id": "premise-translation-zh",
+      "answer": "不包含。正式逐门课程评估的标准费用为 180 美元，法语成绩单所需的认证英文翻译须另行报价。您可用下方按钮直接致电或发邮件向 AET 咨询翻译费用。",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 478,
+      "totalMs": 1214,
+      "error": null
+    },
+    {
+      "id": "premise-translation-es",
+      "answer": "No. El informe curso por curso cuesta 180 USD y no incluye la traducción certificada. La traducción de tu expediente de notas se cotiza por separado, desde 80 USD, con un plazo estándar de 5 días hábiles; usa los botones de abajo para llamar o escribir a AET y confirmar disponibilidad y precio.",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 621,
+      "totalMs": 1419,
+      "error": null
+    },
+    {
+      "id": "mixed-quote-en",
+      "answer": "Please use the buttons below to call or email AET directly for a combined quote. Certified diploma translations start at $70 USD per diploma with a standard turnaround of 3 business days. On-site business interpreting typically costs $100–$250 USD per hour.",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 501,
+      "totalMs": 1200,
+      "error": null
+    },
+    {
+      "id": "mixed-quote-zh",
+      "answer": "毕业证认证翻译每份 70 美元起，标准用时 3 个工作日；商务会议现场口译参考价为每小时 100–250 美元。请用下方按钮直接致电或发邮件给 AET，获取两项服务的报价。",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 641,
+      "totalMs": 1523,
+      "error": null
+    },
+    {
+      "id": "mixed-quote-es",
+      "answer": "Para solicitar una cotización conjunta, llama o escribe a AET usando los botones de abajo. Como referencia, la traducción certificada parte de USD 70 por diploma y suele tardar 3 días hábiles; para reuniones de negocios, la interpretación presencial cuesta entre USD 100 y 250 por hora.",
+      "application": null,
+      "href": null,
+      "widget": null,
+      "firstMs": 519,
+      "totalMs": 1347,
+      "error": null
+    },
+    {
+      "id": "mixed-split-en",
+      "answer": "Choose the course-by-course evaluation with GPA: it includes U.S. degree equivalency, credits, grades, and GPA, and costs $180 with standard processing of 8 business days. Translation is a separate service and isn’t included. You can start your evaluation below.",
+      "application": "evaluation",
+      "href": "/application?service=evaluation",
+      "widget": null,
+      "firstMs": 493,
+      "totalMs": 1227,
+      "error": null
+    },
+    {
+      "id": "mixed-split-zh",
+      "answer": "请选择逐门课程评估（含 GPA），报告包含学分、成绩和 GPA，标准费用为 180 美元，处理时间为 8 个工作日。翻译不包含在评估中，可日后单独办理。今天可在下方开始申请评估。",
+      "application": "evaluation",
+      "href": "/zh/application?service=evaluation",
+      "widget": "compare",
+      "firstMs": 548,
+      "totalMs": 1594,
+      "error": null
+    },
+    {
+      "id": "mixed-split-es",
+      "answer": "Elige la evaluación curso por curso con GPA: incluye la equivalencia del título, créditos, calificaciones y GPA. La tarifa estándar es de 180 USD y el plazo estándar es de 8 días hábiles. La traducción se contrata por separado; puedes iniciar solo la evaluación abajo.",
+      "application": "evaluation",
+      "href": "/es/application?service=evaluation",
+      "widget": null,
+      "firstMs": 511,
+      "totalMs": 1304,
+      "error": null
+    }
+  ]
+}

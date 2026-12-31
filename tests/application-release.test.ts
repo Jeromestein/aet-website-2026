@@ -84,7 +84,8 @@ it.each([undefined, 'false'])('keeps the public office lookup available with APP
 });
 function files(dir: string): string[] { return readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(join(dir,e.name)):[join(dir,e.name)]); }
 // Email bookmarks have a separate development-only boundary, covered by email-preview.test.tsx.
-const excluded = /^app\/api\/(?:payment\/|staff-|internal\/customer-status\/|email-template-preview\/|call-office\/route\.ts$)/;
+// Public chat has its own switch. ava.test.ts checks it stays usable without closed application links.
+const excluded = /^app\/api\/(?:payment\/|staff-|internal\/(?:customer-status|ava)\/|email-template-preview\/|(?:call-office|ava)\/route\.ts$)/;
 const routes = files('app/api').filter(p=>p.endsWith('/route.ts')&&!excluded.test(p));
 describe('closed application HTTP boundary, including callbacks and internal workers', () => {
   it.each(routes)('%s rejects direct calls before any provider request or awaiting params', async file => {
@@ -106,6 +107,6 @@ describe('closed application HTTP boundary, including callbacks and internal wor
     } finally { provider.mockRestore(); }
   });
 });
-it('keeps the existing expiry scheduler only', () => {
-  expect(JSON.parse(readFileSync('vercel.json','utf8')).crons.map((x:{path:string})=>x.path)).toEqual(['/api/internal/customer-status/expire']);
+it('keeps expiry and Ava cleanup on separate schedules', () => {
+  expect(JSON.parse(readFileSync('vercel.json','utf8')).crons.map((x:{path:string})=>x.path)).toEqual(['/api/internal/customer-status/expire','/api/internal/ava/cleanup']);
 });

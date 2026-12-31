@@ -12,6 +12,7 @@ vi.mock('../components/crm/workspace',()=>({default:()=>null}));
 import Login from '../app/[locale]/admin/login/page';
 import Workspace from '../app/[locale]/admin/CRM/page';
 import Calculator from '../app/[locale]/admin/gpa-calculator/page';
+import AvaPage from '../app/[locale]/admin/ava/page';
 import Unavailable from '../components/staff/unavailable';
 beforeEach(()=>vi.clearAllMocks());
 it.each([undefined, 'false', 'true'])('passes the production historical link choice to CRM for %s', async flag => {
@@ -38,6 +39,22 @@ describe.each([['login',Login],['workspace',Workspace]] as const)('%s service re
 it('retains sign-in requirements when the session is absent',async()=>{
   m.session.mockResolvedValue(null);
   await expect(Workspace({searchParams:Promise.resolve({})})).rejects.toThrow('redirect:/admin/login');
+});
+
+it('checks the active Tech membership for the Ava page and each sidebar entry', async () => {
+  const params = { searchParams: Promise.resolve({}) };
+  m.session.mockResolvedValue(null);
+  await expect(AvaPage()).rejects.toThrow('redirect:/admin/login?redirect=/admin/ava');
+  m.session.mockResolvedValue({ role: 'admin', staffRole: 'admin', email: 'other@meiyugroup.org' });
+  await expect(AvaPage()).rejects.toThrow('redirect:/admin/CRM');
+  expect((await Workspace(params)).props.canAccessAva).toBe(false);
+  expect((await Calculator()).props.canAccessAva).toBe(false);
+  m.session.mockResolvedValue({ role: 'admin', email: 'tech@meiyugroup.org' });
+  expect((await AvaPage()).props.canAccessAva).toBe(true);
+  expect((await Workspace(params)).props.canAccessAva).toBe(true);
+  expect((await Calculator()).props.canAccessAva).toBe(true);
+  m.session.mockRejectedValue(new AppError('service_unavailable', 503));
+  expect((await AvaPage()).type).toBe(Unavailable);
 });
 
 it('returns staff to the independent GPA tool after sign-in', async () => {

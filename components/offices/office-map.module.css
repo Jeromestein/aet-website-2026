@@ -205,6 +205,30 @@
   .longName { display: none; }
   .shortName { display: inline; }
 }
+.layout[data-variant="ava"] {
+  grid-template: "plot details" auto "dock dock" auto / 46% minmax(0, 1fr);
+  align-items: center;
+  gap: 14px 5%;
+  padding: 4px 2px 8px;
+}
+.layout[data-variant="ava"] .details { margin: 0; padding: 0; align-self: center; }
+.layout[data-variant="ava"] .longName { display: none; }
+.layout[data-variant="ava"] .shortName { display: inline; }
+.layout[data-variant="ava"] .flag { font-size: clamp(10px, 4cqw, 12px); }
+.layout[data-variant="ava"] .dock {
+  border-radius: 999px;
+  overflow-clip-margin: 1px;
+  box-shadow: 0 2px 6px #163b6314;
+}
+.layout[data-variant="ava"] .dock [role=tablist] { height: 54px; }
+.layout[data-variant="ava"] .dock [role=tab] { min-height: 44px; }
+@container (max-width: 475px) {
+  .layout[data-variant="ava"] {
+    grid-template: "plot" auto "dock" auto "details" auto / minmax(0, 1fr);
+    row-gap: 10px;
+  }
+  .layout[data-variant="ava"] .plot { width: min(92%, 258px); }
+}
 @media (prefers-reduced-motion: reduce) {
   .geography a, .dot::before { transition: none; }
 }

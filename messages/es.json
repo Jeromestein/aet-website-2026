@@ -1,4 +1,46 @@
 {
+  "ava": {
+    "identity": "Asistente de IA de AET",
+    "close": "Cerrar chat",
+    "hello": "¿En qué te ayudo?",
+    "privacy": "AET guarda los chats durante 90 días. Evita incluir datos personales.",
+    "privacyLink": "Privacidad",
+    "limited": "Has alcanzado el límite de consultas. Inténtalo más tarde o contáctanos directamente.",
+    "tools": {
+      "label": "Herramientas de evaluación",
+      "chat": "Chat",
+      "fees": "Costos",
+      "compare": "Comparar",
+      "documents": "Requisitos",
+      "document": "Por documento",
+      "course": "Por curso",
+      "count": "Titulaciones",
+      "less": "Quitar una titulación",
+      "more": "Añadir una titulación",
+      "scope": "Solo la evaluación en USD. El informe, el envío, la traducción y el procesamiento del pago se cobran aparte.",
+      "documentDetail": "Equivalencia del título en EE. UU.",
+      "courseDetail": "También incluye cursos, créditos y GPA",
+      "estimate": "Calcular el costo",
+      "empty": "No se encontraron países"
+    },
+    "topics": {
+      "evaluation": "Evaluación",
+      "translation": "Traducción",
+      "time": "Plazos"
+    },
+    "evaluation": "¿Qué evaluación necesito?",
+    "translation": "Traducción certificada",
+    "time": "¿Cuánto tarda el trámite?",
+    "waiting": "Ava está respondiendo",
+    "limit": "Has alcanzado el límite de {count} caracteres.",
+    "unsent": "Borrador sin enviar",
+    "call": "Llamar a AET",
+    "email": "Enviar correo",
+    "handoff": "Habla con nuestro equipo sobre el siguiente paso.",
+    "unavailable": "No pude completar la respuesta. Nuestro equipo puede ayudarte.",
+    "ask": "Escribe en tu idioma…",
+    "send": "Enviar mensaje"
+  },
   "gpa": {
     "title": "Calculadora de GPA",
     "intro": "Sube tu expediente para revisar las asignaturas y estimar tu GPA.",

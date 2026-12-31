@@ -733,6 +733,48 @@ These checks do not activate hosted Production.
 - [ ] After deployment, verify `/changelog/2026` and `/changelog/2026#payment`
   on the public domain, including animation playback and image loading.
 
+## Ask Ava
+
+- [x] Define [Ava specialty boundaries](ava-ai-platform.md) and establish the
+  [Customer Service benchmark](../benchmarks/ava/README.md) with synthetic
+  multilingual questions, recorded actions and response timings.
+- [x] [Test complex RFEs, ambiguous needs, incorrect assumptions and mixed services](archive/ask-ava-2026-12-31.md#expanded-customer-service-benchmark)
+  in all three languages. Check the US-only office directory, named cities,
+  appointment notes and matching call and email links on desktop and mobile.
+- [ ] Compare future Customer Service changes with the recorded baseline and
+  review mismatches before release.
+- [ ] Align how Ava explains the pre-evaluation starting price and online total
+  across languages. See the [first comparison](archive/ask-ava-2026-12-31.md#customer-service-benchmark).
+- [x] Check the localized launcher, bottom-center expansion on desktop and mobile,
+  streamed replies, three-turn handoff and close-to-clear behavior
+  [locally](archive/ask-ava-2026-12-31.md).
+- [x] Show Ava on [Payment, Application and Status](archive/ask-ava-2026-12-31.md#customer-form-launcher)
+  independently of advertising eligibility. Check that closing a dropdown restores the launcher.
+- [x] Check the Ava wordmark, full-width sheen, reduced motion, typing while waiting, interrupted
+  replies, scroll position and keyboard focus on return to the launcher.
+- [x] Reuse the shared glass input, topic, send and contact buttons. Verify office
+  link highlights on hover and keyboard focus across desktop and mobile layouts.
+- [x] Verify the [fee calculator, report comparison and country checklist](archive/ask-ava-2026-12-31.md#interactive-evaluation-tools)
+  locally, both from the tool switcher and from validated answers. Check
+  localized layouts, report selection, progress and clearing on close.
+- [x] Ground service recommendations in the website's report guide, application
+  copy and shared rates. Check localized formal and pre-evaluation links, topic
+  changes and fallback when online applications are closed.
+- [ ] TODO: Recommend relevant AET Blog articles after the core service flow.
+- [ ] TODO: Link references directly to verified service-page or article sections.
+  Check localized paths and anchor IDs before showing a reference.
+- [x] Provision [private production storage and verify both modes](archive/ask-ava-2026-12-31.md#customer-service-storage)
+  with synthetic conversations, shared quotas, IP handling and token accounting.
+- [x] Add the read-only [Ava Dashboard](ava-customer-service-data.md#staff-dashboard)
+  to CRM Tools for the active Tech account only. Verify filters, usage,
+  conversation details and access checks on the page and staff endpoint.
+- [ ] TODO after testing — [manually enable Ava data protection](ava-customer-service-data.md#testing-and-manual-activation).
+  Review previously stored text and IPs, set `NEXT_PUBLIC_AVA_DATA_PROTECTION_ENABLED=true`
+  and rebuild. Check masking, no new raw IPs, all three notices and the
+  90-day cleanup. Existing test rows have no automatic expiry.
+- [ ] At the owner’s production release, confirm the [runtime settings](ava-customer-service-data.md),
+  office handoff, shared quotas and response time. Keep Preview disconnected.
+
 ## AICE calendar — separate frontend preview
 
 - [x] Add link-only `/admin/calendar` on dev without a public navigation entry.

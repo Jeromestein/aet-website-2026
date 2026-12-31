@@ -63,6 +63,7 @@
 .lookupSkeleton i { display: block; width: 72%; height: 12px; background: #e6edf3; border-radius: 6px; }
 .lookupSkeleton i:first-child { width: 34%; height: 20px; }
 .lookupSkeleton i:last-child { width: 54%; }
+.resultPage .layout { max-width: var(--ava-form-width, 100%); margin-inline: auto; }
 .guideAside { min-width: 0; }
 @media (min-width: 851px) and (min-height: 680px) {
   .guideAside { position: sticky; top: 96px; }

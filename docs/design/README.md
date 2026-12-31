@@ -7,6 +7,7 @@ page pattern below. These are requirements, not proof of implementation;
 | Work area | Detailed reference |
 | --- | --- |
 | Homepage, navigation, Blog, institutions and motion | [Website patterns](website.md) |
+| Ask Ava chat, controls, transitions and office contact | [Interface and motion](ava.md) · [Logo study](ava-logo.md) |
 | Application forms, customer Status, pre-evaluation and CRM | [Business UI patterns](business-ui.md) |
 | Business email | [Email design](../email-templates.md#visual-design) |
 | Key page conversion and service redesigns | [Conversion goals](../service-page-template.md#conversion-goals-by-page), [component selection](../service-page-template.md#reusable-implementation) and [review checklist](../service-page-template.md#verification-and-delivery) |

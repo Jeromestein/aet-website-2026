@@ -1,4 +1,46 @@
 {
+  "ava": {
+    "identity": "AET AI Assistant",
+    "close": "Close chat",
+    "hello": "How can I help?",
+    "privacy": "AET saves chats for 90 days. Please omit personal details.",
+    "privacyLink": "Privacy",
+    "limited": "Chat limit reached. Try again later or contact us directly.",
+    "tools": {
+      "label": "Evaluation tools",
+      "chat": "Chat",
+      "fees": "Fees",
+      "compare": "Compare",
+      "documents": "Checklist",
+      "document": "Document-by-document",
+      "course": "Course-by-course",
+      "count": "Qualifications",
+      "less": "Remove a qualification",
+      "more": "Add a qualification",
+      "scope": "Evaluation fee in USD. Report, shipping, translation and payment fees are separate.",
+      "documentDetail": "U.S. degree equivalency",
+      "courseDetail": "Also includes courses, credits and GPA",
+      "estimate": "Estimate selected fee",
+      "empty": "No countries found"
+    },
+    "topics": {
+      "evaluation": "Evaluation",
+      "translation": "Translation",
+      "time": "Turnaround"
+    },
+    "evaluation": "Which report do I need?",
+    "translation": "Certified translation",
+    "time": "How long will it take?",
+    "waiting": "Ava is replying",
+    "limit": "You’ve reached the {count}-character limit.",
+    "unsent": "Unsent draft",
+    "call": "Call AET",
+    "email": "Email AET",
+    "handoff": "Talk to our team about your next step.",
+    "unavailable": "I couldn’t finish that answer. Our team can help.",
+    "ask": "Ask in any language…",
+    "send": "Send message"
+  },
   "gpa": {
     "title": "GPA Calculator",
     "intro": "Upload your transcript to review your courses and estimate your GPA.",

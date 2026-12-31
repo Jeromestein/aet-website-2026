@@ -1,7 +1,7 @@
 import { ArrowRight, Clock3, Mail, MapPin, MessageCircle, MessageSquare, Phone, PhoneCall, Printer } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { Locale } from '@/i18n/routing';
-import { contactPath, officeAddress, officeHourLines, officeHours, officePath, phoneHref, type Office } from '@/lib/contact';
+import { contactPath, officeAddress, officeDirections, officeHourLines, officeHours, officePath, phoneHref, type Office } from '@/lib/contact';
 import type { ContactContent } from '@/lib/contact-content';
 import { ApplyNowLink } from '@/components/ui/home-action';
 import styles from './office-card.module.css';
@@ -22,28 +22,35 @@ function officeName(id: Office['id'], content: ContactContent) {
 }
 
 export function OfficeSummary({ office, content, locale, action, titleId }: Pick<Props, 'office' | 'content' | 'locale'> & {
-  action: OfficeEmailAction;
+  action?: OfficeEmailAction;
   titleId: string;
 }) {
   const { id, emails: [email] } = office;
   // Boston reserves the first number for certified and notarized translations.
-  const phone = office.phones[id === 'boston' && action.service === 'evaluation' ? 1 : 0];
-  const href = `mailto:${email}?subject=${encodeURIComponent(action.subject)}`;
-  return <article className={styles.quote} aria-labelledby={titleId} data-phone-office={id}>
+  const phone = office.phones[id === 'boston' && action?.service === 'evaluation' ? 1 : 0];
+  const href = action && `mailto:${email}?subject=${encodeURIComponent(action.subject)}`;
+  return <article className={action ? styles.quote : styles.directory} aria-labelledby={titleId} data-phone-office={id}>
     <h3 id={titleId}>
-      <a href={contactPath(locale, id)} title={content.labels.officeDetails}>
+      <a href={contactPath(locale, id)} title={content.labels.officeDetails}
+        target={action ? undefined : "_blank"} rel={action ? undefined : "noopener noreferrer"}>
         {officeName(id, content)}<ArrowRight size={18} aria-hidden="true" />
       </a>
     </h3>
     <div className={styles.lines}>
+      {!action && <a href={officeDirections(office)} title={content.labels.directions}
+        target="_blank" rel="noopener noreferrer">
+        <MapPin size={17} aria-hidden="true" />{officeAddress(office, locale)}
+      </a>}
       {office.hours && <div>
         <Clock3 size={18} aria-hidden="true" />
         <span>{officeHourLines(office, locale).map(line => <span key={line}>{line}</span>)}</span>
       </div>}
-      <a href={phoneHref(phone)}><Phone size={18} aria-hidden="true" />{phone}</a>
-      <a href={href}><Mail size={18} aria-hidden="true" />{email}</a>
+      {action ? <>
+        <a href={phoneHref(phone)}><Phone size={18} aria-hidden="true" />{phone}</a>
+        <a href={href}><Mail size={18} aria-hidden="true" />{email}</a>
+      </> : content.offices[id].visitNote && <strong>{content.offices[id].visitNote}</strong>}
     </div>
-    <ApplyNowLink className={styles.quoteAction} href={href} label={action.label} />
+    {action && href && <ApplyNowLink className={styles.quoteAction} href={href} label={action.label} />}
   </article>;
 }
 

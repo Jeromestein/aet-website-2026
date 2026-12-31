@@ -5,6 +5,7 @@ import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { contactPath, featuredOffices, getOffice, officePath, phoneHref } from "@/lib/contact";
 import { socialLinks } from "@/lib/organization";
+import { avaEnabled } from "@/lib/ava-config";
 import { FloatingCall } from "./floating-call";
 import { SocialIcon } from "./social-icon";
 import styles from "./site-footer.module.css";
@@ -105,9 +106,9 @@ export function SiteFooter({ paymentAnchor }: { paymentAnchor?: `#${string}` }) 
           </nav>
         </div>
       </div>
-      <FloatingCall
-        irvine={{ href: phoneHref(irvinePhone), label: t("footer.callIrvine", { phone: irvinePhone }) }}
-        boston={{ href: phoneHref(bostonPhone), label: t("footer.callBoston", { phone: bostonPhone }) }}
+      <FloatingCall ava={avaEnabled()}
+        irvine={{ id: "la", phone: irvinePhone, email: getOffice("la").emails[0], href: phoneHref(irvinePhone), label: t("footer.callIrvine", { phone: irvinePhone }) }}
+        boston={{ id: "boston", phone: bostonPhone, email: getOffice("boston").emails[0], href: phoneHref(bostonPhone), label: t("footer.callBoston", { phone: bostonPhone }) }}
       />
     </footer>
   );

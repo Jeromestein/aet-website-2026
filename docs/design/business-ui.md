@@ -285,6 +285,9 @@ mail remain English. Staff sign-in is separate.
   background, no border and a 44px square target. Respect reduced motion. Center the standalone AET emblem above
   navigation in both the desktop sidebar and mobile drawer. Refresh and Visit AET
   use the same borderless icon-and-label style as the navigation links.
+- Keep the [Ava Dashboard](../ava-customer-service-data.md#staff-dashboard)
+  under Tools for Tech only. Use a flat summary, daily trends and one row
+  per conversation. Open the full exchange in the right detail drawer.
 - GPA calculator and all other sidebar destinations use their leading feature
   icon and text only, with no trailing outbound-link arrow. Opening a new tab
   does not exempt a link from the [global arrow prohibition](README.md#interaction-accessibility-and-language).

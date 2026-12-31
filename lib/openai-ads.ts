@@ -1,4 +1,5 @@
 import { legacyAppOrigin, siteOrigin } from './site-origin';
+import { isPublicInformationPage } from './public-pages';
 
 export const openAiPixelId = '61xTkMHzMkZ3dxGQ9wysWN';
 
@@ -11,10 +12,7 @@ function isAdsHost(hostname: string) {
 
 // Only marketing pages are eligible. Application, payment, staff and customer
 // routes must never produce advertising events or expose their URL parameters.
-export function isAdsMarketingPage(pathname: string) {
-  const path = pathname.replace(/^\/(en|zh|es)(?=\/|$)/, '').replace(/\/$/, '') || '/';
-  return /^(\/|\/(about|contact|pricing|evaluation|certified-translation|technical-translation|interpretation|expert-opinion-letters|general-translation|notarization|visa-service|institutions|career)|\/blog(?:\/[^/]+)?|\/offices\/[^/]+)$/.test(path);
-}
+export const isAdsMarketingPage = isPublicInformationPage;
 
 export function createOpenAiPageTracker() {
   let initialized = false;

@@ -37,6 +37,19 @@
 .contacts:has(> :nth-child(6)) { gap: 9px; margin-top: 14px; }
 
 .quote { min-width: 0; overflow-wrap: anywhere; }
+.directory h3 { font-size: 1.05rem; line-height: 1.25; margin: 0 0 4px; }
+.directory h3 a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.directory a { text-decoration: none; }
+.directory svg { flex: none; color: var(--accent); }
+.directory .lines { display: grid; justify-items: start; gap: 4px; font-size: .81rem; line-height: 1.4; }
+.directory .lines > * { min-height: 0; gap: 8px; }
+.directory .lines a { color: #075fa6; font-size: .85rem; min-height: 44px; font-weight: 500; }
+.directory a:is(:hover,:focus-visible) { color: var(--orange-hover); }
+.directory strong { color: var(--ink); }
+@container (max-width: 475px) {
+  .directory h3 { margin: 0; font-size: 1rem; }
+  .directory .lines { gap: 2px; }
+}
 .quote h3 { font-size: clamp(21px, 2.7cqw, 26px); line-height: 1.35; margin: 0 0 10px; }
 .quote h3 a { display: inline-block; min-height: 44px; padding-block: 6px; text-wrap: balance; }
 .quote h3 svg { vertical-align: middle; margin-left: 8px; }

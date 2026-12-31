@@ -20,6 +20,8 @@ not additional active task lists.
 
 | Document | Scope |
 | --- | --- |
+| [Ava AI Platform](ava-ai-platform.md) | Specialty responsibilities, shared services, trust boundaries and rollout |
+| [Ava Customer Service benchmark](../benchmarks/ava/README.md) | Multilingual scenarios, scoring, local runs and baseline review |
 | [Database rehearsal](database-rehearsal.md) | Disposable PostgreSQL setup, historical-copy backfill and pre-evaluation physical-drop regression |
 | [Pre-evaluation](pre-evaluation-local.md) | Current setup and execution; dated acceptance is below the setup sections |
 | [GPA credit comparisons](gpa-credit-knowledge.md) | Reviewed AET rules, source decisions, scope and unresolved cases |

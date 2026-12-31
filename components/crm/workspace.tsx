@@ -43,7 +43,7 @@ const descriptions: Partial<Record<WorkspaceView, string>> = { equivalency: 'Rev
 const showOverviewCards = false;
 type Modal = 'payment' | 'import' | null;
 
-export default function CRMWorkspace({ legacyStatusLinks=false, emailPreviewEnabled=false, canAccessTest=false, preview=false, initialView = 'applications', initialCase = null }: { legacyStatusLinks?:boolean; emailPreviewEnabled?:boolean; canAccessTest?:boolean; preview?:boolean; initialView?: WorkspaceView; initialCase?: CaseReference | null }) {
+export default function CRMWorkspace({ legacyStatusLinks=false, emailPreviewEnabled=false, canAccessTest=false, canAccessAva=false, preview=false, initialView = 'applications', initialCase = null }: { legacyStatusLinks?:boolean; emailPreviewEnabled?:boolean; canAccessTest?:boolean; canAccessAva?:boolean; preview?:boolean; initialView?: WorkspaceView; initialCase?: CaseReference | null }) {
   const [view, setView] = useState(initialView), [filter, setFilter] = useState<WorkspaceFilter>('all');
   const isList = view === 'applications' || view === 'formal' || view === 'equivalency';
   const [search, setSearch] = useState(''), [office, setOffice] = useState('all'), [sort, setSort] = useState('newest'), [page, setPage] = useState(1);
@@ -136,7 +136,7 @@ export default function CRMWorkspace({ legacyStatusLinks=false, emailPreviewEnab
     <div className={s.workspace} lang="en">
     <a className={s.skipLink} href="#crm-main">Skip to workspace</a>
     <AdminSidebar view={view} onViewChange={changeView} preview={preview}
-      canAccessTest={canAccessTest} emailPreviewEnabled={emailPreviewEnabled}
+      canAccessTest={canAccessTest} canAccessAva={canAccessAva} emailPreviewEnabled={emailPreviewEnabled}
       email={snapshot?.staff.email} open={menuOpen} onOpenChange={setMenuOpen}
       onRefresh={refresh} loading={loading} />
     <div className={s.mainShell}>

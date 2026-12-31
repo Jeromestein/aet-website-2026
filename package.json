@@ -8,6 +8,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "check:i18n": "node scripts/check-i18n.mjs",
+    "benchmark:ava": "node --import ./scripts/register-server-only.mjs --import tsx benchmarks/ava/run.ts",
     "preeval:worker": "node --env-file=.env.local --import ./scripts/register-server-only.mjs --import tsx scripts/preeval/worker.ts",
     "legacy:setup": "node --env-file=.env.local --import tsx scripts/legacy/setup-local.ts",
     "test:legacy": "vitest run tests/legacy-application.test.ts",
