@@ -21,6 +21,9 @@ __pycache__/
 
 /formal-synthetic-report.pdf
 
+# Local annual review and private source exports
+/AET-2026-IT汇报/
+
 # Supabase CLI local state
 /supabase/.temp/
 /supabase/.branches/
