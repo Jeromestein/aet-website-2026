@@ -36,8 +36,11 @@
   and Boston deposit records and Boston check instructions. For other offices,
   link to Contact. Status locks the office to the saved application and
   displays a transfer memo.
-  See [application payments](../../docs/legacy-status-payment.md). The card
-  introduction still mentions $250 and the processing note $500.
+  See [application payments](../../docs/legacy-status-payment.md).
+- Show one recommendation above the online form for amounts over $250.
+  Recommend bank transfer or Zelle for faster processing. The amount is
+  advisory and does not limit checkout. Keep accepted card brands in the
+  payment security disclosure.
 - Restore all nine payment-processing rows and both lost-package policies.
   Shipping keeps all six source methods, times, fees and tracking indicators;
   numeric rates still come from the shared Pricing catalog. Shipping expands

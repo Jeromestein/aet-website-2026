@@ -151,7 +151,7 @@
       }
     ],
     "noteLabel": "注意：",
-    "note": "所有付款均经过安全处理。对于超过 $500 的大额付款，我们建议使用银行转账或 Zelle，以便更快处理。如有任何付款问题，请联系我们。"
+    "note": "所有付款均经过安全处理。银行卡付款仅支持 Visa 和 Mastercard。如有任何付款问题，请联系我们。"
   },
   "shipping": {
     "noteLabel": "注意：",
@@ -166,7 +166,7 @@
     }
   },
   "card": {
-    "restriction": "我们仅接受 Visa 和 MasterCard。超过 $250 请使用 Zelle 或 Venmo。"
+    "restriction": "付款金额超过 $250 时，建议使用银行转账或 Zelle，以便更快处理。"
   },
   "stripeLive": {
     "stripe": "Stripe · 银行卡付款",

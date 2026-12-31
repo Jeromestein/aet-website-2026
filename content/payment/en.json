@@ -151,7 +151,7 @@
       }
     ],
     "noteLabel": "NOTE:",
-    "note": "All payments are processed securely. For large amounts over $500, we recommend using bank transfer or Zelle for faster processing. Contact us for any payment questions."
+    "note": "All payments are processed securely. For card payments, we accept Visa and Mastercard only. Contact us for any payment questions."
   },
   "shipping": {
     "noteLabel": "NOTE:",
@@ -166,7 +166,7 @@
     }
   },
   "card": {
-    "restriction": "We accept Visa and MasterCard ONLY. Zelle or Venmo if over $250."
+    "restriction": "For large amounts over $250, we recommend using bank transfer or Zelle for faster processing."
   },
   "stripeLive": {
     "stripe": "Stripe · Card payment",

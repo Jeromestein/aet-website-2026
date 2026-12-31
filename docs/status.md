@@ -528,7 +528,8 @@ keep manual instructions. Status groups the saved Zelle amount and copyable
 memo together and locks the office to the application.
 The local [standalone Payment form](../content/payment/README.md#checkout-and-verification)
 starts with one office dropdown and no default payee. The three payment
-tabs retain the online form. The summary shows the selected office, service
+tabs retain the online form. For amounts over $250, the form recommends
+bank transfer or Zelle without restricting checkout. The summary shows the selected office, service
 and total, with a separate processing fee for Stripe using the application pricing
 formula. The server verifies the displayed total before starting Checkout.
 PayPal and Zelle amounts are unchanged. Local tests used mocked Stripe

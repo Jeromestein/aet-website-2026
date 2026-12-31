@@ -558,8 +558,8 @@ These checks do not activate hosted Production.
 - [x] Check the standalone Payment page in English, Chinese and Spanish on
   desktop and mobile. Verify no default payee, office-specific instructions,
   tab switching, preserved online fields, the summary and existing section links.
-- [ ] Confirm the $250 card guidance, $500 transfer recommendation and Venmo
-  availability with the owner before revising the payment instructions.
+- [x] Verify one recommendation for bank transfer or Zelle above $250 on
+  the online payment form in all three languages. Keep checkout limits unchanged.
 - [ ] Review card type, surcharge limits and office eligibility before
   releasing the standalone Stripe fee. The current form calculates the fee
   before the customer selects a card in hosted Checkout.

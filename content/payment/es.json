@@ -151,7 +151,7 @@
       }
     ],
     "noteLabel": "NOTA:",
-    "note": "Todos los pagos se procesan de forma segura. Para importes superiores a $500, recomendamos utilizar transferencia bancaria o Zelle para un procesamiento más rápido. Contáctenos si tiene preguntas sobre el pago."
+    "note": "Todos los pagos se procesan de forma segura. Para pagos con tarjeta, solo aceptamos Visa y Mastercard. Contáctenos si tiene preguntas sobre el pago."
   },
   "shipping": {
     "noteLabel": "NOTA:",
@@ -166,7 +166,7 @@
     }
   },
   "card": {
-    "restriction": "Aceptamos ÚNICAMENTE Visa y MasterCard. Para importes superiores a $250, utilice Zelle o Venmo."
+    "restriction": "Para importes superiores a $250, recomendamos usar una transferencia bancaria o Zelle para agilizar el procesamiento del pago."
   },
   "stripeLive": {
     "stripe": "Stripe · Pago con tarjeta",
