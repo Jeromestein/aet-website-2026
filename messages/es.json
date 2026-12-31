@@ -12,6 +12,8 @@
     "translation": "Traducción certificada",
     "time": "¿Cuánto tarda el trámite?",
     "waiting": "Ava está respondiendo",
+    "limit": "Has alcanzado el límite de {count} caracteres.",
+    "unsent": "Borrador sin enviar",
     "call": "Llamar a AET",
     "email": "Enviar correo",
     "handoff": "Habla con nuestro equipo sobre el siguiente paso.",

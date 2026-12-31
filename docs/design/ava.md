@@ -32,10 +32,10 @@ scroll position behind the modal. The visitor can always dismiss it.
 
 | Element | Treatment |
 | --- | --- |
-| Launcher | One tinted `GlassButton` on action blue `#284F75`. White 20 px symbol, 9 px gap, live **Ask Ava** label in Poppins 600. Match the adjacent phone’s height. |
+| Launcher | Center one white [Ava wordmark](ava-logo.md) inside a tinted `GlassButton` on action blue `#284F75`. Match the adjacent phone’s height. |
 | Screen behind Ava | A light navy veil, `#18334E` at about 8%. Keep the originating page recognizable and inert. Hide the floating pair while the dialog is present. |
 | Conversation surface | One `GlassCard` with a 28 px radius, cool white tint `#EFF7FF` at 90%, 18 px blur and a soft upper-right reflection. Keep a single outer shadow. Isolate the glass from controls behind it. |
-| Header and welcome | Navy `#18334E` name at about 18 px, weight 600. Secondary identity in `#5B6D7E` at about 13 px. Greeting 22 px on desktop, 20 px on phones. Keep the close target clear of the text. |
+| Header and welcome | Navy `#18334E` wordmark at 50 px wide. Secondary identity in `#5B6D7E` at about 13 px. Greeting 22 px on desktop, 20 px on phones. Keep the close target clear of the text. |
 | Transcript | Flat, selectable text. Question aligned to the end at about 14 px, max 88% width. Answer aligned to the start at about 15 px with 1.6 line height. Use 7 px within a turn and 16 px between turns. Keep message boundaries free of cards and dividers. |
 | Composer | A single white field and detachable blue send control on the shared `GlassLayer`. Use a 16 px single-line input, muted placeholder, navy typed text and a white 22 px up arrow. Keep text outside the distorting layer. |
 | Activity | A rounded 76 × 5 px strip at the start of the next answer. Move a blue and cyan highlight over pale blue. Keep it clear of the text and the input. |
@@ -46,10 +46,9 @@ Reuse the [AET palette and type scale](README.md#color) and
 application actions and the site’s keyboard focus treatment. Reserve depth
 for controls. Keep the transcript and identity quiet.
 
-**Proposed identity.** Replace the launcher sparkle with the
-[talking A](ava-logo.md). Transfer it to the header when the sheet opens.
-Remove the decorative sparkle in the field in this version. Keep one mark
-visible at a time and keep the official AET logo unchanged.
+Transfer the same wordmark from the launcher to the header as the sheet
+opens. Show the name once. Keep the field clear and the official AET logo
+unchanged.
 
 ## State map
 
@@ -130,7 +129,7 @@ optional. Every action must work with touch and keyboard alone.
 
 | Control | Hover and focus | Press, release and disabled behavior |
 | --- | --- | --- |
-| Ask Ava | Keep the focus outline. **Proposed** — replace the current sparkle rotation with one glint across the new A. | Compress to 97% on press. Release inside to open. A cancelled press restores the resting shape. |
+| Ava launcher | Keep the focus outline. Sweep light across the entire capsule once over 850 ms on hover or keyboard focus. On devices without hover, play a 950 ms sweep 400 ms after arrival. | Compress to 97% on press. Release inside to open. A cancelled press restores the resting shape. |
 | Close | **Proposed** — use the [shared plain close button](../../components/liquid-glass/glass-button.tsx) with a visible focus outline. Keep the X directly on the glass. | Change icon opacity from 80% to 100% on hover and 60% on press. Keep the background, border and shadow clear. |
 | Topic | Lighten to white and lift by 1 px on hover. Keep the focus outline distinct. | Compress to 97%. Reveal the full submitted question so the visitor can see what Ava is answering. |
 | Text field | Outline the field once with the shared blue border and halo. Preserve a visible caret and selection. | Tap to edit. Keep the field aligned when the arrow moves. **Proposed** — Enter confirms an active input-method composition before it can send. |
@@ -156,7 +155,7 @@ from assistive technology. Keep one usable dialog and one visible silhouette.
 | --- | --- | --- |
 | 0 ms | Match the launcher size, tint and location. Begin travel. | Keep the label sharp. Start fading in the veil. |
 | 110 ms · 23% | Stretch 12 px wider and 2 px shorter along the path. | Maintain natural text proportions. |
-| 144–250 ms · 30–52% | Reach bottom center and recover the original capsule dimensions. | Fade Ask Ava to zero. Keep the panel content hidden. |
+| 144–250 ms · 30–52% | Reach bottom center and recover the original capsule dimensions. | Fade the Ava wordmark to zero. Keep the panel content hidden. |
 | 250–346 ms · 52–72% | Expand horizontally to 94% of sheet width and 54 px high. Shift blue to ice white `#F4FAFF`. | Start revealing the lower edge of the sheet at 68%. |
 | 346–461 ms · 72–96% | Grow upward to full size by 94%. Keep a 28 px corner radius. | Reveal live content from the bottom and settle it upward by 8 px. |
 | 461–480 ms | Fade out the temporary capsule. | Leave the real sheet in place. The send control can now separate. |
@@ -183,9 +182,8 @@ destination, settle at the new legal position without replaying the trip.
 | Office handoff | Invitation appears over 220 ms. Two halves separate by 5 px each over 340 ms, softening the inner corners. | Reveal the real phone and email actions in place. Never flash a restored input between states. |
 
 The waiting strip belongs at the next line of the transcript. A visitor
-should be looking at exactly the place where the answer will appear. With
-the proposed A, let the light start near the speech tail and taper along
-the rising curve on hover. Keep the mark still during the waiting sweep.
+should be looking at exactly the place where the answer will appear.
+Keep the header wordmark still during the waiting sweep.
 
 ## Small screens
 
@@ -221,7 +219,7 @@ and a software keyboard. The launcher and sheet use different breakpoints.
 
 - Use the localized [English](../../messages/en.json), [Chinese](../../messages/zh.json)
   and [Spanish](../../messages/es.json) `ava` strings. Keep **Ask Ava** as the
-  launcher name. Let each message choose its text direction and answer in the
+  accessible launcher name. Let each message choose its text direction and answer in the
   visitor’s language, with the interface locale as fallback.
 - Keep the assistant identity explicit. Use plain text and short answers,
   with at most one clarifying question when needed. The last reply invites

@@ -12,6 +12,8 @@
     "translation": "Certified translation",
     "time": "How long will it take?",
     "waiting": "Ava is replying",
+    "limit": "You’ve reached the {count}-character limit.",
+    "unsent": "Unsent draft",
     "call": "Call AET",
     "email": "Email AET",
     "handoff": "Talk to our team about your next step.",

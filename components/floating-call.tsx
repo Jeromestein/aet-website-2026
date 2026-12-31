@@ -2,7 +2,7 @@
 
 import { Phone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Ava } from "./ava";
+import { Ava, type AvaOffice } from "./ava";
 import { isAdsMarketingPage } from "@/lib/openai-ads";
 import { ContactButton } from "./ui/contact-us-link";
 import styles from "./site-footer.module.css";
@@ -27,9 +27,7 @@ export function callOffset(top: number, left: number, size: number, bounds: Boun
   return top - y > 2 * (size + gap) || y < headerClearance ? null : Math.floor(y - top);
 }
 
-type CallLink = { href: string; label: string; email: string };
-
-export function FloatingCall({ irvine, boston, ava }: { ava: boolean; irvine: CallLink; boston: CallLink }) {
+export function FloatingCall({ irvine, boston, ava }: { ava: boolean; irvine: AvaOffice; boston: AvaOffice }) {
   const ref = useRef<HTMLDivElement>(null);
   const [showAva, setShowAva] = useState(false);
   const [isBoston, setIsBoston] = useState(false);

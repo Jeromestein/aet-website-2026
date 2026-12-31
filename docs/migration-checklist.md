@@ -731,6 +731,8 @@ These checks do not activate hosted Production.
 - [x] Check the localized launcher, bottom-center expansion on desktop and mobile,
   streamed replies, three-turn handoff and close-to-clear behavior
   [locally](archive/ask-ava-2026-12-31.md).
+- [x] Check the Ava wordmark, full-width sheen, reduced motion, typing while waiting, interrupted
+  replies, scroll position and keyboard focus on return to the launcher.
 - [ ] Before public activation, validate the shared request limit and office
   routing in Preview. Confirm the handoff and response times on the hosted site.
 
