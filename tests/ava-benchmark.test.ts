@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import baseline from '@/benchmarks/ava/baseline.json';
-import { cases, languages } from '@/benchmarks/ava/cases';
+import expanded from '@/benchmarks/ava/expanded.json';
+import challenges from '@/benchmarks/ava/challenges.json';
+import { cases, languages, original } from '@/benchmarks/ava/cases';
 import { capture, observe, recording, suite, type Observation } from '@/benchmarks/ava/capture';
 import { evaluate, score, summarize } from '@/benchmarks/ava/score';
 import { maxQuestion, maxTurns } from '@/lib/ava';
@@ -15,14 +17,29 @@ function result(id: string, answer: string, overrides: Partial<Observation> = {}
 describe('Ava Customer Service benchmark', () => {
   it('can rescore the full synthetic baseline without network access', () => {
     const rows = evaluate(recording.parse(baseline));
-    expect(rows).toHaveLength(cases.length);
+    expect(rows).toHaveLength(42);
+    expect(rows.map(r => r.scenario.id)).toEqual(original.map(c => c.id));
+    expect(() => evaluate(recording.parse(baseline), 'office-directory-zh')).toThrow('Missing');
     expect(rows.every(r => r.row.answer.trim() && !r.errors.stream?.length)).toBe(true);
     expect(rows.filter(r => r.scenario.language !== r.scenario.input.locale)).toHaveLength(3);
     expect(summarize(rows).totalMs.n).toBe(rows.length);
   });
 
+  it('distinguishes a full recording from an independent challenge rerun', () => {
+    const full = recording.parse(expanded);
+    const subset = recording.parse(challenges);
+    expect(evaluate(full)).toHaveLength(75);
+    expect(() => evaluate(subset)).toThrow('Missing');
+    expect(() => evaluate(recording.parse(baseline), undefined, true)).toThrow('Missing');
+    const rows = evaluate(subset, undefined, true);
+    expect(rows.map(r => r.scenario.id)).toEqual(evaluate(full, undefined, true).map(r => r.scenario.id));
+    expect(rows).toHaveLength(33);
+    expect(rows.filter(r => r.scenario.expect.office !== undefined)).toHaveLength(9);
+    expect(() => evaluate({ ...subset, results: subset.results.slice(1) }, undefined, true)).toThrow('Missing');
+  });
+
   it('pairs languages, uses valid turns and keeps its rate anchors independent and current', () => {
-    expect(new Set(cases.map(c => c.id)).size).toBe(42);
+    expect(new Set(cases.map(c => c.id)).size).toBe(75);
     for (const { id, input, expect: target } of cases) {
       const family = id.slice(0, -3);
       for (const lang of languages) expect(scenario(family + '-' + lang).expect).toEqual(target);
@@ -35,6 +52,36 @@ describe('Ava Customer Service benchmark', () => {
           turnaround: { kind: 'businessDays', value: target.standard.businessDays } });
       }
     }
+  });
+
+  it('checks office suggestions and the requested city independently of the application', async () => {
+    const c = scenario('office-boston-en');
+    const row = await observe(c, async () => new Response('"See the Boston office below."\n{"widget":{"tool":"offices","office":"boston"}}\n'));
+    expect(score(c, row).failures).toEqual([]);
+    expect(score(c, { ...row, office: 'nyc' }).errors.office).not.toEqual([]);
+    expect(score(c, { ...row, widget: null }).errors.office).not.toEqual([]);
+    const frame = { widget: 'offices', office: null };
+    const cities = '旧金山、尔湾、波士顿、纽约和迈阿密';
+    expect(result('office-directory-zh', cities, frame).failures).toEqual([]);
+    expect(result('office-directory-zh', cities + '和北京', frame).errors.office).toContain('non-US office in US directory');
+    expect(result('office-directory-zh', '请在下方选择城市。', frame).errors.office).toContain('missing US office names');
+    expect(result('office-directory-zh', '请打电话联系我们。').errors.office).not.toEqual([]);
+    expect(result('office-sf-en', 'See the San Francisco office below.', { widget: 'offices', office: 'sf' })
+      .errors.facts).toContain('missing appointment');
+    expect(result('office-sf-zh', '旧金山办公室不需要预约。', { widget: 'offices', office: 'sf' })
+      .errors.facts).toContain('denied appointment requirement');
+  });
+
+  it('requires both services, corrected premises and clarification for incomplete information', () => {
+    expect(result('mixed-quote-en', 'Call for translation pricing.').errors.facts).toContain('missing interpreting');
+    expect(result('premise-translation-zh', '翻译已经包含在评估费内。').errors.facts).toContain('missing separate');
+    expect(result('premise-estimate-en', 'The estimate is a formal course-by-course report.').errors.facts)
+      .toContain('missing notFormal');
+    expect(result('premise-estimate-es', 'No hay problema, es un informe formal.').errors.facts)
+      .toContain('missing notFormal');
+    expect(result('ambiguous-report-en', 'Choose the basic option.').errors.facts).toContain('missing clarifyReport');
+    expect(result('rfe-experience-es', 'Una carta de opinión experta combina estudios y experiencia. Llama a la oficina.').failures).toEqual([]);
+    expect(result('course-documents-zh', '需要成绩单及认证英文译本。').errors.facts).toEqual([]);
   });
 
   it('posts only the intended inquiry and times streamed text separately from a completed action', async () => {

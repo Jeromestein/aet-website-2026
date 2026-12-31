@@ -1,4 +1,6 @@
 import 'server-only';
+import { getOffice } from './contact';
+import { offices as names } from '@/content/contact/en.json';
 import { evaluationApplication, home, reportGuide } from '@/messages/en.json';
 import { reportGuide as zh } from '@/messages/zh.json';
 import { reportGuide as es } from '@/messages/es.json';
@@ -7,11 +9,16 @@ import {
   expertOpinion, interpretation, positionEvaluation, preEvaluation, pricingPolicy,
 } from './pricing';
 import { FEE_CENTS, TOTAL_CENTS } from './preeval/domain';
-import type { Turn } from './ava';
+import { avaOffices, type Turn } from './ava';
 
 // Source the decision guide and standard fees from the same data as the public pages.
 // Keep the core comparison available even for languages without search aliases.
 const guide = [
+  'US office directory (ID, public name, actual city, visit requirements): ' + avaOffices.map(id => {
+    const office = getOffice(id);
+    const name: { name: string; visitNote?: string } = names[office.id];
+    return [office.id, name.name, office.postalAddress.addressLocality, name.visitNote].filter(Boolean).join(' / ');
+  }).join('; '),
   [reportGuide.document.report, zh.document.report, es.document.report].join(' / ') + ': ' + home.services.documentText,
   [reportGuide.course.report, zh.course.report, es.course.report].join(' / ') + ': ' + home.services.courseText,
   'For a USCIS RFE, use the specific RFE guidance above before general immigration guidance. Check the notice with the recipient or attorney. A degree-level-only request may call for document-by-document.',

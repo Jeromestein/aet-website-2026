@@ -1,4 +1,7 @@
+import { regions } from '../components/offices/office-map-data';
+
 export const maxTurns = 3;
+export const avaOffices = regions.map(region => region.id);
 export const maxQuestion = 500;
 export const avaTools = ['fees', 'compare', 'documents'] as const;
 export type AvaView = 'chat' | typeof avaTools[number];

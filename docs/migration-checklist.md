@@ -731,6 +731,9 @@ These checks do not activate hosted Production.
 - [x] Define [Ava specialty boundaries](ava-ai-platform.md) and establish the
   [Customer Service benchmark](../benchmarks/ava/README.md) with synthetic
   multilingual questions, recorded actions and response timings.
+- [x] [Test complex RFEs, ambiguous needs, incorrect assumptions and mixed services](archive/ask-ava-2026-12-31.md#expanded-customer-service-benchmark)
+  in all three languages. Check the US-only office directory, named cities,
+  appointment notes and matching call and email links on desktop and mobile.
 - [ ] Compare future Customer Service changes with the recorded baseline and
   review mismatches before release.
 - [ ] Align how Ava explains the pre-evaluation starting price and online total

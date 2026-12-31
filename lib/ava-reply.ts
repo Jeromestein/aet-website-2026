@@ -4,7 +4,7 @@ import type { Locale } from '@/i18n/routing';
 import { applicationsEnabled } from './application-release';
 import { isCountryCode } from './legacy-application/countries';
 import { legacyEvaluationLinks, publicApplicationHref } from './public-application';
-import { avaTools, lines, type ApplicationAction } from './ava';
+import { avaOffices, avaTools, lines, type ApplicationAction } from './ava';
 
 // Only the server resolves links. Neither visitors nor the model can supply a destination.
 export function applicationLinks(locale: Locale) {
@@ -25,10 +25,13 @@ const widget = z.strictObject({
 });
 export type AvaWidget = z.infer<typeof widget>;
 
+// Addresses and contact actions come exclusively from the public directory.
+const directory = z.strictObject({ tool: z.literal('offices'), office: z.enum(avaOffices).nullable() });
+
 const reply = z.strictObject({
   answer: z.string(),
   application: z.enum(['none', 'evaluation', 'pre-evaluation']),
-  widget: widget.nullable(),
+  widget: z.union([widget, directory]).nullable(),
 });
 
 export const replyFormat = {
@@ -67,7 +70,9 @@ export async function* output(body: ReadableStream<Uint8Array>, links: ReturnTyp
         if (answer !== sent) yield JSON.stringify(answer.slice(sent.length)) + '\n';
         const action: ApplicationAction | null = links && application !== 'none'
           ? { application, href: links[application] } : null;
-        if (widget && application !== 'pre-evaluation') {
+        if (widget?.tool === 'offices') {
+          yield JSON.stringify({ widget }) + '\n';
+        } else if (widget && application !== 'pre-evaluation') {
           if (widget.tool !== 'documents' || !isCountryCode(widget.country ?? '')) widget.country = null;
           yield JSON.stringify({ ...action, widget }) + '\n';
         } else yield JSON.stringify(action) + '\n';

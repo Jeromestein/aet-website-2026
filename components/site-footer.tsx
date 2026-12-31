@@ -107,8 +107,8 @@ export function SiteFooter({ paymentAnchor }: { paymentAnchor?: `#${string}` }) 
         </div>
       </div>
       <FloatingCall ava={avaEnabled()}
-        irvine={{ phone: irvinePhone, email: getOffice("la").emails[0], href: phoneHref(irvinePhone), label: t("footer.callIrvine", { phone: irvinePhone }) }}
-        boston={{ phone: bostonPhone, email: getOffice("boston").emails[0], href: phoneHref(bostonPhone), label: t("footer.callBoston", { phone: bostonPhone }) }}
+        irvine={{ id: "la", phone: irvinePhone, email: getOffice("la").emails[0], href: phoneHref(irvinePhone), label: t("footer.callIrvine", { phone: irvinePhone }) }}
+        boston={{ id: "boston", phone: bostonPhone, email: getOffice("boston").emails[0], href: phoneHref(bostonPhone), label: t("footer.callBoston", { phone: bostonPhone }) }}
       />
     </footer>
   );

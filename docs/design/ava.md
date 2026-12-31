@@ -119,6 +119,7 @@ the available height on short screens. Keep the input and contacts reachable.
 | Complete, turns 1 and 2 | The answer settles. Send separates from the field. | Enable according to the current draft. Keep the history. A reply is complete only after nonempty text and the stream completion signal. |
 | Complete, turn 3 | Keep the final answer. Replace the composer with the invitation and office actions. | Focus the first contact action without scrolling. No fourth question. Keep the transcript and Close available. |
 | Application recommended | Show one orange [Apply Now link](../../components/ui/home-action.tsx) below the latest completed reply. Match the language of the interface. | Open the approved formal or pre-evaluation form with the service preselected. Keep the office links visible. Clear the previous application action as soon as a new turn starts. |
+| Office location or visit | Show the [Contact map](../../components/offices/office-map.tsx) inside the latest reply with the five US offices only. Stack the map, city tabs and details on narrow screens. | Select a named office or keep the current choice. Show the linked address, hours and any appointment requirement. Update phone and email together. Switching cities must leave the page URL untouched. Hide the map on the next request and reset the choice on close. |
 | Office link activated | The device opens the corresponding call or email handler when available | Keep the conversation available on return. Never claim a call connected or an email was sent. |
 
 ### Recovery

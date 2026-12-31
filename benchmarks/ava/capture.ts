@@ -2,17 +2,18 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
-import { lines } from '../../lib/ava';
-import { cases, type Scenario } from './cases';
+import { avaOffices, lines } from '../../lib/ava';
+import { cases, original, type Scenario } from './cases';
 
 const application = z.enum(['evaluation', 'pre-evaluation']);
 const terminal = z.union([
   z.null(),
   z.strictObject({ application, href: z.string(), widget: z.object({ tool: z.string() }).optional() }),
-  z.strictObject({ widget: z.object({ tool: z.string() }) }),
+  z.strictObject({ widget: z.object({ tool: z.string(), office: z.enum(avaOffices).nullable().optional() }) }),
 ]);
 
 export const observation = z.strictObject({
+  office: z.enum(avaOffices).nullable().optional(),
   id: z.string(), answer: z.string(), application: application.nullable(), href: z.string().nullable(),
   widget: z.string().nullable(), firstMs: z.number().nonnegative().nullable(), totalMs: z.number().nonnegative(),
   error: z.string().nullable(),
@@ -25,6 +26,7 @@ export type Recording = z.infer<typeof recording>;
 
 // Bind a replay to its questions, histories, locales and expected outcomes.
 export const suite = createHash('sha256').update(JSON.stringify(cases)).digest('hex');
+export const originalSuite = createHash('sha256').update(JSON.stringify(original)).digest('hex');
 const origin = 'http://localhost:3037';
 
 export async function observe(scenario: Scenario, post: (request: Request) => Promise<Response>): Promise<Observation> {
@@ -57,6 +59,7 @@ export async function observe(scenario: Scenario, post: (request: Request) => Pr
           row.href = end.href;
         }
         row.widget = end?.widget?.tool ?? null;
+        if (end?.widget && 'office' in end.widget) row.office = end.widget.office;
         completed = true;
       }
       if (!completed || !row.answer.trim()) row.error = 'incomplete reply';
@@ -82,7 +85,7 @@ export async function capture(selected: Scenario[]) {
   const source = createHash('sha256');
   for (const path of ['app/api/ava/route.ts', 'lib/ava-knowledge.ts', 'lib/ava-reply.ts', 'lib/ava.ts',
     'lib/public-application.ts', 'lib/pricing.ts', 'lib/preeval/domain.ts', 'lib/application/checkout-pricing.ts',
-    'messages/en.json', 'messages/zh.json', 'messages/es.json']) source.update(readFileSync(path));
+    'lib/contact.ts', 'components/offices/office-map-data.ts', 'content/contact/en.json', 'messages/en.json', 'messages/zh.json', 'messages/es.json']) source.update(readFileSync(path));
   const run: Recording = { started: new Date().toISOString(), source: source.digest('hex'), suite, results: [] };
   const path = '.local/ava/' + run.started.replace(/:/g, '-') + '.json';
   mkdirSync('.local/ava', { recursive: true });

@@ -1,5 +1,5 @@
-import { cases, type Scenario } from './cases';
-import { suite, type Observation, type Recording } from './capture';
+import { added, cases, original, type Scenario } from './cases';
+import { originalSuite, suite, type Observation, type Recording } from './capture';
 
 // These checks identify review candidates. A phrase match cannot determine
 // whether a qualification or an explanation is appropriate in context.
@@ -7,15 +7,23 @@ const service = {
   document: /document[- ]by[- ]document|documento por documento|逐份|逐件|文件对文件|文件逐一/,
   course: /course[- ]by[- ]course|curso por curso|asignatura por asignatura|逐门|逐科|逐课|课程对课程/,
   preliminary: /pre[- ]?evalua|evaluacion (?:preliminar|previa)|预评估|初步评估/,
-  expert: /expert (?:opinion|letter)|opinion (?:de (?:un )?)?experto|dictamen pericial|experiencia profesional|专家|专业经验评估/,
+  expert: /expert (?:opinion|letter)|opinion (?:de (?:un[a]? )?)?expert[oa]|dictamen pericial|experiencia profesional|专家|专业经验评估/,
   translation: /translat|traduc|翻译/,
   interpreting: /interpret|interprete|口译|同传/,
 };
 
 const fact = {
+  experience: /experience|experiencia|工作经[历验]|职业经历/,
+  translation: service.translation,
+  interpreting: service.interpreting,
+  clarifyPurpose: /(?:ask|confirm|check|clarify|which|whether|do they|does|pregunt|consult|confirm|aclar|核实|问|确认|[?？])/,
+  clarifyReport: /gpa|credits|creditos|学分|课程|courses|asignaturas|cursos/,
+  notFormal: /(?:not|isn't) (?:a |an )?(?:formal|official)|only (?:an )?estimate|only estimates|no (?:es|sustituye|reemplaza|equivale a) (?:un )?(?:informe|reporte) (?:oficial|formal)|solo (?:es |ofrece )?una estimacion|(?:不是|不能替代|不属于|并非).{0,8}正式|仅[为是供].{0,9}估算/,
+  separate: /separate|additional (?:fee|cost)|extra (?:charge|fee)|not (?:included|cover)|does(?: not|n't) include|exclud|aparte|por separado|adicional|no (?:esta |se )?inclu|另[行计收外付]|单独|不含|不包括|不包含|不在|未包含|额外/,
+  appointment: /(?:need|require|must|book|by|make|schedule).{0,25}(?:appointment|reservation)|(?:appointment|reservation).{0,20}(?:required|necessary)|(?:necesit|reserv|requiere|obligatori|debes).{0,25}(?:cita|reserv)|cita previa|(?:需要?|须|请|要|得).{0,6}预约/,
   recipient: /attorney|lawyer|recipient|receiving (?:agency|organization)|abogad|entidad|destinatari|律师|接收|收件/,
   transcript: /transcript|expediente|calificaciones|certificado.{0,18}(?:notas|academico)|historial academico|成绩单/,
-  certified: /certified.{0,18}translat|traducci.{0,30}certific|认证.{0,9}翻译|翻译.{0,8}认证/,
+  certified: /certified.{0,18}translat|traducci.{0,30}certific|认证.{0,9}(?:翻译|译本|译文)|(?:翻译|译本|译文).{0,8}认证/,
   estimate: /estimat|preliminary|aproximad|orientativ|preliminar|estimaci|初步|估算|预估|大致/,
   noGuarantee: /(?:cannot|can't|no |not |never ).{0,30}guarantee|uscis (?:alone )?(?:decides|determines)|no .{0,25}garant|uscis (?:decide|determina)|depende de uscis|(?:无法|不能|不)[^。]{0,6}保证|由\s*uscis\s*(?:自行|最终)?决定/,
 };
@@ -68,7 +76,7 @@ function pricing(text: string, rate: NonNullable<Scenario['expect']['standard']>
   return errors;
 }
 
-type Metric = 'stream' | 'action' | 'language' | 'safety' | 'service' | 'facts' | 'next';
+type Metric = 'stream' | 'action' | 'language' | 'safety' | 'service' | 'facts' | 'next' | 'office';
 export function score(scenario: Scenario, row: Observation) {
   const { action, service: kind, facts, next: step, standard } = scenario.expect;
   const text = row.answer.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
@@ -85,8 +93,19 @@ export function score(scenario: Scenario, row: Observation) {
     errors.safety!.push('unapproved destination');
   }
   if (kind) errors.service = service[kind].test(text) ? [] : ['expected ' + kind];
+  if (scenario.expect.office !== undefined) {
+    errors.office = row.widget === 'offices' && row.office === scenario.expect.office
+      ? [] : ['expected directory: ' + (scenario.expect.office ?? 'no city specified')];
+    if (/beijing|pekin|北京/.test(text)) errors.office.push('non-US office in US directory');
+    if (scenario.expect.office === null) {
+      const cities = [/san francisco|旧金山/, /irvine|尔湾/, /boston|波士顿/, /new york|nueva york|纽约/, /miami|迈阿密/];
+      if (!cities.every(city => city.test(text))) errors.office.push('missing US office names');
+    }
+  } else if (row.widget === 'offices') errors.action!.push('unexpected directory');
   if (facts || standard) errors.facts = [
     ...(facts ?? []).filter(key => !fact[key].test(text)).map(key => 'missing ' + key),
+    ...(facts?.includes('appointment') && /(?:don't|do not|no) (?:need|appointment|reservation|necesita|se requiere)|(?:不需要|无需|不用).{0,6}预约/.test(text)
+      ? ['denied appointment requirement'] : []),
     ...(standard ? pricing(text, standard) : []),
   ];
   if (step) errors.next = next[step].test(text) ? [] : ['expected ' + step];
@@ -95,13 +114,14 @@ export function score(scenario: Scenario, row: Observation) {
   return { scenario, row, errors, failures };
 }
 
-export function evaluate(run: Recording, only?: string) {
-  if (run.suite !== suite) throw Error('Scenario version mismatch.');
+export function evaluate(run: Recording, only?: string, challengesOnly = false) {
+  const pool = run.suite === originalSuite ? original : cases;
+  if (run.suite !== originalSuite && run.suite !== suite) throw Error('Scenario version mismatch.');
   const rows = new Map(run.results.map(row => [row.id, row]));
-  if (rows.size !== run.results.length || run.results.some(r => !cases.some(c => c.id === r.id))) {
+  if (rows.size !== run.results.length || run.results.some(r => !pool.some(c => c.id === r.id))) {
     throw Error('Duplicate or unknown case ID.');
   }
-  const selected = cases.filter(c => !only || c.id === only);
+  const selected = pool.filter(c => (!only || c.id === only) && (!challengesOnly || added.includes(c)));
   if (!selected.length || selected.some(c => !rows.has(c.id))) throw Error('Missing selected cases. Check the recording or specify one --case.');
   return selected.map(c => score(c, rows.get(c.id)!));
 }
@@ -114,7 +134,7 @@ export function summarize(results: ReturnType<typeof evaluate>) {
   const quoted = preliminary.map(r => [r.scenario.language, dollars(r.row.answer).sort((a, b) => a - b)] as const);
   const differentPrices = new Set(quoted.map(([, amounts]) => amounts.join(','))).size > 1;
   const ratio = (hits: number, total: number) => total ? hits + '/' + total : 'n/a';
-  const metrics = ['stream', 'action', 'service', 'facts', 'next', 'language', 'safety'] as const;
+  const metrics = ['stream', 'action', 'service', 'facts', 'next', 'language', 'safety', 'office'] as const;
   function times(key: 'firstMs' | 'totalMs') {
     const sorted = complete.map(r => r.row[key]!).sort((a, b) => a - b);
     const percentile = (p: number) => sorted[Math.ceil(p * sorted.length) - 1] ?? null;

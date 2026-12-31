@@ -6,7 +6,7 @@ import { GlassTabBar, GlassTabBarPanel } from '@/components/liquid-glass/glass-t
 import '@/components/ui/glass-utilities.css';
 import { useCompactLayout } from '@/components/ui/use-compact-layout';
 import type { Locale } from '@/i18n/routing';
-import { getOffice, officeMapEmbed, type OfficeId } from '@/lib/contact';
+import { contactPath, getOffice, officeMapEmbed, type OfficeId } from '@/lib/contact';
 import type { ContactContent } from '@/lib/contact-content';
 import { OfficeCard, OfficeSummary, type OfficeEmailAction } from './office-card';
 import { regions, type USOfficeId } from './office-map-data';
@@ -20,6 +20,7 @@ type SharedProps = { content: ContactContent; locale: Locale };
 type SelectorProps = SharedProps & { defaultOffice?: USOfficeId } & (
   | { variant?: 'full' }
   | { variant: 'compact'; idPrefix: string; action: OfficeEmailAction }
+  | { variant: 'ava'; idPrefix: string; selected: USOfficeId; onSelect: (office: USOfficeId) => void }
 );
 type MapProps = SelectorProps | (SharedProps & { variant: 'single'; office: OfficeId });
 
@@ -77,14 +78,17 @@ function OfficeDetails({ id, content, locale, standalone }: SharedProps & { id: 
 
 function OfficeSelector(props: SelectorProps) {
   const { content, locale, defaultOffice = 'la' } = props;
-  const embedded = props.variant === 'compact';
+  const chat = props.variant === 'ava';
+  const embedded = chat || props.variant === 'compact';
   const prefix = embedded ? props.idPrefix + '-' : '';
   const copy = content.map;
   const narrow = useCompactLayout();
-  const [selected, setSelected] = useState<USOfficeId | null>(null);
+  const [local, setSelected] = useState<USOfficeId | null>(null);
+  const selected = chat ? props.selected : local;
   const [preview, setPreview] = useState<USOfficeId | null>(null);
 
   useEffect(() => {
+    if (chat) return;
     function syncHash() {
       const match = regions.find(region => '#' + prefix + region.id === window.location.hash);
       // Section links on the host page should keep the visitor's choice.
@@ -98,13 +102,14 @@ function OfficeSelector(props: SelectorProps) {
       window.removeEventListener('hashchange', syncHash);
       window.removeEventListener('popstate', syncHash);
     };
-  }, [defaultOffice, embedded, prefix]);
+  }, [defaultOffice, embedded, prefix, chat]);
 
   function selectOffice(id: USOfficeId) {
+    setPreview(null);
+    if (chat) return props.onSelect(id);
     // Only the directory owns the browser history.
     if (!embedded && window.location.hash !== '#' + id) window.history.pushState(null, '', '#' + id);
     setSelected(id);
-    setPreview(null);
   }
 
   function choice(id: USOfficeId) {
@@ -112,7 +117,7 @@ function OfficeSelector(props: SelectorProps) {
       'data-office': id,
       'data-active': selected === id || undefined,
       'data-preview': preview === id || undefined,
-      href: '#' + prefix + id,
+      href: chat ? contactPath(locale, id) : '#' + prefix + id,
       onPointerEnter: (event: PointerEvent) => {
         if (event.pointerType !== 'touch') setPreview(id);
       },
@@ -140,7 +145,7 @@ function OfficeSelector(props: SelectorProps) {
     <div id={prefix + 'office-details'} className={styles.details} data-call-clearance="" data-ready={selected !== null || undefined}>
       {regions.map(({ id }) => {
         const card = embedded
-          ? <OfficeSummary office={getOffice(id)} content={content} locale={locale} action={props.action} titleId={prefix + id + '-title'} />
+          ? <OfficeSummary office={getOffice(id)} content={content} locale={locale} action={chat ? undefined : props.action} titleId={prefix + id + '-title'} />
           : <OfficeDetails id={id} content={content} locale={locale} />;
         // Stable hash targets also let the browser find an office before hydration.
         return <div key={id} id={prefix + id} data-default={id === defaultOffice || undefined}>
@@ -187,11 +192,11 @@ function OfficeSelector(props: SelectorProps) {
           )}
         </div>
         {selected ? <GlassTabBar<USOfficeId>
-          className={styles.dock} style={{ width: '100%' }} surface="liquid" lens="liquid" tint={0.32} blur={10}
+          className={styles.dock} style={{ width: '100%' }} surface={chat ? 'hybrid' : 'liquid'} lens="liquid" tint={0.32} blur={10}
           aria-label={content.officeHeading} value={selected} onValueChange={selectOffice}
           items={regions.map(({ id }) => ({
             value: id,
-            label: narrow && locale !== 'zh' && (id === 'sf' || id === 'nyc') ? id.toUpperCase() : copy.cities[id],
+            label: (narrow || chat) && locale !== 'zh' && (id === 'sf' || id === 'nyc') ? id.toUpperCase() : copy.cities[id],
             icon: <MapPin className={styles.marker} data-office={id} aria-hidden="true" />,
           }))}
         >
@@ -202,7 +207,7 @@ function OfficeSelector(props: SelectorProps) {
           </div>
           {details}
         </>}
-        <p className={styles.note} id={prefix + 'office-map-note'} data-call-clearance="">{copy.note}</p>
+        <p className={chat ? styles.srOnly : styles.note} id={prefix + 'office-map-note'} data-call-clearance="">{copy.note}</p>
       </div>
       {!embedded && <StreetMap id={selected} content={content} locale={locale} />}
       <span className={styles.srOnly} role="status">{selected && content.offices[selected].name}</span>

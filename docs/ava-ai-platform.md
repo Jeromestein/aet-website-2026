@@ -73,7 +73,14 @@ specialty. No general dispatcher is required for a public question.
    document and course reports. Preliminary estimates have a separate form.
    A quote, existing order or individual review goes to the office. Ask a
    brief question if purpose is unclear. Keep phone and email available.
-4. A user following a link starts a separate workflow. Pass the selected
+   A separate translation question can accompany a formal application.
+   The application covers the evaluation only.
+4. The [US office directory](../components/offices/office-map.tsx) is a
+   structured reply in the chat view. The handler accepts a city ID from
+   the shared US map or a null selection and suppresses the application
+   action. The client resolves addresses, hours, visit notes and contact
+   links from public site data. A visitor can change offices locally.
+5. A user following a link starts a separate workflow. Pass the selected
    service only. Never embed chat text or contact details in that link.
 
 ## Quality and rollout

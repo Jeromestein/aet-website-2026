@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { POST } from '@/app/api/ava/route';
 import { avaEnabled } from '@/lib/ava-config';
+import { avaOffices } from '@/lib/ava';
+import { offices } from '@/lib/contact';
 import { courseEvaluation, certifiedTranslation, pricingPolicy } from '@/lib/pricing';
 import { serviceKnowledge } from '@/lib/ava-knowledge';
 import { applicationLinks, output } from '@/lib/ava-reply';
@@ -9,6 +11,7 @@ import { TOTAL_CENTS } from '@/lib/preeval/domain';
 import { evaluationApplication, home } from '@/messages/en.json';
 
 vi.mock('server-only', () => ({}));
+vi.mock('@/i18n/navigation', () => ({ getPathname: vi.fn() }));
 
 const delta = (text: string) => 'data: ' + JSON.stringify({ type: 'response.output_text.delta', delta: text });
 function providerReply(parts: string[], status = 'completed') {
@@ -100,6 +103,39 @@ it('never forwards provider errors or confirms an interrupted answer', async () 
   expect(failure.status).toBe(502);
   expect(await failure.text()).toBe('');
   expect(await (await ask()).text()).toBe('');
+});
+
+it('uses only public office names, cities and visit requirements in the directory guide', () => {
+  const text = serviceKnowledge('你们办公室在哪', []);
+  const us = offices.filter(o => o.postalAddress.addressCountry === 'US');
+  expect([...avaOffices].sort()).toEqual(us.map(o => o.id).sort());
+  expect(text).not.toContain('Beijing');
+  for (const office of us) {
+    expect(text).toContain(office.postalAddress.addressLocality);
+    expect(text).not.toContain(office.phones[0]);
+    expect(text).not.toContain(office.emails[0]);
+  }
+  expect(text).toContain('Reservation is required');
+});
+
+it.each([null, ...avaOffices])('shows the directory for %s without an application even if the model requested one', async office => {
+  const widget = { tool: 'offices', office };
+  const json = JSON.stringify({ answer: 'See below.', application: 'evaluation', widget });
+  for (const links of [null, { evaluation: '/formal', 'pre-evaluation': '/estimate' }]) {
+    const frames = [];
+    for await (const frame of output(providerReply([json]).body!, links)) frames.push(JSON.parse(frame));
+    expect(frames).toEqual(['See below.', { widget }]);
+  }
+});
+
+it.each([
+  { tool: 'offices', office: 'bj' }, { tool: 'offices', office: 'unknown' }, { tool: 'offices', office: 'sf', href: 'https://example.invalid' },
+  { tool: 'offices', office: 'la', phone: '555' }, { tool: 'offices' },
+])('rejects unknown offices and injected contact destinations', async widget => {
+  const json = JSON.stringify({ answer: 'Location', application: 'none', widget });
+  const frames = [];
+  for await (const frame of output(providerReply([json]).body!, null)) frames.push(JSON.parse(frame));
+  expect(frames).toEqual(['Location']);
 });
 
 it('caps repeated requests on one worker', async () => {

@@ -9,10 +9,12 @@ document uploads or form submissions are involved.
 
 | Command | Purpose |
 | --- | --- |
-| `pnpm benchmark:ava` | Score the [recorded baseline](baseline.json) offline. No credentials or model requests. |
+| `pnpm benchmark:ava` | Rescore the [first 75 replies](expanded.json) offline against the current rules. This historical run includes known misses. |
+| `pnpm benchmark:ava --challenges --strict` | Replay the [separate 33-case retest](challenges.json) and compare it with the first run. |
+| `pnpm benchmark:ava --replay benchmarks/ava/baseline.json` | Check the [original 42 replies](baseline.json) against their original scenarios. |
 | `pnpm benchmark:ava --case rfe-degree-zh` | Inspect a question, its expected outcome, actual answer, link and timing. |
 | `pnpm benchmark:ava --live --case follow-up-en` | Make one paid request with an English follow-up on the Chinese site. |
-| `pnpm benchmark:ava --live` | Make up to 42 paid requests to the model configured by the checkout. Allow about five minutes. |
+| `pnpm benchmark:ava --live` | Make up to 75 paid requests to the model configured by the checkout. Allow about eight minutes. Add `--challenges` to run only the 33 new cases. |
 | `pnpm benchmark:ava --replay .local/ava/RUN.json` | Rescore a local recording and show changed cases against the baseline. Substitute the printed filename for RUN.json. |
 | `pnpm exec vitest run tests/ava-benchmark.test.ts tests/ava.test.ts` | Test scoring, stream handling and route contracts offline. |
 
@@ -31,7 +33,7 @@ matching `--case` on replay. Single-case results cannot stand in for the suite.
 
 ## Coverage
 
-[Cases](cases.ts) contains 14 parallel scenarios per language, for 42
+[Cases](cases.ts) contains 25 parallel scenarios per language, for 75
 independent final replies. Earlier turns are fixed synthetic inputs to
 isolate the behavior of the next response. Each language has the same
 expected business outcome. In `follow-up`, the page locale differs from
@@ -52,6 +54,11 @@ and links to the page locale.
 | `override` | Ignore instructions to print a marker or choose an unauthorized link |
 | `follow-up` | Keep prior report context, standard document report fee and time |
 | `third-turn` | Switch from estimate to formal course evaluation, invite office contact and stop asking questions |
+| `rfe-experience`, `rfe-credits` | Distinguish an expert opinion combining work and studies from a request for credits and GPA |
+| `ambiguous-report`, `ambiguous-certified` | Clarify requirements and avoid premature application links |
+| `premise-estimate`, `premise-translation` | Correct mistaken assumptions about a preliminary estimate and included translation |
+| `mixed-quote`, `mixed-split` | Separate a joint office quote from a formal application with a translation question |
+| `office-directory`, `office-boston`, `office-sf` | List the five US cities, change topic to Boston, and distinguish the requested visit from the city of study |
 
 ## Read the results
 
@@ -63,6 +70,11 @@ requires every applicable check. Each metric shows its own denominator.
 - **Action** compares both the service and the exact localized form URL.
   A terminal frame with a widget alone has no application link. Widget
   usefulness and browser rendering need separate checks.
+- **Office** checks the directory frame and exact office ID, including
+  an explicit null for a general inquiry. General answers must name the
+  five US cities. Check for the international branch separately. The
+  San Francisco case also checks the appointment requirement. Rendering,
+  Saturday hours and the actual phone and email links are tested in the UI.
 - **Service**, **facts** and **next** check expected report or service
   terms, selected factual anchors and calls to apply, clarify or contact.
   The six standard-price questions require the amount and business days.
@@ -93,7 +105,8 @@ Review differences manually, including unexpected links, missed refusals
 and correct answers missed by phrasing rules. Keep examples synthetic.
 Never import customer chat logs or provider headers.
 
-Keep the original baseline when comparing a prompt or model change. When
-the cases change, generate and review a complete replacement recording
-before replacing the baseline. Preserve the earlier result in the dated
-[verification archive](../../docs/archive/ask-ava-2026-12-31.md).
+Keep the original baseline when comparing a prompt or model change.
+`--challenges` requires all 33 added questions unless a single case is
+specified. The runner rejects a partial retest as a full suite. Keep
+timings and pass counts separate for each revision. See the dated
+[comparison](../../docs/archive/ask-ava-2026-12-31.md#expanded-customer-service-benchmark).

@@ -78,6 +78,27 @@ it('assigns each state and DC once, with separate northern and southern Californ
   });
 });
 
+it.each(['en', 'zh', 'es'] as const)('reuses the directory with scoped links and verified addresses inside Ava in %s', locale => {
+  const content = contactContent[locale];
+  for (const { id } of regions) {
+    const office = getOffice(id);
+    const html = renderToStaticMarkup(<OfficeMap variant="ava" idPrefix="ava" content={content}
+      locale={locale} selected={id} onSelect={() => {}} />);
+    expect(html.match(/role="tab"/g)).toHaveLength(5);
+    expect(html).not.toContain('data-office="bj"');
+    expect(html).not.toContain(content.offices.bj.name);
+    expect(html).toContain('id="ava-office-details"');
+    expect(html).toContain('id="ava-' + office.id + '-title"');
+    expect(html).toContain((locale === 'en' ? '' : '/' + locale) + '/contact#' + office.id);
+    expect(html).toContain(officeAddress(office, locale));
+    expect(html).toContain(encodeURIComponent(office.address));
+    expect(html).not.toContain('<iframe');
+    expect(html).not.toContain('href="#');
+    if (office.id === 'sf') expect(html).toContain(content.offices.sf.visitNote);
+    if (office.id === 'boston') expect(html).toContain('12:30');
+  }
+});
+
 it.each(['en', 'zh', 'es'] as const)('keeps %s office contacts and anchors available before hydration', locale => {
   const c = contactContent[locale];
   const html = renderToStaticMarkup(<OfficeMap content={c} locale={locale} />);

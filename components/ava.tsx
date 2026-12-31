@@ -5,7 +5,9 @@ import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { avaTools, lines, maxQuestion, maxTurns, type ApplicationAction, type AvaView, type Turn } from "@/lib/ava";
+import { avaOffices, avaTools, lines, maxQuestion, maxTurns, type ApplicationAction, type AvaView, type Turn } from "@/lib/ava";
+import { getOffice, phoneHref } from "@/lib/contact";
+import type { USOfficeId } from "./offices/office-map-data";
 import type { AvaWidget } from "@/lib/ava-reply";
 import type { ToolOptions } from "@/lib/ava-evaluation";
 import { GlassButton, GlassCloseButton } from "./liquid-glass/glass-button";
@@ -17,9 +19,12 @@ import { ApplyNowLink } from "./ui/home-action";
 import { animateAva } from "./ava-motion";
 import s from "./ava.module.css";
 
-export type AvaOffice = { phone: string; href: string; label: string; email: string };
+export type AvaOffice = { id: USOfficeId; phone: string; href: string; label: string; email: string };
 type Props = { office: AvaOffice };
 const AvaTools = dynamic(() => import("./ava-tools"), {
+  loading: () => <span className={s.waiting} aria-hidden="true" />,
+});
+const AvaOffices = dynamic(() => import("./ava-offices"), {
   loading: () => <span className={s.waiting} aria-hidden="true" />,
 });
 const viewIcons = { chat: MessageCircle, fees: Calculator, compare: Columns2, documents: ListChecks };
@@ -58,7 +63,7 @@ export function Ava({ office }: Props) {
   </>;
 }
 
-function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; dismiss: () => void }) {
+function Chat({ office: initial, anchor, dismiss }: Props & { anchor: HTMLButtonElement; dismiss: () => void }) {
   const t = useTranslations("ava");
   const home = useTranslations("home");
   const locale = useLocale();
@@ -77,6 +82,14 @@ function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; 
   const [turns, setTurns] = useState<Turn[]>([]);
   const [action, setAction] = useState<ApplicationAction | null>(null);
   const [view, setView] = useState<AvaView>("chat");
+  const [selected, setSelected] = useState<USOfficeId | null>(null);
+  const [directory, setDirectory] = useState(false);
+  const showOffices = directory && view === "chat";
+  const location = selected && getOffice(selected);
+  const office = location ? {
+    phone: location.phones[0], href: phoneHref(location.phones[0]),
+    email: location.emails[0], label: `${t("call")} ${location.phones[0]}`,
+  } : initial;
   const [replyTool, setReplyTool] = useState<AvaWidget["tool"] | null>(null);
   const visibleTurns = view === "chat" ? turns : view === replyTool ? turns.slice(-1) : [];
   const [options, setOptions] = useState<ToolOptions>({
@@ -110,7 +123,8 @@ function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; 
     panel.showModal();
     if (matchMedia("(pointer: fine)").matches) input.current?.focus({ preventScroll: true });
 
-    // Only the transcript grows. The input stays put while text streams in.
+    // Follow text and the lazy directory as they settle, unless the visitor
+    // has scrolled back. The separate evaluation views start at the top.
     const content = thread.firstElementChild!;
     const resize = new ResizeObserver(() => {
       thread.style.height = content.scrollHeight + "px";
@@ -169,7 +183,7 @@ function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; 
     const thread = log.current!;
     thread.scrollTop = view === "chat" ? thread.scrollHeight : 0;
     scrollPosition.current = thread.scrollTop;
-  }, [view]);
+  }, [view, selected]);
 
   async function send(text: string) {
     const question = text.trim();
@@ -180,6 +194,7 @@ function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; 
     setDraft("");
     setPending(true);
     setView("chat");
+    setDirectory(false);
     setReplyTool(null);
     setAction(null);
     setTurns([...turns, { question, answer: "" }]);
@@ -198,6 +213,13 @@ function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; 
         if (typeof delta !== "string") {
           if (!answer.trim()) break;
           if (delta === null) return;
+          if (delta.widget?.tool === "offices") {
+            const id = delta.widget.office;
+            if (id !== null && !avaOffices.includes(id)) break;
+            setSelected(current => id ?? current ?? initial.id);
+            setDirectory(true);
+            return;
+          }
           if (delta.widget && !avaTools.includes(delta.widget.tool)) break;
           if (delta.application) {
             if (delta.application !== "evaluation" && delta.application !== "pre-evaluation") break;
@@ -234,15 +256,16 @@ function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; 
   }
 
   const phone = <a ref={call} href={office.href} aria-label={office.label} title={office.label}>
-    {!finished && <Phone size={16} aria-hidden="true" />}{t("call")}
+    {!finished && <Phone size={16} aria-hidden="true" />}{showOffices && !finished ? office.phone : t("call")}
   </a>;
   const email = <a href={`mailto:${office.email}`} title={office.email}>
-    <Mail size={17} aria-hidden="true" />{t("email")}
+    <Mail size={17} aria-hidden="true" />{showOffices && !finished ? office.email : t("email")}
   </a>;
 
   return (
     <dialog ref={dialog} className={s.panel} aria-labelledby="ava-title ava-identity" data-clarity-mask="true"
       data-glass-dialog="" data-glass-isolate="" data-glass-skip="" data-phase={phase} data-tool={view !== "chat" || undefined}
+      data-directory={showOffices || undefined}
       onCancel={event => { event.preventDefault(); close(); }} onClick={event => {
         if (event.target !== event.currentTarget) return;
         const { top, left, bottom, right } = event.currentTarget.getBoundingClientRect();
@@ -290,6 +313,10 @@ function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; 
               {failed && draft.trim() && <p className={s.unsent}><strong>{t("unsent")}</strong> <bdi>{draft}</bdi></p>}
             </div>}
             {view !== "chat" && <AvaTools view={view} options={options} onChange={setOptions} onView={setView} />}
+            {showOffices && selected && <AvaOffices selected={selected} onSelect={id => {
+              followLatest.current = true;
+              setSelected(id);
+            }} />}
             {action && (view === "chat" || action.application === "evaluation") &&
               <ApplyNowLink className={s.apply} href={action.href}
                 label={action.application === "evaluation" ? home("hero.apply") : home("preEvaluation.action")} />}
