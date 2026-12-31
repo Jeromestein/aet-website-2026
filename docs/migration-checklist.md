@@ -733,6 +733,8 @@ These checks do not activate hosted Production.
   [locally](archive/ask-ava-2026-12-31.md).
 - [x] Check the Ava wordmark, full-width sheen, reduced motion, typing while waiting, interrupted
   replies, scroll position and keyboard focus on return to the launcher.
+- [x] Reuse the shared glass input, topic, send and contact buttons. Verify office
+  link highlights on hover and keyboard focus across desktop and mobile layouts.
 - [x] Ground service recommendations in the website's report guide, application
   copy and shared rates. Check localized formal and pre-evaluation links, topic
   changes and fallback when online applications are closed.

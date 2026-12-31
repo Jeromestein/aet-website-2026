@@ -37,13 +37,13 @@ scroll position behind the modal. The visitor can always dismiss it.
 | Conversation surface | One `GlassCard` with a 28 px radius, cool white tint `#EFF7FF` at 90%, 18 px blur and a soft upper-right reflection. Keep a single outer shadow. Isolate the glass from controls behind it. |
 | Header and welcome | Navy `#18334E` wordmark at 50 px wide. Secondary identity in `#5B6D7E` at about 13 px. Greeting 22 px on desktop, 20 px on phones. Keep the close target clear of the text. |
 | Transcript | Flat, selectable text. Question aligned to the end at about 14 px, max 88% width. Answer aligned to the start at about 15 px with 1.6 line height. Use 7 px within a turn and 16 px between turns. Keep message boundaries free of cards and dividers. |
-| Composer | A single white field and detachable blue send control on the shared `GlassLayer`. Use a 16 px single-line input, muted placeholder, navy typed text and a white 22 px up arrow. Keep text outside the distorting layer. |
+| Composer | Pair the shared [FormInput](../../components/ui/form-input.tsx) with a round, tinted [GlassButton](../../components/liquid-glass/glass-button.tsx). Keep a 12 px gap when Send is visible. Use 16 px navy input text, a muted placeholder and a white 22 px up arrow. Each control draws its own glass. |
 | Activity | A rounded 76 × 5 px strip at the start of the next answer. Move a blue and cyan highlight over pale blue. Keep it clear of the text and the input. |
-| Office actions | Two equal-width pills, at least 50 px high with a 10 px gap. Blue phone action first, white email action second. Show a receiver and envelope with localized verbs. |
+| Office actions | Two equal-width pills, at least 48 px high with a 10 px gap. Use the blue [ContactButton](../../components/ui/contact-us-link.tsx) for calls and a clear `GlassButton` for email. Keep the original phone and email links with localized verbs. |
 
 Reuse the [AET palette and type scale](README.md#color) and
-[shared glass controls](../../components/ui/README.md). Keep orange for
-application actions and the site’s keyboard focus treatment. Reserve depth
+[shared glass controls](../../components/ui/README.md). Use orange for
+application actions, inline link highlights and keyboard focus. Reserve depth
 for controls. Keep the transcript and identity quiet.
 
 Transfer the same wordmark from the launcher to the header as the sheet
@@ -131,12 +131,12 @@ optional. Every action must work with touch and keyboard alone.
 | Control | Hover and focus | Press, release and disabled behavior |
 | --- | --- | --- |
 | Ava launcher | Keep the focus outline. Sweep light across the entire capsule once over 850 ms on hover or keyboard focus. On devices without hover, play a 950 ms sweep 400 ms after arrival. | Compress to 97% on press. Release inside to open. A cancelled press restores the resting shape. |
-| Close | **Proposed** — use the [shared plain close button](../../components/liquid-glass/glass-button.tsx) with a visible focus outline. Keep the X directly on the glass. | Change icon opacity from 80% to 100% on hover and 60% on press. Keep the background, border and shadow clear. |
-| Topic | Lighten to white and lift by 1 px on hover. Keep the focus outline distinct. | Compress to 97%. Reveal the full submitted question so the visitor can see what Ava is answering. |
-| Text field | Outline the field once with the shared blue border and halo. Preserve a visible caret and selection. | Tap to edit. Keep the field aligned when the arrow moves. **Proposed** — Enter confirms an active input-method composition before it can send. |
-| Send | Deepen enabled blue to navy. Keep the arrow upright. | Press to 94%. **Proposed** — use a pale blue fill and muted arrow when empty, with no hover lift. While merged, remove Send from hit testing and tab order. |
-| Office links | Underline the text on hover. Use a visible focus outline. | Activate the matching native link. Keep the office label accessible. |
-| Final contact buttons | Shift to navy with white text on hover. Preserve the action name and icon. | Keep dimensions steady and show pressed feedback. Allow each action independently. |
+| Close | Use the [shared plain close button](../../components/liquid-glass/glass-button.tsx) with a visible focus outline. Keep the X directly on the glass. | Change icon opacity from 80% to 100% on hover and 60% on press. Keep the background, border and shadow clear. |
+| Topic | Use clear `GlassButton` controls with a navy label on hover and a visible keyboard focus ring. | Use the shared press feedback with drag disabled. Show the submitted question in full. |
+| Text field | Outline the field once with the shared blue border and halo. Preserve a visible caret and selection. | Tap to edit. Keep the field aligned when the arrow moves. Enter confirms an active input-method composition before it can send. |
+| Send | Deepen enabled blue to navy. Keep the arrow upright. | Use the shared disabled opacity when empty. While merged, remove Send from hit testing and tab order. |
+| Office links | Follow the [service page link guidance](../service-page-template.md#links-without-underlines). Highlight the icon and text in dark orange on a pale orange tint on hover, keyboard focus or press. Omit underlines and retain the focus outline. | Keep the highlight close to the label within a 44 px target. Activate the matching native link. |
+| Final contact buttons | Keep the shared glass feedback and each action’s icon and label. | Keep dimensions steady. Allow each action independently. |
 
 ## Motion
 
@@ -174,13 +174,13 @@ destination, settle at the new legal position without replaying the trip.
 
 | Trigger | Timing and shape | Interruption rule |
 | --- | --- | --- |
-| Topic hover | 180 ms ease, up 1 px | Cancel on pointer leave or activation. |
+| Office link highlight | Transition the icon, label and background together over 150 ms. | Clear the highlight on exit unless keyboard focus remains. |
 | New turn | 200 ms ease-out, fade in from 4 px below | Once per turn. Keep the question and its eventual answer in the same group. |
 | Reading area changes height | 210 ms using the expansion curve | Retarget the height from its current value. Keep the bottom actions fixed. |
 | Send accepted | Field extends over 280 ms. The droplet moves inward 60% of its width, shrinks to 55% and fades over 180 ms within a 310 ms merge. | Start the request on acceptance. If it finishes early, transition directly from the current geometry. |
 | Awaiting text | 950 ms per alternating sweep, ease-in-out. Use `#CDE4F8`, `#4778A1`, `#68A9BA`, then `#CDE4F8`. | End on first visible text, error or close. Skip a flash if text arrives in the same frame. |
 | Reply complete | Field contracts over 280 ms. The button separates over 310 ms with `cubic-bezier(.24,.86,.27,1.22)`. | Only after a confirmed first or second reply. On a final reply or failure go directly to contact actions. |
-| Office handoff | Invitation appears over 220 ms. Two halves separate by 5 px each over 340 ms, softening the inner corners. | Reveal the real phone and email actions in place. Never flash a restored input between states. |
+| Office handoff | Contact details appear over 220 ms. The two glass buttons move apart by 5 px each over 340 ms as they fade in. | Reveal the real phone and email actions in place. Never flash a restored input between states. |
 
 The waiting strip belongs at the next line of the transcript. A visitor
 should be looking at exactly the place where the answer will appear.
@@ -198,7 +198,7 @@ and a software keyboard. The launcher and sheet use different breakpoints.
 | Panel bottom gap | 24 px | 12 px. Below 460 px of visible height, use 6 px on any device. |
 | Normal height limit | 55% of visible height | 65% at 760 px and below |
 | Inner side padding | 18 px | 13 px, then 10 px at 380 px and below |
-| Composer and Send | 50 px high | 48 px high |
+| Composer and Send | 48 px high | 48 px high |
 | Topic spacing | 8 px, wrap when necessary | 5 px, reduce horizontal padding first, then wrap text or controls |
 
 - **Keyboard visible.** Position the bottom edge above the larger of the

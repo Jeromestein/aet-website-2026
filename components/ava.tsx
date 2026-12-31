@@ -7,9 +7,9 @@ import { createPortal } from "react-dom";
 import { lines, maxQuestion, maxTurns, type ApplicationAction, type Turn } from "@/lib/ava";
 import { GlassButton, GlassCloseButton } from "./liquid-glass/glass-button";
 import { GlassCard } from "./liquid-glass/glass-card";
-import { GlassLayer } from "./liquid-glass/glass-layer";
+import { ContactButton } from "./ui/contact-us-link";
+import { FormInput } from "./ui/form-input";
 import { ApplyNowLink } from "./ui/home-action";
-import { formInputOptics } from "./ui/glass-presets";
 import { animateAva } from "./ava-motion";
 import s from "./ava.module.css";
 
@@ -21,11 +21,6 @@ const topics = [
   { key: "time", Icon: Clock3 },
 ] as const;
 const panelOptics = { borderColor: "#ffffff", borderAlpha: .8, tintColor: "#eff7ff" };
-
-const composerOptics = {
-  ...formInputOptics,
-  shadow: .28, inner: .18, reflection: .3, caustic: .28, rim: .65, light: .55,
-};
 
 function AvaWordmark() {
   // The AET road forms the speech tail. All three letters share the same rounded terminals.
@@ -197,12 +192,12 @@ function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; 
     }
   }
 
-  const contacts = <div className={finished ? s.actions : s.contacts} role="group" aria-label={t("handoff")}>
-    <a ref={call} href={office.href} aria-label={office.label} title={office.label}>
-      <Phone size={16} aria-hidden="true" />{t("call")}</a>
-    <a href={`mailto:${office.email}`} title={office.email}>
-      <Mail size={17} aria-hidden="true" />{t("email")}</a>
-  </div>;
+  const phone = <a ref={call} href={office.href} aria-label={office.label} title={office.label}>
+    {!finished && <Phone size={16} aria-hidden="true" />}{t("call")}
+  </a>;
+  const email = <a href={`mailto:${office.email}`} title={office.email}>
+    <Mail size={17} aria-hidden="true" />{t("email")}
+  </a>;
 
   return (
     <dialog ref={dialog} className={s.panel} aria-labelledby="ava-title ava-identity" data-clarity-mask="true"
@@ -230,9 +225,9 @@ function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; 
             {turns.length === 0 ? <>
               <h2>{t("hello")}</h2>
               {!draft.trim() && <div className={s.topics}>
-                {topics.map(({ key, Icon }) => <button type="button" key={key} onClick={() => send(t(key))}>
+                {topics.map(({ key, Icon }) => <GlassButton key={key} size="md" pull={false} onClick={() => send(t(key))}>
                   <Icon size={17} aria-hidden="true" />{t(`topics.${key}`)}
-                </button>)}
+                </GlassButton>)}
               </div>}
             </> : <div role="log" aria-label={t("identity")} aria-busy={pending}>
               {turns.map(({ question, answer }, index) => <div className={s.turn} key={index}>
@@ -247,24 +242,29 @@ function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; 
           </div>
         </div>
         <span className="sr-only" role="status">{waiting ? t("waiting") : ""}</span>
-        {contacts}
+        <div className={finished ? s.actions : s.contacts} role="group" aria-label={t("handoff")}>
+          {finished ? <>
+            <ContactButton kind="phone">{phone}</ContactButton>
+            <GlassButton asChild size="lg" pull={false}>{email}</GlassButton>
+          </> : <>{phone}{email}</>}
+        </div>
         {finished ? (
           <p className={s.note}><bdi>{office.phone}</bdi> · <bdi>{office.email}</bdi></p>
         ) : <>
-          <form className={s.composer} data-glass-host="" data-joined={joined}
+          <form className={s.composer} data-joined={joined}
             onSubmit={event => { event.preventDefault(); void send(draft); }}>
-            <GlassLayer material="tinted" swell={false} droplet={joined ? "merged" : "apart"} optics={composerOptics} />
             <div className={s.field} data-focus-ring="">
-              <input ref={input} autoComplete="off" dir="auto" maxLength={maxQuestion} value={draft}
+              <FormInput ref={input} autoComplete="off" dir="auto" maxLength={maxQuestion} value={draft}
                 readOnly={lastPending} placeholder={lastPending ? t("waiting") : t("ask")} aria-label={t("ask")}
                 aria-describedby={atLimit ? "ava-limit" : undefined}
                 onCompositionStart={() => { composing.current = true; }}
                 onCompositionEnd={() => { composing.current = false; }}
-                onChange={event => setDraft(event.target.value)} />
+                onValueChange={setDraft} />
             </div>
-            <button type="submit" data-glass-drop="" className={s.send} disabled={joined || !draft.trim()} aria-label={t("send")}>
+            <GlassButton type="submit" size="lg" material="tinted" pull={false}
+              className={s.send} disabled={joined || !draft.trim()} aria-label={t("send")}>
               <ArrowUp size={22} aria-hidden="true" />
-            </button>
+            </GlassButton>
           </form>
           {atLimit && <p className={s.note} id="ava-limit" role="status">{t("limit", { count: maxQuestion })}</p>}
         </>}
