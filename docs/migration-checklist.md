@@ -726,6 +726,13 @@ These checks do not activate hosted Production.
   without visible copy. Verify desktop and mobile layout, hover pause and
   the localized Evaluation link.
 
+## Ask Ava
+
+- [x] Check the localized launcher, streamed replies, three-turn contact handoff
+  and close-to-clear behavior [locally](archive/ask-ava-2026-12-31.md).
+- [ ] Before public activation, validate the shared request limit and office
+  routing in Preview. Confirm the handoff and response times on the hosted site.
+
 ## AICE calendar — separate frontend preview
 
 - [x] Add link-only `/admin/calendar` on dev without a public navigation entry.

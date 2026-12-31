@@ -105,6 +105,10 @@ Start Your Pre-Evaluation action without an arrow.
   dialog covers the page. Keep the accessible label and tooltip in sync with
   the office and phone number. Default to Irvine and switch to Boston for
   visitors identified in Boston or one of New York City's five boroughs.
+- On public information pages, place Ask Ava beside the phone when chat is
+  enabled. Move both controls together. Open the conversation from that corner,
+  keep the input below the messages and offer the same office’s phone and email
+  throughout. Close to clear the conversation and return focus to Ask Ava.
 
 ## Contact office map
 

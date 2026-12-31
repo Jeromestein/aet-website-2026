@@ -1,4 +1,21 @@
 {
+  "ava": {
+    "identity": "AET 智能助手",
+    "close": "关闭对话",
+    "hello": "你好，我是 Ava。",
+    "intro": "想了解什么？用你熟悉的语言提问就好。",
+    "evaluation": "我该选哪种学历认证？",
+    "translation": "我需要认证翻译",
+    "time": "办理需要多久？",
+    "waiting": "Ava 正在回复",
+    "call": "致电 AET",
+    "email": "发送邮件",
+    "handoff": "下一步，请联系我们确认具体需求。",
+    "unavailable": "这次没能完成回复，请直接联系我们。",
+    "ask": "请输入你的问题…",
+    "send": "发送",
+    "privacy": "消息会发送至 OpenAI，请勿填写个人信息。"
+  },
   "gpa": {
     "title": "GPA 计算器",
     "intro": "上传成绩单，核对课程并估算 GPA。",

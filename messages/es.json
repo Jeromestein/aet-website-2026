@@ -1,4 +1,21 @@
 {
+  "ava": {
+    "identity": "Asistente de IA de AET",
+    "close": "Cerrar chat",
+    "hello": "Hola, soy Ava.",
+    "intro": "¿En qué te ayudo? Escribe en tu idioma.",
+    "evaluation": "¿Qué evaluación necesito?",
+    "translation": "Traducción certificada",
+    "time": "¿Cuánto tarda el trámite?",
+    "waiting": "Ava está respondiendo",
+    "call": "Llamar a AET",
+    "email": "Enviar correo",
+    "handoff": "Habla con nuestro equipo sobre el siguiente paso.",
+    "unavailable": "No pude completar la respuesta. Nuestro equipo puede ayudarte.",
+    "ask": "Escribe tu pregunta…",
+    "send": "Enviar mensaje",
+    "privacy": "OpenAI recibe tus mensajes. Evita incluir datos personales."
+  },
   "gpa": {
     "title": "Calculadora de GPA",
     "intro": "Sube tu expediente para revisar las asignaturas y estimar tu GPA.",

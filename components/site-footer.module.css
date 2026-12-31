@@ -102,11 +102,17 @@ html:has(.call) {
   scroll-padding-bottom: var(--call-clearance);
 }
 
-.footer .call {
+.footer .dock {
+  display: flex;
+  gap: 10px;
+  align-items: center;
   position: fixed;
   z-index: 30;
   right: max(var(--call-inset), env(safe-area-inset-right));
   bottom: var(--call-bottom);
+}
+
+.footer .call {
   display: grid;
   place-items: center;
   width: var(--call-size);
@@ -118,9 +124,9 @@ html:has(.call) {
 
 .footer .call svg { width: 24px; height: 24px; }
 .footer .call:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; border-radius: 50%; }
-.call[data-obstructed]:not(:focus-visible),
-.footer[inert] .call,
-body:has([data-glass-popup], [data-glass-dialog], dialog[open]) .call { visibility: hidden; }
+.dock[data-obstructed]:not(:focus-within),
+.footer[inert] .dock,
+body:has([data-glass-popup], [data-glass-dialog], dialog[open]) .dock { visibility: hidden; }
 
 @media (max-width: 1480px) {
   .bottom { padding-right: 48px; }
@@ -211,5 +217,5 @@ body:has([data-glass-popup], [data-glass-dialog], dialog[open]) .call { visibili
 }
 
 @media print {
-  .footer .call { display: none; }
+  .footer .dock { display: none; }
 }

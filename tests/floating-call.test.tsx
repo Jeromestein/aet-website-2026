@@ -73,3 +73,8 @@ it('yields to crowded controls and the header on short screens', () => {
   expect(callOffset(780, 326, 48, [card])).toBeNull();
   expect(callOffset(160, 326, 48, [{ ...card, top: 140 }])).toBeNull();
 });
+
+it('checks the full width of Ask Ava without moving the dock by its width', () => {
+  const nearAva = { left: 230, right: 290, top: 780, bottom: 820 };
+  expect(callOffset(780, 180, 48, [nearAva], 194)).toBe(-56);
+});
