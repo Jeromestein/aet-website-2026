@@ -1,0 +1,100 @@
+.main { max-width: 1500px; padding: clamp(20px, 3.5vw, 56px); font-variant-numeric: tabular-nums; }
+.heading, .heading > div, .range form, .toolbar, .search, .pages, .axis {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.heading, .axis { justify-content: space-between; }
+.heading, .range, .range form, .toolbar { flex-wrap: wrap; }
+.main .heading h1 { margin: 0; }
+.main select, .main input, .search {
+  min-height: 42px;
+  border-radius: 13px;
+  background: rgb(255 255 255 / 70%);
+  border: 1px solid #d6e2ed;
+  padding: 0 12px;
+  color: var(--crm-text);
+  min-width: 0;
+}
+.main select, .main button { cursor: pointer; }
+.range, .axis, .meta, .detail .note, .main .note, .metrics dt, .columns {
+  color: var(--crm-list-muted);
+  font-size: 13px;
+}
+.metrics { margin: 36px 0 18px; display: grid; gap: 18px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.metrics dd { margin: 4px 0 0; font-size: clamp(19px, 1.85vw, 28px); font-weight: 600; letter-spacing: -.6px; }
+.charts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5%; margin: 26px 0; }
+.trend { margin: 0; font-size: 13px; }
+.bars { display: flex; height: 62px; gap: 2px; margin: 10px 0 5px; border-bottom: 1px solid #ccdce6; }
+.bars span { flex: 1; display: flex; justify-content: center; align-items: flex-end; }
+.bars i { width: 74%; max-width: 42px; min-height: 2px; background: #3b78a8; border-radius: 5px 5px 0 0; }
+.bars[data-metric=cost] i { background: #26857d; }
+.bars span:hover { background: var(--crm-row-hover); }
+.axis { font-size: 11px; }
+.toolbar { margin: 34px 0 18px; gap: 9px; }
+.toolbar h2 { margin-right: auto; }
+.search { padding: 0; gap: 0; }
+.main .search input { flex: 1; min-height: 40px; background: transparent; border: none; width: 220px; }
+.search button, .pages button { display: grid; place-items: center; width: 42px; height: 40px; color: var(--action-blue); }
+.columns, .main .row {
+  display: grid;
+  grid-template-columns: 108px minmax(109px, .85fr) minmax(140px, 2.4fr) 78px 45px 100px 86px;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 10px;
+  text-align: left;
+  width: 100%;
+  font-size: 13px;
+}
+.columns { border-bottom: 1px solid #cedeeb; }
+.main .row { color: var(--crm-text); padding-block: 17px; border-radius: 12px; }
+.main .row:hover { background: var(--crm-row-hover); }
+.row > span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.row > span:nth-child(3) { font-size: 14px; font-weight: 600; }
+.row > span:last-child, .columns span:last-child { text-align: right; }
+.row [data-status] { text-transform: capitalize; color: #93521e; }
+.row [data-status=completed] { color: #126e5b; }
+.row [data-status=failed] { color: #9a3d28; }
+.mobile { display: none; }
+.pages { justify-content: center; margin: 16px 0; }
+.empty { padding: 42px 0; text-align: center; color: var(--crm-list-muted); }
+.detail { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.detail .note { margin: 4px 0 24px; }
+.detail section { border-top: 1px solid var(--crm-border); padding: 20px 0; }
+.detail section h3 { margin: 14px 0 4px; font-weight: 600; }
+.detail section p { white-space: pre-wrap; font-weight: 400; font-size: 15px; }
+.detail section .action { margin-top: 7px; font-size: 13px; color: var(--action-blue); font-weight: 600; }
+.meta { line-height: 1.8; }
+.meta:last-child { margin-top: 14px; }
+@media (max-width: 1080px) {
+  .metrics { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+@media (max-width: 840px) {
+  .toolbar h2 { width: 100%; }
+  .columns { display: none; }
+  .main .row { display: flex; flex-wrap: wrap; gap: 7px 14px; padding: 16px 0; border-radius: 0; border-top: 1px solid var(--crm-border); }
+  .row > span:nth-child(3) { order: -1; width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .row > span:nth-child(2) { max-width: 51%; }
+  .row > span:last-child { margin-left: auto; }
+  .mobile { display: inline; }
+}
+@media (max-width: 620px) {
+  .main { padding: 18px 16px; }
+  .main .heading h1 { font-size: 26px; }
+  .main select, .main input { font-size: 16px; }
+  .range form { gap: 6px; }
+  .range input { flex: 1 1 125px; }
+  .metrics { grid-template-columns: repeat(2, minmax(0,1fr)); margin-top: 24px; }
+  .search { width: 100%; }
+  .toolbar select {
+    --select-arrow-inset: 7px;
+    --select-text-clearance: 26px;
+    flex: 1;
+    padding-left: 7px;
+    font-size: 14px;
+  }
+  .axis { font-size: 10px; gap: 2px; flex-wrap: wrap; }
+  .trend { font-size: 12px; }
+  .bars { height: 48px; gap: 1px; }
+  .bars i { width: 90%; }
+}

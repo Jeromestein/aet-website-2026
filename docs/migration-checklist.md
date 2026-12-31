@@ -758,6 +758,9 @@ These checks do not activate hosted Production.
   Check localized paths and anchor IDs before showing a reference.
 - [x] Provision [private production storage and verify both modes](archive/ask-ava-2026-12-31.md#customer-service-storage)
   with synthetic conversations, shared quotas, IP handling and token accounting.
+- [x] Add the read-only [Ava Dashboard](ava-customer-service-data.md#staff-dashboard)
+  to CRM Tools for the active Tech account only. Verify filters, usage,
+  conversation details and access checks on the page and staff endpoint.
 - [ ] TODO after testing — [manually enable Ava data protection](ava-customer-service-data.md#testing-and-manual-activation).
   Review previously stored text and IPs, set `NEXT_PUBLIC_AVA_DATA_PROTECTION_ENABLED=true`
   and rebuild. Check masking, no new raw IPs, all three notices and the

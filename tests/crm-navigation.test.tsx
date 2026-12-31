@@ -17,6 +17,13 @@ it('shows all three application views and omits Test by default', () => {
   expect(html).not.toMatch(/<a[^>]*href="\/admin\/gpa-calculator"[^>]*target="_blank"/);
   expect(html).not.toContain('source=preview');
   expect(html).not.toContain('aria-label="Test"');
+  expect(html).not.toContain('/admin/ava');
+});
+
+it('shows the Ava tool in both navigation surfaces only when granted', () => {
+  const allowed = renderToStaticMarkup(<CRMWorkspace canAccessAva />);
+  expect(allowed.match(/href="\/admin\/ava"/g)).toHaveLength(2);
+  expect(renderToStaticMarkup(<CRMWorkspace canAccessTest />)).not.toContain('/admin/ava');
 });
 
 it('keeps Test separate from the credential list for authorized staff', () => {

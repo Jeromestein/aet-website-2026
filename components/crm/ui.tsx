@@ -5,17 +5,17 @@ import { officeCodes } from '@/lib/crm/contracts';
 import s from './crm.module.css';
 export function Badge({ children, tone='neutral' }: { children: ReactNode; tone?: string }) { return <span className={s.badge+' '+(s[tone]||'')}>{children}</span>; }
 export function OfficeBadge({ office, large=false }: { office: string|null; large?: boolean }) { const name=office||'Unassigned'; return <span className={s.officeBadge+(large?' '+s.largeOfficeBadge:'')} data-office={officeCodes[name]} role="img" aria-label={name+' office'} title={name}>{officeCodes[name]||'—'}</span>; }
-export function WorkspaceDialog({ open,onClose,title,children,headerActions,drawer=false,id }: { open:boolean;onClose:()=>void;title:string;children:ReactNode;headerActions?:ReactNode;drawer?:boolean | 'left';id?:string }) {
+export function WorkspaceDialog({ open,onClose,title,children,headerActions,drawer=false,id,drawerLabel='Application details' }: { open:boolean;onClose:()=>void;title:string;children:ReactNode;headerActions?:ReactNode;drawer?:boolean | 'left';id?:string;drawerLabel?:string }) {
   const ref=useRef<HTMLDialogElement>(null);
   useEffect(()=>{const dialog=ref.current;if(!open||!dialog)return;const previous=document.body.style.overflow;dialog.showModal();document.body.style.overflow='hidden';return()=>{dialog.close();document.body.style.overflow=previous;};},[open]);
   const left = drawer === 'left';
-  const collapseLabel = left ? 'Collapse navigation' : 'Collapse application details';
+  const collapseLabel = left ? 'Collapse navigation' : 'Collapse ' + drawerLabel.toLowerCase();
   return <dialog ref={ref} id={id} data-side={drawer ? (left ? 'left' : 'right') : undefined} aria-label={title} className={s.dialog+(drawer?' '+s.drawer:'')}
     onCancel={event=>{event.preventDefault();onClose();}}
     onClick={event=>{if(event.target===event.currentTarget)onClose();}}>
     <div className={s.dialogInner}>
       <div className={s.dialogHeader} data-crm-glass-ui="">
-        <span>{left ? 'WORKSPACE NAVIGATION' : drawer ? 'APPLICATION DETAILS' : 'AET WORKSPACE'}</span>
+        <span>{left ? 'WORKSPACE NAVIGATION' : drawer ? drawerLabel.toUpperCase() : 'AET WORKSPACE'}</span>
         {headerActions && <div className={s.headerActions}>{headerActions}</div>}
         {drawer ? (
           <button type="button" className={s.panelButton} aria-label={collapseLabel} title={collapseLabel} onClick={onClose}>

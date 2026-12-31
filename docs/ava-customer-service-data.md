@@ -59,6 +59,23 @@ Estimates exclude hosting costs. Timings measure server work to first visible
 text and the terminal model event, excluding the final database update.
 Review rates and bump the prompt version when changing the model or guide.
 
+## Staff dashboard
+
+Open **Tools → Ava Dashboard** in the CRM or visit [the staff page](../app/[locale]/admin/ava/page.tsx)
+at `/admin/ava`. Only the active `tech@meiyugroup.org` membership has
+access. The [read-only endpoint](../app/api/staff-ava/route.ts) checks
+membership on every list and detail request. Searches use a POST body.
+Responses are private and uncached. Local development reads the local Ava
+store, even when staff authentication uses cloud credentials.
+
+The default view covers seven UTC dates. The range limits which turns
+contribute to metrics. Search matches any in-range question, answer or IP.
+The language is the interface locale. Each row shows the latest in-range
+status and IP. Open it for the full conversation, including earlier turns,
+individual IPs, recommendations and tools. A missing IP appears as a dash.
+Costs exclude unpriced turns. Cached input is already included in total
+tokens. Today’s site quota stays independent of filters.
+
 ## Admission and retention
 
 - A signed 24-hour HTTP-only cookie identifies a browser. Losing it starts
@@ -66,7 +83,7 @@ Review rates and bump the prompt version when changing the model or guide.
   [hosting proxy address](https://vercel.com/docs/headers/request-headers#x-vercel-forwarded-for)
   is hashed with a server-only secret for rate limits in both modes.
   The unmasked reservation separately records the verified address on the
-  turn. It is excluded from model history, API responses and usage reports.
+  turn. It is excluded from model history, public API responses and aggregate reports.
   Local requests use loopback and ignore forwarded headers.
 - Each database reservation checks the conversation owner and expected
   turn, locks follow-ups and reserves all counters before the model call.

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import {
   Calculator, FileCheck2, FlaskConical, Globe, GraduationCap,
-  LayoutDashboard, LogOut, Mail, RotateCcw, X,
+  LayoutDashboard, LogOut, Mail, MessagesSquare, RotateCcw, X,
 } from 'lucide-react';
 import type { WorkspaceView } from '@/lib/crm/contracts';
 import { NavigationButton } from '../crm/case-navigation';
@@ -28,11 +28,12 @@ const views = [
 export type AdminAccess = {
   email?: string;
   canAccessTest?: boolean;
+  canAccessAva?: boolean;
   emailPreviewEnabled?: boolean;
 };
 
 type Props = AdminAccess & {
-  view: WorkspaceView | 'gpa';
+  view: WorkspaceView | 'gpa' | 'ava';
   preview?: boolean;
   onViewChange?: (view: WorkspaceView) => void;
   open: boolean;
@@ -43,7 +44,7 @@ type Props = AdminAccess & {
 
 export function AdminSidebar({
   view, preview, onViewChange, open, onOpenChange, email,
-  canAccessTest, emailPreviewEnabled, loading, onRefresh,
+  canAccessTest, canAccessAva, emailPreviewEnabled, loading, onRefresh,
 }: Props) {
   const [error, setError] = useState('');
   const close = () => onOpenChange(false);
@@ -84,6 +85,10 @@ export function AdminSidebar({
         className={view === 'gpa' ? s.navActive : undefined} aria-current={view === 'gpa' ? 'page' : undefined}>
         <Calculator size={18} /><span>GPA Calculator</span>
       </Link>
+      {canAccessAva && <Link href="/admin/ava" onClick={close} aria-label="Ava Dashboard" title="Ava Dashboard"
+        className={view === 'ava' ? s.navActive : undefined} aria-current={view === 'ava' ? 'page' : undefined}>
+        <MessagesSquare size={18} /><span>Ava Dashboard</span>
+      </Link>}
       {emailPreviewEnabled && <a href="/admin/email-preview" aria-label="Email Templates" title="Email Templates">
         <Mail size={18} /><span>Email Templates</span>
       </a>}

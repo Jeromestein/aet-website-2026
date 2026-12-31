@@ -10,7 +10,7 @@ import type { Locale } from '@/i18n/routing';
 
 let pool: { target: string; sql: ReturnType<typeof postgres> } | undefined;
 
-function database() {
+export function avaDatabase() {
   const local = process.env.APP_ENV === 'local' && !process.env.VERCEL && !process.env.VERCEL_ENV;
   let target: string;
   if (local) {
@@ -69,7 +69,7 @@ export type Reservation = {
   conversation: string; turn_id: string; history: Turn[]; site_count: number;
 };
 export async function reserveTurn(identity: ReturnType<typeof visitorIdentity>, data: Inquiry) {
-  const sql = database();
+  const sql = avaDatabase();
   const args = sql`${identity.visitor}, ${identity.ipKey}, ${identity.visitorKey},
     ${data.conversationId ?? null}, ${data.turn}, ${data.locale}, ${entryPath(data.entryPath)},
     ${data.question}, ${avaModel}, ${promptVersion}`;
@@ -90,7 +90,7 @@ export type Outcome = {
   firstMs: number | null; durationMs: number; usage: ReturnType<typeof usageOf>;
 };
 export async function finishTurn(id: string, result: Outcome) {
-  const sql = database();
+  const sql = avaDatabase();
   const { usage } = result;
   const answer = transcriptText(result.answer, 1600);
   const rows = await sql`update aet_ava.turns set status = ${result.status},
@@ -104,5 +104,5 @@ export async function finishTurn(id: string, result: Outcome) {
 }
 
 export async function cleanAva() {
-  await database()`select aet_ava.cleanup()`;
+  await avaDatabase()`select aet_ava.cleanup()`;
 }

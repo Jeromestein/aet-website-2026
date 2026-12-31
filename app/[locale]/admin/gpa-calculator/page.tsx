@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import GPACalculator from '@/components/admin/gpa-calculator';
-import { canAccessCrmTest } from '@/lib/crm/test-access';
+import { canAccessCrmTest, isTechStaff } from '@/lib/crm/test-access';
 import { emailPreviewEnabled } from '@/lib/email/preview-release';
 import StaffUnavailable from '@/components/staff/unavailable';
 import { AppError } from '@/lib/preeval/domain';
@@ -23,5 +23,5 @@ export default async function GPACalculatorPage() {
   }
   if (current?.role !== 'admin') redirect('/admin/login?redirect=/admin/gpa-calculator');
   return <GPACalculator email={current.email} canAccessTest={canAccessCrmTest(current.email)}
-    emailPreviewEnabled={emailPreviewEnabled()} />;
+    canAccessAva={isTechStaff(current.email)} emailPreviewEnabled={emailPreviewEnabled()} />;
 }
