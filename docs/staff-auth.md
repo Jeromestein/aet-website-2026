@@ -388,8 +388,8 @@ access links, unassigned grants, immediate deactivation, customer isolation,
 optimistic concurrency, idempotent submissions, exact prices and legacy field
 bridges. Formal queue office labels and access filters both use the authoritative
 legacy record, including a null office, even if a workflow JSON snapshot differs.
-Boston/New York formal cases are seeded legacy fixtures; the current public
-formal application form still offers its existing three office choices.
+This rehearsal uses seeded legacy fixtures for Boston and New York.
+The unified Credential Evaluation form also accepts both offices separately.
 
 For one bounded browser pass, `--keep-for-browser` retains only these synthetic
 fixtures and writes their credentials to a mode-0600 temporary manifest outside

@@ -369,6 +369,11 @@ Glass buttons keep their shadows stable during pulls and refresh rim reflections
 after nearby scrolling stops. CRM menus expand from the trigger and settle into
 place. Reduced motion skips the reflection fade and menu bounce.
 
+The local Credential Evaluation form lists New York separately from Boston.
+New York orders retain their own CRM access and email routing while sharing
+the BOS Stripe account and East document storage with Boston. Pre-Evaluation
+continues to offer Miami, Los Angeles and San Francisco.
+
 The local Credential Evaluation form and submission API require the evaluee's
 date of birth. It remains optional for Pre-Evaluation. Service Details, Review
 and formal Status share a [localized checklist](../lib/document-requirements/resolve-requirements.ts)

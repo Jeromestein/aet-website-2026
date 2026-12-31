@@ -8,7 +8,7 @@ const contact = () => ({ ...initialDraft('translation'), contactName: 'Example O
 
 describe('general application preview', () => {
   it('uses the approved service-specific office lists', () => {
-    expect(serviceOffices.evaluation).toEqual(['miami', 'la', 'sf', 'boston']);
+    expect(serviceOffices.evaluation).toEqual(['miami', 'la', 'sf', 'boston', 'nyc']);
     expect(serviceOffices['pre-evaluation']).toEqual(['miami', 'la', 'sf']);
     expect(serviceOffices.translation).toEqual(['miami', 'la', 'sf', 'nyc']);
     expect(validateStep(contact(), 0)).toHaveProperty('office');
@@ -16,13 +16,17 @@ describe('general application preview', () => {
     expect(validateStep({ ...contact(), service: 'evaluation' }, 0)).toEqual({});
     expect(validateStep({ ...contact(), service: 'pre-evaluation' }, 0)).toHaveProperty('office');
   });
-  it('clears an incompatible office without discarding contact or service answers', () => {
-    const original = { ...contact(), service: 'evaluation' as const, sourceLanguage: 'Chinese', targetLanguage: 'English' };
+  it.each(['boston', 'nyc'])('restores %s for evaluation and clears it for pre-evaluation without losing contact details', office => {
+    const original = { ...contact(), service: 'evaluation' as const, office, sourceLanguage: 'Chinese', targetLanguage: 'English' };
+    const draft = { version: 1, updatedAt: Date.now(), step: 1, data: original };
+    expect(restoreDraft(JSON.stringify(draft))).toMatchObject({ step: 1, data: { office } });
+    expect(restoreDraft(JSON.stringify({ ...draft, data: { ...original, service: 'pre-evaluation' } })))
+      .toMatchObject({ step: 0, data: { office: '', email: original.email } });
     const switched = selectService(original, 'pre-evaluation');
     expect(switched.office).toBe('');
     expect(switched.email).toBe(original.email);
     expect(switched.sourceLanguage).toBe('Chinese');
-    expect(original.office).toBe('boston');
+    expect(original.office).toBe(office);
     expect(selectService({ ...original, office: 'miami' }, 'evaluation').office).toBe('miami');
   });
   it('validates contact information before progressing', () => {

@@ -667,7 +667,7 @@ describe.skipIf(!pg)('Production runtime rehearsal on an owned local PostgreSQL 
     expect(bos.create).not.toHaveBeenCalled();
     expect((await readConverged(a.id))?.payment_status).toBe('pending');
   });
-  describe('Boston formal evaluation payments', () => {
+  describe('BOS merchant formal evaluation payments', () => {
     const total = 11359;
     const account = env.APPLICATION_CORE_PROVIDER_ACCOUNT_BOS;
     const secret = env.STRIPE_LIVE_WEBHOOK_SECRET_BOS;
@@ -720,11 +720,16 @@ describe.skipIf(!pg)('Production runtime rehearsal on an owned local PostgreSQL 
       bos.intent.mockImplementation(async (id:string) => ({id,livemode:true,currency:'usd',status:'succeeded',
         amount:total,latest_charge:charge(id.slice(3))}));
     });
-    it('uses the stored office once, verifies both signatures and reconciles CRM, Status and one receipt', async () => {
-      const id = await submit();
+    it.each([['boston','Boston'],['nyc','New York']])('routes %s notifications and reconciles BOS payments with CRM and Status', async (office, name) => {
+      const id = await submit(office);
+      const { sendIntakeEmail } = await import('../lib/application/intake-email');
+      const confirmation = vi.fn().mockResolvedValue('synthetic-confirmation');
+      await sendIntakeEmail(id, confirmation);
+      const cc = [office+'@aet21.com',office+'@americantranslationservice.com'];
+      expect(confirmation.mock.calls[0][0]).toMatchObject({recipient:'east@example.invalid',cc});
       const { workspaceSnapshot } = await import('../lib/crm/workspace-server');
       const { flushFormalEmails } = await import('../lib/evaluation-application/email');
-      const staff = {email:'staff@example.invalid',offices:['Boston'],include_unassigned:false};
+      const staff = {email:'staff@example.invalid',offices:[name],include_unassigned:false};
       const readCase = async () => (await workspaceSnapshot({q:id},staff)).rows[0];
       const urls = await Promise.all([checkoutFormalCore(id),checkoutFormalCore(id)]);
       expect(urls).toEqual(['https://checkout.example.invalid/bos','https://checkout.example.invalid/bos']);
@@ -745,7 +750,7 @@ describe.skipIf(!pg)('Production runtime rehearsal on an owned local PostgreSQL 
       expect((await readFormal(id)).payment_status).toBe('pending');
       expect((await deliver(s)).status).toBe(200);
       expect((await deliver(s)).status).toBe(200);
-      expect((await customerStatus(id))).toMatchObject({payment:'paid',workflow:{canPay:false,checkoutTotal:total}});
+      expect((await customerStatus(id))).toMatchObject({office:name,payment:'paid',workflow:{canPay:false,checkoutTotal:total}});
       const record = await readCase();
       expect(record.payment_status).toBe('paid');
       expect(record.completion?.dueDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -754,7 +759,7 @@ describe.skipIf(!pg)('Production runtime rehearsal on an owned local PostgreSQL 
       await flushFormalEmails(mail,id);
       await flushFormalEmails(mail,id);
       expect(mail).toHaveBeenCalledOnce();
-      expect(mail.mock.calls[0][0].recipient).toBe('east@example.invalid');
+      expect(mail.mock.calls[0][0]).toMatchObject({recipient:'east@example.invalid',cc});
       await expect(checkoutFormalCore(id)).rejects.toThrow('already_paid');
       expect((await deliver(charge(id,100),'charge.refunded')).status).toBe(200);
       expect((await customerStatus(id)).payment).toBe('partially_refunded');

@@ -14,7 +14,7 @@ export const serviceFromQuery = (value: unknown): ServiceId | '' =>
 const text = z.string().max(300);
 export const serviceOffices: Record<ServiceId, readonly string[]> = {
   'pre-evaluation': ['miami', 'la', 'sf'],
-  evaluation: ['miami', 'la', 'sf', 'boston'],
+  evaluation: ['miami', 'la', 'sf', 'boston', 'nyc'],
   translation: ['miami', 'la', 'sf', 'nyc'],
 };
 const educationSchema = z.object({ school: text, country: text, degree: text, start: text, end: text });

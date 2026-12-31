@@ -48,6 +48,7 @@ import {formalStatusPath} from '../lib/evaluation-application/workflow';
 import {readLocalPreviewStatus} from '../lib/customer-status/local-preview';
 import {POST as lookupStatus} from '../app/api/customer-status/route';
 import {readIntake,saveIntake} from '../lib/application/intake-server';
+import {paymentOffice} from '../lib/customer-status/payment';
 import {sendIntakeEmail} from '../lib/application/intake-email';
 import {formalRecords,projectWorkspaceRecords} from '../lib/crm/workspace-server';
 import {saveStatus,statusRequest} from '../lib/crm/status-server';
@@ -386,10 +387,14 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
   const workspace=await projectWorkspaceRecords(sql(),formalRecords(sql()),{view:'formal',q:a.id},{email:'staff@example.invalid',offices:['Miami'],include_unassigned:false},true);expect(workspace.total).toBe(1);expect(workspace.rows[0].amount).toBe(r.total);
   const other=await projectWorkspaceRecords(sql(),formalRecords(sql()),{q:a.id},{email:'staff@example.invalid',offices:['Boston'],include_unassigned:false},true);expect(other.total).toBe(0);
  });
- it.each(['education','licensure'])('submits a new v2 intake for %s and delivers one English confirmation without an emails table',async purpose=>{
-  const data={...initialDraft('evaluation'),evaluationTerms:true, dateOfBirth:'1994-06-12',contactName:'Synthetic New Intake',email:'synthetic@example.invalid',phone:'+1 617 555 0100',office:'miami',pronouns:'mx',firstName:'Synthetic',lastName:'Intake',purpose,notes:purpose==='licensure'?'CSLB application':'',educations:input().data.educations};
+ function intakeInput(office:string,purpose:string) {
+  const data={...initialDraft('evaluation'),evaluationTerms:true, dateOfBirth:'1994-06-12',contactName:'Synthetic New Intake',email:'synthetic@example.invalid',phone:'+1 617 555 0100',office,pronouns:'mx',firstName:'Synthetic',lastName:'Intake',purpose,notes:purpose==='licensure'?'CSLB application':'',educations:input().data.educations};
   data.evaluationRequest=selectEvaluationService(data.evaluationRequest,'document',1);
-  const raw={requestId:randomUUID(),locale:'zh',data};const created=await saveIntake(raw);expect((await saveIntake(raw)).id).toBe(created.id);
+  return {requestId:randomUUID(),locale:'zh',data};
+ }
+ it.each(['education','licensure'])('submits a new v2 intake for %s and delivers one English confirmation without an emails table',async purpose=>{
+  const raw=intakeInput('miami',purpose),{data}=raw;
+  const created=await saveIntake(raw);expect((await saveIntake(raw)).id).toBe(created.id);
   const receipt=await readIntake(created.id);expect(receipt.data.contactName).toBe(data.contactName);expect(receipt.locale).toBe('zh');expect(receipt.workflowEnabled).toBe(true);
   expect(receipt.data).toMatchObject({purpose,notes:data.notes});
   expect(await readLocalPreviewStatus(created.id)).toMatchObject({id:created.id,client:{name:data.contactName,purpose:'evaluation-'+purpose,notes:data.notes},
@@ -550,7 +555,24 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
   expect(m.create.mock.lastCall?.[0].line_items).toHaveLength(1);
   expect(m.create.mock.lastCall?.[0].line_items[0].price_data.unit_amount).toBe(order.total);
  });
- it('uses the BOS test account and controlled recipient for a Boston Preview order',async()=>{
+ it('keeps New York intake, Status, files and CRM access separate from Boston office ownership',async()=>{
+  const {id}=await saveIntake(intakeInput('nyc','licensure'));
+  expect((await readIntake(id)).data.office).toBe('nyc');
+  const status=await readLocalPreviewStatus(id);
+  expect(status?.office).toBe('New York');
+  expect(paymentOffice(status!.office)).toEqual({contact:'nyc',payment:'nyc'});
+  const workspace=(office:string)=>projectWorkspaceRecords(sql(),formalRecords(sql()),{view:'formal',q:id},
+    {email:'staff@example.invalid',offices:[office],include_unassigned:false},true);
+  expect((await workspace('New York')).total).toBe(1);
+  expect((await workspace('Boston')).total).toBe(0);
+  const file=new File(['%PDF-1.7\nsynthetic'],'nyc.pdf',{type:'application/pdf'});
+  m.upload.mockImplementationOnce(async({path})=>({result:{'.tag':'file',id:'id:upload_'+id,rev:'1',path_display:path,name:file.name,size:file.size,content_hash:'synthetic'}}));
+  await addFile(id,file,'document','customer');
+  expect(await sql()`select storage_location from aet_preview_shared.aet_documents where application_id=${id}`)
+    .toEqual([{storage_location:'AET_App_East'}]);
+  expect((await readFormal(id)).office).toBe('New York');
+ });
+ it.each(['Boston','New York'])('uses the BOS test account and controlled recipient for a %s Preview order',async office=>{
   const settings={APPLICATION_CORE_PROVIDER_ACCOUNT_BOS:'acct_test_bos',STRIPE_TEST_SECRET_KEY_BOS:'rk_test_synthetic_bos',
     STRIPE_TEST_WEBHOOK_SECRET_BOS:'whsec_test_bos'};
   const original=Object.keys(settings).map(key=>[key,process.env[key]] as const);
@@ -559,7 +581,7 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
    const raw=input();
    raw.data.client.office='Boston';
    raw.data.client.email='applicant@example.invalid';
-   const {id}=await saveApplication(raw);
+   const {id}=office==='Boston' ? await saveApplication(raw) : await saveIntake(intakeInput('nyc','education'));
    const amount=(await application(id,false)).checkoutTotal;
    const session={id:'cs_bos_'+id,livemode:false,mode:'payment',client_reference_id:id,currency:'usd',amount_total:amount,
     status:'complete',payment_status:'paid',payment_intent:'pi_'+id};
@@ -572,7 +594,7 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
     .toEqual([{provider_account:'acct_test_bos',provider_mode:'test'}]);
    m.intent.mockResolvedValueOnce({id:session.payment_intent,livemode:false,status:'succeeded',currency:'usd',amount,
     latest_charge:{livemode:false,currency:'usd',amount,amount_refunded:0,payment_intent:session.payment_intent}});
-   await handleStripeEvent({id:'evt_bos',type:'checkout.session.completed',livemode:false,
+   await handleStripeEvent({id:'evt_bos_'+id,type:'checkout.session.completed',livemode:false,
     data:{object:{...session,metadata:params.metadata}}} as Stripe.Event,'bos');
    expect((await readFormal(id)).payment_status).toBe('paid');
   } finally {

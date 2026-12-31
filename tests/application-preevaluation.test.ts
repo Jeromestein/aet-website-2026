@@ -17,7 +17,7 @@ describe('unified pre-evaluation intake', () => {
       schoolName:'Example University',terms:true,uploadsPending:true,unified:{contactName:'Example Organization',office:'la',phone:'+1 202 555 0148',pronouns:'ms',notes:'Applicant supplied note'}});
     expect(mapped).not.toHaveProperty('evaluationRequest');
   });
-  it.each([{office:'boston'},{preevaluationTerms:false},{residenceCountry:''},{phone:'invalid'},{pronouns:''},
+  it.each([{office:'boston'},{office:'nyc'},{preevaluationTerms:false},{residenceCountry:''},{phone:'invalid'},{pronouns:''},
     {firstName:''},{dateOfBirth:'2001-02-29'},{service:'translation'}])('rejects invalid submissions before persistence: %j', patch => {
     expect(() => preEvaluationInput({requestId,locale:'en',data:{...data(),...patch}})).toThrow('invalid_application');
   });

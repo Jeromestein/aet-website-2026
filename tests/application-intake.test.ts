@@ -49,7 +49,18 @@ describe('credential intake contract',()=>{
    const result=intakeSchema.safeParse({...f,data:{...f.data,dateOfBirth}});
    expect(result.error?.issues).toContainEqual(expect.objectContaining({path:['data','dateOfBirth']}));
  });
- it('accepts Boston for credential evaluation',()=>{const f=fixture();f.data.office='boston';expect(intakeSchema.safeParse(f).success).toBe(true);});
+ it.each([['boston','Boston'],['nyc','New York']])('accepts %s and shows its office name in the confirmation',async(office,name)=>{
+   const f=fixture();
+   f.data.office=office;
+   const {data}=intakeSchema.parse(f);
+   const mail=await confirmationEmail(f.requestId,'en',data,intakeQuote(data),'http://localhost:3022');
+   expect(mail.html).toContain(name);
+ });
+ it.each(['New York','bos/nyc','bj'])('rejects unsupported office IDs such as %s',office=>{
+   const f=fixture();
+   f.data.office=office;
+   expect(intakeSchema.safeParse(f).success).toBe(false);
+ });
  it.each(['translation','pre-evaluation'])('rejects unsupported service %s',service=>expect(intakeSchema.safeParse({...fixture(),data:{...fixture().data,service}}).success).toBe(false));
  it('rejects injected client totals and invalid purpose',()=>{expect(intakeSchema.safeParse({...fixture(),quote:{min:1}}).success).toBe(false);expect(intakeSchema.safeParse({...fixture(),data:{...fixture().data,purpose:'unknown'}}).success).toBe(false);});
  it('rejects invalid or duplicate selected education indexes',()=>{const f=fixture();f.data.evaluationRequest.services.document.educationIndexes=[0,0];expect(intakeSchema.safeParse(f).success).toBe(false);f.data.evaluationRequest.services.document.educationIndexes=[1];expect(intakeSchema.safeParse(f).success).toBe(false);});

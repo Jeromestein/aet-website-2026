@@ -50,7 +50,7 @@ service introduction on the official homepage. Reserve glass surfaces for contro
 
 | Control | Rule |
 | --- | --- |
-| Offices | GlassSelect, disabled until a service is chosen. Both evaluation services offer Miami, Los Angeles and San Francisco. Only Credential Evaluation also offers Boston. Exclude Beijing. Clear an ineligible office on service change/draft restore while retaining other answers. |
+| Offices | GlassSelect, disabled until a service is chosen. Both evaluation services offer Miami, Los Angeles and San Francisco. Only Credential Evaluation also offers Boston and New York as separate choices. Exclude Beijing. Clear an ineligible office on service change/draft restore while retaining other answers. |
 | Name | Require Mr./Ms./Mx. and first and last names. Require date of birth for Credential Evaluation only. Keep it optional for Pre-Evaluation. Middle name stays optional for both. Keep Chinese labels Chinese-only. Omit optional badges for middle name and date of birth. Align email and phone labels with their inputs on phones using the same layout as names. |
 | Education | All education fields are required. On wide desktops, pair School with Degree, then place Country of study beside the two dates with labels above. On small screens, stack School and Degree, keep the country label beside its selector, and pair the dates with compact month labels. Include identity and education in drafts and review. |
 | Dropdowns | Follow the [global field rules](README.md#interaction-accessibility-and-language): custom chevron inset 14px, 44px right text padding and a single rounded blue focus ring; preserve native select behavior. |
