@@ -114,7 +114,13 @@ def check_article_layout(slug, page):
   return
  assert desktop and mobile and mobile.parent.summary.get_text(strip=True)=='In this article',slug
  def links(nav):
-  return [(a['href'],a.get_text(strip=True)) for a in nav.select('ol li a')]
+  result=[]
+  for number,a in enumerate(nav.select('ol li a'),1):
+   marker=a.find('span',attrs={'aria-hidden':'true'},recursive=False)
+   assert marker and marker.get_text(strip=True)==f'{number:02d}',(slug,number)
+   marker.decompose()
+   result.append((a['href'],a.get_text(strip=True)))
+  return result
  contents=links(desktop)
  assert contents and contents==links(mobile),slug
  if slug in POSTS:

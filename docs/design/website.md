@@ -238,17 +238,22 @@ between figures/labels and keep explanations 16px. Widen cards instead of shrink
 
 ## In-page navigation
 
-Service, Pricing and legal pages use the [shared section list](../../components/page-index.tsx).
-Use an uppercase heading and a visible inset keyboard focus outline. On long
-service pages, follow the [tracked Evaluation index](../service-page-template.md#page-index-and-section-rhythm).
-Highlight the current location with pale blue glass and omit row dividers.
-Static lists such as Pricing can retain fine row dividers. Keep two-digit
-numbers on the first line of each main label. Indented service links skip
-numbering. Legal links stay unnumbered.
+Service, Pricing and legal pages and Blog articles use the same
+[page index layout](../../components/page-index-layout.tsx) and
+[section list](../../components/page-index.tsx). Keep the links in document
+order. Align each two-digit number with the first line of its label. Indent
+child links without numbering them. Keep legal section titles in English
+under a localized heading. Omit the index when there are no entries.
 
-Each page controls sticky positioning and mobile disclosure. At 1000px and below,
-service and Pricing pages show wrapping links without numbers or child entries.
-Legal pages keep the English list inside a native disclosure with a localized label.
+On desktop, pin the index to the right of the reading column, below the site
+header. Reserve space at the bottom for Ava and the phone button. Let long
+lists scroll independently to keep the current link visible. Use a pale blue
+Liquid Glass highlight for the current section and a separate inset keyboard
+focus outline. Omit row dividers.
+
+At widths up to 1000px or heights up to 400px, place the same list in a
+native disclosure above the content. Start collapsed. Keep the numbering,
+child links and current-section highlight when expanded.
 
 ## Mobile and motion
 
@@ -335,10 +340,10 @@ this does not change sitewide service scope. Sort by original publication date,
 newest first in every filter, with undated entries last.
 
 Use the [shared article layout](../../components/blog/article-layout.tsx) for the
-back link, title area, reading column, desktop sidebar and native mobile contents.
-Align each number with the first line of its heading. Omit both contents lists
-when there are no entries. In authored guides, place AI links before the mobile
-contents. Preserve semantic sections, prose, authorship and dates.
+back link, title area, reading column and [page index](#in-page-navigation).
+Keep the evaluation link below the desktop index. In authored guides, place AI
+links before the mobile contents. Preserve semantic sections, prose, authorship
+and dates.
 Publish the index, articles and blog controls in English at `/blog`.
 Link directly there from every site language and hide the language switcher on blog pages. Describe images
 accurately and never present historical reports/reviews as current contacts or ratings.

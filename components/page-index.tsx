@@ -1,51 +1,91 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GlassCard } from './liquid-glass/glass-card';
 import styles from './page-index.module.css';
 
 export type PageIndexItem = { id: string; label: string; child?: boolean };
 
-export function PageIndexHeading({ children }: { children: string }) {
-  return <p className={styles.heading}>{children}</p>;
+function currentSection(sections: HTMLElement[]) {
+  const threshold = Math.max(150, window.innerHeight * 0.24);
+  const atEnd = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+  if (atEnd) {
+    // Several short sections can share the same final scroll position.
+    const target = sections.find(section => '#' + section.id === window.location.hash);
+    if (target && target.getBoundingClientRect().top >= 110) return target;
+    return sections.at(-1);
+  }
+  let active = sections[0];
+  for (const section of sections) {
+    if (section.getBoundingClientRect().top > threshold) break;
+    active = section;
+  }
+  return active;
 }
 
-export function PageIndexList({ items, numbered, mobileChips, lang, trackSection }: {
-  items: readonly PageIndexItem[];
-  numbered?: boolean;
-  mobileChips?: boolean;
-  lang?: string;
-  trackSection?: boolean;
-}) {
-  const [current, setCurrent] = useState('');
+// Scroll only the list. Scrolling the link into view would move the article too.
+function revealLink(menu: HTMLOListElement, link: HTMLAnchorElement) {
+  const top = link.offsetTop;
+  const bottom = top + link.offsetHeight;
+  if (top < menu.scrollTop) menu.scrollTop = top;
+  else if (bottom > menu.scrollTop + menu.clientHeight) menu.scrollTop = bottom - menu.clientHeight;
+}
+
+export function PageIndexList({ items, lang }: { items: readonly PageIndexItem[]; lang?: string }) {
+  const list = useRef<HTMLOListElement>(null);
+  const [current, setCurrent] = useState<string | null>(null);
+
   useEffect(() => {
-    if (!trackSection) return;
+    const menu = list.current;
+    if (!menu) return;
+    const sidebar = menu.closest('aside');
+    const links = menu.querySelectorAll('a');
     const sections = items.map(({ id }) => document.getElementById(id)).filter(el => el !== null);
+    let previous: HTMLElement | undefined;
     const update = () => {
-      const threshold = Math.max(150, window.innerHeight * 0.24);
-      let active = sections[0];
-      for (const section of sections) {
-        if (section.getBoundingClientRect().top > threshold) break;
-        active = section;
+      const active = currentSection(sections);
+      if (sidebar) {
+        sidebar.style.setProperty('--index-bottom', `${sidebar.getBoundingClientRect().bottom}px`);
       }
+      if (active === previous) return;
+      previous = active;
       setCurrent(active?.id ?? '');
+      if (sidebar && active) {
+        const link = links[items.findIndex(item => item.id === active.id)];
+        if (link) revealLink(menu, link);
+      }
     };
-    const observer = new ResizeObserver(update);
-    sections.forEach(section => observer.observe(section));
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    update();
-    return () => {
-      observer.disconnect();
+
+    const stop = () => {
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
+      window.removeEventListener('hashchange', update);
     };
-  }, [items, trackSection]);
+    // Only the visible list tracks scrolling. A closed disclosure has no height.
+    const observer = new ResizeObserver(() => {
+      previous = undefined;
+      if (!menu.clientHeight) {
+        stop();
+        setCurrent('');
+        return;
+      }
+      window.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update);
+      window.addEventListener('hashchange', update);
+      update();
+    });
+    observer.observe(menu);
+    observer.observe(document.body);
+    sections.forEach(section => observer.observe(section));
+    return () => {
+      observer.disconnect();
+      stop();
+    };
+  }, [items]);
 
   let section = 0;
   return (
-    <ol className={mobileChips ? `${styles.list} ${styles.mobileChips}` : styles.list} lang={lang}
-      data-track={trackSection} data-initial={(trackSection && !current) || undefined}>
+    <ol ref={list} className={styles.list} lang={lang} data-initial={current === null || undefined}>
       {items.map(({ id, label, child }) => {
         if (!child) section++;
         return (
@@ -53,7 +93,7 @@ export function PageIndexList({ items, numbered, mobileChips, lang, trackSection
             <a href={`#${id}`} aria-current={current === id ? 'location' : undefined}>
               {current === id && <GlassCard className={styles.highlight} aria-hidden="true" surface="liquid"
                 tint={0.32} blur={8} optics={{ tintColor: '#a6d6ff', light: 0.35, refraction: 0.3 }} />}
-              {numbered && !child && <span className={styles.number} aria-hidden="true">{String(section).padStart(2, '0')}</span>}
+              {!child && <span className={styles.number} aria-hidden="true">{String(section).padStart(2, '0')}</span>}
               {label}
             </a>
           </li>

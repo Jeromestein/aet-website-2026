@@ -221,6 +221,10 @@ preserves migration history and acceptance evidence.
 - [x] Verify Blog and institution search on desktop and mobile, including
   multiword queries, empty results, reset defaults and directory section links.
   Confirm compact Calendar search preserves the organizer filter when cleared.
+- [x] Share the [page index](../components/page-index-layout.tsx) across service pages,
+  Pricing, legal pages and Blog articles. Check anchors across 50 localized
+  pages and all 85 articles, including two without contents. Verify desktop
+  scrolling, floating button clearance, keyboard jumps and mobile disclosure.
 - [x] Share the Blog article layout. Compare all 85 local pages for body, links,
   metadata and matching desktop/mobile contents. Check first-line numbering in
   both Boston articles, the report sample, CSLB AI and inquiry links, and pages

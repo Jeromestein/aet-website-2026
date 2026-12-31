@@ -6,7 +6,8 @@ import { useLocale } from 'next-intl';
 import { renderContactReferences } from '@/lib/contact-html';
 import type { Locale } from '@/i18n/routing';
 import { Navigation } from '@/components/navigation';
-import { PageIndexHeading, PageIndexList, type PageIndexItem } from '@/components/page-index';
+import type { PageIndexItem } from '@/components/page-index';
+import { PageIndexLayout } from '@/components/page-index-layout';
 import { SiteFooter } from '@/components/site-footer';
 import { ContactUsLink } from '@/components/ui/contact-us-link';
 import { HomeAction } from '@/components/ui/home-action';
@@ -54,13 +55,9 @@ export async function ServicePage({ path, locale, title, titleLang, label, eyebr
         </div>
       </header>}
       {afterHero && <div className={`wrap ${styles.afterHero}`}>{afterHero}</div>}
-      <div className={`wrap ${styles.layout}`}>
-        {nav.length > 0 && <nav className={styles.index} aria-label={t('pricing.onPage')}>
-          <PageIndexHeading>{t('pricing.onPage')}</PageIndexHeading>
-          <PageIndexList items={nav} numbered mobileChips trackSection={guide} />
-        </nav>}
-        <div className={styles.content}>{children}</div>
-      </div>
+      <PageIndexLayout className={styles.layout} contentClassName={styles.content} items={nav} label={t('pricing.onPage')}>
+        {children}
+      </PageIndexLayout>
     </main>
     <SiteFooter />
   </>;

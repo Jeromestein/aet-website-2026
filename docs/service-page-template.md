@@ -148,17 +148,17 @@ simulated underlines, duplicate icons and global resets that remove focus.
   points to `#service` and covers `#report-guide` until the next indexed
   section. Keep both IDs available to direct links. A deep link to one
   report may outline the target card within that group.
-- Use the [shared page index](../components/page-index.tsx) in document order.
-  Above 1000px, keep a sticky left column with two-digit section numbers.
+- Use the [shared page index](../components/page-index-layout.tsx) in document
+  order. On desktop, keep a sticky right column with two-digit section numbers.
   The wide reference uses 218px for the index, a 64px gap and a 110px top
-  offset. Narrow the column and gap before crowding the content.
+  offset. Reserve bottom clearance for Ava and the phone button.
 - Track the current section on scroll, resize and content expansion.
   Mark just one link with `aria-current="location"` and a light blue
   glass highlight behind its label. Omit row rules in this mode. Maintain
   a separate inset focus outline. Test the hash on direct load and after
   navigation. Account for the sticky header once, including root scroll padding.
-- At 1000px and below, use wrapping chips above the content. Hide numbers
-  and child links there. Keep the main destinations and current state visible.
+- Follow the [shared disclosure rules](design/website.md#in-page-navigation)
+  on narrow or short screens. Preserve all destinations when expanded.
 - Keep one H2 per topic, H3s for subtopics and a common left edge. Start
   with 24px below a section heading, 64px between major sections and 44px
   on small phones. Aim to show a coherent decision in one screen where
@@ -210,17 +210,16 @@ Use a section only when it helps visitors make a choice or finish a task.
 
 ## Reusable implementation
 
-**Check the route before copying the layout.** Evaluation and Certified
-Translation use the tracked section index. Contact shares the guide styles
+**Check the route before copying the layout.** Every `ServicePage` with
+a nonempty `nav` tracks the current section. Contact shares the guide styles
 with an empty `nav` and `actions`, a screen-reader H1 and a visible office
-selector. It needs no second hero illustration or quote button. Other
-`ServicePage` routes do not automatically opt in to tracked navigation.
-Check the route selector, supplied props and destination together.
+selector. It needs no second hero illustration or quote button. Check the
+route selector, supplied props and destination together.
 
 | Module | Usage |
 | --- | --- |
 | [ServicePage and ServiceCopy](../components/service/service-page.tsx) | Shared navigation, breadcrumb, footer and reviewed HTML. Supply `heroDescription`, `actions`, `afterActions`, `heroImage`, `afterHero` and `nav` as needed. |
-| [Service styles](../components/service/service-page.module.css) and [PageIndexList](../components/page-index.tsx) | Reuse the grid, anchor offsets and link states. Use `trackSection` for the current location and `mobileChips` for compact navigation. |
+| [PageIndexLayout](../components/page-index-layout.tsx) and [PageIndexList](../components/page-index.tsx) | Supply section IDs and labels through `nav`. Reuse the desktop grid, mobile disclosure and scroll tracking. |
 | [HomeAction and ApplyNowLink](../components/ui/home-action.tsx) | Set `glass: true` on the primary hero action. Reuse its label and destination with `ApplyNowLink` elsewhere. Use [publicApplicationHref](../lib/public-application.ts) for the correct locale and evaluation type. Certified Translation supplies a quote label and `#apply` instead. |
 | [ContactUsLink and ContactButton](../components/ui/contact-us-link.tsx) | Set `contact: true` for a secondary contact action. For a direct call, give it a localized call label and the office’s native `tel:` link. |
 | [GlassButton](../components/liquid-glass/glass-button.tsx) | Use `asChild` with one real anchor for full pricing or samples. Reuse the [shared controls and fallbacks](../components/ui/README.md). |

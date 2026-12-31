@@ -4,20 +4,14 @@
 .heroCopy { max-width: 920px; margin: 36px auto 0; }
 .hero h1 { margin: 20px 0 24px; font-size: clamp(2.5rem, 4.6vw, 4.5rem); line-height: 1.1; letter-spacing: -.045em; font-weight: 600; }
 .hero p { max-width: 720px; color: var(--muted); font-size: 1.0625rem; line-height: 1.8; margin: 0; }
-.layout { display: grid; grid-template-columns: 240px minmax(0, 780px); justify-content: space-between; gap: 64px; padding-top: 64px; padding-bottom: 88px; }
-.sidebar { align-self: start; position: sticky; top: 118px; font-size: .875rem; }
-.sidebar nav > p { font-weight: 600; margin-top: 0; }
-.sidebar ol, .mobileIndex ol { padding-left: 20px; color: var(--muted); }
-.sidebar li, .mobileIndex li { margin-bottom: 14px; padding-left: 4px; }
-.sidebar a, .mobileIndex a { padding: 8px 0; line-height: 1.65; }
-.sidebar li a, .mobileIndex li a { display: block; width: fit-content; }
-.sidebar a:hover, .mobileIndex a:hover { color: var(--ink); text-decoration: underline; }
-.serviceLink { display: inline-block; border-top: 1px solid var(--line); margin-top: 20px; color: var(--action-blue); font-weight: 600; }
-.serviceLink svg { margin-left: 10px; vertical-align: middle; }
+.layout { --reading-width: 780px; --index-width: clamp(250px, 24vw, 310px); padding-top: 64px; padding-bottom: 88px; }
+.serviceLink { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px; margin-top: 12px; color: var(--action-blue); font-size: .875rem; font-weight: 600; border-radius: 14px; }
+.serviceLink:is(:hover, :focus-visible) { background: #1676c414; }
+.serviceLink svg { flex: none; }
 .body { min-width: 0; }
 .body p { font-size: 1.0625rem; line-height: 1.9; margin: 0 0 24px; }
 .body .lead { font-size: 1.1875rem; color: var(--ink); }
-.section { margin-top: 56px; scroll-margin-top: 112px; }
+.section { margin-top: 56px; scroll-margin-top: 16px; }
 .section h2 { font-size: clamp(1.6rem, 2.5vw, 2.15rem); line-height: 1.3; letter-spacing: -.025em; font-weight: 600; margin: 0 0 24px; }
 .reportTypes { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
 .reportTypes li { display: flex; gap: 24px; padding: 28px 0; border-bottom: 1px solid var(--line); }
@@ -28,21 +22,17 @@
 .sample img { display: block; width: 100%; max-width: 660px; height: auto; margin: auto; }
 .sample figcaption { color: var(--muted); font-size: .8125rem; line-height: 1.7; margin-top: 20px; }
 .archive { margin-top: 24px; border-bottom: 1px solid var(--line); padding-bottom: 20px; }
-.archive summary, .mobileIndex summary { min-height: 44px; padding: 12px 0; cursor: pointer; font-weight: 500; }
+.archive summary { min-height: 44px; padding: 12px 0; cursor: pointer; font-weight: 500; }
 .archive img { display: block; max-width: 480px; width: 100%; height: auto; }
 .archive p { color: var(--muted); font-size: .875rem; }
 .closing { padding: 32px; border-radius: 24px; background: var(--blue); margin-top: 48px; }
 .closing a { max-width: 100%; white-space: normal; }
-.mobileIndex { display: none; }
-@media (max-width: 1000px) { .layout { grid-template-columns: 190px minmax(0, 1fr); gap: 32px; } }
 @media (max-width: 760px) {
   .hero { padding: 20px 0 40px; }
   .heroCopy { margin-top: 24px; }
   .hero h1 { font-size: clamp(2.25rem, 9vw, 3.5rem); }
   .hero p, .body p { font-size: 1rem; }
-  .layout { display: block; padding-top: 32px; padding-bottom: 56px; }
-  .sidebar { display: none; }
-  .mobileIndex { display: block; margin-bottom: 28px; border-bottom: 1px solid var(--line); }
+  .layout { padding-top: 32px; padding-bottom: 56px; }
   .body .lead { font-size: 1.0625rem; }
   .section { margin-top: 40px; }
   .reportTypes li { gap: 16px; }
@@ -56,7 +46,7 @@
 .imported h2 { font-size: clamp(1.6rem, 2.5vw, 2.15rem); line-height: 1.3; letter-spacing: -.025em; margin: 48px 0 24px; font-weight: 600; }
 .imported h3 { font-size: 1.3rem; line-height: 1.4; margin: 32px 0 16px; }
 .imported h4 { font-size: 1.125rem; line-height: 1.5; margin: 24px 0 12px; }
-.imported [id] { scroll-margin-top: 116px; }
+.imported [id] { scroll-margin-top: 16px; }
 .imported p, .imported li { color: var(--ink); }
 .imported ul, .imported ol { padding-left: 26px; margin: 0 0 28px; }
 .imported li { font-size: 1.0625rem; line-height: 1.9; margin-bottom: 12px; }
@@ -74,7 +64,6 @@
 .imported th, .imported td { padding: 16px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
 .imported th { background: var(--blue); font-weight: 600; }
 .imported td p, .imported td li { font-size: inherit; }
-.sidebar nav { max-height: calc(100dvh - 230px); overflow-y: auto; }
 @media (max-width: 760px) {
   .imported h2 { margin-top: 36px; }
   .imported li { font-size: 1rem; }
