@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { avaOffices, avaTools, lines, maxQuestion, maxTurns, type ApplicationAction, type AvaView, type Turn } from "@/lib/ava";
 import { getOffice, phoneHref } from "@/lib/contact";
+import { avaDataProtectionEnabled } from "@/lib/ava-privacy";
 import type { USOfficeId } from "./offices/office-map-data";
 import type { AvaWidget } from "@/lib/ava-reply";
 import type { ToolOptions } from "@/lib/ava-evaluation";
@@ -68,6 +69,7 @@ function Chat({ office: initial, anchor, dismiss }: Props & { anchor: HTMLButton
   const home = useTranslations("home");
   const locale = useLocale();
   const dialog = useRef<HTMLDialogElement>(null);
+  const conversation = useRef<string | undefined>(undefined);
   const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const call = useRef<HTMLAnchorElement>(null);
@@ -201,11 +203,22 @@ function Chat({ office: initial, anchor, dismiss }: Props & { anchor: HTMLButton
     if (matchMedia("(pointer: fine)").matches) input.current?.focus({ preventScroll: true });
     try {
       const response = await fetch("/api/ava", {
-        method: "POST", signal: request.signal, credentials: "omit", referrerPolicy: "origin",
+        method: "POST", signal: request.signal, credentials: "same-origin", referrerPolicy: "origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question, locale, history: turns }),
+        body: JSON.stringify({ question, locale, turn: turns.length + 1,
+          conversationId: conversation.current, entryPath: turns.length ? undefined : window.location.pathname.slice(0, 512) }),
       });
+      if (response.status === 429) {
+        setTurns([...turns, { question, answer: t("limited") }]);
+        setSelected(current => current ?? initial.id);
+        setDirectory(true);
+        setFailed(true);
+        return;
+      }
       if (!response.ok || !response.body) throw new Error();
+      const id = response.headers.get("X-Ava-Conversation");
+      if (!id) throw new Error();
+      conversation.current = id;
       let answer = "";
       for await (const line of lines(response.body)) {
         if (request.signal.aborted) return;
@@ -303,6 +316,10 @@ function Chat({ office: initial, anchor, dismiss }: Props & { anchor: HTMLButton
                   <Icon size={17} aria-hidden="true" />{t(`topics.${key}`)}
                 </GlassButton>)}
               </div>}
+              {avaDataProtectionEnabled() && <p className={s.privacy}>{t("privacy")}{" "}
+                <a href="/privacy#ask-ava"
+                  target="_blank" rel="noopener noreferrer">{t("privacyLink")}</a>
+              </p>}
             </>}
             {visibleTurns.length > 0 && <div role="log" aria-label={t("identity")} aria-busy={pending}>
               {visibleTurns.map(({ question, answer }, index) => <div className={s.turn} key={index}>

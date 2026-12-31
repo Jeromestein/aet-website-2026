@@ -127,7 +127,8 @@ the available height on short screens. Keep the input and contacts reachable.
 | Situation | Required result |
 | --- | --- |
 | Empty, invalid or overlong input | Keep input local until valid. Respect the [500 UTF-16 code unit limit](../../lib/ava.ts) shared by the field and API. **Proposed** — give a localized, accessible limit hint on overflow or a clipped paste. Keep the field editable. |
-| Network failure, timeout, rate limit, unavailable service or rejected request | Stop all waiting feedback. Keep earlier turns and the submitted question. Show the localized unavailable message and the same office actions. Never show raw provider errors or automatically resubmit. |
+| Shared quota exhausted | Explain the limit in the interface language. Display the US office directory and contact actions. Keep local tools available. |
+| Network failure, timeout, unavailable service or rejected request | Stop all waiting feedback. Keep earlier turns and the submitted question. Show the localized unavailable message and the same office actions. Never show raw provider errors or automatically resubmit. |
 | Partial answer, malformed stream or missing completion | Replace the incomplete answer with the failure message. Keep earlier complete turns. Exclude unconfirmed text from future context. |
 | Dismissal during a request | Abort silently and close. Suppress the failure message, contact transition and any stale focus change. |
 | Office lookup delayed or unavailable | Keep the default Irvine contacts usable. If Boston is selected, update the call destination, label, email and visible details together. |
@@ -252,11 +253,11 @@ and a software keyboard. The launcher and sheet use different breakpoints.
   offering a callback. Do not prefill the transcript in an email.
   **Proposed** — avoid a second invitation when the reply already asks
   the visitor to call or email. Keep both actions visible.
-- Keep the composer free of a persistent caption. Mask the dialog in session
-  replay. Keep chat text out of tracking events and contact URLs. Closing
-  clears the on-screen session. The API sends message content for processing.
-  Avoid promises about deletion or retention. Revisit the public privacy
-  notice and the conversation flow before adding transcript storage.
+- Show the 90-day notice and privacy link only while protection is active.
+  Hide both during testing. Keep the composer free of a persistent
+  caption. Mask the dialog in session replay. Keep chat text out of tracking
+  events and contact URLs. Closing clears the on-screen session. Document
+  [server retention and masking](../ava-customer-service-data.md) separately.
 - Keep Tab and Shift+Tab within the named modal. Announce waiting once and
   deliver the completed answer once through the busy conversation log.
   Avoid announcing every fragment. Keep errors and the final invitation

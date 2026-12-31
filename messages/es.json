@@ -3,6 +3,9 @@
     "identity": "Asistente de IA de AET",
     "close": "Cerrar chat",
     "hello": "¿En qué te ayudo?",
+    "privacy": "AET guarda los chats durante 90 días. Evita incluir datos personales.",
+    "privacyLink": "Privacidad",
+    "limited": "Has alcanzado el límite de consultas. Inténtalo más tarde o contáctanos directamente.",
     "tools": {
       "label": "Herramientas de evaluación",
       "chat": "Chat",

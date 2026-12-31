@@ -155,6 +155,8 @@ html:has(.panel[open]) { overflow: hidden; scrollbar-gutter: stable; }
   font-size: .85rem;
 }
 .topics button:is(:hover, :focus-visible) { color: var(--ink); }
+.privacy { margin: 10px 0 0; color: #486077; font-size: .78rem; line-height: 1.5; }
+.privacy a { color: #075fa6; text-decoration: underline; text-underline-offset: 2px; }
 .turn { white-space: pre-wrap; animation: appear .2s ease-out; }
 .turn + .turn { margin-top: 16px; }
 .turn p { margin: 0; line-height: 1.6; }

@@ -3,6 +3,9 @@
     "identity": "AET AI Assistant",
     "close": "Close chat",
     "hello": "How can I help?",
+    "privacy": "AET saves chats for 90 days. Please omit personal details.",
+    "privacyLink": "Privacy",
+    "limited": "Chat limit reached. Try again later or contact us directly.",
     "tools": {
       "label": "Evaluation tools",
       "chat": "Chat",

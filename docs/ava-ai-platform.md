@@ -61,13 +61,19 @@ specialty. No general dispatcher is required for a public question.
 
 ## Customer Service today
 
-1. The [chat panel](design/ava.md) sends the latest question, interface
-   locale and up to two previous exchanges to the [route](../app/api/ava/route.ts).
-   History is untrusted input. The interface locale determines link paths.
-   The visitor’s language determines the answer.
+1. The [chat panel](design/ava.md) sends the question, locale and turn number
+   to the [route](../app/api/ava/route.ts). The first request includes the page
+   path. Later turns send the conversation ID. The [server](../lib/ava-records.ts)
+   checks the signed visitor cookie, loads the last two completed exchanges
+   from the private store and reserves capacity before any paid call. All
+   conversation content is untrusted. The interface locale determines link
+   paths. The visitor’s language determines the answer.
 2. [Service knowledge](../lib/ava-knowledge.ts) selects public facts locally.
-   One model request streams a concise answer. The server sends message
-   content for processing with `store: false`. Closing clears the panel.
+   One model request streams a concise answer with `store: false`. Closing
+   clears the panel and its conversation ID. AET retains the transcript
+   separately. The [protection switch](ava-customer-service-data.md) controls
+   masking, IP storage, expiry and the welcome notice. During testing,
+   messages are sent unmasked. The backend keeps the IP out of model input.
 3. The [reply handler](../lib/ava-reply.ts) resolves an optional application
    from approved destinations on completion. Formal applications cover
    document and course reports. Preliminary estimates have a separate form.

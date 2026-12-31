@@ -3,6 +3,9 @@
     "identity": "AET 智能助手",
     "close": "关闭对话",
     "hello": "你好，想了解什么？",
+    "privacy": "AET 会保留对话 90 天，请勿输入个人信息。",
+    "privacyLink": "隐私说明",
+    "limited": "已达到咨询次数上限，请稍后再试，或直接致电或发邮件给我们。",
     "tools": {
       "label": "学历评估工具",
       "chat": "对话",

@@ -78,12 +78,12 @@ export async function capture(selected: Scenario[]) {
   process.env.APP_ENV = 'local';
   process.env.APP_ORIGIN = origin;
   process.env.AVA_ENABLED ??= 'true';
-  const { POST } = await import('../../app/api/ava/route');
+  const { answerAva } = await import('../../lib/ava-service');
   const { applicationLinks } = await import('../../lib/ava-reply');
   if (process.env.AVA_ENABLED !== 'true' || !applicationLinks('en')) throw Error('Local chat and forms must be enabled.');
 
   const source = createHash('sha256');
-  for (const path of ['app/api/ava/route.ts', 'lib/ava-knowledge.ts', 'lib/ava-reply.ts', 'lib/ava.ts',
+  for (const path of ['app/api/ava/route.ts', 'lib/ava-service.ts', 'lib/ava-data.ts', 'lib/ava-knowledge.ts', 'lib/ava-reply.ts', 'lib/ava.ts',
     'lib/public-application.ts', 'lib/pricing.ts', 'lib/preeval/domain.ts', 'lib/application/checkout-pricing.ts',
     'lib/contact.ts', 'components/offices/office-map-data.ts', 'content/contact/en.json', 'messages/en.json', 'messages/zh.json', 'messages/es.json']) source.update(readFileSync(path));
   const run: Recording = { started: new Date().toISOString(), source: source.digest('hex'), suite, results: [] };
@@ -95,7 +95,8 @@ export async function capture(selected: Scenario[]) {
     // Respect the same ten requests per minute limit as a single visitor.
     if (next > Date.now()) await sleep(next - Date.now());
     next = Date.now() + 6100;
-    const row = await observe(scenario, POST);
+    // Synthetic histories stay outside customer storage and daily quotas.
+    const row = await observe(scenario, request => answerAva(request, scenario.input, performance.now()));
     run.results.push(row);
     writeFileSync(path, JSON.stringify(run, null, 2) + '\n', { mode: 0o600 });
     console.log(row.id, row.error ?? row.application ?? 'none', row.firstMs, row.totalMs);

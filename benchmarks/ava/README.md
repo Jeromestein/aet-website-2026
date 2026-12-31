@@ -1,9 +1,12 @@
 # Ava Customer Service benchmark
 
 This suite exercises [Ask Ava](../../docs/ava-ai-platform.md) through the
-[route handler](../../app/api/ava/route.ts). It measures the text and action
-received by the chat panel. No browser, running dev server, customer records,
-document uploads or form submissions are involved.
+[model and stream handler](../../lib/ava-service.ts). It measures the text and
+action received by the chat panel. Synthetic runs supply fixed history and
+skip HTTP admission, cookies and persistence. They never spend customer quota
+or write to the customer database. Live runs still incur model costs.
+Use the [separate storage checks](../../docs/ava-customer-service-data.md)
+for the public route and database.
 
 ## Run from the repository root
 

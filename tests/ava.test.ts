@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { reserveTurn, finishTurn, type Reservation } from '@/lib/ava-records';
 import { POST } from '@/app/api/ava/route';
 import { avaEnabled } from '@/lib/ava-config';
 import { avaOffices } from '@/lib/ava';
@@ -11,6 +12,9 @@ import { TOTAL_CENTS } from '@/lib/preeval/domain';
 import { evaluationApplication, home } from '@/messages/en.json';
 
 vi.mock('server-only', () => ({}));
+vi.mock('@/lib/ava-records', async importOriginal => ({
+  ...await importOriginal<typeof import('@/lib/ava-records')>(), reserveTurn: vi.fn(), finishTurn: vi.fn(),
+}));
 vi.mock('@/i18n/navigation', () => ({ getPathname: vi.fn() }));
 
 const delta = (text: string) => 'data: ' + JSON.stringify({ type: 'response.output_text.delta', delta: text });
@@ -18,7 +22,9 @@ function providerReply(parts: string[], status = 'completed') {
   return new Response([...parts.map(delta), 'data: ' + JSON.stringify({ type: 'response.' + status }), ''].join('\n'));
 }
 
-const inquiry = { locale: 'zh', history: [], question: '需要 GPA。' };
+const inquiry = { locale: 'zh', question: '需要 GPA。' };
+const admitted: Reservation = { conversation: '3cdb00ef-57ba-4e18-9bd3-043a867eff55',
+  turn_id: 'ea3e72ed-4d87-4039-9cc2-ab651bfc704f', history: [], site_count: 1 };
 const origin = 'https://example.org';
 const provider = vi.fn();
 function ask(body: unknown = inquiry, headers = {}) {
@@ -29,6 +35,14 @@ function ask(body: unknown = inquiry, headers = {}) {
 
 beforeEach(() => {
   vi.stubEnv('AVA_ENABLED', 'true');
+  vi.stubEnv('NEXT_PUBLIC_AVA_DATA_PROTECTION_ENABLED', undefined);
+  vi.stubEnv('AVA_VISITOR_SECRET', 'x'.repeat(32));
+  vi.stubEnv('APP_ENV', 'local');
+  vi.stubEnv('AVA_DATABASE_URL', 'postgres://localhost/ava');
+  vi.stubEnv('VERCEL', undefined);
+  vi.stubEnv('VERCEL_ENV', undefined);
+  vi.mocked(reserveTurn).mockReset().mockResolvedValue(admitted);
+  vi.mocked(finishTurn).mockReset().mockResolvedValue(undefined);
   vi.stubEnv('OPENAI_API_KEY', 'synthetic');
   vi.stubGlobal('fetch', provider);
 });
@@ -56,7 +70,8 @@ it('rejects cross-site posts, extra roles, oversized inputs and a fourth round b
   expect((await ask(inquiry, { 'content-type': 'text/plain' })).status).toBe(415);
   for (const change of [
     { question: '  ' }, { question: 'x'.repeat(501) }, { question: 'x'.repeat(21000) },
-    { role: 'system' }, { history: Array(3).fill({ question: 'a', answer: 'b' }) },
+    { role: 'system' }, { history: [] }, { turn: 2 }, { conversationId: admitted.conversation, turn: 4 },
+    { history: Array(3).fill({ question: 'a', answer: 'b' }) },
   ]) expect((await ask({ ...inquiry, ...change })).status).toBe(400);
   expect(provider).not.toHaveBeenCalled();
 });
@@ -83,7 +98,8 @@ it('streams only visible text, including split UTF-8, and requests a final hando
       controller.close();
     },
   })));
-  const response = await ask({ ...inquiry, history: Array(2).fill({ question: '申请', answer: '用途？' }) });
+  vi.mocked(reserveTurn).mockResolvedValueOnce({ ...admitted, history: Array(2).fill({ question: '申请', answer: '用途？' }) });
+  const response = await ask({ ...inquiry, conversationId: admitted.conversation, turn: 3 });
   expect(response.headers.get('cache-control')).toContain('no-store');
   expect(await response.text()).toBe('"你好"\nnull\n');
   const [url, request] = provider.mock.calls[0];
@@ -138,12 +154,65 @@ it.each([
   expect(frames).toEqual(['Location']);
 });
 
-it('caps repeated requests on one worker', async () => {
-  provider.mockRejectedValue(new Error());
-  const burst = () => ask(inquiry, { 'x-vercel-forwarded-for': '192.0.2.1' });
-  for (let i = 0; i < 10; i++) expect((await burst()).status).toBe(502);
-  expect((await burst()).status).toBe(429);
-  expect(provider).toHaveBeenCalledTimes(10);
+it.each([['AV429',429], ['AV409',409], ['connection_lost',503]] as const)(
+  'blocks provider calls when admission fails with %s', async (code, status) => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      vi.mocked(reserveTurn).mockRejectedValueOnce({ code });
+      expect((await ask()).status).toBe(status);
+      expect(provider).not.toHaveBeenCalled();
+      expect(finishTurn).not.toHaveBeenCalled();
+    } finally { error.mockRestore(); }
+  });
+
+it('reserves unmasked local test questions and still records replies', async () => {
+  const question = 'Example: ava.test@example.invalid IOE1234567890';
+  provider.mockResolvedValueOnce(providerReply(['{"answer":"Call us","application":"none","widget":null}']));
+  await (await ask({ ...inquiry, question })).text();
+  expect(vi.mocked(reserveTurn).mock.calls[0][1].question).toBe(question);
+  expect(JSON.parse(provider.mock.calls[0][1].body).input[0].content).toBe(question);
+  expect(finishTurn).toHaveBeenCalledWith(admitted.turn_id, expect.objectContaining({ status: 'completed' }));
+});
+
+it('uses only server history, masks the current prompt and records validated stream usage', async () => {
+  vi.stubEnv('NEXT_PUBLIC_AVA_DATA_PROTECTION_ENABLED', 'true');
+  const raw = 'ava.test@example.org';
+  const json = JSON.stringify({ answer: 'See below', application: 'evaluation', widget: {tool:'offices',office:'nyc'} });
+  const response = { service_tier: 'default', usage: { input_tokens: 100, output_tokens: 20,
+    input_tokens_details: { cached_tokens: 20, cache_write_tokens: 40 } } };
+  provider.mockResolvedValueOnce(new Response([delta(json),
+    'data: ' + JSON.stringify({ type: 'response.completed', response }), ''].join('\n')));
+  const result = await ask({ ...inquiry, question: 'Where? ' + raw });
+  expect(result.headers.get('set-cookie')).toContain('HttpOnly');
+  expect(result.headers.get('x-ava-conversation')).toBe(admitted.conversation);
+  expect(await result.text()).toContain('offices');
+  expect(provider.mock.calls[0][1].body).not.toContain(raw);
+  expect(vi.mocked(reserveTurn).mock.calls[0][1].question).toBe('Where? [email]');
+  expect(finishTurn).toHaveBeenCalledTimes(1);
+  expect(finishTurn).toHaveBeenCalledWith(admitted.turn_id, expect.objectContaining({
+    status: 'completed', answer: 'See below', application: null, widget: {tool:'offices',office:'nyc'},
+    usage: { input: 100, read: 20, write: 40, long: 0, output: 20, usd: 0.000382 },
+    firstMs: expect.any(Number), durationMs: expect.any(Number),
+  }));
+});
+
+it('records partial replies without recommending a form or claiming success', async () => {
+  provider.mockResolvedValueOnce(providerReply(['{"answer":"half'], 'incomplete'));
+  expect(await (await ask()).text()).toContain('half');
+  expect(finishTurn).toHaveBeenCalledWith(admitted.turn_id, expect.objectContaining({
+    status: 'interrupted', answer: 'half', application: null, widget: null,
+  }));
+});
+
+it('marks a cancelled response once and never invents token counts', async () => {
+  provider.mockResolvedValueOnce(providerReply(['{"answer":"part', 'ial","application":"none","widget":null}']));
+  const reader = (await ask()).body!.getReader();
+  await reader.read();
+  await reader.cancel();
+  expect(finishTurn).toHaveBeenCalledTimes(1);
+  expect(finishTurn).toHaveBeenCalledWith(admitted.turn_id, expect.objectContaining({
+    status: 'interrupted', usage: expect.objectContaining({ usd: null, input: null }),
+  }));
 });
 
 it('grounds RFE guidance in the public comparison and retrieves extra facts across turns', () => {
@@ -182,13 +251,25 @@ it.each([
 
 it('keeps hosted cutover separate from availability and suppresses unavailable application buttons', async () => {
   vi.stubEnv('VERCEL_ENV', 'production');
+  vi.stubEnv('APP_ENV', 'production');
+  vi.stubEnv('VERCEL_GIT_COMMIT_REF', 'main');
+  vi.stubEnv('APPLICATION_DATABASE_URL', 'postgres://localhost/unused');
+  expect(avaEnabled()).toBe(true);
+  vi.stubEnv('NEXT_PUBLIC_AVA_DATA_PROTECTION_ENABLED', 'true');
+  expect(avaEnabled()).toBe(true);
+  vi.stubEnv('NEXT_PUBLIC_AVA_DATA_PROTECTION_ENABLED', 'false');
   vi.stubEnv('APPLICATIONS_ENABLED', 'false');
   vi.stubEnv('PUBLIC_EVALUATION_LINKS_ENABLED', 'false');
   expect(applicationLinks('zh')?.evaluation).toBe('https://app.americantranslationservice.com/credential-evaluation-application');
   vi.stubEnv('PUBLIC_EVALUATION_LINKS_ENABLED', 'true');
   expect(applicationLinks('zh')).toBeNull();
   provider.mockResolvedValueOnce(providerReply(['{"answer":"Contact AET","application":"evaluation","widget":null}']));
-  expect(await (await ask()).text()).toBe('"Contact AET"\nnull\n');
+  const ip = '192.0.2.1';
+  const result = await ask(inquiry, { 'x-vercel-forwarded-for': ip, 'x-forwarded-for': '192.0.2.55' });
+  expect(await result.text()).toBe('"Contact AET"\nnull\n');
+  expect(vi.mocked(reserveTurn).mock.calls[0][0].clientIp).toBe(ip);
+  expect(JSON.stringify([...result.headers])).not.toContain(ip);
+  expect(provider.mock.calls[0][1].body).not.toContain(ip);
   expect(JSON.parse(provider.mock.calls[0][1].body).instructions).toContain('Online applications are unavailable');
 });
 

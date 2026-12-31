@@ -754,8 +754,14 @@ These checks do not activate hosted Production.
 - [ ] TODO: Recommend relevant AET Blog articles after the core service flow.
 - [ ] TODO: Link references directly to verified service-page or article sections.
   Check localized paths and anchor IDs before showing a reference.
-- [ ] Before public activation, validate the shared request limit and office
-  routing in Preview. Confirm the handoff and response times on the hosted site.
+- [x] Provision [private production storage and verify both modes](archive/ask-ava-2026-12-31.md#customer-service-storage)
+  with synthetic conversations, shared quotas, IP handling and token accounting.
+- [ ] TODO after testing — [manually enable Ava data protection](ava-customer-service-data.md#testing-and-manual-activation).
+  Review previously stored text and IPs, set `NEXT_PUBLIC_AVA_DATA_PROTECTION_ENABLED=true`
+  and rebuild. Check masking, no new raw IPs, all three notices and the
+  90-day cleanup. Existing test rows have no automatic expiry.
+- [ ] At the owner’s production release, confirm the [runtime settings](ava-customer-service-data.md),
+  office handoff, shared quotas and response time. Keep Preview disconnected.
 
 ## AICE calendar — separate frontend preview
 

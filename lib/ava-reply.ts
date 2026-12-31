@@ -48,13 +48,15 @@ function visibleText(json: string) {
 }
 
 // Only the terminal frame can activate a tool or a server-resolved application link.
-export async function* output(body: ReadableStream<Uint8Array>, links: ReturnType<typeof applicationLinks>) {
+export async function* output(body: ReadableStream<Uint8Array>, links: ReturnType<typeof applicationLinks>,
+  onUsage?: (response: unknown) => void) {
   let json = '';
   let sent = '';
   try {
     for await (const line of lines(body)) {
       if (!line.startsWith('data:')) continue;
       const event = JSON.parse(line.slice(5));
+      if (['response.completed', 'response.failed', 'response.incomplete'].includes(event.type)) onUsage?.(event.response);
       if (event.type === 'response.output_text.delta' && typeof event.delta === 'string') {
         json += event.delta;
         if (json.length > 12000) return;
