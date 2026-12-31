@@ -1,71 +1,99 @@
-import { socialLinks } from "@/lib/organization";
-import { FloatingCall } from "./floating-call";
+import { CreditCard, GraduationCap, MessageCircle } from "lucide-react";
+import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import Image from "next/image";
 import { contactPath, featuredOffices, getOffice, officePath, phoneHref } from "@/lib/contact";
+import { socialLinks } from "@/lib/organization";
+import { FloatingCall } from "./floating-call";
 import { SocialIcon } from "./social-icon";
 import styles from "./site-footer.module.css";
 
-const legacy = "https://www.americantranslationservice.com";
 const irvinePhone = getOffice("la").phones[0];
 const bostonPhone = getOffice("boston").phones[0];
 
 export function SiteFooter({ paymentAnchor }: { paymentAnchor?: `#${string}` }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
-  const services = [
-    [t("navigation.certified"), "/certified-translation"],
-    [t("navigation.interpretation"), "/interpretation"],
-    [t("navigation.visa"), "/visa-service"],
+  const path = (href: string) => getPathname({ locale, href });
+  const groups = [
+    {
+      title: t("footer.more"),
+      links: [
+        [t("navigation.certified"), path("/certified-translation")],
+        [t("navigation.interpretation"), path("/interpretation")],
+        [t("navigation.visa"), path("/visa-service")],
+      ],
+    },
+    {
+      title: t("footer.popular"),
+      links: [
+        [t("pricing.title"), path("/pricing")],
+        [t("footer.about"), path("/about")],
+        [t("footer.career"), path("/career")],
+      ],
+    },
+    {
+      title: t("footer.office"),
+      links: featuredOffices.map(office => [t(`footer.${office.footerKey}`), officePath(locale, office)]),
+    },
   ];
-  const popular = [
-    [t("pricing.title"), "/pricing"],
-    [t("navigation.payment"), "/payment"],
-    [t("home.contact"), "/contact"],
-    [t("footer.about"), "/about"],
-    [t("footer.career"), "/career"],
-  ];
-
-  function popularHref(path: string) {
-    if (path === "/payment" && paymentAnchor) return paymentAnchor;
-    if (path === "/contact") return contactPath(locale);
-    if (path.startsWith("/e-")) return legacy + path;
-    return getPathname({ locale, href: path });
-  }
+  const [services, popular, offices] = groups;
+  const linkList = (group: typeof groups[number]) => (
+    <ul>{group.links.map(([label, href]) => <li key={href}><a href={href}>{label}</a></li>)}</ul>
+  );
 
   return (
     <footer className={styles.footer} id="site-footer">
       <div className="wrap">
         <div className={styles.main}>
           <div className={styles.brand}>
-            <a href={getPathname({ locale, href: "/" })} className={styles.logo} aria-label={t("navigation.homeLabel")}>
+            <a href={path("/")} className={styles.logo} aria-label={t("navigation.homeLabel")}>
               <Image src="/brand/aet-logo-footer.svg" alt="American Education and Translation Services,CORP (AET)" width={520} height={120} />
             </a>
             <nav className={styles.social} aria-label={t("footer.socialLabel")}>
               {socialLinks.map(([label, href]) => (
-                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={t("footer.newTab", { name: label === "Google" || label === "Yelp" ? t("footer.reviewLink", { name: label }) : label })}>
-                  <SocialIcon name={label} />{label}
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" title={label}
+                  aria-label={t("footer.newTab", { name: label === "Google" || label === "Yelp" ? t("footer.reviewLink", { name: label }) : label })}>
+                  <SocialIcon name={label} />
                 </a>
               ))}
             </nav>
           </div>
           <nav className={styles.links} aria-label={t("footer.label")}>
-            <div className={styles.services}>
+            <div>
               <h2>{t("footer.top")}</h2>
-              <a className={styles.featured} href={getPathname({ locale, href: "/evaluation" })}>{t("home.services.title")}</a>
-              <h2 className={styles.more}>{t("footer.more")}</h2>
-              <ul>{services.map(([label, path]) => <li key={path}><a href={getPathname({ locale, href: path })}>{label}</a></li>)}</ul>
+              <a className={styles.featured} href={path("/evaluation")}>
+                <GraduationCap size={22} aria-hidden="true" />
+                <span className={styles.full}>{t("home.services.title")}</span>
+                <span className={styles.short}>{t("navigation.evaluation")}</span>
+              </a>
+              <h2 className={styles.more}>{services.title}</h2>
+              {linkList(services)}
             </div>
             <div>
-              <h2>{t("footer.popular")}</h2>
-              <ul>{popular.map(([label, path]) => <li key={path}><a href={popularHref(path)}>{label}</a></li>)}</ul>
+              <h2>{popular.title}</h2>
+              <a href={paymentAnchor ?? path("/payment")}>
+                <CreditCard size={21} aria-hidden="true" />
+                {t("navigation.payment")}
+              </a>
+              <a href={contactPath(locale)}>
+                <MessageCircle size={21} aria-hidden="true" />
+                <span className={styles.full}>{t("home.contact")}</span>
+                <span className={styles.short}>{t("navigation.contact")}</span>
+              </a>
+              {linkList(popular)}
             </div>
             <div>
-              <h2>{t("footer.office")}</h2>
-              <ul>{featuredOffices.map(office => <li key={office.id}><a href={officePath(locale, office)}>{t(`footer.${office.footerKey}`)}</a></li>)}</ul>
+              <h2>{offices.title}</h2>
+              {linkList(offices)}
             </div>
+            {groups.map(group => (
+              <details key={group.title}>
+                <summary>{group.title}</summary>
+                {linkList(group)}
+              </details>
+            ))}
           </nav>
         </div>
         <div className={styles.bottom}>

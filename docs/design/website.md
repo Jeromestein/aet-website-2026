@@ -90,13 +90,15 @@ Start Your Pre-Evaluation action without an arrow.
   selection/Escape, restore trigger focus and clear open menus across breakpoints.
   Desktop dropdowns also close on outside interaction or focus leaving them.
   Native disclosures preserve basic access without JavaScript.
-- Footer: navy, logo/socials left, three navigation columns right, divider above legal.
-  Preserve Top Service, More Services, Popular Links, Office, LinkedIn, Yelp,
-  Facebook, Google, Blog, Terms of Use, Privacy Policy and “2009 - Present”.
-  On phones, put brand/services above the two-column popular-links/office area;
-  all content remains in normal flow with 44px targets. Footer office links are
-  Miami, Boston, Los Angeles and Beijing; form office eligibility is a separate rule.
-  Use recognizable social-brand icons and omit diagonal arrows throughout the footer.
+- Keep the navy footer compact. On desktop put the logo and one row of LinkedIn,
+  Yelp, Facebook and Google icons on the left. Align Top Service and More Services,
+  Popular Links and Office in three columns on the right. Use a thin divider above
+  the copyright and legal row. Omit diagonal arrows.
+- On phones, center the brand and keep Evaluation, Payment and Contact visible.
+  Use native disclosures for More Services, Popular Links and Office. Keep Blog,
+  Terms of Use, Privacy Policy and the full “2009 - Present” copyright visible.
+  Maintain 44px targets and leave room for floating controls. Footer office links
+  cover Miami, Boston, Los Angeles and Beijing independently of form eligibility.
 - Keep the circular glass call link at the lower right on customer pages. Respect device
   safe areas and place it above the application summary or Status guide. Move
   it clear of nearby controls and hide it while space is tight or a menu or

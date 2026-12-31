@@ -23,6 +23,11 @@ Apply Now button below them.
 Homepage section labels and the featured evaluation card are unnumbered.
 The four application steps retain their numbers.
 
+The [shared footer](../components/site-footer.tsx) has a row of social icons
+and three navigation columns on desktop. On phones, Evaluation, Payment and
+Contact stay visible above three expandable groups. Blog, legal links and the
+full copyright remain visible when the groups are closed.
+
 Customer pages with the shared footer include a localized [call link](../components/floating-call.tsx)
 in the lower right. Its circular button shares the tinted glass style of
 [contact and quote buttons](../components/ui/contact-us-link.tsx). The link

@@ -696,6 +696,10 @@ These checks do not activate hosted Production.
 - [x] Mark the current header section and service from first paint. Verify
   desktop TabBar motion, keyboard and pointer return, reduced motion and
   the stationary mobile selection.
+- [x] Compact the shared footer on desktop and mobile. Check that all three
+  locales retain the same destinations across layouts, including the Status
+  payment anchor. Verify keyboard expansion, 44px targets and clearance for
+  the floating call and application summary.
 - [x] Share tinted glass links across public headers, the homepage hero, Online
   introduction, step 4 and pre-evaluation. Verify localized destinations,
   desktop and mobile layouts and first-paint styling without WebGL.
