@@ -199,6 +199,10 @@
     "label": "Language"
   },
   "reportGuide": {
+    "samples": {
+      "southKorea": "South Korea",
+      "argentinaBrazil": "Argentina & Brazil"
+    },
     "title": "Which report do you need?",
     "goal": "Your goal",
     "report": "Report to order",

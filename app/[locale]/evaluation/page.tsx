@@ -23,6 +23,7 @@ import actionStyles from '@/components/ui/contact-us-link.module.css';
 import { ShippingOptions } from '@/components/pricing/shipping-options';
 import { EvaluationFees } from '@/components/pricing/evaluation-fees';
 import { evaluationContent, evaluationFeeGroups } from '@/lib/evaluation';
+import { evaluationSamples } from '@/lib/evaluation-samples';
 import { evaluationGroups, documentEvaluationStandard, evaluationExtraCopy, preEvaluationPrice } from '@/lib/pricing';
 import { cslbBlogPath, cslbEntry } from '@/lib/cslb';
 import { formatMoney, formatPrice, formatTurnaround } from '@/lib/pricing-format';
@@ -167,11 +168,13 @@ export default async function EvaluationPage({ params }: Props) {
           </section>
           <section id="sample" aria-labelledby="sample-title" className={styles.section}>
             <h2 id="sample-title">{c.samples.title}</h2>
-            <div className={styles.sampleLinks}>
-              {[[c.samples.doctoral, '/evaluation_report.pdf'], [c.samples.course, '/cbcevaluation_report.pdf']].map(([label, href]) =>
+            <div className={`${styles.sampleLinks} ${styles.reportSamples}`}>
+              {[...evaluationSamples.document, ...evaluationSamples.course].map(({ href, country }) =>
                 <GlassButton key={href} asChild size="lg" surface="liquid" pull={false} tint={0.22}
                   iconPosition="start" icon={<FileText size={18} aria-hidden="true" />}>
-                  <a href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+                  <a href={href} target="_blank" rel="noopener noreferrer">
+                    {country ? c.samples.course + ' · ' + guide('samples.' + country) : c.samples.doctoral}
+                  </a>
                 </GlassButton>
               )}
             </div>

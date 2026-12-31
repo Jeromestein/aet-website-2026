@@ -145,6 +145,8 @@ fieldset > .sectionHint { margin-top: 0; }
 .addEducation[data-glass-host] { background-color: #15803d; border-color: #166534; color: white; }
 .requiredMark { color: #ba3b27; }
 .sampleShort { display: none; }
+.sampleActions { display: grid; gap: 8px; min-width: 0; }
+.sampleActions .glassAction { white-space: normal; text-align: center; text-wrap: balance; height: auto; }
 .evaluationOptions { margin-top: 12px; container-type: inline-size; }
 .evaluationOption { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 14px 12px; border-radius: 14px; }
 .evaluationOption[data-selected] { background: var(--blue); }
@@ -161,6 +163,14 @@ fieldset > .sectionHint { margin-top: 0; }
 .serviceOptionText strong { display: block; font-size: 16px; font-weight: 600; line-height: 1.55; }
 .serviceOptionText > span { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); line-height: 1.7; }
 .evaluationPrice { font-size: 15px; font-weight: 600; color: var(--action-blue); white-space: nowrap; }
+@supports (grid-template-columns: subgrid) {
+  .evaluationOptions { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; }
+  .evaluationOption { grid-column: 1 / -1; }
+  @container (width > 680px) {
+    .evaluationOption { grid-template-columns: subgrid; }
+    .evaluationOptionMeta { display: grid; grid-column: 2 / -1; grid-template-columns: subgrid; }
+  }
+}
 @container (max-width: 800px) {
   .sampleFull { display: none; }
   .sampleShort { display: inline; }
@@ -171,6 +181,9 @@ fieldset > .sectionHint { margin-top: 0; }
   .evaluationOptionMeta { justify-content: space-between; gap: 8px; margin-inline-start: 34px; }
   .evaluationRate { gap: 0; font-size: 12px; }
   .serviceOptionText strong { font-size: 15px; }
+}
+@container (max-width: 420px) {
+  .evaluationOptionMeta:has(.sampleActions a + a) { flex-direction: column; align-items: stretch; }
 }
 .evaluationDetails { padding-block-start: 24px; }
 .inlineSelectField {

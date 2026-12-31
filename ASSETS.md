@@ -90,10 +90,10 @@ excluded out-of-scope imagery and historical-use context are documented in
 Source: `/Users/plusone/Desktop/Code/server-54.213.58.23/americantranslationservice.com/` (existing AET website).
 
 Evaluation additions (September 29, 2026): `public/down/applicationform.pdf`,
-`public/evaluation_report.pdf`, `public/cbcevaluation_report.pdf`, and
+`public/evaluation_report.pdf` and
 `public/images/FCE-Clients.jpg` are unchanged copies of the same legacy paths.
 The client image retains its 948 × 810 dimensions and artwork. Source checksums
-match all four files served locally. Institution references remain source claims,
+match all three files served locally. Institution references remain source claims,
 not new endorsements. Text provenance is in
 [content/evaluation/README.md](content/evaluation/README.md).
 
@@ -113,6 +113,20 @@ The hero photograph is used illustratively; no identity or employment relationsh
 
 - `public/images/document-consultation.jpg`: "Two Women Looking at Files in the Office" by Mizuno K, [Pexels photo 12903274](https://www.pexels.com/photo/two-women-looking-at-files-in-the-office-12903274/). Downloaded September 23, 2026 at 1600 px width under the [Pexels License](https://www.pexels.com/license/). Former process illustration, retained as an unused asset after replacement with application screenshots. The people are not identified as AET employees or clients.
 - The existing `graduates.jpg` remains in use at the user's request.
+
+## Course-by-course evaluation samples
+
+The owner provided two English PDFs for the Evaluation page and formal
+application. All three interface languages share these files.
+
+- `public/cbcevaluation_report.pdf` keeps the existing URL and replaces
+  the legacy sample with the supplied South Korea report (animal science,
+  bachelor's and master's degrees, 11 pages). The file is unchanged.
+- `public/cbcevaluation_report_argentina_brazil.pdf` covers forestry
+  engineering in Argentina and Brazil (bachelor's, master's and doctoral
+  degrees, 15 pages). The public copy replaces an applicant surname on
+  page 7 and a document authentication code on page 13. Keep the original
+  outside the published assets.
 
 ## Online application screenshots — December 29, 2026
 

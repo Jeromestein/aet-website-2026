@@ -7,8 +7,8 @@ Imported September 29, 2026 from the local legacy website:
 - `es.json`: `americantranslationservice.com/e-evaluation-content-es.html`
 
 Descriptions come from the corresponding PHP wrappers. Whitespace and markup
-were normalized; prose, headings, report descriptions,
-sample labels and locale-specific claims were retained
+were normalized; prose, headings, report descriptions
+and locale-specific claims were retained
 as requested. Application instructions use the homepage’s shared `ProcessStory`
 module with Online and Email tabs. Online contains the current four-step flow;
 Email uses the three localized steps in `content/application-methods.json`.
@@ -42,8 +42,12 @@ The four introductory links and six related articles point directly to the
 English Blog. Expert Opinion Letters uses the same reading list. Labels follow
 the available guides, including the 2026 ten-agency comparison. See the
 [Blog source notes](../blog/README.md). Original external AI-summary links remain supplied.
-The application form, two sample reports, and FCE client image were copied unchanged
-into `public/` at their existing paths. The client montage is retained only as a
+The original application form, doctoral sample and FCE client image retain
+their legacy paths. Evaluation and the formal application share the
+[report links](../../lib/evaluation-samples.ts). The two owner-supplied
+course-by-course samples are labeled by country in all three languages.
+See [sample provenance](../../ASSETS.md#course-by-course-evaluation-samples).
+The client montage is retained only as a
 source asset; the owner marked it outdated and requested the homepage
 institution selection and shared carousel instead. This import does not reconcile historical
 claims or establish that external legacy pages will survive the domain migration.

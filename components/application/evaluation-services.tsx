@@ -10,6 +10,7 @@ import { evaluationAdditionalDegree, hasEvaluationCutoff, pricingPolicy } from '
 import { formatMoney, formatPrice, formatTurnaround } from '@/lib/pricing-format';
 import { applicationCopy } from '@/lib/application/copy';
 import { evaluationCopy } from '@/lib/application/evaluation-copy';
+import { evaluationSamples } from '@/lib/evaluation-samples';
 import { deliveryCopy } from '@/lib/application/delivery-copy';
 import { quoteDelivery, type ReportDelivery } from '@/lib/application/delivery';
 import { evaluationPath, evaluationServiceGroups, quoteEvaluation, selectEvaluationService, usesEducation, type EvaluationRequest } from '@/lib/application/evaluation';
@@ -55,11 +56,17 @@ export function EvaluationServices({ locale, value, educations, licensure, error
               <span className={s.evaluationPrice}>{guide('from', { amount: formatPrice(group.price, locale, p) })}</span>
               <span>{c.standardTime.replace('{time}', formatTurnaround(group.turnaround, p))}</span>
             </label>
-            <CompactAction asChild className={s.glassAction} icon={<FileText aria-hidden="true" />}>
-              <a href={group.id === 'document' ? '/evaluation_report.pdf' : '/cbcevaluation_report.pdf'} target="_blank" rel="noopener noreferrer" aria-label={c.sampleReport + ' · ' + (group.id === 'document' ? common.degreeSample : common.courseSample) + ' · PDF · ' + common.sampleNewTab}>
-                <span className={s.sampleFull}>{c.sampleReport}</span><span className={s.sampleShort}>{c.sampleShort}</span>
-              </a>
-            </CompactAction>
+            <div className={s.sampleActions}>
+              {evaluationSamples[group.id].map(({ href, country }) => {
+                const label = country ? c.sampleShort + ' · ' + guide('samples.' + country) : c.sampleReport;
+                const report = country ? common.courseSample : common.degreeSample + ' · PDF';
+                return <CompactAction key={href} asChild className={s.glassAction} icon={<FileText aria-hidden="true" />}>
+                  <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label + ' · ' + report + ' · ' + common.sampleNewTab}>
+                    {country ? label : <><span className={s.sampleFull}>{label}</span><span className={s.sampleShort}>{c.sampleShort}</span></>}
+                  </a>
+                </CompactAction>;
+              })}
+            </div>
           </div>
         </div>;
       })}

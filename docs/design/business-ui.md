@@ -66,9 +66,10 @@ service introduction on the official homepage. Reserve glass surfaces for contro
 - Show a short purpose cue, starting price and standard turnaround for both
   reports before selection. Let applicants select a report by clicking its name,
   purpose or rate. Keep the receiving organization's requirements visible.
-- Each row has a separate, always-available sample PDF link styled as a Liquid Glass action
-  with a leading document icon, no underline and a localized accessible
-  name. Open separately without changing the radio. Beside the service heading,
+- Keep sample PDF links available beside each report before selection.
+  Distinguish multiple samples by country and stack them within the same row.
+  Use Liquid Glass actions with a leading document icon, no underline and a
+  localized accessible name. Open separately without changing the radio. Beside the service heading,
   use a question-mark link to localized `/evaluation#service` in a new tab.
 - Default the initial report type selection to its standard turnaround. When
   switching types, match the actual duration and unit across catalogs. Keep
