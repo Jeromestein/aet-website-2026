@@ -1,24 +1,37 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import Script from 'next/script';
 import { Analytics } from '@vercel/analytics/next';
 import { isAdsMarketingPage } from '@/lib/openai-ads';
 import { filterWebAnalytics } from '@/lib/web-analytics';
-import { ga4Id as id } from '@/lib/ga4';
+import { ga4Id as id, isGa4ProductionHost } from '@/lib/ga4';
 import { listenForPhoneClicks } from '@/lib/ga4-browser';
+
+// The hostname is stable for the lifetime of a document. Static HTML has no host.
+const subscribe = () => () => {};
+const clientSnapshot = () => isGa4ProductionHost(window.location.hostname);
+const serverSnapshot = () => false;
 
 export function SiteAnalytics() {
   const pathname = usePathname();
+  const production = useSyncExternalStore(subscribe, clientSnapshot, serverSnapshot);
   const privatePage = /\/(?:status|documents|pay\/[^/]+)\/?$/.test(pathname) || /^\/(?:(?:en|zh|es)\/)?gpa-calculator\/?$/.test(pathname);
   useEffect(() => {
+    if (!production) return;
     Object.assign(window, { [`ga-disable-${id}`]: privatePage });
     if (!privatePage) return listenForPhoneClicks(window);
-  }, [privatePage]);
+  }, [production, privatePage]);
   if (privatePage) return null;
   return <>
     {isAdsMarketingPage(pathname) && <Analytics beforeSend={filterWebAnalytics} />}
+    {production && <GoogleTag />}
+  </>;
+}
+
+function GoogleTag() {
+  return <>
     <Script id="google-analytics" strategy="afterInteractive">{`
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}

@@ -621,11 +621,14 @@ These checks do not activate hosted Production.
 - [x] Test [GA4 event payloads](../tests/ga4.test.ts) locally with synthetic
   inputs, including submission retries, six phone placements, protected routes and
   failures of the reporting endpoint.
+- [x] Check Blog telephone and Contact-page clicks together with
+  `node scripts/check-blog-contact.cjs`, including local and Preview exclusions.
 - [ ] Before enabling purchase reporting, confirm the production web stream
   and [server secret](development.md#analytics). Verify both submission events,
   phone clicks and one purchase per confirmed Stripe payment in GA4.
   Check `placement` and `office` on live `phone_click` events and confirm
-  their reporting dimensions. Keep Blog `contact_us` separate in phone totals.
+  their reporting dimensions. Verify that Blog phone clicks produce only
+  `phone_click` and Contact-page buttons still produce `contact_us`.
 
 - [x] Verify the [Google Ads page](../content/evaluation/README.md#english-google-ads-page)
   locally on desktop and mobile. Confirm `/fce-google/` loads directly and the

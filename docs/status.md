@@ -415,8 +415,10 @@ Local code includes [GA4 measurement](development.md#analytics) for successful
 formal and preliminary applications, public phone clicks and verified live
 Stripe application payments. Payment reporting requires the server-side GA4
 secret and web stream cookies. Local phone tracking distinguishes six button
-placements and covers public legal pages. Live receipt of the new placement
-parameter still needs verification after deployment.
+placements and covers public legal pages. Blog phone clicks use only
+`phone_click`, while `contact_us` tracks Blog buttons leading to the Contact
+page. Local and Preview visits skip Google tracking. Verify the event split
+and the placement parameter in GA4 after deployment.
 
 The [English landing page](../content/evaluation/README.md#english-google-ads-page)
 at `/fce-google/` has a dedicated header with an unlinked AET logo,

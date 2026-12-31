@@ -2,6 +2,7 @@
 
 import type { AnchorHTMLAttributes } from 'react';
 import type { Locale } from '@/i18n/routing';
+import { canSendGa4 } from '@/lib/ga4';
 
 type ArticleEvent = {
   event: 'blog_ai_click' | 'blog_ai_copy' | 'blog_contact_click';
@@ -13,19 +14,21 @@ type ArticleEvent = {
 
 export function recordArticleEvent(event: ArticleEvent) {
   // Retain the article click queue without personal data or a completed-lead claim.
+  if (!canSendGa4(window)) return false;
   const browser = window as Window & { dataLayer?: Record<string, unknown>[] };
   browser.dataLayer ??= [];
   browser.dataLayer.push(event);
+  return true;
 }
 
 export function ArticleAction({ tracking, onClick, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { tracking: ArticleEvent }) {
   return <a {...props} onClick={(event) => {
     onClick?.(event);
-    if (event.defaultPrevented) return;
-    recordArticleEvent(tracking);
+    // The shared phone_click listener owns every tel: link, including Blog CTAs.
+    if (event.defaultPrevented || event.currentTarget.protocol === 'tel:') return;
+    if (!recordArticleEvent(tracking)) return;
 
-    if (tracking.event !== 'blog_contact_click' ||
-      (tracking.method !== 'phone' && tracking.method !== 'contact_page')) return;
+    if (tracking.event !== 'blog_contact_click' || tracking.method !== 'contact_page') return;
 
     const browser = window as Window & {
       gtag?: (command: 'event', name: string, parameters: Record<string, unknown>) => void;
@@ -33,7 +36,7 @@ export function ArticleAction({ tracking, onClick, ...props }: AnchorHTMLAttribu
     if (typeof browser.gtag !== 'function') return;
 
     const link = event.currentTarget;
-    // Keep telephone launches, new tabs, downloads and modified clicks native.
+    // Keep new tabs, downloads and modified clicks native.
     const delayNavigation = event.button === 0 &&
       !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey &&
       (!link.target || link.target === '_self') && !link.hasAttribute('download') &&

@@ -40,13 +40,12 @@ their entry pages with a visible copyable-question fallback. Platform sign-in an
 prefill behavior still need interactive verification; the local browser check was
 blocked. No AI response, indexing, or recommendation is promised.
 
-`ArticleAction` queues `blog_contact_click`, `blog_ai_click`, and `blog_ai_copy`
-in `dataLayer`, with article, locale, method, and placement only. Contact methods
-are `phone`, `contact_page`, and `application`. The shared locale layout now loads
-GA4 tag `G-7SF10M7GBE`. Phone and Contact-page buttons additionally send the
-owner-provided `contact_us` event with those same non-personal fields. Application
-and AI clicks remain queue-only. Same-tab web navigation waits for Google's event
-callback or an independent two-second fallback; phone, modified and new-tab
-clicks retain native behavior. Missing or failing analytics never blocks a link.
-These events represent contact intent, not completed applications, qualified
-leads or sales. GA4 receipt and Google Ads conversion import remain unverified.
+On the production website, the shared `phone_click` listener handles Blog
+telephone links. They bypass the Blog queue and never send `contact_us`.
+Only the introductory and closing buttons leading to the Contact page send
+`contact_us` with article, locale, method and placement. These clicks indicate
+contact intent. Same-tab navigation waits for Google's callback or an independent
+two-second fallback. Telephone, modified and new-tab clicks retain native behavior.
+The `dataLayer` queue retains `blog_contact_click` for Contact-page and application
+links, plus `blog_ai_click` and `blog_ai_copy`. Local and Preview visits skip
+Google tracking. See [Analytics](../../../docs/development.md#analytics).

@@ -1,27 +1,28 @@
 // Exercise the real React click handler with local analytics and navigation fakes.
 // No browser, network calls or production analytics events are used.
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
-const ts = require('typescript');
-
-const filename = path.resolve(__dirname, '../components/blog/article-action.tsx');
-const { outputText } = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
-  fileName: filename,
-});
+const { require: load } = require('tsx/cjs/api');
+const { ArticleAction } = load('../components/blog/article-action.tsx', __filename);
+const { listenForPhoneClicks } = load('../lib/ga4-browser.ts', __filename);
+const { ga4Id } = load('../lib/ga4.ts', __filename);
+const origin = 'https://www.americantranslationservice.com';
 const tracking = {
   event: 'blog_contact_click', article_slug: 'cslb-foreign-credential-evaluation',
   article_locale: 'en', method: 'contact_page', placement: 'intro',
 };
 
-function click({ data = {}, attributes = {}, input = {}, behavior = 'queued' } = {}) {
+function click({ data = {}, attributes = {}, input = {}, behavior = 'queued',
+  host = origin, deployment = 'production', disabled = false } = {}) {
   const calls = [], navigations = [], timers = new Map();
+  process.env.NODE_ENV = 'production';
+  process.env.NEXT_PUBLIC_VERCEL_ENV = deployment;
   let nextTimer = 0;
+  let onClick;
   const browser = {
     dataLayer: [],
-    location: { assign: (url) => navigations.push(url) },
+    location: Object.assign(new URL('/blog/' + tracking.article_slug, host), { assign: url => navigations.push(url) }),
+    [`ga-disable-${ga4Id}`]: disabled,
+    addEventListener: (type, handler) => { assert.equal(type, 'click'); onClick = handler; },
     setTimeout: (callback, delay) => { assert.equal(delay, 2000); timers.set(++nextTimer, callback); return nextTimer; },
     clearTimeout: (id) => timers.delete(id),
   };
@@ -30,17 +31,23 @@ function click({ data = {}, attributes = {}, input = {}, behavior = 'queued' } =
     if (behavior === 'throws') throw new Error('Analytics blocked');
     if (behavior === 'immediate') args[2].event_callback?.();
   };
-  const module = { exports: {} };
-  vm.compileFunction(outputText, ['require', 'module', 'exports', 'window'], { filename })(require, module, module.exports, browser);
+  global.window = browser;
+  listenForPhoneClicks(browser);
   const props = { href: 'https://example.test/contact#la', ...attributes, tracking: { ...tracking, ...data } };
   const url = new URL(props.href);
+  const link = {
+    href: url.href, protocol: url.protocol, target: props.target || '',
+    hasAttribute: name => props[name] !== undefined, getAttribute: name => props[name] ?? null,
+    closest: selector => selector === 'article' ? {} : null,
+  };
   const event = {
     button: 0, defaultPrevented: false,
     preventDefault() { this.defaultPrevented = true; },
-    currentTarget: { href: url.href, protocol: url.protocol, target: props.target || '', hasAttribute: (name) => props[name] !== undefined },
+    currentTarget: link, target: { closest: selector => selector === 'a[href]' ? link : null },
     ...input,
   };
-  module.exports.ArticleAction(props).props.onClick(event);
+  ArticleAction(props).props.onClick(event);
+  onClick(event);
   return { calls, navigations, timers, event, browser };
 }
 
@@ -82,8 +89,28 @@ for (const behavior of ['missing', 'throws']) {
   assert.equal(result.navigations.length, 0, 'Failed analytics must leave native navigation in control');
 }
 
+const phone = { data: { method: 'phone', placement: 'closing' }, attributes: { href: 'tel:+19499547996' } };
+const call = click(phone);
+assert.deepEqual(call.calls, [['event', 'phone_click', {
+  office: 'la', placement: 'article', send_to: ga4Id,
+  page_location: origin + '/blog/' + tracking.article_slug, page_referrer: '',
+}]]);
+assert.equal(call.browser.dataLayer.length, 0);
+assert.equal(call.event.defaultPrevented, false);
+assert.equal(call.timers.size, 0);
+
+for (const options of [{ host: 'http://localhost:3021' }, { host: 'https://example.vercel.app' },
+  { deployment: 'preview' }, { disabled: true }]) {
+  for (const action of [phone, {}]) {
+    const result = click({ ...options, ...action });
+    assert.equal(result.calls.length, 0);
+    assert.equal(result.browser.dataLayer.length, 0);
+    assert.equal(result.event.defaultPrevented, false);
+    assert.equal(result.timers.size, 0);
+  }
+}
+
 for (const options of [
-  { data: { method: 'phone' }, attributes: { href: 'tel:9499547996' } },
   { attributes: { target: '_blank' } },
   { attributes: { download: '' } },
   ...['metaKey', 'ctrlKey', 'shiftKey', 'altKey'].map(key => ({ input: { [key]: true } })),

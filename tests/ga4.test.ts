@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listenForPhoneClicks, trackSubmission } from '../lib/ga4-browser';
 import { checkoutAnalytics, schedulePurchase } from '../lib/ga4-purchase';
-import { ga4Id } from '../lib/ga4';
+import { ga4Id, isGa4ProductionHost } from '../lib/ga4';
 
 const { jar, jobs } = vi.hoisted(() => ({
   jar: new Map<string, { value: string }>(),
@@ -44,6 +44,19 @@ function browserAt(path: string) {
 }
 
 describe('GA4 public events', () => {
+  it('only enables the Google tag on live AET hosts in production', () => {
+    const host = new URL(origin).hostname;
+    expect(isGa4ProductionHost(host)).toBe(true);
+    expect(isGa4ProductionHost('americantranslationservice.com')).toBe(true);
+    expect(isGa4ProductionHost('localhost')).toBe(false);
+    expect(isGa4ProductionHost('aet-website-2026.vercel.app')).toBe(false);
+    vi.stubEnv('NEXT_PUBLIC_VERCEL_ENV', 'preview');
+    expect(isGa4ProductionHost(host)).toBe(false);
+    vi.stubEnv('NEXT_PUBLIC_VERCEL_ENV', 'production');
+    vi.stubEnv('NODE_ENV', 'development');
+    expect(isGa4ProductionHost(host)).toBe(false);
+  });
+
   it('sends one event per submission without URL parameters or request IDs', () => {
     const browser = browserAt('/zh/application?applicationId=private#token');
     trackSubmission('evaluation', 'request1');

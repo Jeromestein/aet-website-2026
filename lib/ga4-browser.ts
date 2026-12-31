@@ -1,19 +1,18 @@
 import type { ConnectedService } from './application/submission';
 import { offices, phoneHref } from './contact';
-import { ga4Id, isGa4Host } from './ga4';
+import { canSendGa4, ga4Id } from './ga4';
 import { isAdsMarketingPage } from './openai-ads';
 
 type Browser = Window & {
   gtag?: (command: 'event', name: string, params: Record<string, string>) => void;
-} & Partial<Record<`ga-disable-${typeof ga4Id}`, boolean>>;
+};
 
 const application = /^\/(?:(?:en|es|zh)\/)?application\/?$/;
 const legalPage = /^\/(?:(?:en|es|zh)\/)?(?:privacy|terms)\/?$/;
 
 function send(browser: Browser, name: string, params: Record<string, string>) {
-  const { hostname, origin, pathname } = browser.location;
-  if (process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview' ||
-      !isGa4Host(hostname) || browser[`ga-disable-${ga4Id}`] || typeof browser.gtag !== 'function') return;
+  if (!canSendGa4(browser) || typeof browser.gtag !== 'function') return;
+  const { origin, pathname } = browser.location;
   browser.gtag('event', name, {
     ...params, send_to: ga4Id, page_location: origin + pathname, page_referrer: '',
   });

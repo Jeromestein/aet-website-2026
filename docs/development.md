@@ -430,15 +430,16 @@ same public marketing routes listed by `isAdsMarketingPage`. Links from those
 pages into payment or customer workflows use full document navigation, which
 unloads the recorder.
 
-The shared locale layout loads Google tag `G-7SF10M7GBE` with `next/script`
-after hydration on public English, Chinese, and Spanish pages. Status/documents
+The shared layout loads Google tag `G-7SF10M7GBE` with `next/script` after
+hydration only on the production apex and www hosts. Local and Preview visits
+skip the tag, its phone listener and the Blog event queue. Status/documents
 pages omit the tag on fresh visits and disable it while active. Keep a single
 installation. GA4 enhanced measurement must include browser-history page changes
-to track client-side navigation. Authored Blog phone and Contact-page buttons
-also send `contact_us` with article, locale, method and placement. Same-tab web
-links wait for the event callback or a separate two-second fallback; telephone
-and new-tab actions retain native behavior. Other Blog click objects remain in
-`dataLayer`. These events measure contact intent, not completed inquiries.
+to track client-side navigation. Only the authored Blog buttons that lead to
+the Contact page send `contact_us` with article, locale, method and placement.
+Same-tab links wait for the event callback or a two-second fallback. Telephone
+and new-tab actions retain native behavior. A Contact-page click indicates intent
+and does not confirm an inquiry.
 
 The [GA4 browser events](../lib/ga4-browser.ts) use the same tag only on the
 production www and apex hosts. The form emits `evaluation_submitted` or
@@ -455,8 +456,9 @@ header or hero (`hero`), office cards (`office_card`), Blog article body
 (`article`), ordinary footer links (`footer`) and remaining links (`inline`).
 Use `data-phone-office` for shared office cards and `data-phone-placement`
 for special hero or office sections. The floating button takes precedence
-over its enclosing footer. Filter by `phone_click` for phone reports because
-authored Blog phone links also send `contact_us`. Keep contact values, query
+over its enclosing footer. Blog phone links use only the shared `phone_click`
+listener. Run `node scripts/check-blog-contact.cjs` to test both handlers
+together without sending data to Google. Keep contact values, query
 strings and application identifiers out of these events.
 
 For [application purchases](../lib/ga4-purchase.ts), configure `GA4_API_SECRET`
