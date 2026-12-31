@@ -67,9 +67,10 @@ The definition keeps both terms in bold without Wikipedia links and ends
 with the header's Apply Now button. A single index entry covers the
 evaluation types and report guide. The California contractor guide follows
 the fee tables and the blue View Full Pricing button. The page index tracks
-the current section. The local Evaluation page and formal application share
-the doctoral report and two [course-by-course PDF samples](../ASSETS.md#course-by-course-evaluation-samples)
-for South Korea and Argentina/Brazil. The sample links stack on phones.
+the current section. Evaluation labels the [two updated PDF samples](../ASSETS.md#evaluation-report-samples)
+by service in all three languages. Evaluation and the formal application
+share the original URLs. Document-by-Document opens the four-page bachelor's
+example and Course-by-Course opens the six-page doctoral example with GPA.
 Evaluation and Expert Opinion Letters link to the same six English guides
 in all three languages. The Evaluation introduction also links to four of
 the guides. Evaluation highlights inline links in blue and makes each

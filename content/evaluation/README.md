@@ -42,11 +42,10 @@ The four introductory links and six related articles point directly to the
 English Blog. Expert Opinion Letters uses the same reading list. Labels follow
 the available guides, including the 2026 ten-agency comparison. See the
 [Blog source notes](../blog/README.md). Original external AI-summary links remain supplied.
-The original application form, doctoral sample and FCE client image retain
-their legacy paths. Evaluation and the formal application share the
-[report links](../../lib/evaluation-samples.ts). The two owner-supplied
-course-by-course samples are labeled by country in all three languages.
-See [sample provenance](../../ASSETS.md#course-by-course-evaluation-samples).
+The application form, both report samples and FCE client image retain
+their legacy paths. The two [owner-supplied PDFs](../../ASSETS.md#evaluation-report-samples)
+are labeled by service in each language. Document-by-Document opens the
+bachelor's sample and Course-by-Course opens the doctoral sample.
 The client montage is retained only as a
 source asset; the owner marked it outdated and requested the homepage
 institution selection and shared carousel instead. This import does not reconcile historical

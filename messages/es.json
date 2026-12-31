@@ -199,10 +199,6 @@
     "label": "Idioma"
   },
   "reportGuide": {
-    "samples": {
-      "southKorea": "Corea del Sur",
-      "argentinaBrazil": "Argentina y Brasil"
-    },
     "title": "¿Qué informe necesita?",
     "goal": "Su objetivo",
     "report": "Informe que debe solicitar",

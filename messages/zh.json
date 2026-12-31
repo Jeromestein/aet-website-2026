@@ -199,10 +199,6 @@
     "label": "语言"
   },
   "reportGuide": {
-    "samples": {
-      "southKorea": "韩国",
-      "argentinaBrazil": "阿根廷与巴西"
-    },
     "title": "您需要哪种评估报告？",
     "goal": "评估用途",
     "report": "建议申请的报告",

@@ -113,8 +113,8 @@
   },
   "samples": {
     "title": "EJEMPLOS DE EVALUACIONES DE CREDENCIALES",
-    "doctoral": "Reporte de Evaluación de Título/Diploma",
-    "course": "Evaluación curso por curso",
+    "document": "Informe de evaluación documento por documento",
+    "course": "Informe de evaluación curso por curso",
     "contactHtml": "<h3> <a href=\"/contact\"><b>Contáctenos </b></a>para un Estimado gratis! </h3>"
   },
   "partners": {

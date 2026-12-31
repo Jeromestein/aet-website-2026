@@ -669,10 +669,9 @@ These checks do not activate hosted Production.
 - [x] Match the Evaluation hero to the base pre-evaluation price. Keep the
   processing fee and total in the expanded details. Check the pricing link,
   active index, sample buttons and shipping disclosure on desktop and mobile.
-- [x] Check all three sample links on the local Evaluation page and formal
-  application in English, Chinese and Spanish. Verify that the original
-  course URL opens the South Korea sample and the second link opens the
-  Argentina/Brazil sample without changing the selected report.
+- [x] Verify both service labels in all three Evaluation languages on
+  desktop and mobile. Check the formal application links and confirm the
+  two original URLs serve the matching owner-supplied PDFs unchanged.
 - [x] Reuse the homepage Liquid Glass application link in the Evaluation
   hero. Verify the localized labels on narrow screens and confirm that
   the button opens the form with Credential Evaluation selected.

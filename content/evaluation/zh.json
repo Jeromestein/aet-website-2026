@@ -113,8 +113,8 @@
   },
   "samples": {
     "title": "国外学历评估报告示例",
-    "doctoral": "博士学位评估报告",
-    "course": "逐门课程评估",
+    "document": "逐份文件评估报告",
+    "course": "逐门课程评估报告",
     "contactHtml": "<h3> <a href=\"/contact\"><b>联系我们</b></a> 获取免费报价！ </h3>"
   },
   "partners": {
