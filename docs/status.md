@@ -42,8 +42,11 @@ all contact channels appear beside the selector on desktop and below it on
 phones. A full-width Google map follows the selection. Other Offices
 expands to show Beijing and the limited services in Taiyuan together.
 Existing office links still work. Spanish retains its dedicated phone line.
-About places the compact office selector above its archived photos. Miami,
-Boston and Los Angeles show their own contact details beside a Google map.
+The office selector appears before the homepage reviews and above the
+About photo archive. The homepage quote section uses a larger map and
+contact details on desktop. The quote and Email application maps keep
+separate city selections and email subjects. Miami, Boston and Los Angeles
+show their own contact details beside a Google map.
 Beijing shows its phone, email, QQ and address without a map.
 
 The local Evaluation hero shows the standard starting price, turnaround and

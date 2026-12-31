@@ -13,6 +13,9 @@ import Image from "next/image";
 import { ApplyNowLink, HomeAction } from "@/components/ui/home-action";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { ContactUsLink } from "@/components/ui/contact-us-link";
+import { OfficeMap } from "@/components/offices/office-map";
+import { contactContent } from "@/lib/contact-content";
+import { officeContent } from "@/lib/office-content";
 import { TestimonialCarousel } from "@/components/testimonial-carousel";
 import { getTestimonials } from "@/lib/testimonials";
 import { SiteFooter } from "@/components/site-footer";
@@ -42,6 +45,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations();
+  const contact = contactContent[locale];
+  const { quote } = officeContent[locale];
   const evaluationEmphasis = { strong: (text: React.ReactNode) => <strong>{text}</strong> };
   const application = publicApplicationHref(locale, 'evaluation');
   const withApplication = (answer: string) => (
@@ -234,6 +239,16 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <div className="faq-list" data-reveal>
             <FaqAccordion items={faqs} />
           </div>
+        </section>
+        <section className="section wrap home-offices" id="offices" aria-labelledby="offices-title" data-glass-isolate="">
+          <div className="section-heading" data-call-clearance="">
+            <div>
+              <span className="eyebrow">{t("home.contact")}</span>
+              <h2 id="offices-title">{contact.sections.offices}</h2>
+            </div>
+          </div>
+          <OfficeMap variant="compact" idPrefix="offices" content={contact} locale={locale}
+            action={{ label: quote, subject: quote }} />
         </section>
         <TestimonialCarousel id="stories" reviews={getTestimonials(locale, "mixed")} />
       </main>

@@ -16,8 +16,9 @@ Application and CRM rules belong in [business UI](business-ui.md).
 | 5 | Process | Four numbered online steps, Online/Email methods and prominent orange application action |
 | 6 | Pre-evaluation | Graduation image, complete preliminary-assessment explanation and action |
 | 7 | Questions | [FAQ accordion](../../components/faq-accordion.tsx) with independently expandable glass tiles and native disclosure fallback. Use a blue Liquid Glass contact button without an underline below the heading. |
-| 8 | Client feedback | Twelve Google reviews with avatars, selected by page |
-| 9 | Footer | Practical navigation and legal links; no extra closing application panel |
+| 8 | Our Offices | [Office map](#contact-office-map) with a quote action independent of the Email application method |
+| 9 | Client feedback | Twelve Google reviews with avatars, selected by page |
+| 10 | Footer | Practical navigation and legal links; no extra closing application panel |
 
 Keep homepage section labels and the featured evaluation card free of decorative
 numbers. Retain the four application step numbers and carousel counters.
@@ -119,12 +120,15 @@ initially collapsed Other Offices disclosure below the map. When expanded,
 show both side by side on desktop and stacked on phones. Keep the office
 anchors inside the disclosure so direct links reveal the contacts.
 
-Reuse `OfficeMap` in compact mode on About and service pages. Keep the same map and
+Reuse `OfficeMap` in compact mode on Home, About and service pages. Keep the same map and
 tabs, with Irvine selected by default. Pair the office name with its hours,
 primary phone, email and a quote button addressed to that office. Link the
 name to its Contact section. Scope office IDs to the host section and keep
 its URL intact when switching cities. For the Email application method,
 use the selected office's evaluation phone and an application email action.
+In the homepage Our Offices section, let the map and tabs fill half the
+desktop layout up to 600px. Enlarge the contact details and quote button
+alongside them. Keep the compact sizes on phones and in the Email guide.
 On U.S. office pages, place one Google map beside the complete contact list
 and below it on phones. Beijing uses the same contact layout without a map.
 

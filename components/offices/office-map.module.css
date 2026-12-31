@@ -173,6 +173,17 @@
 .layout[data-variant="compact"] .plot { width: min(100%, 390px); }
 .layout[data-variant="compact"] .details { align-self: center; margin: 0; padding: 0; }
 .layout[data-variant="compact"] .dock, .layout[data-variant="compact"] .fallback { max-width: 460px; }
+@container home-offices (min-width: 880px) {
+  .layout[data-variant="compact"] { grid-template-columns: 50% minmax(0, 1fr); }
+  .layout[data-variant="compact"] .plot { width: min(100%, 600px); }
+  .layout[data-variant="compact"] :is(.dock, .fallback) { max-width: 600px; }
+  .dock [role=tablist], .fallback { min-height: 72px; }
+  .dock [role=tab], .fallback { font-size: clamp(13px, 1.2cqw, 14px); }
+  .dock:lang(zh) [role=tab], .fallback:lang(zh) { font-size: 16px; }
+  .dock [role=tab] > span:first-child { width: 23px; height: 23px; }
+  .dock [role=tab] > span:last-child { line-height: 1.35; }
+  .note { font-size: 14px; }
+}
 @container (min-width: 641px) and (max-width: 760px) {
   .layout[data-variant="compact"] .dock [role=tab] { font-size: 11px; }
 }

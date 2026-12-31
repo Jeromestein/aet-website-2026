@@ -251,6 +251,9 @@ preserves migration history and acceptance evidence.
 - [x] Reuse the compact selector above the About photo archive. Check the
   original photo links and localized office links. Verify single-office
   contact details on all four pages, with maps only for Miami, Boston and Irvine.
+- [x] Check the quote map between the homepage FAQ and reviews in all three
+  languages at desktop and phone sizes. Verify independent Email and quote selections,
+  Boston phone numbers, map and review anchors, and narrow-screen call clearance.
 - [x] Verify the floating phone link locally in all three languages.
   Check the dial target without placing a call, keyboard focus, mobile menus,
   application summary, simulated Status guide, page controls and footer links.

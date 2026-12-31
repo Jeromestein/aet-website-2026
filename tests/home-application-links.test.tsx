@@ -2,6 +2,8 @@ import { createTranslator, NextIntlClientProvider } from 'next-intl';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, it, vi } from 'vitest';
 import { getOffice, phoneHref } from '@/lib/contact';
+import { contactContent } from '@/lib/contact-content';
+import { officeContent } from '@/lib/office-content';
 import { regions } from '@/components/offices/office-map-data';
 import methods from '@/content/application-methods.json';
 import { formatMoney } from '@/lib/pricing-format';
@@ -37,6 +39,31 @@ it.each(['en', 'zh', 'es'] as const)('links each evaluation row to its localized
     prefix + '/evaluation#course-by-course',
     prefix + '/expert-opinion-letters',
   ]);
+});
+
+it.each(['en', 'zh', 'es'] as const)('keeps the quote map between FAQ and reviews separate from email applications in %s', async locale => {
+  const messages = { en, zh, es }[locale];
+  translations.mockResolvedValue(createTranslator({ locale, messages }));
+  const page = await Home({ params: Promise.resolve({ locale }) });
+  const html = renderToStaticMarkup(
+    <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">{page}</NextIntlClientProvider>,
+  );
+  const sections = [...html.matchAll(/<section\b[^>]* id="([^"]+)"/g)].map(match => match[1]);
+  expect(sections.slice(-3)).toEqual(['questions', 'offices', 'stories']);
+  const map = html.split('id="offices"')[1].split('</section>')[0];
+  expect(map).toContain(contactContent[locale].sections.offices);
+  expect(map).toContain('data-variant="compact"');
+  expect(map).not.toContain('<iframe');
+  const prefix = locale === 'en' ? '' : '/' + locale;
+  for (const { id } of regions) {
+    expect(html.split(`id="process-office-${id}"`)).toHaveLength(2);
+    expect(map).toContain(`href="#offices-${id}"`);
+    const card = map.split(`id="offices-${id}"`)[1].split('</article>')[0];
+    const office = getOffice(id);
+    expect(card).toContain(`href="${prefix}/contact#${id}"`);
+    expect(card).toContain(phoneHref(office.phones[0]));
+    expect(card).toContain(`mailto:${office.emails[0]}?subject=${encodeURIComponent(officeContent[locale].quote)}`);
+  }
 });
 
 it.each(['en', 'zh', 'es'] as const)('keeps navigation, hero and FAQ Apply links in sync with the form in %s', async locale => {
@@ -85,8 +112,9 @@ it.each(['en', 'zh', 'es'] as const)('keeps navigation, hero and FAQ Apply links
     expect(contactButtons.map(([, href]) => href)).toEqual([contact, contact]);
     expect(faq).toContain(messages.home.contact);
     expect(faq).toContain('data-contact-action="message"');
-    const emailButtons = regions.map(({ id }) =>
-      `mailto:${getOffice(id).emails[0]}?subject=${encodeURIComponent(methods[locale].subject)}`);
+    const emailButtons = regions.flatMap(({ id }) =>
+      [methods[locale].subject, officeContent[locale].quote].map(subject =>
+        `mailto:${getOffice(id).emails[0]}?subject=${encodeURIComponent(subject)}`));
     expect(glassLinks.map(([, href]) => href).sort()).toEqual(
       [...Array(8).fill(formal), ...emailButtons, pre, contact, contact, phoneHref(getOffice('la').phones[0])].sort(),
     );

@@ -165,10 +165,12 @@ export function ProcessStory({ applicationHref, id = "process", variant = "home"
   const [active, setActive] = useState(0);
   const [enhanced, setEnhanced] = useState(false);
   useEffect(() => {
-    if (!ready || !root.current) return;
+    const { hash } = window.location;
+    if (!ready || !root.current || !hash) return;
     // The enhanced guide changes the height above later sections on initial load.
-    const target = window.location.hash === `#${id}` ? root.current
-      : variant === "embedded" ? root.current.closest("main")?.querySelector("section:target, details:target, #blog:target, #shipping:target") : null;
+    const target = hash === `#${id}` ? root.current
+      : variant === "embedded" ? root.current.closest("main")?.querySelector("section:target, details:target, #blog:target, #shipping:target")
+      : document.getElementById(hash.slice(1))?.closest("#offices");
     if (!target) return;
     const frame = requestAnimationFrame(() => target.scrollIntoView({ behavior: "instant" }));
     return () => cancelAnimationFrame(frame);

@@ -304,6 +304,12 @@ h2, .faq-section h2 { font-size: clamp(2.15rem, 4.3vw, 4.5rem); line-height: 1.1
 .faq-section .eyebrow { font-size: .75rem; }
 .faq-application { display: grid; justify-items: start; gap: 16px; }
 .faq-application p { margin: 0; }
+.section.home-offices { container: home-offices / inline-size; padding-top: 0; }
+.home-offices .eyebrow { text-transform: uppercase; }
+@media (min-width: 960px) {
+  .section.home-offices { padding-bottom: 72px; }
+  .home-offices .section-heading { margin-bottom: 32px; }
+}
 .closing { padding: 96px 48px; }
 .closing h2 { font-size: clamp(2.8rem, 5.1vw, 5.35rem); line-height: 1.1; }
 .closing p { font-size: 1.125rem; }
