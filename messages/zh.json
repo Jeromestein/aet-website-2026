@@ -3,6 +3,23 @@
     "identity": "AET 智能助手",
     "close": "关闭对话",
     "hello": "你好，想了解什么？",
+    "tools": {
+      "label": "学历评估工具",
+      "chat": "对话",
+      "fees": "费用估算",
+      "compare": "服务对比",
+      "documents": "材料清单",
+      "document": "逐份文件",
+      "course": "逐门课程",
+      "count": "学历数量",
+      "less": "减少一项学历",
+      "more": "增加一项学历",
+      "scope": "仅估算评估服务费（美元），不含报告、邮寄、翻译及支付手续费。",
+      "documentDetail": "美国学位等效结果",
+      "courseDetail": "另含课程、学分与 GPA",
+      "estimate": "估算所选服务费用",
+      "empty": "未找到国家或地区"
+    },
     "topics": {
       "evaluation": "学历评估",
       "translation": "认证翻译",

@@ -112,6 +112,28 @@ html:has(.panel[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .head { flex: none; padding-left: 6px; gap: 10px; color: var(--muted); font-size: .79rem; }
 .head .wordmark { width: 50px; color: var(--ink); }
 .head button { margin: 0 -5px 0 auto; }
+.panel[data-tool] { --limit: calc(var(--view) * .84); }
+.toolTabs[data-glass-host] {
+  flex: none;
+  display: flex;
+  margin: 4px 2px 9px;
+  gap: 2px;
+  overflow: clip;
+  overflow-clip-margin: 5px;
+}
+.toolTabs [role=radio] {
+  flex: 1 0 auto;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  padding-inline: 6px;
+  font-size: .84rem;
+  color: #4b6377;
+}
+.toolTabs [role=radio]:is(:hover,:focus-visible) { color: var(--ink); }
+.toolTabs [role=radio][aria-checked=true] { color: white; }
+.toolTabs[data-glass-traveling] [role=radio] { color: #4b6377; }
+.toolLens { background-color: var(--action-blue); }
 
 .thread {
   min-height: 0;
@@ -123,6 +145,7 @@ html:has(.panel[open]) { overflow: hidden; scrollbar-gutter: stable; }
   transition: height .21s cubic-bezier(.22,1,.36,1);
 }
 .content { padding: 7px 6px 6px; }
+.content [role=log] + section { margin-top: 12px; }
 .content h2 { margin: 0; font-size: 1.36rem; font-weight: 600; line-height: 1.4; letter-spacing: -.025em; }
 .topics { flex-wrap: wrap; gap: 8px; margin-top: 12px; animation: appear .18s ease-out; }
 .topics button {
@@ -264,7 +287,12 @@ html:has(.panel[open]) { overflow: hidden; scrollbar-gutter: stable; }
 @media (max-width: 440px) {
   .topics:not(:lang(zh)) svg { display: none; }
 }
+@media (max-width: 535px) {
+  .toolTabs [role=radio] { font-size: .79rem; padding-inline: 2px; gap: 0; }
+  .toolTabs [role=radio] svg { display: none; }
+}
 @media (max-width: 380px) {
+  .toolTabs [role=radio] { font-size: .74rem; }
   .sheet { padding-inline: 10px; }
   .topics button { padding-inline: 6px; font-size: .75rem; }
   .field input::placeholder { font-size: .78rem; }
@@ -272,10 +300,14 @@ html:has(.panel[open]) { overflow: hidden; scrollbar-gutter: stable; }
 @media (max-width: 335px) {
   .topics svg { display: none; }
 }
+@media (max-height: 640px) {
+  .panel[data-tool] { --limit: var(--view); }
+}
 /* The software keyboard can shrink the visual viewport without changing media queries. */
 .panel[data-compact] { --bottom-gap: 6px; }
 .panel[data-compact] .sheet { padding-block: 2px 6px; }
-.panel[data-compact="short"] .sheet { overflow-y: auto; overscroll-behavior: contain; }
+.panel[data-compact] .toolTabs { margin-block: 0; }
+.panel[data-compact="short"] .sheet { overflow: hidden auto; overscroll-behavior: contain; }
 .panel[data-compact] .thread { min-height: 64px; }
 .panel[data-compact] .note { margin-top: 4px; }
 .panel[data-compact] .contacts { margin-block: 0 3px; }

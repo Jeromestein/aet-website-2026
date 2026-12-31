@@ -742,6 +742,9 @@ These checks do not activate hosted Production.
   replies, scroll position and keyboard focus on return to the launcher.
 - [x] Reuse the shared glass input, topic, send and contact buttons. Verify office
   link highlights on hover and keyboard focus across desktop and mobile layouts.
+- [x] Verify the [fee calculator, report comparison and country checklist](archive/ask-ava-2026-12-31.md#interactive-evaluation-tools)
+  locally, both from the tool switcher and from validated answers. Check
+  localized layouts, report selection, progress and clearing on close.
 - [x] Ground service recommendations in the website's report guide, application
   copy and shared rates. Check localized formal and pre-evaluation links, topic
   changes and fallback when online applications are closed.

@@ -1,12 +1,16 @@
 "use client";
 
-import { ArrowUp, Clock3, GraduationCap, Languages, Mail, Phone } from "lucide-react";
+import { ArrowUp, Calculator, Clock3, Columns2, GraduationCap, Languages, ListChecks, Mail, MessageCircle, Phone } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { lines, maxQuestion, maxTurns, type ApplicationAction, type Turn } from "@/lib/ava";
+import { avaTools, lines, maxQuestion, maxTurns, type ApplicationAction, type AvaView, type Turn } from "@/lib/ava";
+import type { AvaWidget } from "@/lib/ava-reply";
+import type { ToolOptions } from "@/lib/ava-evaluation";
 import { GlassButton, GlassCloseButton } from "./liquid-glass/glass-button";
 import { GlassCard } from "./liquid-glass/glass-card";
+import { GlassTabs } from "./liquid-glass/glass-tabs";
 import { ContactButton } from "./ui/contact-us-link";
 import { FormInput } from "./ui/form-input";
 import { ApplyNowLink } from "./ui/home-action";
@@ -15,6 +19,11 @@ import s from "./ava.module.css";
 
 export type AvaOffice = { phone: string; href: string; label: string; email: string };
 type Props = { office: AvaOffice };
+const AvaTools = dynamic(() => import("./ava-tools"), {
+  loading: () => <span className={s.waiting} aria-hidden="true" />,
+});
+const viewIcons = { chat: MessageCircle, fees: Calculator, compare: Columns2, documents: ListChecks };
+const views = ["chat", ...avaTools] as const;
 const topics = [
   { key: "evaluation", Icon: GraduationCap },
   { key: "translation", Icon: Languages },
@@ -60,12 +69,19 @@ function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; 
   const controller = useRef<AbortController | null>(null);
   const motion = useRef<Animation[]>([]);
   const followLatest = useRef(true);
+  const manualView = useRef(false);
   const scrollPosition = useRef(0);
   const composing = useRef(false);
   const [phase, setPhase] = useState<"opening" | "open" | "closing">("opening");
   const [draft, setDraft] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [action, setAction] = useState<ApplicationAction | null>(null);
+  const [view, setView] = useState<AvaView>("chat");
+  const [replyTool, setReplyTool] = useState<AvaWidget["tool"] | null>(null);
+  const visibleTurns = view === "chat" ? turns : view === replyTool ? turns.slice(-1) : [];
+  const [options, setOptions] = useState<ToolOptions>({
+    report: null, qualifications: null, speed: null, country: null, checked: {},
+  });
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const finished = failed || (turns.length >= maxTurns && !pending);
@@ -99,7 +115,8 @@ function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; 
     const resize = new ResizeObserver(() => {
       thread.style.height = content.scrollHeight + "px";
       const selection = window.getSelection();
-      if (followLatest.current && !(selection && !selection.isCollapsed && thread.contains(selection.anchorNode))) {
+      if (!panel.hasAttribute("data-tool") && followLatest.current &&
+          !(selection && !selection.isCollapsed && thread.contains(selection.anchorNode))) {
         thread.scrollTop = thread.scrollHeight;
         scrollPosition.current = thread.scrollTop;
       }
@@ -148,13 +165,22 @@ function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; 
     if (finished) call.current?.focus({ preventScroll: true });
   }, [finished]);
 
+  useLayoutEffect(() => {
+    const thread = log.current!;
+    thread.scrollTop = view === "chat" ? thread.scrollHeight : 0;
+    scrollPosition.current = thread.scrollTop;
+  }, [view]);
+
   async function send(text: string) {
     const question = text.trim();
     if (!question || composing.current || controller.current || finished || phase === "closing") return;
     const request = controller.current = new AbortController();
     followLatest.current = true;
+    manualView.current = false;
     setDraft("");
     setPending(true);
+    setView("chat");
+    setReplyTool(null);
     setAction(null);
     setTurns([...turns, { question, answer: "" }]);
     if (matchMedia("(pointer: fine)").matches) input.current?.focus({ preventScroll: true });
@@ -172,9 +198,24 @@ function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; 
         if (typeof delta !== "string") {
           if (!answer.trim()) break;
           if (delta === null) return;
-          if (delta?.application !== "evaluation" && delta?.application !== "pre-evaluation") break;
-          if (typeof delta.href !== "string") break;
-          setAction(delta);
+          if (delta.widget && !avaTools.includes(delta.widget.tool)) break;
+          if (delta.application) {
+            if (delta.application !== "evaluation" && delta.application !== "pre-evaluation") break;
+            if (typeof delta.href !== "string") break;
+            setAction({ application: delta.application, href: delta.href });
+          } else if (!delta.widget) break;
+          if (delta.widget && !manualView.current) {
+            const { tool, report, qualifications, speed, country }: AvaWidget = delta.widget;
+            setOptions(previous => ({
+              report: report ?? previous.report,
+              qualifications: qualifications ?? previous.qualifications,
+              speed: speed ?? (report && report !== previous.report ? null : previous.speed),
+              country: country ?? previous.country,
+              checked: country && country !== previous.country ? {} : previous.checked,
+            }));
+            setReplyTool(tool);
+            setView(tool);
+          }
           return;
         }
         answer += delta;
@@ -201,7 +242,7 @@ function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; 
 
   return (
     <dialog ref={dialog} className={s.panel} aria-labelledby="ava-title ava-identity" data-clarity-mask="true"
-      data-glass-dialog="" data-glass-isolate="" data-glass-skip="" data-phase={phase}
+      data-glass-dialog="" data-glass-isolate="" data-glass-skip="" data-phase={phase} data-tool={view !== "chat" || undefined}
       onCancel={event => { event.preventDefault(); close(); }} onClick={event => {
         if (event.target !== event.currentTarget) return;
         const { top, left, bottom, right } = event.currentTarget.getBoundingClientRect();
@@ -215,6 +256,16 @@ function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; 
           <span id="ava-identity">{t("identity")}</span>
           <GlassCloseButton aria-label={t("close")} onClick={close} />
         </div>
+        <GlassTabs<AvaView> aria-label={t("tools.label")} surface="hybrid" className={s.toolTabs}
+          highlightClassName={s.toolLens} value={view} onValueChange={next => {
+            manualView.current = true;
+            followLatest.current = true;
+            setView(next);
+          }}
+          options={views.map(value => {
+            const Icon = viewIcons[value];
+            return { value, label: t(`tools.${value}`), icon: <Icon aria-hidden="true" size={16} /> };
+          })} />
         <div className={s.thread} ref={log} onScroll={({ currentTarget: thread }) => {
           // A queued scroll event can arrive after the next chunk changed the height.
           if (thread.scrollHeight - thread.scrollTop - thread.clientHeight <= 4) followLatest.current = true;
@@ -222,23 +273,26 @@ function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; 
           scrollPosition.current = thread.scrollTop;
         }}>
           <div className={s.content}>
-            {turns.length === 0 ? <>
+            {turns.length === 0 && view === "chat" && <>
               <h2>{t("hello")}</h2>
               {!draft.trim() && <div className={s.topics}>
                 {topics.map(({ key, Icon }) => <GlassButton key={key} size="md" pull={false} onClick={() => send(t(key))}>
                   <Icon size={17} aria-hidden="true" />{t(`topics.${key}`)}
                 </GlassButton>)}
               </div>}
-            </> : <div role="log" aria-label={t("identity")} aria-busy={pending}>
-              {turns.map(({ question, answer }, index) => <div className={s.turn} key={index}>
-                <p className={s.question} dir="auto">{question}</p>
+            </>}
+            {visibleTurns.length > 0 && <div role="log" aria-label={t("identity")} aria-busy={pending}>
+              {visibleTurns.map(({ question, answer }, index) => <div className={s.turn} key={index}>
+                {view === "chat" && <p className={s.question} dir="auto">{question}</p>}
                 {answer.trim() ? <p dir="auto">{answer}</p> :
                   <span className={s.waiting} aria-hidden="true" />}
               </div>)}
-              {action && <ApplyNowLink className={s.apply} href={action.href}
-                label={action.application === "evaluation" ? home("hero.apply") : home("preEvaluation.action")} />}
               {failed && draft.trim() && <p className={s.unsent}><strong>{t("unsent")}</strong> <bdi>{draft}</bdi></p>}
             </div>}
+            {view !== "chat" && <AvaTools view={view} options={options} onChange={setOptions} onView={setView} />}
+            {action && (view === "chat" || action.application === "evaluation") &&
+              <ApplyNowLink className={s.apply} href={action.href}
+                label={action.application === "evaluation" ? home("hero.apply") : home("preEvaluation.action")} />}
           </div>
         </div>
         <span className="sr-only" role="status">{waiting ? t("waiting") : ""}</span>

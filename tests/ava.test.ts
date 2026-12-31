@@ -4,6 +4,7 @@ import { avaEnabled } from '@/lib/ava-config';
 import { courseEvaluation, certifiedTranslation, pricingPolicy } from '@/lib/pricing';
 import { serviceKnowledge } from '@/lib/ava-knowledge';
 import { applicationLinks, output } from '@/lib/ava-reply';
+import { evaluationPreview } from '@/lib/ava-evaluation';
 import { TOTAL_CENTS } from '@/lib/preeval/domain';
 import { evaluationApplication, home } from '@/messages/en.json';
 
@@ -58,7 +59,7 @@ it('rejects cross-site posts, extra roles, oversized inputs and a fourth round b
 });
 
 it('directs callback requests to the office buttons without collecting details on the first turn', async () => {
-  provider.mockResolvedValueOnce(providerReply(['{"answer":"请直接致电。","application":"none"}']));
+  provider.mockResolvedValueOnce(providerReply(['{"answer":"请直接致电。","application":"none","widget":null}']));
   await (await ask({ ...inquiry, question: '我可以留下电话或邮箱，让工作人员联系我吗？' })).text();
   const { instructions } = JSON.parse(provider.mock.calls[0][1].body);
   expect(instructions).toContain('Turn 1 of 3');
@@ -70,7 +71,7 @@ it('directs callback requests to the office buttons without collecting details o
 it('streams only visible text, including split UTF-8, and requests a final handoff without storing responses', async () => {
   const bytes = new TextEncoder().encode([
     'event: response.created', 'data: {"type":"response.created","id":"private"}', '',
-    delta('{"answer":"你好","application":"none"}'), '',
+    delta('{"answer":"你好","application":"none","widget":null}'), '',
     'data: {"type":"response.completed"}', '',
   ].join('\r\n'));
   provider.mockResolvedValue(new Response(new ReadableStream({
@@ -133,7 +134,7 @@ it.each([
   vi.stubEnv('VERCEL_ENV', undefined);
   vi.stubEnv('APPLICATIONS_ENABLED', undefined);
   const answer = 'See "AET" below.\n申请 ✅';
-  const json = JSON.stringify({ answer, application }).replace('✅', '\\u2705');
+  const json = JSON.stringify({ answer, application, widget: null }).replace('✅', '\\u2705');
   provider.mockResolvedValueOnce(providerReply([...json]));
   const response = await ask({ ...inquiry, locale, question: 'AET online' });
   const chunks = (await response.text()).trim().split('\n').map(line => JSON.parse(line));
@@ -150,21 +151,47 @@ it('keeps hosted cutover separate from availability and suppresses unavailable a
   expect(applicationLinks('zh')?.evaluation).toBe('https://app.americantranslationservice.com/credential-evaluation-application');
   vi.stubEnv('PUBLIC_EVALUATION_LINKS_ENABLED', 'true');
   expect(applicationLinks('zh')).toBeNull();
-  provider.mockResolvedValueOnce(providerReply(['{"answer":"Contact AET","application":"evaluation"}']));
+  provider.mockResolvedValueOnce(providerReply(['{"answer":"Contact AET","application":"evaluation","widget":null}']));
   expect(await (await ask()).text()).toBe('"Contact AET"\nnull\n');
   expect(JSON.parse(provider.mock.calls[0][1].body).instructions).toContain('Online applications are unavailable');
 });
 
+const fees = { tool: 'fees', report: 'course', qualifications: 2, speed: '3d', country: null } as const;
+const links = { evaluation: '/formal', 'pre-evaluation': '/preliminary' };
+
 it.each([
-  ['{"answer":"ok","application":"evaluation"}', 'incomplete'],
-  ['{"answer":"ok","application":"https://untrusted.invalid/"}', 'completed'],
-  ['{"answer":"ok","application":"evaluation","href":"https://untrusted.invalid/"}', 'completed'],
-  ['{"answer":"ok","application":"translation"}', 'completed'],
-  ['{"answer":"","application":"evaluation"}', 'completed'],
+  ['evaluation', fees, links, { application: 'evaluation', href: '/formal', widget: fees }],
+  ['none', { ...fees, tool: 'documents', country: 'CN' }, links, { widget: { ...fees, tool: 'documents', country: 'CN' } }],
+  ['none', { ...fees, tool: 'documents', country: 'unknown' }, links, { widget: { ...fees, tool: 'documents' } }],
+  ['evaluation', { ...fees, tool: 'compare' }, null, { widget: { ...fees, tool: 'compare' } }],
+  ['pre-evaluation', fees, links, { application: 'pre-evaluation', href: '/preliminary' }],
+] as const)('emits a validated tool only after a complete answer for %s', async (application, widget, available, terminal) => {
+  const json = JSON.stringify({ answer: 'ok', application, widget });
+  const frames = [];
+  for await (const frame of output(providerReply([...json]).body!, available)) frames.push(JSON.parse(frame));
+  expect(frames.pop()).toEqual(terminal);
+  expect(frames.join('')).toBe('ok');
+});
+
+it('uses application prices and preserves the turnaround across report types', () => {
+  expect(evaluationPreview({ report: null, qualifications: null, speed: null }).line.totalCents).toBe(10000);
+  expect(evaluationPreview(fees).line.totalCents).toBe(34000);
+  expect(evaluationPreview({ ...fees, report: 'document' }).line.totalCents).toBe(19000);
+  expect(evaluationPreview({ ...fees, speed: '5d' }).line.totalCents).toBe(27000);
+  expect(evaluationPreview({ ...fees, report: 'document', speed: '5d' }).rate.id).toBe('standard');
+});
+
+it.each([
+  [JSON.stringify({ answer: 'ok', application: 'evaluation', widget: fees }), 'incomplete'],
+  ...[{ price: 1 }, { html: '<a>' }, { qualifications: 0 }, { qualifications: 11 }, { tool: 'other' }, { speed: '1h' }]
+    .map(extra => [JSON.stringify({ answer: 'ok', application: 'none', widget: { ...fees, ...extra } }), 'completed']),
+  ['{"answer":"ok","application":"https://untrusted.invalid/","widget":null}', 'completed'],
+  ['{"answer":"ok","application":"evaluation","href":"https://untrusted.invalid/","widget":null}', 'completed'],
+  ['{"answer":"ok","application":"translation","widget":null}', 'completed'],
+  ['{"answer":"","application":"evaluation","widget":null}', 'completed'],
   ['{"answer":"ok","application":', 'completed'],
 ])('never confirms malformed or interrupted recommendations: %s', async (json, status) => {
   const frames: string[] = [];
-  const links = { evaluation: '/formal', 'pre-evaluation': '/preliminary' };
   for await (const frame of output(providerReply([json], status).body!, links)) frames.push(frame);
   expect(frames.every(frame => JSON.parse(frame) === 'ok')).toBe(true);
 });

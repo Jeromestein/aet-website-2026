@@ -35,7 +35,8 @@ const topics = [
   {
     match: /documents?|paperwork|transcripts?|diploma|upload|requisitos|material|材料|文件|成绩单|成績單|上传|上傳|毕业证|学位证/i,
     facts: 'For a formal report, prepare these for the official application, never for this chat: ' +
-      evaluationApplication.documentsNote + ' ' + evaluationApplication.translationNote,
+      evaluationApplication.documentsNote + ' ' + evaluationApplication.translationNote +
+      ' English translations apply only to non-English records. The interactive checklist uses the office rules by country of study. Defer details about translations and verification to that checklist.',
   },
   {
     match: /rfe|uscis|h[ -]?1b|immigra|inmigra|移民|补件|補件|补料|補料/i,

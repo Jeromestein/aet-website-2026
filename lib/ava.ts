@@ -1,9 +1,11 @@
 export const maxTurns = 3;
 export const maxQuestion = 500;
+export const avaTools = ['fees', 'compare', 'documents'] as const;
+export type AvaView = 'chat' | typeof avaTools[number];
 export type ApplicationAction = { application: 'evaluation' | 'pre-evaluation'; href: string };
 export type Turn = { question: string; answer: string };
 
-// Both server-sent events and our text-only JSON stream can split a line
+// Both server-sent events and our JSON stream can split a line
 // anywhere, including inside a multibyte character.
 export async function* lines(body: ReadableStream<Uint8Array>) {
   const reader = body.getReader();

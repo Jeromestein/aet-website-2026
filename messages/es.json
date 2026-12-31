@@ -3,6 +3,23 @@
     "identity": "Asistente de IA de AET",
     "close": "Cerrar chat",
     "hello": "¿En qué te ayudo?",
+    "tools": {
+      "label": "Herramientas de evaluación",
+      "chat": "Chat",
+      "fees": "Costos",
+      "compare": "Comparar",
+      "documents": "Requisitos",
+      "document": "Por documento",
+      "course": "Por curso",
+      "count": "Titulaciones",
+      "less": "Quitar una titulación",
+      "more": "Añadir una titulación",
+      "scope": "Solo la evaluación en USD. El informe, el envío, la traducción y el procesamiento del pago se cobran aparte.",
+      "documentDetail": "Equivalencia del título en EE. UU.",
+      "courseDetail": "También incluye cursos, créditos y GPA",
+      "estimate": "Calcular el costo",
+      "empty": "No se encontraron países"
+    },
     "topics": {
       "evaluation": "Evaluación",
       "translation": "Traducción",

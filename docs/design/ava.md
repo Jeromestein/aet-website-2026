@@ -19,6 +19,7 @@ the Ava branch. **Proposed** marks refinements to that baseline. The
 | Region | Welcome | Conversation | Office contact |
 | --- | --- | --- | --- |
 | Header | Ava, localized AI identity, plain close icon | Same position and hierarchy | Same controls |
+| Tool switcher | Chat, fees, comparison and checklist | Keep all four choices available | Tools still work after the last reply |
 | Reading area | One greeting and three topic buttons | Question, then Ava’s reply. Older turns stay above. | Last reply or a clear failure message, with earlier turns still readable |
 | Contact row | Phone and email links | Both links stay available, including during a request | One short invitation if needed |
 | Bottom action | Text field and round send button | Send merges into the field during a request | Two full buttons share the field’s former space |
@@ -87,6 +88,22 @@ flowchart TD
 | Welcome | One question with Evaluation, Translation and Turnaround shortcuts | A shortcut submits its localized full question once. The first accepted question replaces the greeting and topics. A fine pointer can start typing immediately. On touch, wait for a field tap before raising the keyboard. |
 | Close, Escape or outside click | The sheet returns to the launcher | Abort the request immediately, ignore late chunks and repeated closes, then clear all turns and drafts. Restore page scroll and focus to Ask Ava without moving the page. Reopen at Welcome. |
 | Route change or unmount | Panel and veil disappear | Cancel work and release the scroll lock. If the launcher has left the page, let the new page manage focus. |
+
+### Evaluation tools
+
+Use one [GlassTabs](../../components/liquid-glass/glass-tabs.tsx) track
+below the header. Keep labels visible and hide the icons first on narrow
+screens. Let the reading area grow within an 84% panel height limit, using
+the available height on short screens. Keep the input and contacts reachable.
+
+| Interaction | Behavior |
+| --- | --- |
+| Open a tool directly | Start at the controls. Preserve the draft and conversation. Local changes cost no turns. |
+| Receive a suggested tool | After validation, show the related answer above the controls. Keep a manual selection made during streaming. Chat holds the complete history. |
+| Compare reports | Align the two standard prices, times, coverage and typical uses under the report choices. Carry the selected report into the calculator. |
+| Estimate a fee | Use the application rates. Show the qualification count, processing time, arithmetic and excluded costs. Preserve an equivalent speed when available. |
+| Prepare documents | Use the country of study and report type. Keep translation conditions next to the item and show progress in text. Reset checks when the country changes. |
+| Close | Drop the session, including options and checks. Keep the checklist out of chat requests and application links. |
 
 ### Writing and reading
 
@@ -208,8 +225,7 @@ and a software keyboard. The launcher and sheet use different breakpoints.
   *cap*, never a forced sheet height. Available safe space wins. Below
   460 px keep at least 64 px for reading. Below 300 px let the whole sheet
   scroll so Close and contact actions remain reachable.
-- **Reading earlier turns.** The current resize handler follows the newest
-  text on every growth. **Proposed** — follow only while the visitor is at
+- **Reading earlier turns.** Follow the newest text only while the visitor is at
   the bottom. Pause on upward scroll or text selection. Resume on return to
   the bottom or on a new submission. Never pull the page behind the panel.
 - **Long labels and zoom.** Wrap topic buttons, office details and long

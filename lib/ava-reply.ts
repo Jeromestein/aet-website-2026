@@ -2,8 +2,9 @@ import 'server-only';
 import { z } from 'zod';
 import type { Locale } from '@/i18n/routing';
 import { applicationsEnabled } from './application-release';
+import { isCountryCode } from './legacy-application/countries';
 import { legacyEvaluationLinks, publicApplicationHref } from './public-application';
-import { lines, type ApplicationAction } from './ava';
+import { avaTools, lines, type ApplicationAction } from './ava';
 
 // Only the server resolves links. Neither visitors nor the model can supply a destination.
 export function applicationLinks(locale: Locale) {
@@ -14,9 +15,20 @@ export function applicationLinks(locale: Locale) {
   };
 }
 
+// The model can select a local tool and suggest inputs, never supply UI code or prices.
+const widget = z.strictObject({
+  tool: z.enum(avaTools),
+  report: z.enum(['document', 'course']).nullable(),
+  qualifications: z.number().int().min(1).max(10).nullable(),
+  speed: z.enum(['standard', '5d', '3d', '24h', 'sameDay']).nullable(),
+  country: z.string().nullable(),
+});
+export type AvaWidget = z.infer<typeof widget>;
+
 const reply = z.strictObject({
   answer: z.string(),
   application: z.enum(['none', 'evaluation', 'pre-evaluation']),
+  widget: widget.nullable(),
 });
 
 export const replyFormat = {
@@ -32,8 +44,7 @@ function visibleText(json: string) {
   return text.replace(/[\uD800-\uDBFF]$/, '');
 }
 
-// Text deltas are followed by one terminal line: a trusted application action
-// or null. An interrupted or malformed stream never confirms a turn.
+// Only the terminal frame can activate a tool or a server-resolved application link.
 export async function* output(body: ReadableStream<Uint8Array>, links: ReturnType<typeof applicationLinks>) {
   let json = '';
   let sent = '';
@@ -51,12 +62,15 @@ export async function* output(body: ReadableStream<Uint8Array>, links: ReturnTyp
           sent = answer;
         }
       } else if (event.type === 'response.completed') {
-        const { answer, application } = reply.parse(JSON.parse(json));
+        const { answer, application, widget } = reply.parse(JSON.parse(json));
         if (!answer.trim() || answer.length > 1600 || !answer.startsWith(sent)) return;
         if (answer !== sent) yield JSON.stringify(answer.slice(sent.length)) + '\n';
         const action: ApplicationAction | null = links && application !== 'none'
           ? { application, href: links[application] } : null;
-        yield JSON.stringify(action) + '\n';
+        if (widget && application !== 'pre-evaluation') {
+          if (widget.tool !== 'documents' || !isCountryCode(widget.country ?? '')) widget.country = null;
+          yield JSON.stringify({ ...action, widget }) + '\n';
+        } else yield JSON.stringify(action) + '\n';
         return;
       } else if (['response.failed', 'response.incomplete', 'response.refusal.delta', 'error'].includes(event.type)) return;
     }

@@ -3,6 +3,23 @@
     "identity": "AET AI Assistant",
     "close": "Close chat",
     "hello": "How can I help?",
+    "tools": {
+      "label": "Evaluation tools",
+      "chat": "Chat",
+      "fees": "Fees",
+      "compare": "Compare",
+      "documents": "Checklist",
+      "document": "Document-by-document",
+      "course": "Course-by-course",
+      "count": "Qualifications",
+      "less": "Remove a qualification",
+      "more": "Add a qualification",
+      "scope": "Evaluation fee in USD. Report, shipping, translation and payment fees are separate.",
+      "documentDetail": "U.S. degree equivalency",
+      "courseDetail": "Also includes courses, credits and GPA",
+      "estimate": "Estimate selected fee",
+      "empty": "No countries found"
+    },
     "topics": {
       "evaluation": "Evaluation",
       "translation": "Translation",
