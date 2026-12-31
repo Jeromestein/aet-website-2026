@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applicationCopy } from '../lib/application/copy';
-import { initialDraft, restoreDraft, selectService, serviceFromQuery, serviceOffices, validateStep } from '../lib/application/model';
+import { hasDraftAnswers, initialDraft, restoreDraft, selectService, serviceFromQuery, serviceOffices, validateStep } from '../lib/application/model';
 import { emptyEvaluationRequest, selectEvaluationService } from '../lib/application/evaluation';
 import { evaluationCopy } from '../lib/application/evaluation-copy';
 
@@ -68,12 +68,30 @@ describe('general application preview', () => {
     expect(restoreDraft(JSON.stringify({ version: 1, updatedAt: now, step: 2, data: { ...data, pronouns: 'ms' } }), now)).toMatchObject({ step: 1, data: { pronouns: 'ms', dateOfBirth: '', educations: data.educations } });
     expect(restoreDraft(JSON.stringify({ version: 1, updatedAt: now, step: 2, data: { ...data, pronouns: 'ms', dateOfBirth: '2000-02-29' } }), now)).toMatchObject({ step: 2, data: { pronouns: 'ms', dateOfBirth: '2000-02-29' } });
   });
+  it.each(['pre-evaluation', 'evaluation'] as const)('ignores %s presets and old service-only drafts', service => {
+    const preset = initialDraft(service);
+    for (const data of [preset, { ...preset, contactName: '  ', phone: ' ', email: '\t' }]) {
+      expect(hasDraftAnswers(data)).toBe(false);
+      expect(restoreDraft(JSON.stringify({ version: 1, updatedAt: Date.now(), step: 0, data }))).toBeNull();
+    }
+  });
+  it('keeps partial answers, including an office chosen before entering contact information', () => {
+    const preset = initialDraft('evaluation');
+    for (const changes of [
+      { contactName: 'A' }, { email: 'x@' }, { phone: '+1' }, { office: 'miami' },
+      { notes: 'Please call' }, { educations: [{ ...preset.educations[0], school: 'College' }] },
+    ]) {
+      const data = { ...preset, ...changes };
+      expect(hasDraftAnswers(data)).toBe(true);
+      expect(restoreDraft(JSON.stringify({ version: 1, updatedAt: Date.now(), step: 0, data }))?.data).toMatchObject(changes);
+    }
+  });
   it('restores only current, structurally valid drafts and checks earlier steps', () => {
     const now = Date.now();
     const stored = { version: 1, updatedAt: now, step: 2, data: contact() };
     expect(restoreDraft(JSON.stringify(stored), now)).toMatchObject({ step: 0, data: { service: '', office: '', contactName: stored.data.contactName, email: stored.data.email } });
     expect(restoreDraft(JSON.stringify({ ...stored, data: { ...contact(), office: 'bj' } }), now)).toMatchObject({ step: 0, data: { office: '', email: 'preview@example.com' } });
-    expect(restoreDraft(JSON.stringify({ ...stored, data: initialDraft() }), now)?.step).toBe(0);
+    expect(restoreDraft(JSON.stringify({ ...stored, data: initialDraft() }), now)).toBeNull();
     expect(restoreDraft(JSON.stringify({ ...stored, updatedAt: now - 86400001 }), now)).toBeNull();
     expect(restoreDraft(JSON.stringify({ ...stored, step: 3 }), now)).toBeNull();
     expect(restoreDraft('{broken', now)).toBeNull();

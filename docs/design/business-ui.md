@@ -121,11 +121,15 @@ service introduction on the official homepage. Reserve glass surfaces for contro
 
 ### Drafts and submission feedback
 
-Keep a service/office summary and tab-scoped draft for up to 24 hours. Restore
-older answers while requesting missing required fields, including the formal
-birth date and processing tier. Remove
-retired options; conflicting document/course choices require reselection without
-discarding contact or education answers.
+Keep the service and office summary visible. Start a tab-scoped draft when
+the applicant selects an office or enters an answer beyond the service choice.
+Show a quiet inline save status with the 24-hour limit in a popover. Confirm
+before clearing a draft and briefly announce a successful restore.
+
+Restore older answers while requesting missing required fields, including the
+formal birth date and processing tier. Remove retired options and require
+reselection for conflicting document/course choices while retaining contact
+and education answers.
 
 The final submit action starts as dark glass with a separate paper-plane droplet. Merge the droplet and spin while saving. On confirmation, tint the button green, draw a check and reveal the receipt with a centered Liquid Glass Sweep from the submit button. Reduced motion and unsupported browsers go directly to the result.
 

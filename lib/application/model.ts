@@ -91,6 +91,15 @@ export function validateStep(data: ApplicationDraft, step: number): FormErrors {
 }
 
 export const DRAFT_KEY = 'aet-general-application-preview-v1';
+// A service can come from the URL. Only keep drafts with answers beyond that preset.
+export function hasDraftAnswers(data: ApplicationDraft) {
+  const { service: _service, educations, evaluationRequest, evaluationDelivery, ...fields } = data;
+  return Object.values(fields).some(value => typeof value === 'string' ? value.trim() : value)
+    || educations.some(entry => Object.values(entry).some(value => value.trim()))
+    || evaluationRequest.translation || Object.values(evaluationRequest.services).some(choice => choice.selected)
+    || evaluationDelivery.report === 'paper' || Object.values(evaluationDelivery.address).some(value => value.trim());
+}
+
 const storedDraft = z.object({ version: z.literal(1), updatedAt: z.number(), step: z.number().int().min(0).max(2), data: dataSchema });
 export function restoreDraft(raw: string, now = Date.now()) {
   try {
@@ -103,9 +112,10 @@ export function restoreDraft(raw: string, now = Date.now()) {
       saved.data.evaluationRequest.services = emptyEvaluationRequest().services;
     }
     if (saved.data.service === 'translation') {
-      return { ...saved, step: 0, data: { ...saved.data, service: '' as const, office: '' } };
-    }
-    if (saved.data.service) saved.data = selectService(saved.data, saved.data.service);
+      saved.data = { ...saved.data, service: '', office: '' };
+      saved.step = 0;
+    } else if (saved.data.service) saved.data = selectService(saved.data, saved.data.service);
+    if (!hasDraftAnswers(saved.data)) return null;
     // Never restore a later step past invalid or incomplete answers.
     for (let step = 0; step < Math.min(saved.step, 2); step++) {
       if (Object.keys(validateStep(saved.data, step)).length) return { ...saved, step };

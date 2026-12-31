@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import receiptLayout from './receipt-actions.module.css';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, CircleHelp, ClipboardCheck, FileCheck2, GraduationCap, Info, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CircleHelp, ClipboardCheck, FileCheck2, GraduationCap, Info, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { applicationCopy } from '@/lib/application/copy';
 import { evaluationPurposeLabel, evaluationPurposeOptions } from '@/lib/application/purpose';
 import { evaluationCopy } from '@/lib/application/evaluation-copy';
@@ -16,7 +16,7 @@ import { ApplicationReviewTemplate } from './review-template';
 import { ReportDeliveryFields, DeliveryReview } from './report-delivery';
 import { deliveryCopy } from '@/lib/application/delivery-copy';
 import type { ReportDelivery } from '@/lib/application/delivery';
-import { DRAFT_KEY, emptyEducation, initialDraft, pronounIds, restoreDraft, selectService, selectableServices, serviceOffices, validateStep, type ApplicationDraft, type EducationDraft, type ServiceId } from '@/lib/application/model';
+import { DRAFT_KEY, emptyEducation, hasDraftAnswers, initialDraft, pronounIds, restoreDraft, selectService, selectableServices, serviceOffices, validateStep, type ApplicationDraft, type EducationDraft, type ServiceId } from '@/lib/application/model';
 import { countryLabel, countryOptions } from '@/lib/legacy-application/countries';
 import type { Locale } from '@/i18n/routing';
 import { getOffice, phoneHref } from '@/lib/contact';
@@ -27,6 +27,7 @@ import { ContactButton } from '@/components/ui/contact-us-link';
 import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass/glass-button-group';
 import { GlassNotices } from '@/components/liquid-glass/glass-notices';
 import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog';
+import { GlassPopover, GlassPopoverCloseIcon, GlassPopoverContent, GlassPopoverTrigger } from '@/components/liquid-glass/glass-popover';
 import { sidebarCardTint } from '@/components/ui/glass-presets';
 import { useCompactLayout } from '@/components/ui/use-compact-layout';
 import { GlassCard } from '@/components/liquid-glass/glass-card';
@@ -86,7 +87,7 @@ export function GeneralApplication({ locale, initialService, production = false 
   }, [step]);
   const compact = useCompactLayout();
   const [ready, setReady] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [draftStatus, setDraftStatus] = useState<'empty' | 'saved' | 'unavailable'>('empty');
   const [restored, setRestored] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const errors = showErrors ? validateStep(data, step) : {};
@@ -119,8 +120,9 @@ export function GeneralApplication({ locale, initialService, production = false 
       const draft = restoreDraft(sessionStorage.getItem(DRAFT_KEY) || '');
       if (draft) {
         const changed = initialService && initialService !== draft.data.service;
-        setData(changed ? selectService(draft.data, initialService) : draft.data);
-        setStep(changed ? 0 : draft.step); setRestored(true);
+        const answers = changed ? selectService(draft.data, initialService) : draft.data;
+        setData(answers);
+        setStep(changed ? 0 : draft.step); setRestored(hasDraftAnswers(answers));
       }
       const service = initialService || draft?.data.service;
       if (service === 'evaluation' || service === 'pre-evaluation') {
@@ -131,13 +133,23 @@ export function GeneralApplication({ locale, initialService, production = false 
     setReady(true);
   }, [initialService]);
   useEffect(() => {
+    if (!restored) return;
+    const timer = window.setTimeout(() => setRestored(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [restored]);
+
+  useEffect(() => {
     if (!ready || submitted) return;
+    if (!hasDraftAnswers(data)) {
+      setDraftStatus('empty');
+      setRestored(false);
+      try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* Storage may be disabled. */ }
+      return;
+    }
     try {
-      if (!data.contactName && !data.email && !data.phone && !data.service) {
-        sessionStorage.removeItem(DRAFT_KEY); setSaved(false); return;
-      }
-      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ version: 1, updatedAt: Date.now(), data, step })); setSaved(true);
-    } catch { setSaved(false); }
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ version: 1, updatedAt: Date.now(), data, step }));
+      setDraftStatus('saved');
+    } catch { setDraftStatus('unavailable'); }
   }, [data, step, ready, submitted]);
 
   function update(key: keyof ApplicationDraft, value: string) {
@@ -300,6 +312,7 @@ export function GeneralApplication({ locale, initialService, production = false 
     </nav>
     <div className={s.layout}>
       <form className={s.entryForm} noValidate onSubmit={event => { event.preventDefault(); if (step < 2) navigate(step + 1); else void submitApplication(event.currentTarget); }}>
+        {restored && <p className={s.restored} role="status"><RotateCcw size={14} aria-hidden="true" />{c.restored}</p>}
         {step === 1 ? (
           <h2 className={s.stepFocus} ref={heading} tabIndex={-1}>{c.step1}</h2>
         ) : <div className={s.formHeading}>
@@ -309,7 +322,6 @@ export function GeneralApplication({ locale, initialService, production = false 
         <fieldset className={s.fields} disabled={!ready || submitting}>
           <legend className={s.srOnly}>{labels[step]}</legend>
           {Object.keys(errors).length > 0 && <div ref={errorBox} tabIndex={-1} className={s.errorBox} role="alert">{c.errorIntro}</div>}
-          {restored && <p className={s.restored} role="status"><RotateCcw size={15} aria-hidden="true" />{c.restored}</p>}
           {step === 0 && <>
             <section className={s.section} aria-labelledby="contact-title"><h3 id="contact-title">{c.contactHeading}</h3>
               {input('contactName', c.contactName, { requiredMark: true, placeholder: c.contactPlaceholder, autoComplete: 'organization' })}
@@ -492,14 +504,26 @@ export function GeneralApplication({ locale, initialService, production = false 
           />}
         </div>
         {step === 2 && <p className={s.submissionNote} id="submission-note">{data.service==='evaluation'?ic.note:data.service==='pre-evaluation'?c.uploadLater:c.notConnected}</p>}{submitError&&<p className={s.errorBox} role="alert">{submitError}</p>}
-        <div className={s.draftBar}>
-          <span><Save size={14} aria-hidden="true" />{saved ? c.saved : c.notSaved}</span>
+        {draftStatus !== 'empty' && <div className={s.draftActions}>
+          {draftStatus === 'saved' ? (
+            <GlassPopover tempo="quick">
+              <GlassPopoverTrigger type="button" className={s.draftStatus} disabled={submitting}>
+                <Check size={16} aria-hidden="true" />{c.saved}
+              </GlassPopoverTrigger>
+              <GlassPopoverContent over="edge" align="start" side="top" className={s.draftPopover} aria-label={c.saved}>
+                <div className={s.draftDetails}>
+                  <p>{c.draftDetails}</p>
+                  <GlassPopoverCloseIcon label={c.closeNotice} />
+                </div>
+              </GlassPopoverContent>
+            </GlassPopover>
+          ) : (
+            <span className={s.draftWarning} role="status"><Info size={15} aria-hidden="true" />{c.notSaved}</span>
+          )}
           <GlassDialog alert>
-            <GlassButtonGroup size="lg" material="tinted" className={s.startOver} aria-label={c.clear}>
-              <GlassDialogTrigger asChild disabled={!ready || submitting}>
-                <GlassButtonGroupItem reveal={c.clear}><RotateCcw aria-hidden="true" /></GlassButtonGroupItem>
-              </GlassDialogTrigger>
-            </GlassButtonGroup>
+            <GlassDialogTrigger asChild disabled={!ready || submitting}>
+              <button type="button" className={s.startOver}><RotateCcw size={15} aria-hidden="true" />{c.clear}</button>
+            </GlassDialogTrigger>
             <GlassDialogContent initialFocus="[data-keep-editing]">
               <GlassDialogTitle>{c.clearQuestion}</GlassDialogTitle>
               <GlassDialogFooter>
@@ -508,7 +532,7 @@ export function GeneralApplication({ locale, initialService, production = false 
               </GlassDialogFooter>
             </GlassDialogContent>
           </GlassDialog>
-        </div>
+        </div>}
       </form>
       <aside className={s.aside}>
         {compact && step < 2 && <DockedPopover

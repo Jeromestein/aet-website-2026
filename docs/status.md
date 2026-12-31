@@ -594,6 +594,8 @@ and two existing synthetic Preview records, including a released report.
 [Hosted verification](migration-checklist.md#legacy-formal-status-links) is pending.
 
 In the local unified form, Boston is available only for Credential Evaluation.
+Both application types skip service-only drafts. Choosing an office or
+entering an answer enables tab-scoped recovery for up to 24 hours.
 The form saves contact/organization, phone, handling office, applicant identity,
 residence country, one education and customer notes in existing canonical fields.
 Review shows the saved pricing and requires acceptance of the terms. Successful submission opens the saved

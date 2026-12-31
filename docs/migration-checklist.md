@@ -433,6 +433,8 @@ These checks do not activate hosted Production.
   both formal report options and verify selection on desktop and mobile.
 - [x] Verify shared turnaround times, default selection of all qualifications
   including new entries, manual exclusions and draft recovery locally.
+- [x] Verify locally that service presets alone leave no draft. Check the
+  inline save status, recovery and confirmed reset on desktop and mobile.
 - [x] Verify Licensure / Exam Eligibility in the unified formal application
   locally. Check optional notes, exam document guidance, purpose changes and
   Review on desktop and mobile, plus persistence and localized Status labels.
