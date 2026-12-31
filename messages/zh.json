@@ -2,8 +2,12 @@
   "ava": {
     "identity": "AET 智能助手",
     "close": "关闭对话",
-    "hello": "你好，我是 Ava。",
-    "intro": "想了解什么？用你熟悉的语言提问就好。",
+    "hello": "你好，想了解什么？",
+    "topics": {
+      "evaluation": "学历评估",
+      "translation": "认证翻译",
+      "time": "办理时间"
+    },
     "evaluation": "我该选哪种学历认证？",
     "translation": "我需要认证翻译",
     "time": "办理需要多久？",
@@ -12,7 +16,7 @@
     "email": "发送邮件",
     "handoff": "下一步，请联系我们确认具体需求。",
     "unavailable": "这次没能完成回复，请直接联系我们。",
-    "ask": "请输入你的问题…",
+    "ask": "用你熟悉的语言提问…",
     "send": "发送",
     "privacy": "消息会发送至 OpenAI，请勿填写个人信息。"
   },

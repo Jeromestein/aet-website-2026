@@ -2,8 +2,12 @@
   "ava": {
     "identity": "Asistente de IA de AET",
     "close": "Cerrar chat",
-    "hello": "Hola, soy Ava.",
-    "intro": "¿En qué te ayudo? Escribe en tu idioma.",
+    "hello": "¿En qué te ayudo?",
+    "topics": {
+      "evaluation": "Evaluación",
+      "translation": "Traducción",
+      "time": "Plazos"
+    },
     "evaluation": "¿Qué evaluación necesito?",
     "translation": "Traducción certificada",
     "time": "¿Cuánto tarda el trámite?",
@@ -12,7 +16,7 @@
     "email": "Enviar correo",
     "handoff": "Habla con nuestro equipo sobre el siguiente paso.",
     "unavailable": "No pude completar la respuesta. Nuestro equipo puede ayudarte.",
-    "ask": "Escribe tu pregunta…",
+    "ask": "Escribe en tu idioma…",
     "send": "Enviar mensaje",
     "privacy": "OpenAI recibe tus mensajes. Evita incluir datos personales."
   },
