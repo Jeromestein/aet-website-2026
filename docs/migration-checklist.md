@@ -1,6 +1,6 @@
 # AET Release Checklist
 
-Updated December 22, 2026. The first release is **pre-evaluation and credential
+Updated December 31, 2026. The first release is **pre-evaluation and credential
 evaluation together, through the unified `/application` entry**.
 Develop primarily on `main`, with local or configured Preview testing.
 Merging code does not activate new application workflows in Production.
@@ -772,8 +772,9 @@ These checks do not activate hosted Production.
   Review previously stored text and IPs, set `NEXT_PUBLIC_AVA_DATA_PROTECTION_ENABLED=true`
   and rebuild. Check masking, no new raw IPs, all three notices and the
   90-day cleanup. Existing test rows have no automatic expiry.
-- [ ] At the owner’s production release, confirm the [runtime settings](ava-customer-service-data.md),
-  office handoff, shared quotas and response time. Keep Preview disconnected.
+- [x] Verify the [Production release](archive/ask-ava-2026-12-31.md#production-verification)
+  with synthetic questions. Check the application link, US office handoff,
+  Tech dashboard, shared quota counters and response times. Keep Preview disconnected.
 
 ## AICE calendar — separate frontend preview
 
