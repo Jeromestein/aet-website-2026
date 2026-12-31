@@ -1,5 +1,6 @@
 export const maxTurns = 3;
 export const maxQuestion = 500;
+export type ApplicationAction = { application: 'evaluation' | 'pre-evaluation'; href: string };
 export type Turn = { question: string; answer: string };
 
 // Both server-sent events and our text-only JSON stream can split a line

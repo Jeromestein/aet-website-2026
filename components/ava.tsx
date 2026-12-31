@@ -4,10 +4,11 @@ import { ArrowUp, Clock3, GraduationCap, Languages, Mail, Phone } from "lucide-r
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { lines, maxQuestion, maxTurns, type Turn } from "@/lib/ava";
+import { lines, maxQuestion, maxTurns, type ApplicationAction, type Turn } from "@/lib/ava";
 import { GlassButton, GlassCloseButton } from "./liquid-glass/glass-button";
 import { GlassCard } from "./liquid-glass/glass-card";
 import { GlassLayer } from "./liquid-glass/glass-layer";
+import { ApplyNowLink } from "./ui/home-action";
 import { formInputOptics } from "./ui/glass-presets";
 import { animateAva } from "./ava-motion";
 import s from "./ava.module.css";
@@ -55,6 +56,7 @@ export function Ava({ office }: Props) {
 
 function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; dismiss: () => void }) {
   const t = useTranslations("ava");
+  const home = useTranslations("home");
   const locale = useLocale();
   const dialog = useRef<HTMLDialogElement>(null);
   const log = useRef<HTMLDivElement>(null);
@@ -68,6 +70,7 @@ function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; 
   const [phase, setPhase] = useState<"opening" | "open" | "closing">("opening");
   const [draft, setDraft] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
+  const [action, setAction] = useState<ApplicationAction | null>(null);
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const finished = failed || (turns.length >= maxTurns && !pending);
@@ -157,6 +160,7 @@ function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; 
     followLatest.current = true;
     setDraft("");
     setPending(true);
+    setAction(null);
     setTurns([...turns, { question, answer: "" }]);
     if (matchMedia("(pointer: fine)").matches) input.current?.focus({ preventScroll: true });
     try {
@@ -170,8 +174,14 @@ function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; 
       for await (const line of lines(response.body)) {
         if (request.signal.aborted) return;
         const delta = JSON.parse(line);
-        if (delta === null && answer.trim()) return;
-        if (typeof delta !== "string") break;
+        if (typeof delta !== "string") {
+          if (!answer.trim()) break;
+          if (delta === null) return;
+          if (delta?.application !== "evaluation" && delta?.application !== "pre-evaluation") break;
+          if (typeof delta.href !== "string") break;
+          setAction(delta);
+          return;
+        }
         answer += delta;
         setTurns([...turns, { question, answer }]);
       }
@@ -230,6 +240,8 @@ function Chat({ office, anchor, dismiss }: Props & { anchor: HTMLButtonElement; 
                 {answer.trim() ? <p dir="auto">{answer}</p> :
                   <span className={s.waiting} aria-hidden="true" />}
               </div>)}
+              {action && <ApplyNowLink className={s.apply} href={action.href}
+                label={action.application === "evaluation" ? home("hero.apply") : home("preEvaluation.action")} />}
               {failed && draft.trim() && <p className={s.unsent}><strong>{t("unsent")}</strong> <bdi>{draft}</bdi></p>}
             </div>}
           </div>

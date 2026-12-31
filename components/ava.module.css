@@ -179,6 +179,19 @@ html:has(.panel[open]) { overflow: hidden; scrollbar-gutter: stable; }
   transition: color .15s, background-color .15s, opacity .15s;
 }
 .sheet a:active { opacity: .68; }
+.sheet .apply {
+  /* Keep the oversized glass canvas out of the transcript's scroll range. */
+  overflow: clip;
+  overflow-clip-margin: 10px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 14px 0 4px;
+  padding: 10px 20px;
+  color: white;
+  white-space: normal;
+  text-align: center;
+  animation: appear .2s ease-out;
+}
 .contacts a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .actions { flex: none; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .actions a {

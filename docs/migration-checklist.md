@@ -733,6 +733,12 @@ These checks do not activate hosted Production.
   [locally](archive/ask-ava-2026-12-31.md).
 - [x] Check the Ava wordmark, full-width sheen, reduced motion, typing while waiting, interrupted
   replies, scroll position and keyboard focus on return to the launcher.
+- [x] Ground service recommendations in the website's report guide, application
+  copy and shared rates. Check localized formal and pre-evaluation links, topic
+  changes and fallback when online applications are closed.
+- [ ] TODO: Recommend relevant AET Blog articles after the core service flow.
+- [ ] TODO: Link references directly to verified service-page or article sections.
+  Check localized paths and anchor IDs before showing a reference.
 - [ ] Before public activation, validate the shared request limit and office
   routing in Preview. Confirm the handoff and response times on the hosted site.
 

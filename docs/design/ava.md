@@ -101,6 +101,7 @@ flowchart TD
 | Human help, a quote or an individual case | Direct the visitor to the existing phone and email actions immediately, even on turn 1. | Skip follow-up questions and contact collection. Keep the ordinary layout until the third reply or a failure. |
 | Complete, turns 1 and 2 | The answer settles. Send separates from the field. | Enable according to the current draft. Keep the history. A reply is complete only after nonempty text and the stream completion signal. |
 | Complete, turn 3 | Keep the final answer. Replace the composer with the invitation and office actions. | Focus the first contact action without scrolling. No fourth question. Keep the transcript and Close available. |
+| Application recommended | Show one orange [Apply Now link](../../components/ui/home-action.tsx) below the latest completed reply. Match the language of the interface. | Open the approved formal or pre-evaluation form with the service preselected. Keep the office links visible. Clear the previous application action as soon as a new turn starts. |
 | Office link activated | The device opens the corresponding call or email handler when available | Keep the conversation available on return. Never claim a call connected or an email was sent. |
 
 ### Recovery
@@ -225,6 +226,10 @@ and a software keyboard. The launcher and sheet use different breakpoints.
   with at most one clarifying question when needed. The last reply invites
   office contact. For quotes or individual cases, refer to the real controls.
   Never promise acceptance, read an account or request personal records.
+- Ground recommendations in the [service guide](../../lib/ava-knowledge.ts).
+  The server maps the model's choice to the site's public application link.
+  Show no application action for office-only services, uncertain needs,
+  interrupted streams or a closed destination. Never put chat text in a URL.
 - Keep phone and email as direct actions. If visitors offer their contact
   details, point them to the buttons without repeating those details or
   offering a callback. Do not prefill the transcript in an email.
