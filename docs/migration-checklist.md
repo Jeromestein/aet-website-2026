@@ -786,6 +786,9 @@ These checks do not activate hosted Production.
 - [x] Add the read-only [Ava Dashboard](ava-customer-service-data.md#staff-dashboard)
   to CRM Tools for the active Tech account only. Verify filters, usage,
   conversation details and access checks on the page and staff endpoint.
+- [x] Match Ava activity and reporting dates to the CRM payment time zone
+  on desktop and mobile. Check the year boundary and daylight saving changes.
+  Keep the shared daily quota on UTC.
 - [ ] TODO after testing — [manually enable Ava data protection](ava-customer-service-data.md#testing-and-manual-activation).
   Review previously stored text and IPs, set `NEXT_PUBLIC_AVA_DATA_PROTECTION_ENABLED=true`
   and rebuild. Check masking, no new raw IPs, all three notices and the

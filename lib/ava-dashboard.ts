@@ -3,8 +3,17 @@ import { z } from 'zod';
 import { avaDatabase } from './ava-records';
 import type { AvaWidget } from './ava-reply';
 
+// Older dashboard tabs sent UTC dates without a zone.
+const browserZone = z.string().max(80).regex(/^[A-Za-z][A-Za-z0-9_+/-]*$/).refine(zone => {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: zone });
+    return true;
+  } catch { return false; }
+}).default('UTC');
+
 const filters = z.strictObject({
   from: z.iso.date(), to: z.iso.date(), page: z.int().min(1).max(10000),
+  timeZone: browserZone,
   query: z.string().trim().max(120),
   locale: z.enum(['', 'en', 'zh', 'es']),
   status: z.enum(['', 'completed', 'pending', 'interrupted', 'failed']),
@@ -32,7 +41,7 @@ export type Message = {
 };
 
 // Read one page of summaries. Never send full transcripts or visitor IDs with it.
-export async function overview({ from, to, page, query, locale, status }: Filters): Promise<Summary> {
+export async function overview({ from, to, timeZone, page, query, locale, status }: Filters): Promise<Summary> {
   const sql = avaDatabase();
   const size = 25;
   const [data] = await sql<Summary[]>`
@@ -41,8 +50,8 @@ export async function overview({ from, to, page, query, locale, status }: Filter
         host(t.client_ip) as ip, t.input_tokens, t.output_tokens, t.estimated_usd, t.first_token_ms,
         ${query ? sql`strpos(lower(concat_ws(' ', t.question, t.answer, host(t.client_ip))), lower(${query})) > 0` : sql`true`} as matches
       from aet_ava.turns t join aet_ava.conversations c on c.id=t.conversation_id
-      where t.created_at >= (${from}::date::timestamp at time zone 'UTC')
-        and t.created_at < ((${to}::date + 1)::timestamp at time zone 'UTC')
+      where t.created_at >= (${from}::date::timestamp at time zone ${timeZone}::text)
+        and t.created_at < ((${to}::date + 1)::timestamp at time zone ${timeZone}::text)
         ${locale ? sql`and c.locale=${locale}` : sql``}
     ), sessions as (
       select id, max(created_at) as time, locale, count(*) as turns,
@@ -56,7 +65,7 @@ export async function overview({ from, to, page, query, locale, status }: Filter
     ), counted as (
       select a.* from activity a join selected s using (id)
     ), daily as (
-      select (created_at at time zone 'UTC')::date as day, count(distinct id) as conversations,
+      select (created_at at time zone ${timeZone}::text)::date as day, count(distinct id) as conversations,
         sum(estimated_usd) as cost from counted group by 1
     ), results as (
       select * from selected order by time desc, id limit ${size} offset ${(page - 1) * size}
