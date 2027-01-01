@@ -68,13 +68,18 @@ membership on every list and detail request. Searches use a POST body.
 Responses are private and uncached. Local development reads the local Ava
 store, even when staff authentication uses cloud credentials.
 
-The default view covers seven UTC dates. The range limits which turns
-contribute to metrics. Search matches any in-range question, answer or IP.
+The default view covers seven calendar days in the staff member’s browser
+time zone, including today. Last activity, individual messages, date filters
+and daily charts all use that zone. The server converts each local midnight
+separately so the range includes complete days across daylight saving changes.
+The range limits which turns contribute to metrics.
+Search matches any in-range question, answer or IP.
 The language is the interface locale. Each row shows the latest in-range
 status and IP. Open it for the full conversation, including earlier turns,
 individual IPs, recommendations and tools. A missing IP appears as a dash.
 Costs exclude unpriced turns. Cached input is already included in total
-tokens. Today’s site quota stays independent of filters.
+tokens. The shared daily quota resets at 00:00 UTC regardless of the
+viewer’s time zone or filters.
 
 ## Admission and retention
 

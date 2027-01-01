@@ -3,6 +3,9 @@
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import type { Activity, Filters, Message, Summary } from '@/lib/ava-dashboard';
+import { activityTime, dashboardRange } from '@/lib/ava-dashboard-time';
+import { formatPaymentTime as formatCrmTime } from '@/lib/crm/paid-at';
+import { localMinute } from '@/lib/crm/paid-at-time';
 import { NavigationButton } from '../crm/case-navigation';
 import { request, WorkspaceDialog, WorkspaceError } from '../crm/ui';
 import { AdminSidebar, type AdminAccess } from './sidebar';
@@ -14,15 +17,9 @@ const date = (time: number) => new Date(time).toISOString().slice(0, 10);
 const money = (value: number | null) => value === null ? '—' : '$' + value.toFixed(5);
 const seconds = (ms: number | null) => ms === null ? '—' : (ms / 1000).toFixed(2) + 's';
 const count = (n: number | null) => n === null ? '—' : n.toLocaleString('en-US');
-const time = (value: string) => new Date(value).toISOString().slice(5, 16).replace('T', ' ');
 const languages = { en: 'English', zh: 'Chinese', es: 'Spanish' };
 const statuses = ['completed', 'pending', 'interrupted', 'failed'];
 const tools = { compare: 'Report comparison', documents: 'Document checklist', fees: 'Fee estimate', offices: 'US offices' };
-
-function range(preset: string) {
-  const end = Date.now() - (preset === 'yesterday' ? day : 0);
-  return { from: date(end - (preset === '7' ? 6 : preset === '30' ? 29 : 0) * day), to: date(end) };
-}
 
 // Requests carry filters or a conversation ID, never staff credentials or scope.
 function useReport<T>(params: Filters | string): { data?: T; error?: string } {
@@ -76,7 +73,7 @@ function Metrics({ data, filters }: { data: Summary; filters: Filters }) {
       <div><dt>Tokens</dt><dd>{count(data.tokens)}</dd></div>
       <div><dt>Est. API cost</dt><dd>{money(data.cost ?? (data.messages ? null : 0))}</dd></div>
       <div><dt>Avg. first reply</dt><dd>{seconds(data.latency)}</dd></div>
-      <div><dt>Today’s quota</dt><dd>{data.today} / {data.limit}</dd></div>
+      <div><dt title="Resets at 00:00 UTC">Daily quota (UTC)</dt><dd>{data.today} / {data.limit}</dd></div>
     </dl>
     {data.unpriced > 0 && <p className={s.note}>Cost excludes {data.unpriced} unpriced request(s). Token totals use reported usage only.</p>}
     {values.length > 1 && data.messages > 0 && <div className={s.charts}>
@@ -85,15 +82,17 @@ function Metrics({ data, filters }: { data: Summary; filters: Filters }) {
   </>;
 }
 
-function Conversation({ id, close }: { id: string; close: () => void }) {
+function Conversation({ id, timeZone, close }: { id: string; timeZone: string; close: () => void }) {
   const { data, error } = useReport<Message[]>(id);
   return <WorkspaceDialog open drawer title="Conversation details" drawerLabel="Conversation details" onClose={close}>
     {error ? <p role="alert">{error}</p> : !data ? <p role="status">Loading conversation…</p> :
       <div className={s.detail}>
-        <h2>{new Date(data[0].time).toISOString().slice(0, 10)} · {languages[data[0].locale as keyof typeof languages]}</h2>
+        <h2>{localMinute(data[0].time, timeZone).slice(0, 10)} · {languages[data[0].locale as keyof typeof languages]}</h2>
         <p className={s.note}>{data[0].path || 'Unknown page'} · {data[0].model}</p>
         {data.map((turn, i) => <section key={i}>
-          <div className={s.meta}>{time(turn.time)} UTC · {turn.ip || 'No IP recorded'} · {turn.status}</div>
+          <div className={s.meta}>
+            <time dateTime={turn.time}>{formatCrmTime(turn.time, timeZone)}</time> · {turn.ip || 'No IP recorded'} · {turn.status}
+          </div>
           <h3>Customer</h3><p dir="auto">{turn.question}</p>
           <h3>Ava</h3><p dir="auto">{turn.answer || 'No reply recorded.'}</p>
           {turn.application && <p className={s.action}>Recommended · {turn.application === 'evaluation' ? 'Credential evaluation' : 'Pre-evaluation'}</p>}
@@ -113,11 +112,11 @@ export default function AvaDashboard(access: AdminAccess) {
   const [menu, setMenu] = useState(false);
   const [selected, setSelected] = useState('');
   const [preset, setPreset] = useState('7');
-  const [filters, setFilters] = useState<Filters>(() => ({ ...range('7'), locale: '', status: '', query: '', page: 1 }));
+  const [filters, setFilters] = useState<Filters>(() => ({ ...dashboardRange('7'), locale: '', status: '', query: '', page: 1 }));
   const [search, setSearch] = useState('');
   const { data, error } = useReport<Summary>(filters);
   const update = (change: Partial<Filters>) => setFilters(old => ({ ...old, page: 1, ...change }));
-  const refresh = () => update({ ...(preset === 'custom' ? {} : range(preset)), page: filters.page });
+  const refresh = () => update({ ...(preset === 'custom' ? {} : dashboardRange(preset)), page: filters.page });
   return <div className={crm.workspace} lang="en" data-clarity-mask="true">
     <a className={crm.skipLink} href="#ava-main">Skip to dashboard</a>
     <AdminSidebar {...access} view="ava" open={menu} onOpenChange={setMenu} onRefresh={refresh} loading={!data && !error} />
@@ -126,10 +125,10 @@ export default function AvaDashboard(access: AdminAccess) {
         <header className={s.heading}>
           <div><NavigationButton open={menu} onOpen={() => setMenu(true)} /><h1>Ava Dashboard</h1></div>
           <div className={s.range}>
-            <span>UTC</span>
+            <span>Local time</span>
             <select aria-label="Date range" value={preset} onChange={e => {
               setPreset(e.target.value);
-              if (e.target.value !== 'custom') update(range(e.target.value));
+              if (e.target.value !== 'custom') update(dashboardRange(e.target.value));
             }}>
               <option value="today">Today</option><option value="yesterday">Yesterday</option>
               <option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="custom">Custom</option>
@@ -176,7 +175,9 @@ export default function AvaDashboard(access: AdminAccess) {
               <div className={s.columns}><span>Last activity</span><span>IP address</span><span>First question</span>
                 <span>Language</span><span>Turns</span><span>Status</span><span>Est. cost</span></div>
               {data.rows.map(row => <button key={row.id} className={s.row} onClick={() => setSelected(row.id)}>
-                <span>{time(row.time)}</span><span title={row.ip ?? undefined}>{row.ip || '—'}</span>
+                <span><time dateTime={row.time} title={formatCrmTime(row.time, filters.timeZone)}>
+                  {activityTime(row.time, filters.timeZone)}
+                </time></span><span title={row.ip ?? undefined}>{row.ip || '—'}</span>
                 <span dir="auto">{row.question}</span><span>{row.locale.toUpperCase()}</span>
                 <span>{row.turns}<span className={s.mobile}> {row.turns === 1 ? 'turn' : 'turns'}</span></span>
                 <span data-status={row.status}>{row.status}</span><span>{money(row.cost)}</span>
@@ -190,6 +191,6 @@ export default function AvaDashboard(access: AdminAccess) {
         </section>
       </main>
     </div>
-    {selected && <Conversation id={selected} close={() => setSelected('')} />}
+    {selected && <Conversation id={selected} timeZone={filters.timeZone} close={() => setSelected('')} />}
   </div>;
 }
