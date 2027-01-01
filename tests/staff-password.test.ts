@@ -34,12 +34,13 @@ describe("staff return URLs", () => {
     "/admin/gpa-calculator-other",
     "/admin/ava?redirect=https://example.org",
     "/admin/ava/../login",
+    "/admin/email-preview/../login",
     "/admin/CRM\\bad",
     "/admin/CRM\nheader",
   ])("rejects unsafe return path %s", (value) =>
     expect(safeStaffRedirect(value)).toBe("/admin/CRM"),
   );
-  it.each(["/admin/CRM?tab=applications", "/admin/evaluations/123", "/admin/gpa-calculator", "/admin/ava"])(
+  it.each(["/admin/CRM?tab=applications", "/admin/evaluations/123", "/admin/gpa-calculator", "/admin/ava", "/admin/email-preview"])(
     "retains approved path %s",
     (value) => expect(safeStaffRedirect(value)).toBe(value),
   );

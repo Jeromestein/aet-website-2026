@@ -41,18 +41,18 @@ it('retains sign-in requirements when the session is absent',async()=>{
   await expect(Workspace({searchParams:Promise.resolve({})})).rejects.toThrow('redirect:/admin/login');
 });
 
-it('checks the active Tech membership for the Ava page and each sidebar entry', async () => {
+it('checks the active Tech membership for the Ava page and shared Tech tools', async () => {
   const params = { searchParams: Promise.resolve({}) };
   m.session.mockResolvedValue(null);
   await expect(AvaPage()).rejects.toThrow('redirect:/admin/login?redirect=/admin/ava');
   m.session.mockResolvedValue({ role: 'admin', staffRole: 'admin', email: 'other@meiyugroup.org' });
   await expect(AvaPage()).rejects.toThrow('redirect:/admin/CRM');
-  expect((await Workspace(params)).props.canAccessAva).toBe(false);
-  expect((await Calculator()).props.canAccessAva).toBe(false);
+  expect((await Workspace(params)).props.canAccessTechTools).toBe(false);
+  expect((await Calculator()).props.canAccessTechTools).toBe(false);
   m.session.mockResolvedValue({ role: 'admin', email: 'tech@meiyugroup.org' });
-  expect((await AvaPage()).props.canAccessAva).toBe(true);
-  expect((await Workspace(params)).props.canAccessAva).toBe(true);
-  expect((await Calculator()).props.canAccessAva).toBe(true);
+  expect((await AvaPage()).props.canAccessTechTools).toBe(true);
+  expect((await Workspace(params)).props.canAccessTechTools).toBe(true);
+  expect((await Calculator()).props.canAccessTechTools).toBe(true);
   m.session.mockRejectedValue(new AppError('service_unavailable', 503));
   expect((await AvaPage()).type).toBe(Unavailable);
 });
@@ -67,11 +67,6 @@ it('returns staff to the independent GPA tool after sign-in', async () => {
 });
 
 afterEach(()=>vi.unstubAllEnvs());
-it.each(['true','false',undefined])('passes the email gallery visibility to CRM for flag %s',async value=>{
-  vi.stubEnv('EMAIL_PREVIEW_ENABLED',value);m.session.mockResolvedValue({role:'admin'});
-  const page=await Workspace({searchParams:Promise.resolve({})});
-  expect(page.props.emailPreviewEnabled).toBe(value==='true');
-});
 
 it.each(['production','preview','development'])('keeps Test private on %s', async env => {
   vi.stubEnv('VERCEL_ENV',env);

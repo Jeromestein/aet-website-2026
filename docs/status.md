@@ -423,9 +423,9 @@ The [local comparison of GPT-6.1 Sol, GPT-6.2 Sol and GPT-6.3 Astra](archive/pre
 kept the same prompt and low reasoning effort across 12 calls. The December 22
 Preview acceptance used `gpt-6.1-sol`. No hosted settings changed during the comparison.
 
-The staff email gallery and CRM Tools link now require `EMAIL_PREVIEW_ENABLED=true`;
-Production enables the gallery for staff. Preview keeps it closed. See
-[email gallery configuration](email-templates.md#gallery-release-switch).
+The local [email gallery](email-templates.md#gallery-access) uses the shared
+admin sidebar and mobile drawer. Both the page and navigation entry require the
+active Tech account. The change from environment-based access is pending deployment.
 
 ## 2026 changelog (local only)
 
@@ -673,7 +673,7 @@ for Production acceptance.
 | Link icon cleanup | Removed 33 diagonal outbound-arrow icons/text markers across website, CRM, Calendar, application samples, Payment and email preview; removed obsolete arrow-only table column and styling. Local desktop/mobile visual checks passed for CRM sidebar, calendar details and homepage service cards | Local source changes only; not deployed |
 | CRM and staff | Employee login and office permissions govern both new and historical applications. Staff can review new orders, edit eligible quotes and publish formal reports. | Verify office ownership and report delivery in the live journeys. Validate historical deadline bars in hosted CRM. |
 | Payments | [Boston and Miami formal payments](archive/stripe-formal-preview-2026-12-21.md) passed on main Preview. Both test accounts received the correct Checkout, their separate signed callbacks returned 200 and CRM Test and customer Status updated automatically. Pre-evaluation stays on main. Standalone website Payment is separate. | Check signed deliveries on both merchants after Production activation. Verify live payments and manual refunds separately. |
-| Email | Both pre-evaluation emails and all five formal notifications reached the controlled recipient on Preview. The staff template gallery is enabled in Production. | Verify delivery to the applicant during live acceptance. Scheduled recovery remains deferred. |
+| Email | Both pre-evaluation emails and all five formal notifications reached the controlled recipient on Preview. The last hosted check predates the Tech-only gallery change. | Verify delivery to the applicant during live acceptance. Scheduled recovery remains deferred. |
 | Fulfillment and migration | Formal PDF publication and download passed on main Preview. One historical pre-evaluation was verified in Production under its original ID, including its paid result and attachment. | Verify live delivery of a newly issued report. Staff handle postal dispatch. The [legacy email cutover](migration-checklist.md#legacy-pre-evaluation-email-links) is pending. |
 
 ## Current dev runtime verification — November 11

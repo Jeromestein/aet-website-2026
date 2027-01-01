@@ -28,12 +28,11 @@ const views = [
 export type AdminAccess = {
   email?: string;
   canAccessTest?: boolean;
-  canAccessAva?: boolean;
-  emailPreviewEnabled?: boolean;
+  canAccessTechTools?: boolean;
 };
 
 type Props = AdminAccess & {
-  view: WorkspaceView | 'gpa' | 'ava';
+  view: WorkspaceView | 'gpa' | 'ava' | 'email';
   preview?: boolean;
   onViewChange?: (view: WorkspaceView) => void;
   open: boolean;
@@ -44,7 +43,7 @@ type Props = AdminAccess & {
 
 export function AdminSidebar({
   view, preview, onViewChange, open, onOpenChange, email,
-  canAccessTest, canAccessAva, emailPreviewEnabled, loading, onRefresh,
+  canAccessTest, canAccessTechTools, loading, onRefresh,
 }: Props) {
   const [error, setError] = useState('');
   const close = () => onOpenChange(false);
@@ -85,13 +84,14 @@ export function AdminSidebar({
         className={view === 'gpa' ? s.navActive : undefined} aria-current={view === 'gpa' ? 'page' : undefined}>
         <Calculator size={18} /><span>GPA Calculator</span>
       </Link>
-      {canAccessAva && <Link href="/admin/ava" onClick={close} aria-label="Ava Dashboard" title="Ava Dashboard"
+      {canAccessTechTools && <Link href="/admin/ava" onClick={close} aria-label="Ava Dashboard" title="Ava Dashboard"
         className={view === 'ava' ? s.navActive : undefined} aria-current={view === 'ava' ? 'page' : undefined}>
         <MessagesSquare size={18} /><span>Ava Dashboard</span>
       </Link>}
-      {emailPreviewEnabled && <a href="/admin/email-preview" aria-label="Email Templates" title="Email Templates">
+      {canAccessTechTools && <Link href="/admin/email-preview" onClick={close} aria-label="Email Templates" title="Email Templates"
+        className={view === 'email' ? s.navActive : undefined} aria-current={view === 'email' ? 'page' : undefined}>
         <Mail size={18} /><span>Email Templates</span>
-      </a>}
+      </Link>}
     </nav>
     <div className={s.sidebarBottom}>
       <button type="button" className={s.refreshButton} onClick={onRefresh} disabled={loading} aria-label="Refresh" title="Refresh">

@@ -205,14 +205,15 @@ preserves migration history and acceptance evidence.
 
 ## Staff email previews
 
-- [x] November 20: enable the staff gallery in Production and close it on main Preview. Verified the Production staff sign-in redirect and main Preview HTTP 404.
-
-- [x] Gate the gallery route and CRM link with `EMAIL_PREVIEW_ENABLED` (default closed); retain employee authentication.
+- [x] Replace the deployment switch with a [Tech-only access check](email-templates.md#gallery-access)
+  for the gallery and its CRM Tools link. Verify signed-out redirects, other staff
+  restrictions and Tech access locally.
 - [x] Complete the initial Preview-only acceptance with 46 focused tests,
   clean-snapshot type checking, local closed-route UI and hosted Preview CRM/gallery access.
 
-- [x] Add an authenticated `/admin/email-preview` gallery and CRM Tools link for
-  all eight business email categories, both information-request versions and quote states.
+- [x] Integrate the authenticated `/admin/email-preview` gallery into the shared
+  admin sidebar and mobile drawer. Support all eight email categories, both
+  information-request versions and both quote states.
 - [x] Verify the hosted main Preview gallery on desktop/mobile and confirm
   Production remained on its previous deployment during the November 17 trial. See [email gallery acceptance](archive/email-gallery-preview-2026-11-17.md).
 

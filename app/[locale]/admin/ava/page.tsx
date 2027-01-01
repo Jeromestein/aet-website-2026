@@ -3,7 +3,6 @@ import { redirect } from 'next/navigation';
 import AvaDashboard from '@/components/admin/ava-dashboard';
 import StaffUnavailable from '@/components/staff/unavailable';
 import { canAccessCrmTest, isTechStaff } from '@/lib/crm/test-access';
-import { emailPreviewEnabled } from '@/lib/email/preview-release';
 import { AppError } from '@/lib/preeval/domain';
 import { staffSession } from '@/lib/staff/session';
 
@@ -23,6 +22,5 @@ export default async function AvaPage() {
   }
   if (!staff) redirect('/admin/login?redirect=/admin/ava');
   if (!isTechStaff(staff.email)) redirect('/admin/CRM');
-  return <AvaDashboard email={staff.email} canAccessAva canAccessTest={canAccessCrmTest(staff.email)}
-    emailPreviewEnabled={emailPreviewEnabled()} />;
+  return <AvaDashboard email={staff.email} canAccessTechTools canAccessTest={canAccessCrmTest(staff.email)} />;
 }

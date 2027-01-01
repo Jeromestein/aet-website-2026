@@ -3,8 +3,11 @@
 All eight categories use code-owned React Email templates and the 2026 website
 palette, complete AET logo, structured content and linked footer. Render from
 current application/business records when sending; never store subject or HTML.
-The staff-only gallery is `/admin/email-preview`, linked from CRM Tools as
-**Email Templates**. Staff can open the [Production gallery](https://www.americantranslationservice.com/admin/email-preview).
+The Tech-only gallery is `/admin/email-preview`, linked from CRM Tools as
+**Email Templates**. Open the [local gallery](http://localhost:3021/admin/email-preview) or the [Production gallery](https://www.americantranslationservice.com/admin/email-preview).
+The workspace highlights **Email Templates** in the navigation rail and drawer.
+Use the template list on desktop or the dropdown on narrow screens. Switching
+templates preserves the selected preview width.
 
 The gallery renders the actual React Email templates with fictional fixtures from
 `lib/email/preview.ts`; it does not read customer records, queue notifications or
@@ -29,14 +32,13 @@ Legacy templates were checked in `aet-app/src/app/(frontend)/(aet-app)/component
 Thanksgiving/Christmas promotional templates are excluded at the owner's request.
 Staff email-link login and password recovery remain removed.
 
-## Gallery release switch
+## Gallery access
 
-`EMAIL_PREVIEW_ENABLED=true` enables the gallery and its CRM Tools link. Missing,
-false or malformed values hide the link and return the not-found page for direct
-access, before authentication is queried. Employee authentication is still required
-when enabled. Set `true` on Production and `false` on Preview; redeploy the affected
-environment after changing the value. This switch does not enable customer
-applications or send email.
+The gallery and its sidebar entry require the active `tech@meiyugroup.org`
+staff account in every environment. The server checks the membership email with
+`isTechStaff` before rendering any template. Signed-out visitors go to staff
+sign-in with a return path to the gallery. Other staff return to CRM.
+No environment switch is required.
 
 ## Planned language policy
 

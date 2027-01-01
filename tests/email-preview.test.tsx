@@ -1,33 +1,43 @@
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppError } from '../lib/preeval/domain';
 vi.mock('server-only', () => ({}));
 vi.mock('../components/staff/unavailable', () => ({default: () => null}));
 const auth = vi.hoisted(() => ({ session: vi.fn(), redirect: vi.fn((url: string) => { throw new Error('redirect:' + url); }) }));
 vi.mock('../lib/staff/session', () => ({ staffSession: auth.session }));
-vi.mock('next/navigation', () => ({ redirect: auth.redirect, notFound: () => { throw new Error("not-found"); } }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }), redirect: auth.redirect }));
 import { emailPreviewTemplates, sampleEmail } from '../lib/email/preview';
 import Page from '../app/[locale]/admin/email-preview/page';
 import Unavailable from '../components/staff/unavailable';
 import { GET as legacyPreview } from '../app/api/email-template-preview/route';
 const assets = 'https://www.americantranslationservice.com';
-beforeEach(() => { vi.clearAllMocks(); vi.stubEnv('EMAIL_PREVIEW_ENABLED', 'true'); });
+beforeEach(() => vi.clearAllMocks());
 afterEach(() => vi.unstubAllEnvs());
 describe('staff email gallery', () => {
-  it.each([undefined, '', 'false', 'TRUE'])('blocks direct access when the flag is %s, before staff lookup', async value => {
-    vi.stubEnv('EMAIL_PREVIEW_ENABLED', value);
-    auth.session.mockResolvedValue({role:'admin'});
-    await expect(Page({searchParams: Promise.resolve({kind:'report'})})).rejects.toThrow('not-found');
-    expect(auth.session).not.toHaveBeenCalled();
-  });
-  it('allows an authenticated employee when explicitly enabled', async () => {
-    auth.session.mockResolvedValue({role:'admin'});
-    expect((await Page({searchParams: Promise.resolve({})})).type).toBe('main');
+  it.each(['staff@example.invalid', 'other@meiyugroup.org', 'tech@meiyugroup.org.invalid', undefined])(
+    'redirects other staff (%s) even when opening a template directly', async email => {
+      auth.session.mockResolvedValue({ role: 'admin', staffRole: 'admin', email });
+      await expect(Page({ searchParams: Promise.resolve({ kind: 'report' }) })).rejects.toThrow('redirect:/admin/CRM');
+    },
+  );
+  it.each(['development', 'preview', 'production'])('allows Tech in %s', async env => {
+    vi.stubEnv('VERCEL_ENV', env);
+    auth.session.mockResolvedValue({ role: 'admin', email: 'Tech@meiyugroup.org' });
+    const page = await Page({ searchParams: Promise.resolve({ kind: 'fee_update', view: 'mobile', scenario: 'pending' }) });
+    const html = renderToStaticMarkup(page);
+    expect(html).toContain('aria-label="Workspace shortcuts"');
+    expect(html).toMatch(/<a[^>]*aria-label="Email Templates"[^>]*aria-current="page"/);
+    expect(html).toContain('href="/admin/CRM?view=applications"');
+    expect(html).toContain('aria-label="Test"');
+    expect(html).toContain('aria-label="Ava Dashboard"');
+    expect(html).toContain('kind=payment&amp;view=mobile&amp;scenario=pending');
+    expect(html).toContain('title="Service fee update email"');
   });
   it('requires employee membership before accessing any preview variant', async () => {
     auth.session.mockResolvedValue(null);
-    await expect(Page({ searchParams: Promise.resolve({kind:'report'}) })).rejects.toThrow('redirect:/admin/login');
-    auth.session.mockResolvedValue({role:'customer'});
-    await expect(Page({ searchParams: Promise.resolve({kind:'information',service:'evaluation'}) })).rejects.toThrow('redirect:/admin/login');
+    await expect(Page({ searchParams: Promise.resolve({kind:'report'}) })).rejects.toThrow('redirect:/admin/login?redirect=/admin/email-preview');
+    auth.session.mockResolvedValue({role:'customer',email:'tech@meiyugroup.org'});
+    await expect(Page({ searchParams: Promise.resolve({kind:'information',service:'evaluation'}) })).rejects.toThrow('redirect:/admin/login?redirect=/admin/email-preview');
   });
   it('shows a recoverable state if staff verification is unavailable', async () => {
     auth.session.mockRejectedValue(new AppError('service_unavailable', 503));

@@ -20,10 +20,13 @@ it('shows all three application views and omits Test by default', () => {
   expect(html).not.toContain('/admin/ava');
 });
 
-it('shows the Ava tool in both navigation surfaces only when granted', () => {
-  const allowed = renderToStaticMarkup(<CRMWorkspace canAccessAva />);
+it('shows Ava and Email Templates in both navigation surfaces only when granted', () => {
+  const allowed = renderToStaticMarkup(<CRMWorkspace canAccessTechTools />);
   expect(allowed.match(/href="\/admin\/ava"/g)).toHaveLength(2);
-  expect(renderToStaticMarkup(<CRMWorkspace canAccessTest />)).not.toContain('/admin/ava');
+  expect(allowed.match(/href="\/admin\/email-preview"/g)).toHaveLength(2);
+  const restricted = renderToStaticMarkup(<CRMWorkspace canAccessTest />);
+  expect(restricted).not.toContain('/admin/ava');
+  expect(restricted).not.toContain('/admin/email-preview');
 });
 
 it('keeps Test separate from the credential list for authorized staff', () => {
