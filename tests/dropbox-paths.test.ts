@@ -58,10 +58,20 @@ describe('Application storage identity', () => {
     const second = await resolveStorage({ ...identity, id: '00000000-0000-4000-8000-000000000002' });
     expect(first.write.path).not.toBe(second.write.path);
   });
-  it('retains both office account roots', () => {
+  it('separates new formal NYC uploads without changing pre-evaluation or Boston', () => {
+    expect(applicationFolder({ ...identity, kind: 'evaluation', office: 'New York' })).toBe('/AET/New York/Jane Doe - ' + identity.id);
     expect(applicationFolder({ ...identity, office: 'New York' })).toBe(applicationFolder({ ...identity, office: 'Boston' }));
     expect(applicationFolder({ ...identity, office: 'Boston' })).toMatch(/^\/AET\/Boston\//);
     expect(applicationFolder({ ...identity, office: 'San Francisco' })).toMatch(/^\/Team Files\/WebsitesDev\/San Francisco\//);
+  });
+  it('keeps saved NYC locations pinned without authorizing other office roots', () => {
+    const saved = initialStorage({ ...identity, office: 'New York', kind: 'evaluation' });
+    saved.write.path = '/AET/Boston/Jane Doe - ' + identity.id;
+    expect(validateStorage(saved, identity.id)).toBe(saved);
+    saved.write.path = '/AET/Boston/Other/Jane Doe - ' + identity.id;
+    expect(() => validateStorage(saved, identity.id)).toThrow();
+    saved.write.path = '/AET/Miami/Jane Doe - ' + identity.id;
+    expect(() => validateStorage(saved, identity.id)).toThrow();
   });
   it('rejects unsafe folder names and foreign mappings', () => {
     expect(() => applicationFolder({ ...identity, fullName: '../Someone' })).toThrow();

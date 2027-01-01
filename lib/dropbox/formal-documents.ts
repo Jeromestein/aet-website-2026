@@ -61,7 +61,16 @@ export async function synchronizeFormalDocuments(id: string, expectedOffice?: st
   const known = await sql`select storage_location,storage_file_id,storage_rev,storage_path from (${formalFiles(sql)}) f
     where application_id=${context.id} and access_scope='customer_input' and state='ready' and storage_file_id is not null`;
   const account = accountForOffice(context.office);
-  const folder = applicationFolder(context);
+  let folder = applicationFolder(context);
+  // A previous NYC upload can pin this application's exact Boston folder.
+  // Never search both roots or trust an arbitrary parent of a moved file.
+  if (context.office === 'New York' && known.length) {
+    const previous = applicationFolder({ ...context, office: 'Boston' });
+    if (known.every(row => row.storage_location === account && row.storage_path &&
+        row.storage_path.slice(0, row.storage_path.lastIndexOf('/')).toLowerCase() === previous.toLowerCase())) {
+      folder = previous;
+    }
+  }
   const dbx = await clientForOffice(context.office);
   const entries = new Map<string, files.FileMetadata>();
   let cursor: string | undefined;

@@ -8,11 +8,11 @@ vi.mock('@/lib/application-release', () => ({ applicationUnavailableResponse: ()
 vi.mock('@/lib/preeval/config', () => ({ configuration: () => ({origin:'http://localhost'}) }));
 vi.mock('@/lib/dropbox/formal-documents', () => ({ synchronizeFormalDocuments: mocks.sync }));
 vi.mock('@/lib/preeval/db', () => ({ db: () => mocks.query }));
-vi.mock('@/lib/evaluation-application/service', () => ({ staffAccess: mocks.staff }));
+vi.mock('@/lib/evaluation-application/service', () => ({ staffAccess: mocks.staff, access: mocks.staff, application: async () => ({}) }));
 vi.mock('@/lib/application-core/formal-store', () => ({
   formalCore: () => true, formalFiles: () => 'files', formalRows: () => 'applications',
 }));
-vi.mock('@/lib/application-core/documents', () => ({ coreFileMetadata: mocks.metadata }));
+vi.mock('@/lib/application-core/documents', () => ({ coreFileMetadata: mocks.metadata, downloadIndexedBytes: async () => Buffer.from('synthetic') }));
 vi.mock('@/lib/dropbox/server', () => ({ requireEnabled: () => {} }));
 
 const application = '11111111-1111-4111-8111-111111111111';
@@ -31,6 +31,24 @@ beforeEach(() => {
   vi.resetAllMocks();
   mocks.staff.mockResolvedValue({admin: true});
   mocks.query.mockImplementation(() => []);
+});
+
+it.each([
+  ['degree.PDF', null, 'application/pdf'],
+  ['degree.pdf', 'null', 'application/pdf'],
+  ['scan.jpg', 'application/octet-stream', 'image/jpeg'],
+  ['report', 'application/pdf', 'application/pdf'],
+  ['other.html', 'text/html', 'application/octet-stream'],
+])('downloads %s as a typed attachment', async (name, mime_type, expected) => {
+  const path = ['applications', application, 'files', document];
+  mocks.query.mockImplementation((parts: TemplateStringsArray) =>
+    parts.join('').includes("and state='ready'") ? [{name, mime_type, kind:'document'}] : []);
+  const response = await GET(new Request('http://localhost/api/evaluation/' + path.join('/')), { params: Promise.resolve({ path }) });
+  expect(response.status).toBe(200);
+  expect(response.headers.get('Content-Type')).toBe(expected);
+  expect(response.headers.get('Content-Disposition')).toContain('attachment');
+  expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
+  expect(await response.text()).toBe('synthetic');
 });
 
 it('returns the current Dropbox path and provider timestamp for the authorized file', async () => {

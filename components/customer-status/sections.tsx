@@ -52,7 +52,7 @@ export function StatusSections({record,locale,serviceLabel,expired,now=Date.now(
    {record.localTest
     ? <FileManager embedded {...uploadProps} local={record}/>
     : record.documents?.state==='ready'
-    ? <FileManager embedded {...uploadProps} key={record.documents.token} token={record.documents.token} canUpload={record.documents.canUpload}/>
+    ? <FileManager embedded {...uploadProps} office={record.office} key={record.documents.token} token={record.documents.token} canUpload={record.documents.canUpload}/>
     : record.documents?.state === 'indexed'
     ? <UploadedFilesPanel disabled={false} onRefresh={() => location.reload()}>
        {record.documents.files.length ? <ul className={fileStyles.files}>{record.documents.files.map(file =>

@@ -11,7 +11,19 @@ export function dropboxPreviewUrl(path: string) {
   return `https://www.dropbox.com/preview${path.split('/').map(encodeURIComponent).join('/')}`;
 }
 
-export const ACCEPTED_FILES = '.jpg,.jpeg,.png,.pdf,.doc,.docx';
+const documentTypes: Record<string, string> = {
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', pdf: 'application/pdf',
+  doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+};
+export const ACCEPTED_FILES = Object.keys(documentTypes).map(ext => '.' + ext).join(',');
+export function documentMimeType(name: string) {
+  const extension = /\.([a-z]+)$/i.exec(name)?.[1].toLowerCase();
+  return extension && Object.hasOwn(documentTypes, extension) ? documentTypes[extension] : undefined;
+}
+export function downloadMimeType(name: string, stored: string | null) {
+  if (stored && Object.values(documentTypes).includes(stored)) return stored;
+  return documentMimeType(name) ?? 'application/octet-stream';
+}
 export const offices = ['Miami', 'Los Angeles', 'San Francisco', 'Boston', 'New York'] as const;
 export type Office = typeof offices[number];
 export type ApplicationKind = 'evaluation' | 'pre-evaluation';
@@ -36,12 +48,8 @@ export function validateFile(name: string, size: number, mime: string) {
   safeSegment(name);
   if (!Number.isSafeInteger(size) || size <= 0) throw new DocumentError('invalid');
   if (size > MAX_FILE_SIZE) throw new DocumentError('tooLarge', 413);
-  const extension = name.split('.').pop()?.toLowerCase();
-  const types: Record<string, string> = {
-    jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', pdf: 'application/pdf',
-    doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  };
-  if (!extension || !types[extension] || (mime && mime !== 'application/octet-stream' && mime !== types[extension])) {
+  const expected = documentMimeType(name);
+  if (!expected || (mime && mime !== 'application/octet-stream' && mime !== expected)) {
     throw new DocumentError('fileType', 415);
   }
 }

@@ -109,8 +109,14 @@ after the caller authorizes the application and file.
   3 MiB chunks (base64 JSON), then a separate finish request.
 - Miami, Los Angeles and San Francisco use `AET_App` and
   `/Team Files/{root}/{office}/{fullName} - {applicationId}`, with `AET2026` in Production and `WebsitesDev` elsewhere.
-  Boston and New York share `AET_App_East` and
-  `/AET/Boston/{fullName} - {applicationId}` in every environment.
+  Boston and New York share `AET_App_East`. New formal uploads use
+  `/AET/Boston/{fullName} - {applicationId}` or
+  `/AET/New York/{fullName} - {applicationId}` in every environment.
+  Existing New York inputs stay in their original folder. Refresh scans the
+  Boston folder only when the indexed inputs point to that exact case folder.
+- Formal upload help shows the handling office's primary notification address.
+  The document index records the file type for supported extensions. Downloads
+  with missing metadata fall back to the extension, then to a binary attachment.
 - Los Angeles also copies the committed file into
   `/Team Files/AET ALL Offices/AET Services/2-Foreign Credential Evaluation/{year}/{English month}/{fullName} - {applicationId}`.
   The date comes from the stored application submission date. The returned file

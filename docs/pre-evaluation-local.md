@@ -84,7 +84,8 @@ both pre-evaluation and formal evaluation.
 
 New documents use `/Team Files/AET2026/<office>/<name> - <application ID>` in the
 original Dropbox account. Preview uses `WebsitesDev` for that account. The East
-account uses `/AET/Boston/<name> - <application ID>` for Boston and New York in every environment. Reads remain authorized by application and stored File ID.
+account uses separate `/AET/Boston` and `/AET/New York` roots for new formal
+uploads. Reads remain authorized by application and stored File ID.
 The first release needs no historical file migration.
 
 ### Offline acceptance

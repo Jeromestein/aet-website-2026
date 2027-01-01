@@ -225,6 +225,16 @@ async function main() {
   assert.equal((await statusRoute.POST(req(JSON.stringify({ applicationId: 'invalid' })))).status, 400);
   rows = [];
   assert.equal((await statusRoute.POST(req(JSON.stringify({ applicationId: context.id })))).status, 403);
+  const nyc = { ...context, office: 'New York', id: '00000000-0000-4000-8000-000000000009' };
+  const nycFolder = '/AET/New York/Synthetic Test - ' + nyc.id + '/';
+  const small = await server.uploadSmall(nyc, new File([pdf], 'small.pdf', { type: 'application/pdf' }));
+  assert.equal(small.file.pathDisplay, nycFolder + 'small.pdf');
+  let session = await server.startUpload(nyc, { fileName: 'large.pdf', fileSize: large.length, mime: 'application/pdf', contentHash: server.dropboxHash(large) }, expires);
+  for (let i = 0; i * C < large.length; i++) {
+    session = await server.continueUpload(nyc, { action: 'append', uploadKey: session.uploadKey, chunkIndex: i, chunkData: large.subarray(i * C, (i + 1) * C).toString('base64') });
+  }
+  const result = await server.continueUpload(nyc, { action: 'finish', uploadKey: session.uploadKey });
+  assert.equal(result.file.pathDisplay, nycFolder + 'large.pdf');
   env.DROPBOX_DOCUMENTS_ENABLED = 'false';
   assert.equal((await routes['chunked-upload'].POST(req('{}'))).status, 503);
   console.log('PASS: account isolation, signed contexts, file validation, duplicate/LA copies, chunk sequencing, retry replay, cold instances, hash integrity, cancellation, pagination, application matching and HTTP boundaries');

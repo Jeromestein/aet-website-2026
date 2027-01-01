@@ -21,6 +21,27 @@ function render(record: CustomerStatus, locale: Locale = 'en', uploadArrival = f
   );
 }
 
+it.each([
+  ['nyc','纽约','nyc@aet21.com'],
+  ['boston','波士顿','boston@aet21.com'],
+  ['la','洛杉矶','ca2@aet21.com'],
+  ['sf','旧金山','ca@aet21.com'],
+  ['miami','迈阿密','info@americantranslationservice.com'],
+])('shows only the handling office for %s upload help', (office, label, email) => {
+  const data = initialDraft('evaluation');
+  data.office = office;
+  data.evaluationRequest = selectEvaluationService(data.evaluationRequest,'document',1);
+  const record = projectIntakeStatus({id:'synthetic-id',locale:'en',status:'submitted',createdAt:'',data,
+    quote:intakeQuote(data),email:{state:'queued',recipient:'test@example.invalid',attempts:0},statusPath:'/status'});
+  record.documents = {state:'ready',canUpload:true,token:'test'};
+  const help = (locale: Locale) => render(record, locale, true).split(messages.documents.retryHelp)[1]?.split('</aside>')[0];
+  expect(help('zh')).toContain(`<b>${label}</b>`);
+  expect(help('en')?.match(/mailto:[^"]+/g)).toEqual(['mailto:' + email]);
+  if (office === 'nyc') expect(help('es')).toContain('Nueva York');
+  record.office = null;
+  expect(help('en')).toContain(messages.documents.otherOffices);
+});
+
 it('opens the saved formal application at its uploader without changing other links', () => {
   const id = '11111111-1111-4111-8111-111111111111';
   for (const [locale, prefix] of [['en',''],['zh','/zh'],['es','/es']] as const) {

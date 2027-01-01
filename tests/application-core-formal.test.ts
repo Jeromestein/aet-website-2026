@@ -568,9 +568,31 @@ describe.skipIf(!pg)('formal evaluation using six tables after retirement',()=>{
   const file=new File(['%PDF-1.7\nsynthetic'],'nyc.pdf',{type:'application/pdf'});
   m.upload.mockImplementationOnce(async({path})=>({result:{'.tag':'file',id:'id:upload_'+id,rev:'1',path_display:path,name:file.name,size:file.size,content_hash:'synthetic'}}));
   await addFile(id,file,'document','customer');
-  expect(await sql()`select storage_location from aet_preview_shared.aet_documents where application_id=${id}`)
-    .toEqual([{storage_location:'AET_App_East'}]);
+  expect(await sql()`select storage_location,storage_path,mime_type from aet_preview_shared.aet_documents where application_id=${id}`)
+    .toEqual([{storage_location:'AET_App_East',storage_path:expect.stringContaining('/AET/New York/Synthetic Intake - '+id+'/'),mime_type:'application/pdf'}]);
   expect((await readFormal(id)).office).toBe('New York');
+ });
+ it.each(['Boston','New York'])('refreshes only the indexed NYC case folder under %s',async root=>{
+  const {id}=await saveIntake(intakeInput('nyc','licensure'));
+  const context=contextFor({id,office:'New York',first_name:'Synthetic',last_name:'Intake',submitted_at:new Date().toISOString()},'evaluation');
+  const folder='/AET/'+root+'/Synthetic Intake - '+id;
+  const file={'.tag':'file',id:'id:'+id,name:'degree.pdf',size:100,rev:'1',path_display:folder+'/degree.pdf'};
+  await indexFormalDocument(id,'AET_App_East',file);
+  const added={...file,id:'id:extra'+id,name:'new.PDF',path_display:folder+'/new.PDF'};
+  const unrelated={...file,id:'id:other'+id,path_display:folder+'-other/degree.pdf'};
+  m.folder.mockReset().mockResolvedValueOnce({result:{entries:[file,added,unrelated],has_more:false}});
+  expect((await listFormalDocuments(context,null,true)).files).toHaveLength(2);
+  expect(m.folder).toHaveBeenCalledTimes(1);
+  expect(m.folder).toHaveBeenCalledWith({path:folder,limit:100});
+  expect(await sql()`select mime_type from aet_preview_shared.aet_documents where application_id=${id}`)
+    .toEqual([{mime_type:'application/pdf'},{mime_type:'application/pdf'}]);
+  m.metadata.mockImplementation(({path})=>({result:[file,added].find(entry=>entry.id===path)}));
+  const extra=new File(['%PDF-1.7\nsupplement'],'extra.pdf',{type:'application/pdf'});
+  m.upload.mockImplementationOnce(async({path})=>({result:{...file,id:'id:more'+id,name:extra.name,path_display:path,size:extra.size}}));
+  try {
+   await addFile(id,extra,'document','customer');
+   expect(m.upload).toHaveBeenLastCalledWith(expect.objectContaining({path:expect.stringContaining(folder+'/')}));
+  } finally { m.metadata.mockReset(); }
  });
  it.each(['Boston','New York'])('uses the BOS test account and controlled recipient for a %s Preview order',async office=>{
   const settings={APPLICATION_CORE_PROVIDER_ACCOUNT_BOS:'acct_test_bos',STRIPE_TEST_SECRET_KEY_BOS:'rk_test_synthetic_bos',

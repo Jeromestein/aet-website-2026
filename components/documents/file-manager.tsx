@@ -50,6 +50,7 @@ function delay(ms: number, signal: AbortSignal) {
 
 type LocalStatus = Pick<CustomerStatus, 'id' | 'source' | 'documents' | 'localTest'> | LocalPreEvaluationStatus;
 type ManagerProps = {
+  office?: string | null;
   embedded?: boolean; uploadPanelId?: string; canUpload?: boolean;
   uploadLater?: ReactNode;
   showPreviewLink?: boolean; onBusyChange?: (busy: boolean) => void;
@@ -75,7 +76,7 @@ function changeLocalFiles(record: LocalStatus, file?: File, signal?: AbortSignal
 }
 
 /** showPreviewLink is for a trusted staff host, not a customer-controlled URL flag. */
-export function FileManager({ token, local, canUpload = true, showPreviewLink = false, onBusyChange, embedded = false, uploadPanelId, uploadLater }: ManagerProps) {
+export function FileManager({ token, local, office, canUpload = true, showPreviewLink = false, onBusyChange, embedded = false, uploadPanelId, uploadLater }: ManagerProps) {
   const t = useTranslations('documents');
   const preEvaluation = local && 'kind' in local;
   const p = preEvaluationCopy(useLocale());
@@ -330,7 +331,7 @@ export function FileManager({ token, local, canUpload = true, showPreviewLink = 
       revision={recoveryRevision} disabled={busy || recoveryBusy} onList={value => { recovery.current = value; setRecoveryPending(value.pending); }} onBusyChange={value => { setRecoveryBusy(value); onBusyChange?.(value); }}
       onAbandon={name => setQueue(previous => previous.filter(row => row.file.name !== name || !['failed', 'cancelled'].includes(row.status)))}
       onChange={() => { setBatchError(null); void refresh(); }} />}
-    {canUpload ? <UploadPanel id={uploadPanelId} localTest={!!local} accept={preEvaluation ? '.pdf,.jpg,.jpeg,.png' : ACCEPTED_FILES} disabled={busy || recoveryBusy} onSelect={select}
+    {canUpload ? <UploadPanel id={uploadPanelId} office={office} localTest={!!local} accept={preEvaluation ? '.pdf,.jpg,.jpeg,.png' : ACCEPTED_FILES} disabled={busy || recoveryBusy} onSelect={select}
       uploadLater={!files.length ? uploadLater : undefined}
       rules={preEvaluation
         ? <><span>PDF · JPG · PNG</span><span>{p.uploadLimits}</span><span>{p.document_total_size_limit}</span><span>{t('localFiles')}</span></>
@@ -372,7 +373,7 @@ export function DocumentsAccess({ enabled }: { enabled: boolean }) {
   if (!enabled) return <p className={styles.panel} role="status">{t('errors.unavailable')}</p>;
   if (access) return <>
     <p className={styles.context}>{t('office', { office: access.office })}</p>
-    <FileManager token={access.token} canUpload={access.canUpload} key={access.token} onBusyChange={setUploading} />
+    <FileManager token={access.token} office={kind === 'evaluation' ? access.office : undefined} canUpload={access.canUpload} key={access.token} onBusyChange={setUploading} />
     <button type="button" className={styles.reset} disabled={uploading} onClick={() => { setAccess(null); setKind('evaluation'); setError(null); }}>{t('otherApplication')}</button>
   </>;
   return <form onSubmit={unlock} className={styles.access} data-status-glass="">

@@ -3,6 +3,8 @@
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { Check, CircleCheck, FileText, Info, RefreshCw, UploadCloud } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { applicationCopy } from '@/lib/application/copy';
+import { applicationOfficeContact } from '@/lib/application/office-contacts';
 import { formatFileSize } from '@/lib/dropbox/shared';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import '@/components/ui/glass-utilities.css';
@@ -69,12 +71,28 @@ export function FileDropzone({ accept, disabled, onSelect, rules, primary = fals
 }
 
 type UploadPanelProps = {
+  office?: string | null;
   id?: string; localTest?: boolean; uploadLater?: ReactNode;
   accept: string; disabled: boolean; rules: ReactNode; onSelect: (files: FileList) => void;
   children: ReactNode; canSubmit: boolean; uploading: boolean; onUpload: () => void; completed: number;
 };
 
-export function UploadPanel({ id, localTest, accept, disabled, rules, onSelect, children, canSubmit, uploading, onUpload, completed, uploadLater }: UploadPanelProps) {
+function UploadContacts({ office }: { office?: string | null }) {
+  const t = useTranslations('documents');
+  const locale = useLocale();
+  const contact = applicationOfficeContact(office);
+  if (contact) {
+    const email = contact.emails[0];
+    const labels = applicationCopy[locale === 'zh' || locale === 'es' ? locale : 'en'];
+    return <span><b>{labels[contact.id]}</b><a href={`mailto:${email}`}>{email}</a></span>;
+  }
+  return <>
+    <span><b>{t('westOffices')}</b><a href="mailto:ca2@aet21.com">ca2@aet21.com</a></span>
+    <span><b>{t('otherOffices')}</b><a href="mailto:info@americantranslationservice.com">info@americantranslationservice.com</a></span>
+  </>;
+}
+
+export function UploadPanel({ id, office, localTest, accept, disabled, rules, onSelect, children, canSubmit, uploading, onUpload, completed, uploadLater }: UploadPanelProps) {
   const t = useTranslations('documents');
   const titleId = useId();
   const offerLater = !!uploadLater && !disabled && !canSubmit && !completed;
@@ -94,8 +112,7 @@ export function UploadPanel({ id, localTest, accept, disabled, rules, onSelect, 
     {!localTest && <aside className={styles.uploadHelp}>
       <Info size={17} aria-hidden="true"/>
       <div><p>{t('retryHelp')}</p><div className={styles.contacts}>
-        <span><b>{t('westOffices')}</b><a href="mailto:ca2@aet21.com">ca2@aet21.com</a></span>
-        <span><b>{t('otherOffices')}</b><a href="mailto:info@americantranslationservice.com">info@americantranslationservice.com</a></span>
+        <UploadContacts office={office}/>
       </div></div>
     </aside>}
   </section>;

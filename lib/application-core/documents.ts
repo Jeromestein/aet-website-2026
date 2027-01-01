@@ -46,7 +46,7 @@ export async function coreUploadPath(id: string, fileId: string, name: string, t
   } else {
     const office=(profile.office || 'Miami') as Office;
     if (!offices.includes(office)) throw new AppError('directory_confirmation_required',409);
-    directory=`${officeFolder(office)}/${safeSegment([profile.first_name,profile.middle_name,profile.last_name].filter(Boolean).join(' ')+' - '+id)}`;
+    directory=`${officeFolder(office,'pre-evaluation')}/${safeSegment([profile.first_name,profile.middle_name,profile.last_name].filter(Boolean).join(' ')+' - '+id)}`;
   }
   return `${directory}/${safeSegment(fileId)}-${safeSegment(name)}`;
 }

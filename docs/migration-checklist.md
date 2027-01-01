@@ -434,7 +434,9 @@ These checks do not activate hosted Production.
   both formal report options and verify selection on desktop and mobile.
 - [x] Verify separate New York and Boston formal choices, draft recovery and
   removal on switching to Pre-Evaluation. Check NYC CRM scope, Status, email
-  routing, East storage and BOS payments with isolated local fixtures.
+  routing, separate East folders, previous NYC uploads under Boston, download
+  content types and BOS payments with isolated local fixtures. Check localized
+  upload help on desktop and mobile.
 - [x] Verify shared turnaround times, default selection of all qualifications
   including new entries, manual exclusions and draft recovery locally.
 - [x] Verify locally that service presets alone leave no draft. Check the

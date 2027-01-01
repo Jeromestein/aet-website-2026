@@ -6,6 +6,7 @@ import {downloadIndexedBytes} from '@/lib/application-core/documents';
 import { staffPreviewResponse } from '@/lib/crm/document-preview';
 import { isTechStaff, requireTechStaff } from '@/lib/crm/test-access';
 import {requireEnabled} from '@/lib/dropbox/server';
+import { downloadMimeType } from '@/lib/dropbox/shared';
 import { synchronizeFormalDocuments } from '@/lib/dropbox/formal-documents';
 import { NextResponse, after } from 'next/server';
 import { z } from 'zod';
@@ -131,7 +132,7 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
         let content:Buffer;
         if (formalCore()) content = await downloadIndexedBytes(file, !current.admin && file.kind === 'report');
         else content=await downloadFile(file.dropbox_path);
-        return new NextResponse(new Uint8Array(content), { headers: { ...privateHeaders, 'Content-Type': file.mime_type, 'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(file.name)}`, 'X-Content-Type-Options': 'nosniff' } });
+        return new NextResponse(new Uint8Array(content), { headers: { ...privateHeaders, 'Content-Type': downloadMimeType(file.name, file.mime_type), 'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(file.name)}`, 'X-Content-Type-Options': 'nosniff' } });
       }
     }
     throw new AppError('not_found', 404);

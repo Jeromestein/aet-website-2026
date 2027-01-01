@@ -11,6 +11,7 @@ import { canDownloadReport, payableTotal } from '../evaluation-application/workf
 import { toLegacyFormal, toLegacyEducation } from '../legacy-application/mapping';
 import { applicationRecipient } from '../preeval/recipients';
 import { currentZelleSummary } from '../customer-status/zelle';
+import { documentMimeType } from '../dropbox/shared';
 export type FormalDB = Sql | TransactionSql;
 export const formalCore = () => sixTableMode(db());
 export const formalPayments = (sql: FormalDB) => sql`select p.*,checkout_session_id as session_id,payment_intent_id as payment_intent,payment_status as status from ${coreTable(sql,'aet_payments')} p where ${formalPaymentScope(sql)}`;
@@ -156,16 +157,17 @@ async function indexFormalDocumentInTransaction(tx:TransactionSql,id:string,loca
     const [old]=await tx`select * from ${coreTable(tx,'aet_documents')} where storage_location=${location} and storage_file_id=${file.id}`;
     if(old&&old.application_id!==id)throw new AppError('document_application_mismatch',409);
     if(old?.access_scope==='staff_only')return;
+    const mime = documentMimeType(file.name) ?? null;
     if(!old){
-      await tx`insert into ${coreTable(tx,'aet_documents')}(application_id,storage_location,storage_file_id,storage_rev,storage_content_hash,storage_path,original_filename,size_bytes,access_scope,upload_state)
-        values(${id},${location},${file.id},${file.rev},${file.content_hash||null},${file.path_display||null},${file.name},${file.size},'customer_input','ready')`;
+      await tx`insert into ${coreTable(tx,'aet_documents')}(application_id,storage_location,storage_file_id,storage_rev,storage_content_hash,storage_path,original_filename,mime_type,size_bytes,access_scope,upload_state)
+        values(${id},${location},${file.id},${file.rev},${file.content_hash||null},${file.path_display||null},${file.name},${mime},${file.size},'customer_input','ready')`;
       // A folder scan adds documents, never publishes an old report against changed inputs.
       await tx`update ${coreTable(tx,'aet_service_detail')} set input_version=input_version+1,result=null where id=${a.service_id}`;
       if(!['cancelled','completed'].includes(a.status))await touchFormal(tx,id,'reviewing');
       else if(a.status==='completed')await touchFormal(tx,id,'reviewing');
     }else{
       const changed=old.storage_rev!==file.rev;
-      await tx`update ${coreTable(tx,'aet_documents')} set storage_path=${file.path_display||null},storage_rev=${file.rev},storage_content_hash=${file.content_hash||null},original_filename=${file.name},size_bytes=${file.size},updated_at=now() where id=${old.id}`;
+      await tx`update ${coreTable(tx,'aet_documents')} set storage_path=${file.path_display||null},storage_rev=${file.rev},storage_content_hash=${file.content_hash||null},original_filename=${file.name},mime_type=${mime},size_bytes=${file.size},updated_at=now() where id=${old.id}`;
       if(changed){await tx`update ${coreTable(tx,'aet_service_detail')} set input_version=input_version+1,result=null where id=${a.service_id}`;await touchFormal(tx,id,a.status==='completed'?'reviewing':undefined);}
     }
 }

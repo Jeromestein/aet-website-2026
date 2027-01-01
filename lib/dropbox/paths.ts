@@ -14,8 +14,11 @@ export function trimLegacyNameSpaces(name: string) {
   return name.replace(/ +$/, '');
 }
 
-export function officeFolder(office: Office) {
-  if (accountForOffice(office) === 'AET_App_East') return '/AET/Boston';
+const bostonRoot = '/AET/Boston';
+export function officeFolder(office: Office, kind: ApplicationKind = 'evaluation') {
+  if (accountForOffice(office) === 'AET_App_East') {
+    return office === 'New York' && kind === 'evaluation' ? '/AET/New York' : bostonRoot;
+  }
   return `/Team Files/${environmentRoot()}/${office}`;
 }
 
@@ -23,6 +26,7 @@ export function officeFolder(office: Office) {
 export function storedFolderPrefix(office: Office, path: string) {
   const current = officeFolder(office) + '/';
   if (path.startsWith(current)) return current;
+  if (office === 'New York' && path.startsWith(bostonRoot + '/')) return bostonRoot + '/';
   const previous = `/${environmentRoot()}/${office}/`;
   if (accountForOffice(office) === 'AET_App_East' && path.startsWith(previous)) return previous;
 }
@@ -34,7 +38,7 @@ export function applicationFolder(context: DocumentIdentity) {
   // Historical applications keep the original portal's office roots in every environment.
   const root = context.legacyFormal || context.legacyPreEvaluation
     ? (accountForOffice(context.office) === 'AET_App_East' ? '/WebsitesDev/' : '/Team Files/WebsitesDev/') + context.office
-    : officeFolder(context.office);
+    : officeFolder(context.office, context.kind);
   return `${root}/${safeSegment(`${context.fullName} - ${context.id}`)}`;
 }
 export function initialStorage(context: DocumentIdentity): DocumentStorage {
@@ -65,7 +69,7 @@ export function validateStorage(storage: DocumentStorage, id: string) {
   if (!storage.write.path.endsWith(` - ${id}`) || !storage.reads.some(r => r.path === storage.write.path && r.office === storage.write.office)) throw new DocumentError('access', 403);
   const previous = storedFolderPrefix(storage.write.office, storage.write.path)!;
   const current = officeFolder(storage.write.office) + '/';
-  if (previous === current) return storage;
+  if (previous === current || previous === bostonRoot + '/') return storage;
   const write = { office: storage.write.office, path: current + storage.write.path.slice(previous.length) };
   return { ...storage, write, reads: [write, ...storage.reads.filter(r => r.office !== write.office || r.path !== write.path)] };
 }
